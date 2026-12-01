@@ -170,6 +170,7 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { createDenemeDashboard } from "./deneme.js";
+    import { attachPhoneMask } from "./telefon.js";
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 
@@ -259,6 +260,7 @@
     const addDialog = document.getElementById('add-student-dialog');
     const studentForm = document.getElementById('student-form');
     const submitBtn = document.getElementById('submit-student-btn');
+    attachPhoneMask(document.getElementById('student-phone'));
 
     const addError = document.getElementById('add-student-error');
     function showAddError(msg) { addError.textContent = msg; addError.classList.remove('hidden'); }
