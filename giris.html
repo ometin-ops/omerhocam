@@ -111,7 +111,7 @@
 
     async function routeUser(user) {
       if (user.email === ADMIN_EMAIL) {
-        window.location.href = '/admin-paneli';
+        window.location.href = '/admin-ogrenciler';
         return;
       }
       // İzin listesinde mi?
@@ -184,7 +184,7 @@
           showError('Bu Google hesabı yönetici değil.');
           return;
         }
-        window.location.href = '/admin-paneli';
+        window.location.href = '/admin-ogrenciler';
       } catch (err) {
         if (err?.code !== 'auth/popup-closed-by-user') showError('Google girişi başarısız: ' + (err?.message || ''));
       } finally {
