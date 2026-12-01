@@ -13,77 +13,109 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kampüs - Gelen Sorular</title>
+  <title>ÖmerHocam - Gelen Sorular</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="toast.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+
+    /* Site tasarımı (ana sayfa ile aynı renkler ve yazı tipleri) */
+    body { font-family: 'Plus Jakarta Sans', sans-serif !important; background-color: #d4ff00 !important; }
+    .font-handwriting { font-family: 'Caveat', cursive; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::selection { background: #6b46ff; color: #d4ff00; }
   </style>
 </head>
 <body class="flex h-screen overflow-hidden text-slate-800">
 
   <!-- YAN MENÜ (Sidebar) -->
-  <aside class="w-72 bg-[#1b004e] text-white flex flex-col justify-between shadow-sm z-10 hidden md:flex">
+  <aside class="w-72 bg-[#6b46ff] text-white flex-col justify-between z-10 hidden md:flex m-4 mr-0 rounded-[2rem] shadow-xl shadow-purple-950/20 overflow-y-auto">
     <div>
       <!-- Logo Alanı -->
-      <div class="h-20 flex items-center px-8 border-b border-white/10">
-        <div class="text-2xl font-black tracking-tight">ÖmerHocam <span class="text-[#0047ff]">Admin</span></div>
-      </div>
-      
-      <!-- Menü Linkleri -->
-      <nav class="p-4 space-y-2 mt-4">
-        <a href="admin-paneli.html" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 hover:text-white rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-          İçerik Ekle
+      <div class="px-6 pt-7 pb-5">
+        <a href="/" class="inline-flex items-center bg-white rounded-2xl px-3 py-2 shadow-md hover:scale-105 transition-transform" aria-label="Siteye dön">
+          <img src="/b25.png" alt="Rakun Logo" class="h-8 w-auto object-contain hover:scale-105 transition-transform" />
         </a>
-        <a href="admin-ogrenciler.html" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 hover:text-white rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <p class="font-handwriting text-[#d4ff00] text-3xl leading-none mt-3">Yönetici Paneli</p>
+      </div>
+
+      <!-- Menü Linkleri -->
+      <nav class="px-4 space-y-1.5" aria-label="Yönetici menüsü">
+        <a href="/admin-ogrenciler" class="flex items-center gap-3 px-4 py-3 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold transition-all">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
           Öğrenciler
         </a>
-        <a href="admin-sorular.html" class="flex items-center gap-3 px-4 py-3 bg-[#0047ff] text-white rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+        <a href="/admin-sorular" aria-current="page" class="flex items-center gap-3 px-4 py-3 bg-[#d4ff00] text-[#1b004e] rounded-2xl font-extrabold shadow-md transition-all">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
           Gelen Sorular
         </a>
+        <a href="/admin-takvim" class="flex items-center gap-3 px-4 py-3 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold transition-all">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          Ders Takvimi
+        </a>
+        <a href="/admin-paneli" class="flex items-center gap-3 px-4 py-3 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold transition-all">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+          İçerik Ekle
+        </a>
       </nav>
+
+      <div class="px-4 mt-6">
+        <p class="px-4 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-white/60">Diğer Paneller</p>
+        <div class="space-y-1">
+        <a href="/kutuphane-admin" class="flex items-center gap-3 px-4 py-2.5 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold text-sm transition-all">
+          <img src="/defter.png" alt="" class="w-6 h-6 object-contain" />
+          Kütüphane Paneli
+        </a>
+        <a href="/oyun-admin" class="flex items-center gap-3 px-4 py-2.5 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold text-sm transition-all">
+          <img src="/konsol.png" alt="" class="w-6 h-6 object-contain" />
+          Oyun Paneli
+        </a>
+        </div>
+      </div>
     </div>
 
     <!-- Profil / Çıkış -->
-    <div class="p-4 border-t border-white/10">
-      <div class="flex items-center gap-3 px-4 py-3">
-        <div class="w-10 h-10 rounded-full bg-white text-[#1b004e] flex items-center justify-center font-black">A</div>
-        <div>
-          <p class="text-sm font-bold text-white">Sistem Yöneticisi</p>
-          <a href="#" class="logout-btn text-xs text-red-400 hover:underline font-semibold">Güvenli Çıkış</a>
+    <div class="p-4">
+      <div class="flex items-center gap-3 px-3 py-3 bg-white/10 rounded-2xl">
+        <div class="w-10 h-10 rounded-full bg-[#d4ff00] text-[#1b004e] flex items-center justify-center font-black">Ö</div>
+        <div class="min-w-0">
+          <p class="text-sm font-extrabold text-white truncate">Ömer Hoca</p>
+          <a href="#" class="logout-btn text-xs text-[#d4ff00] hover:underline font-bold">Güvenli Çıkış</a>
         </div>
       </div>
     </div>
   </aside>
 
   <!-- Mobil Üst Menü -->
-  <header class="md:hidden fixed top-0 w-full bg-[#1b004e] text-white border-b border-white/10 h-16 flex items-center justify-between px-4 z-20">
-    <div class="text-xl font-black">ÖmerHocam <span class="text-[#0047ff]">Admin</span></div>
-    <a href="#" class="logout-btn text-sm text-red-400 font-bold">Çıkış</a>
+  <header class="md:hidden fixed top-0 w-full bg-[#d4ff00] h-16 flex items-center justify-between px-4 z-20">
+    <a href="/" aria-label="Siteye dön"><img src="/b25.png" alt="Rakun Logo" class="h-8 w-auto object-contain" /></a>
+    <a href="#" class="logout-btn bg-[#6b46ff] text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-md">Çıkış</a>
   </header>
 
   <!-- ANA İÇERİK (Main Content) -->
-  <main class="flex-1 overflow-y-auto bg-slate-50/50 pt-20 md:pt-8 pb-12 px-4 md:px-12 relative">
+  <main class="flex-1 overflow-y-auto pt-20 md:pt-8 pb-12 px-4 md:px-12 relative">
     
     <div class="max-w-5xl mx-auto">
       <!-- Mobil Navigasyon (Sadece Mobilde Görünür) -->
-      <div class="md:hidden flex gap-2 mb-6 overflow-x-auto pb-2">
-        <a href="admin-paneli.html" class="px-5 py-2 bg-white text-slate-600 border border-slate-200 rounded-full text-sm font-bold whitespace-nowrap">İçerik Ekle</a>
-        <a href="admin-ogrenciler.html" class="px-5 py-2 bg-white text-slate-600 border border-slate-200 rounded-full text-sm font-bold whitespace-nowrap">Öğrenciler</a>
-        <a href="admin-sorular.html" class="px-5 py-2 bg-[#0047ff] text-white rounded-full text-sm font-bold whitespace-nowrap">Gelen Sorular</a>
+      <div class="md:hidden flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-2">
+        <a href="/admin-ogrenciler" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">Öğrenciler</a>
+        <a href="/admin-sorular" class="px-4 py-2 bg-[#6b46ff] text-[#d4ff00] rounded-full text-sm font-extrabold whitespace-nowrap shadow-md">Gelen Sorular</a>
+        <a href="/admin-takvim" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">Ders Takvimi</a>
+        <a href="/admin-paneli" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">İçerik Ekle</a>
+        <a href="/kutuphane-admin" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">Kütüphane Paneli</a>
+        <a href="/oyun-admin" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">Oyun Paneli</a>
       </div>
 
       <div class="mb-8">
         <h1 class="text-3xl font-black text-slate-900 tracking-tight">Gelen Sorular</h1>
-        <p class="text-slate-500 mt-2 font-medium">Öğrencilerin gönderdiği soruları inceleyin ve çözüm linklerini ekleyin.</p>
+        <p class="text-slate-700 mt-2 font-semibold">Öğrencilerin gönderdiği soruları inceleyin ve çözüm linklerini ekleyin.</p>
       </div>
 
-      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100">
+      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10">
         
         <div id="loading-state" class="text-center py-12 hidden">
           <p class="text-slate-500 font-bold">Sorular Yükleniyor...</p>
@@ -159,8 +191,8 @@
               <div class="mt-4 pt-4 border-t border-slate-200/60 flex flex-col gap-3">
                 <label class="text-sm font-bold text-slate-700">Çözüm Görseli Yükle</label>
                 <div class="flex flex-col sm:flex-row gap-3">
-                  <input type="file" id="sol-file-${docId}" accept="image/*" class="flex-1 px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] text-sm bg-white file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-[#0047ff] hover:file:bg-blue-100">
-                  <button id="sol-btn-${docId}" onclick="submitSolution('${docId}')" class="bg-[#0047ff] text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-[#0039cc] transition-colors whitespace-nowrap shadow-sm">
+                  <input type="file" id="sol-file-${docId}" accept="image/*" class="flex-1 px-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] text-sm bg-white file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#6b46ff]/10 file:text-[#6b46ff] hover:file:bg-[#6b46ff]/20">
+                  <button id="sol-btn-${docId}" onclick="submitSolution('${docId}')" class="bg-[#6b46ff] text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-[#5835ea] transition-colors whitespace-nowrap shadow-sm">
                     Çözüm Yükle
                   </button>
                 </div>
@@ -173,7 +205,7 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
                   Çözüldü
                 </span>
-                <a href="${data.solution_link}" target="_blank" class="text-[#0047ff] font-bold text-sm hover:underline flex items-center gap-1">
+                <a href="${data.solution_link}" target="_blank" class="text-[#6b46ff] font-bold text-sm hover:underline flex items-center gap-1">
                   Çözümü Gör <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 </a>
               </div>
