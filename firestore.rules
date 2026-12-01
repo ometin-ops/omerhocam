@@ -47,6 +47,20 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
     }
 
+    // Denemeler: öğrenci kendi denemelerini görür, ekler ve kendi eklediklerini silebilir.
+    // Admin hepsini yönetir; admin'in eklediği denemeyi öğrenci silemez.
+    match /denemeler/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow create: if isAdmin()
+        || (isStudent()
+            && request.resource.data.student_email == myEmail()
+            && request.resource.data.created_by == 'ogrenci'
+            && request.resource.data.type in ['genel', 'brans']);
+      allow delete: if isAdmin()
+        || (isStudent() && resource.data.student_email == myEmail() && resource.data.created_by == 'ogrenci');
+      allow update: if isAdmin();
+    }
+
     // Soru kutusu
     match /qa_box/{id} {
       allow read, delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());

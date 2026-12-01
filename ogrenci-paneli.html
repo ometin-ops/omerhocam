@@ -17,15 +17,15 @@
   <link rel="icon" type="image/png" href="/fav1.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="toast.js"></script>
-  <!-- Google Fonts: Caveat (El Yazısı), Plus Jakarta Sans & Inter (sitenin geneliyle aynı) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Caveat (El Yazısı) & Plus Jakarta Sans (sitenin geneliyle aynı) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-handwriting { font-family: 'Caveat', cursive; }
 
-    /* Bölüm başlıklarının altındaki el çizimi çizgi */
     @keyframes draw-line { to { stroke-dashoffset: 0; } }
     .handwriting-underline {
       stroke-dasharray: 400;
@@ -33,22 +33,16 @@
       animation: draw-line 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
     }
 
-    /* Bölüm geçiş animasyonu */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(14px); }
       to   { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-    /* Sekme çubuğunda kaydırma çubuğunu gizle */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Sekmeler */
     .tab-btn {
       display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
-      padding: 0.65rem 1.1rem; border-radius: 9999px;
-      font-weight: 800; font-size: 0.875rem; white-space: nowrap;
+      padding: 0.7rem 1.25rem; border-radius: 9999px;
+      font-weight: 800; font-size: 0.95rem; white-space: nowrap;
       background: rgba(255,255,255,0.7); color: #0f172a;
       transition: all .2s ease; box-shadow: 0 1px 2px rgba(46,16,101,.06);
     }
@@ -57,14 +51,21 @@
       background: #6b46ff; color: #d4ff00;
       box-shadow: 0 10px 20px -8px rgba(107,70,255,.6);
     }
-    .tab-btn img, .tab-btn svg { width: 1.35rem; height: 1.35rem; object-fit: contain; }
+    .tab-btn svg { width: 1.35rem; height: 1.35rem; }
+    .tab-badge {
+      min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; border-radius: 9999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: .75rem; font-weight: 900; background: #6b46ff; color: #d4ff00;
+    }
+    .tab-btn.is-active .tab-badge { background: #d4ff00; color: #1b004e; }
+
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="bg-[#d4ff00] min-h-screen text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00] overflow-x-hidden">
 
-  <!-- ========================================================================= -->
-  <!-- ÜST MENÜ (HEADER) — ana sayfayla aynı -->
-  <!-- ========================================================================= -->
+  <!-- ÜST MENÜ -->
   <header class="w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-between">
     <a href="/" class="flex items-center" aria-label="Ana Sayfa">
       <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-9 md:h-11 w-auto object-contain hover:scale-105 transition-transform" />
@@ -84,9 +85,7 @@
 
   <div class="w-full max-w-6xl mx-auto px-4 sm:px-8 md:px-12 pb-16">
 
-    <!-- ===================================================================== -->
     <!-- KARŞILAMA KARTI -->
-    <!-- ===================================================================== -->
     <div class="relative bg-[#6b46ff] rounded-[2rem] md:rounded-[2.5rem] px-6 sm:px-10 py-7 sm:py-9 shadow-xl shadow-purple-950/20 overflow-hidden">
       <div class="relative z-10 sm:max-w-[62%]">
         <p class="text-white/80 font-bold text-sm sm:text-base">Hoş geldin 👋</p>
@@ -96,313 +95,78 @@
         <svg class="w-32 sm:w-44 h-3 text-[#d4ff00] mt-1" viewBox="0 0 100 12" fill="none" aria-hidden="true">
           <path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
         </svg>
-        <p class="text-white/90 font-semibold text-sm sm:text-base mt-3">Bugün ne çalışıyoruz? Fasiküllerin, ödevlerin ve soruların hep burada.</p>
+        <p id="welcome-summary" class="text-white/90 font-semibold text-sm sm:text-base mt-3">Denemelerini ve ödevlerini buradan takip et.</p>
       </div>
       <img src="/w4.png" alt="Ömer Hoca" class="hidden sm:block absolute right-6 -bottom-6 h-[135%] w-auto object-contain object-bottom pointer-events-none select-none" />
     </div>
 
-    <!-- ===================================================================== -->
     <!-- SEKMELER -->
-    <!-- ===================================================================== -->
-    <nav class="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2.5 overflow-x-auto no-scrollbar pb-2" aria-label="Panel bölümleri">
-      <button type="button" class="tab-btn is-active" data-section="matematik">
-        <img src="/defter.png" alt="" /> Kütüphanem
+    <nav class="mt-6 flex gap-2.5 overflow-x-auto pb-2" aria-label="Panel bölümleri">
+      <button type="button" class="tab-btn is-active" data-section="denemeler" aria-current="page">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+        Denemelerim
       </button>
       <button type="button" class="tab-btn" data-section="odevler">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
         Ödevlerim
-      </button>
-      <button type="button" class="tab-btn" data-section="sorular">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        Soru Kutusu
-      </button>
-      <button type="button" class="tab-btn" data-section="takvim">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-        Ders Programım
-      </button>
-      <button type="button" class="tab-btn" data-section="kronometre">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        Kronometre
-      </button>
-      <button type="button" class="tab-btn" data-section="oyunlar">
-        <img src="/konsol.png" alt="" /> Oyunlar
+        <span id="hw-badge" class="tab-badge hidden">0</span>
       </button>
     </nav>
 
     <main class="mt-6">
 
-    <!-- 1. KÜTÜPHANEM SECTION -->
-    <section id="section-matematik" class="block animate-fade-up">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Kütüphanem</h2>
-        <p class="text-slate-700 mt-1 font-semibold">Ömer Hoca'nın sana özel gönderdiği fasiküller.</p>
-      </div>
-
-      <!-- Kategori Filtresi (Açılır Menü) -->
-      <div class="relative mb-6 z-10 w-full sm:w-auto sm:max-w-xs">
-        <button id="dropdown-filter-btn" class="w-full flex items-center justify-between px-5 py-3 bg-white text-slate-800 rounded-2xl font-extrabold hover:bg-white/90 transition-colors shadow-sm">
-          <span id="current-filter-text">Filtrele: Tümü</span>
-          <svg class="w-5 h-5 text-[#6b46ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-        </button>
-        <!-- Dropdown İçeriği -->
-        <div id="dropdown-filter-menu" class="hidden absolute top-full mt-2 w-full bg-white rounded-2xl shadow-xl shadow-purple-950/10 overflow-hidden py-2 max-h-60 overflow-y-auto">
-          <button data-filter="Tümü" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">Tümü</button>
-          <button data-filter="5. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">5. Sınıf</button>
-          <button data-filter="6. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">6. Sınıf</button>
-          <button data-filter="7. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">7. Sınıf</button>
-          <button data-filter="8. Sınıf (LGS)" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">8. Sınıf (LGS)</button>
-          <button data-filter="9. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">9. Sınıf</button>
-          <button data-filter="10. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">10. Sınıf</button>
-          <button data-filter="11. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">11. Sınıf</button>
-          <button data-filter="12. Sınıf (YKS)" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">12. Sınıf (YKS)</button>
+      <!-- DENEMELERİM -->
+      <section id="section-denemeler" class="block animate-fade-up">
+        <div class="mb-5">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Denemelerim</h2>
+          <p class="text-slate-700 mt-1 font-semibold">Girdiğin denemeleri ekle, netlerinin nasıl değiştiğini grafiklerde gör.</p>
         </div>
-      </div>
+        <div id="deneme-root">
+          <div class="text-center py-10 text-slate-700 font-bold">Denemelerin yükleniyor...</div>
+        </div>
+      </section>
 
-      <!-- Kart Grid (Dinamik) -->
-      <div id="pdf-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="col-span-full text-center py-10 text-slate-700 font-bold">Fasiküllerin yükleniyor...</div>
-      </div>
-    </section>
+      <!-- ÖDEVLERİM -->
+      <section id="section-odevler" class="hidden animate-fade-up">
+        <div class="mb-5">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Ödevlerim</h2>
+          <p class="text-slate-700 mt-1 font-semibold">Bir sonraki derse kadar yapman gerekenler.</p>
+        </div>
 
-    <!-- 2. OYUNLAR SECTION -->
-    <section id="section-oyunlar" class="hidden animate-fade-up">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Oyunlar</h2>
-        <p class="text-slate-700 mt-1 font-semibold">Matematiği eğlenerek öğren.</p>
-      </div>
+        <div id="hw-loading" class="text-center py-10 text-slate-700 font-bold">Ödevlerin yükleniyor...</div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Oyun Kartı 1 -->
-        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-purple-950/10 group">
-          <div class="w-full aspect-video relative overflow-hidden">
-            <div class="absolute inset-0 bg-[#6b46ff] flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-              <img src="/konsol.png" alt="" class="w-24 h-24 object-contain drop-shadow-md group-hover:-rotate-6 transition-transform duration-300" />
-            </div>
+        <div id="hw-empty" class="hidden text-center py-14 bg-white/70 rounded-[2rem]">
+          <div class="w-16 h-16 bg-[#6b46ff] text-[#d4ff00] rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
           </div>
-          <div class="p-6">
-            <h3 class="text-xl font-extrabold text-slate-900 mb-2">Çarpanlar Kalesi</h3>
-            <p class="text-slate-500 font-medium text-sm mb-6">Asal sayıları ve çarpanları bulup kaleyi savunduğun heyecanlı bir matematik oyunu.</p>
-            <button class="w-full bg-[#6b46ff] text-white py-3 rounded-2xl font-extrabold flex items-center justify-center gap-2 hover:bg-[#5835ea] transition-colors shadow-md">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
-              Oyunu Başlat
-            </button>
-          </div>
+          <p class="text-slate-800 font-extrabold text-lg">Bekleyen ödevin yok. Keyfine bak! 🎉</p>
+          <p class="text-slate-600 font-semibold text-sm mt-1">Ömer Hoca yeni ödev verdiğinde burada görünecek.</p>
         </div>
 
-        <!-- Oyun Kartı 2 -->
-        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-purple-950/10 group">
-          <div class="w-full aspect-video relative overflow-hidden">
-            <div class="absolute inset-0 bg-[#1b004e] flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-              <img src="/roket.png" alt="" class="w-24 h-24 object-contain drop-shadow-md group-hover:rotate-6 transition-transform duration-300" />
-            </div>
-          </div>
-          <div class="p-6">
-            <h3 class="text-xl font-extrabold text-slate-900 mb-2">Denklem Yarışı</h3>
-            <p class="text-slate-500 font-medium text-sm mb-6">Karşına çıkan 1. dereceden denklemleri hızlıca çöz ve bitiş çizgisine ilk sen ulaş.</p>
-            <button class="w-full bg-[#6b46ff] text-white py-3 rounded-2xl font-extrabold flex items-center justify-center gap-2 hover:bg-[#5835ea] transition-colors shadow-md">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
-              Oyunu Başlat
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
+        <div id="hw-pending" class="space-y-4"></div>
 
-    <!-- 3. KRONOMETRE SECTION -->
-    <section id="section-kronometre" class="hidden animate-fade-up">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Kronometre</h2>
-        <p class="text-slate-700 mt-1 font-semibold">Test çözerken süreni takip et, hızını ölç.</p>
-      </div>
-
-      <div class="w-full max-w-md mx-auto mt-8 bg-[#6b46ff] p-8 sm:p-10 rounded-[2.5rem] shadow-xl shadow-purple-950/20 flex flex-col items-center">
-        <div id="stopwatch-display" class="text-6xl sm:text-7xl font-black text-[#d4ff00] tracking-tighter tabular-nums mb-8" style="font-family: Inter, sans-serif;">
-          00:00:00
-        </div>
-        <div class="flex gap-3 w-full">
-          <button id="btn-start" onclick="startStopwatch()" class="flex-1 bg-[#d4ff00] text-[#1b004e] py-4 rounded-2xl font-black text-lg hover:brightness-95 transition-all shadow-md active:scale-95">
-            Başlat
-          </button>
-          <button id="btn-stop" onclick="stopStopwatch()" class="hidden flex-1 bg-white text-[#6b46ff] py-4 rounded-2xl font-black text-lg hover:bg-white/90 transition-all shadow-md active:scale-95">
-            Durdur
-          </button>
-          <button onclick="resetStopwatch()" class="w-16 bg-white/15 text-white rounded-2xl flex items-center justify-center hover:bg-white/25 transition-colors" aria-label="Sıfırla">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. SORU KUTUSU SECTION -->
-    <section id="section-sorular" class="hidden animate-fade-up">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Soru Kutusu</h2>
-        <p class="text-slate-700 mt-1 font-semibold">Yapamadığın sorunun fotoğrafını gönder, çözümü buraya gelsin.</p>
-      </div>
-
-      <!-- Yeni Soru Formu -->
-      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-10">
-        <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl bg-[#6b46ff] text-[#d4ff00] flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-          </span>
-          Yeni Soru Gönder
-        </h3>
-        <form id="question-form" class="space-y-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">Soru Görseli Seç <span class="text-red-500">*</span></label>
-            <input type="file" id="q-file" accept="image/*" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] transition-all bg-slate-50 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-[#6b46ff] file:text-white hover:file:bg-[#5835ea]">
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">Hocana Not (İsteğe bağlı)</label>
-            <textarea id="q-note" rows="2" placeholder="Hocam şu kısmı hiç anlamadım..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] transition-all"></textarea>
-          </div>
-          <button type="submit" id="submit-q-btn" class="w-full bg-[#6b46ff] text-white py-3.5 rounded-2xl font-extrabold hover:bg-[#5835ea] transition-colors shadow-md active:scale-[0.98]">
-            Soruyu Gönder
-          </button>
-        </form>
-      </div>
-
-      <!-- Sorularım Listesi -->
-      <h3 class="text-xl font-black text-slate-900 mb-5">Geçmiş Sorularım</h3>
-
-      <div id="loading-q" class="text-center py-10 hidden">
-        <p class="text-slate-700 font-bold">Soruların yükleniyor...</p>
-      </div>
-
-      <div id="empty-q" class="text-center py-10 bg-white/70 rounded-[2rem] hidden">
-        <p class="text-slate-600 font-bold">Henüz hiç soru göndermedin.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="my-questions-grid">
-        <!-- Sorular JS ile buraya gelecek -->
-      </div>
-    </section>
-
-    <!-- 5. DERS PROGRAMI SECTION -->
-    <section id="section-takvim" class="hidden animate-fade-up">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Ders Programım</h2>
-        <p class="text-slate-700 mt-1 font-semibold">Özel ders saatlerini seç. Seçtiğin saatler her hafta sabit kalır.</p>
-      </div>
-
-      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-8">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <div class="flex-1">
-            <label class="block text-sm font-bold text-slate-700 mb-2">Haftalık Özel Ders Limiti</label>
-            <select id="weekly-hours-limit" class="w-full max-w-xs px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] font-bold bg-slate-50">
-              <option value="1">Haftada 1 Saat</option>
-              <option value="2">Haftada 2 Saat</option>
-              <option value="3">Haftada 3 Saat</option>
-              <option value="4">Haftada 4 Saat</option>
-              <option value="5">Haftada 5 Saat</option>
-            </select>
-          </div>
-          <div class="bg-[#6b46ff] rounded-2xl px-5 py-3">
-            <p class="text-xs font-bold text-white/80 uppercase tracking-wide">Kalan Hakkın</p>
-            <div class="text-2xl font-black text-[#d4ff00]" id="remaining-hours">1 Saat</div>
-          </div>
-        </div>
-
-        <!-- Renk Kodları -->
-        <div class="flex flex-wrap gap-4 mb-6 text-sm font-bold">
-          <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-green-100 border border-green-300"></div> Müsait</div>
-          <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-red-100 border border-red-300"></div> Dolu</div>
-          <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-[#6b46ff] border border-[#5835ea]"></div> Senin Seçimin</div>
-        </div>
-
-        <div class="overflow-x-auto pb-4">
-          <div class="min-w-[800px]">
-            <!-- Gün Başlıkları -->
-            <div class="grid grid-cols-8 gap-2 mb-4">
-              <div class="font-black text-slate-400 text-sm flex items-center justify-center">SAAT</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Pazartesi</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Salı</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Çarşamba</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Perşembe</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Cuma</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Cumartesi</div>
-              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Pazar</div>
-            </div>
-
-            <!-- Saat Satırları -->
-            <div id="student-calendar-body" class="space-y-2">
-              <div class="text-center py-10 text-slate-400 font-bold">Takvim yükleniyor...</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
-          <button id="save-schedule-btn" class="bg-[#6b46ff] text-white px-8 py-3.5 rounded-2xl font-extrabold hover:bg-[#5835ea] transition-colors shadow-md active:scale-95">
-            Onayla
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. ÖDEVLERİM SECTION -->
-    <section id="section-odevler" class="hidden animate-fade-up">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Ödevlerim</h2>
-        <p class="text-slate-700 mt-1 font-semibold">Ömer Hoca'nın verdiği ödevler. Bitirdiğinde "tamamladım" olarak işaretle.</p>
-      </div>
-
-      <div id="loading-odev" class="text-center py-10 hidden">
-        <p class="text-slate-700 font-bold">Ödevlerin yükleniyor...</p>
-      </div>
-
-      <div id="empty-odev" class="text-center py-14 bg-white/70 rounded-[2rem] hidden">
-        <div class="w-16 h-16 bg-[#6b46ff] text-[#d4ff00] rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-        </div>
-        <p class="text-slate-700 font-extrabold text-lg">Şu an bekleyen ödevin yok. Keyfine bak! 🎉</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="odevler-grid">
-        <!-- Ödevler buraya render edilecek -->
-      </div>
-    </section>
+        <details id="hw-done-wrap" class="hidden mt-8 group">
+          <summary class="cursor-pointer inline-flex items-center gap-2 bg-white/70 hover:bg-white px-4 py-2.5 rounded-full font-extrabold text-sm text-slate-800 transition-colors">
+            <svg class="w-4 h-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+            <span>Tamamlanan ödevler (<span id="hw-done-count">0</span>)</span>
+          </summary>
+          <div id="hw-done" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4"></div>
+        </details>
+      </section>
 
     </main>
   </div>
 
-  <!-- Image Modal (Lightbox) -->
-  <div id="image-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 hidden p-4 transition-opacity cursor-zoom-out" onclick="closeImageModal()">
-    <button class="absolute top-6 right-6 text-white hover:text-gray-300 z-50" onclick="closeImageModal()">
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-    </button>
-    <img id="modal-image" src="" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl relative z-40 cursor-auto" />
-  </div>
-
   <script>
-    // Image Modal Logic
-    window.openImageModal = (imgSrc, event) => {
-      if(event) event.preventDefault();
-      document.getElementById('modal-image').src = imgSrc;
-      document.getElementById('image-modal').classList.remove('hidden');
-    }
-    
-    window.closeImageModal = () => {
-      document.getElementById('image-modal').classList.add('hidden');
-      document.getElementById('modal-image').src = '';
-    }
-    
-    document.getElementById('modal-image').addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
-
-    // Sekme (Tab) Geçişleri
-    const SECTIONS = ['matematik', 'oyunlar', 'kronometre', 'sorular', 'takvim', 'odevler'];
-
+    // Sekme geçişleri
+    const SECTIONS = ['denemeler', 'odevler'];
     function showSection(sectionId) {
       SECTIONS.forEach(id => {
         const sec = document.getElementById('section-' + id);
-        if (!sec) return;
         const active = id === sectionId;
         sec.classList.toggle('hidden', !active);
         sec.classList.toggle('block', active);
         if (active) {
-          // Animasyonu yeniden tetikle
           sec.classList.remove('animate-fade-up');
           void sec.offsetWidth;
           sec.classList.add('animate-fade-up');
@@ -412,667 +176,193 @@
         const active = btn.dataset.section === sectionId;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-current', active ? 'page' : 'false');
-        if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       });
     }
-
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => showSection(btn.dataset.section));
     });
-
-    // Stopwatch Logic
-    let timerInterval;
-    let seconds = 0;
-    
-    function formatTime(sec) {
-      const h = Math.floor(sec / 3600).toString().padStart(2, '0');
-      const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
-      const s = (sec % 60).toString().padStart(2, '0');
-      return `${h}:${m}:${s}`;
-    }
-
-    function startStopwatch() {
-      document.getElementById('btn-start').classList.add('hidden');
-      document.getElementById('btn-stop').classList.remove('hidden');
-      
-      timerInterval = setInterval(() => {
-        seconds++;
-        document.getElementById('stopwatch-display').textContent = formatTime(seconds);
-      }, 1000);
-    }
-
-    function stopStopwatch() {
-      clearInterval(timerInterval);
-      document.getElementById('btn-stop').classList.add('hidden');
-      document.getElementById('btn-start').classList.remove('hidden');
-      document.getElementById('btn-start').textContent = 'Devam Et';
-    }
-
-    function resetStopwatch() {
-      clearInterval(timerInterval);
-      seconds = 0;
-      document.getElementById('stopwatch-display').textContent = '00:00:00';
-      document.getElementById('btn-stop').classList.add('hidden');
-      document.getElementById('btn-start').classList.remove('hidden');
-      document.getElementById('btn-start').textContent = 'Başlat';
-    }
   </script>
 
-  <!-- Firebase Auth & Protected Route & Firestore -->
+  <!-- Firebase: oturum, izin kontrolü, veriler -->
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
-    import { collection, onSnapshot, query, orderBy, getDocs, where, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { collection, query, where, getDocs, onSnapshot, addDoc, deleteDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { createDenemeDashboard } from './deneme.js';
 
-    let currentUser = null;
+    const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 
-    // Rota Koruması (VIP Kontrolü)
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Çıkış
+    document.querySelectorAll('.logout-btn').forEach(btn => btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await signOut(auth);
+      window.location.href = '/giris';
+    }));
+
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         window.location.href = '/giris';
-      } else if (user.email !== 'omerfarukmetin037@gmail.com') {
-        try {
-          currentUser = user;
-          const q = query(collection(db, "approved_students"), where("email", "==", user.email.toLowerCase()));
-          const querySnapshot = await getDocs(q);
-          if (querySnapshot.empty) {
-            // Kullanıcı yetkisiz, oturumu kapat ve geri at
-            await signOut(auth);
-            window.location.href = '/giris';
-          } else {
-            // Öğrencinin adını başlıkta göster
-            const studentData = querySnapshot.docs[0].data() || {};
-            const fullName = (studentData.name || user.displayName || '').trim();
-            if (fullName) {
-              const firstName = fullName.split(/\s+/)[0];
-              document.getElementById('student-first-name').textContent = `Merhaba ${firstName}!`;
-              document.getElementById('student-name-header').textContent = fullName;
-              document.getElementById('student-avatar').textContent = firstName.charAt(0).toLocaleUpperCase('tr-TR');
-            }
-
-            // PDF'leri getir (Sadece bu öğrenciye zimmetli olanları)
-            const pdfQuery = query(collection(db, "pdfs"), where("assigned_to", "==", user.email));
-            onSnapshot(pdfQuery, (snapshot) => {
-              allPdfs = [];
-              snapshot.forEach((doc) => {
-                allPdfs.push(doc.data());
-              });
-              
-              // Frontend'de zamana göre sırala (Index hatası yememek için)
-              allPdfs.sort((a, b) => {
-                const timeA = a.createdAt ? a.createdAt.toMillis() : 0;
-                const timeB = b.createdAt ? b.createdAt.toMillis() : 0;
-                return timeB - timeA;
-              });
-
-              renderFilteredCards();
-            }, (error) => {
-              console.error("Firestore PDF okuma hatası:", error);
-              grid.innerHTML = '<div class="col-span-full text-center py-10 text-red-500 font-bold">Veriler yüklenirken bir hata oluştu. Lütfen Firebase kurallarını kontrol edin.</div>';
-            });
-          }
-        } catch(err) {
-          console.error("Yetki kontrol hatası", err);
-          window.location.href = '/giris';
-        }
+        return;
       }
-    });
-
-    // Çıkış Yapma Mantığı
-    const logoutBtns = document.querySelectorAll('.logout-btn');
-    logoutBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        signOut(auth).then(() => {
-          window.location.href = 'index.html';
-        }).catch((error) => {
-          console.error('Çıkış hatası:', error);
-        });
-      });
-    });
-
-    // Kütüphane Verilerini Firestore'dan Gerçek Zamanlı Okuma ve Filtreleme
-    const grid = document.getElementById('pdf-grid');
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    
-    let allPdfs = [];
-    let currentFilter = 'Tümü';
-
-    // Dropdown Logic
-    const dropdownBtn = document.getElementById('dropdown-filter-btn');
-    const dropdownMenu = document.getElementById('dropdown-filter-menu');
-    const currentFilterText = document.getElementById('current-filter-text');
-
-    dropdownBtn.addEventListener('click', () => {
-      dropdownMenu.classList.toggle('hidden');
-    });
-
-    // Filtre Butonları Tıklama Olayı
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        // Dropdown'ı kapat
-        dropdownMenu.classList.add('hidden');
-
-        // Metni güncelle
-        currentFilter = btn.getAttribute('data-filter');
-        currentFilterText.textContent = currentFilter === 'Tümü' ? 'Filtrele: Tümü' : `Sınıf Seç: ${currentFilter}`;
-
-        renderFilteredCards();
-      });
-    });
-
-    // Dışarı tıklanınca dropdown'ı kapat
-    document.addEventListener('click', (e) => {
-      if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
-        dropdownMenu.classList.add('hidden');
-      }
-    });
-
-    function renderFilteredCards() {
-      grid.innerHTML = '';
-      
-      const filteredPdfs = currentFilter === 'Tümü' 
-        ? allPdfs 
-        : allPdfs.filter(pdf => pdf.category === currentFilter);
-
-      if (filteredPdfs.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center py-10 bg-white/70 rounded-[2rem] text-slate-600 font-bold">Bu kategoride henüz fasikülün yok.</div>';
+      if (user.email === ADMIN_EMAIL) {
+        window.location.href = '/admin-ogrenciler';
         return;
       }
 
-      filteredPdfs.forEach(pdf => {
-        const link = pdf.url || pdf.fileUrl || '#';
-        const actionButtonHTML = `
-          <a href="${link}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#6b46ff] text-white hover:bg-[#5835ea] py-3 rounded-2xl font-extrabold flex items-center justify-center gap-2 transition-colors mt-auto">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            PDF İndir / Görüntüle
-          </a>
-        `;
-
-        const desc = pdf.description || pdf.desc || '';
-
-        const cardHTML = `
-          <div class="bg-white p-6 rounded-[2rem] shadow-lg shadow-purple-950/10 hover:-translate-y-1 hover:shadow-xl transition-all group flex flex-col h-full animate-fade-up">
-            <div class="w-12 h-12 bg-[#6b46ff] text-[#d4ff00] rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:-rotate-6 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-            </div>
-            <span class="self-start text-[11px] font-extrabold text-[#6b46ff] bg-[#6b46ff]/10 px-2.5 py-1 rounded-full mb-2">${pdf.category}</span>
-            <h3 class="text-lg font-extrabold text-slate-900 mb-2 leading-tight">${pdf.title}</h3>
-            <p class="text-sm text-slate-500 font-medium mb-6">${desc}</p>
-            ${actionButtonHTML}
-          </div>
-        `;
-        grid.innerHTML += cardHTML;
-      });
-    }
-
-
-    // --- SORU KUTUSU MANTIĞI ---
-    const qForm = document.getElementById('question-form');
-    const submitQBtn = document.getElementById('submit-q-btn');
-    const myQuestionsGrid = document.getElementById('my-questions-grid');
-    const loadingQ = document.getElementById('loading-q');
-    const emptyQ = document.getElementById('empty-q');
-    let qSnapshotUnsubscribe = null;
-
-    qForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const fileInput = document.getElementById('q-file');
-      const note = document.getElementById('q-note').value.trim();
-      
-      if (fileInput.files.length === 0) {
-        toast.error("Lütfen bir soru görseli seçin.");
-        return;
-      }
-      const file = fileInput.files[0];
-
-      const originalBtnText = submitQBtn.innerHTML;
-      submitQBtn.innerHTML = 'Görsel Yükleniyor...';
-      submitQBtn.disabled = true;
-      submitQBtn.classList.add('opacity-70', 'cursor-not-allowed');
-
+      let student;
       try {
-        // ImgBB Upload
-        const formData = new FormData();
-        formData.append('image', file);
-        
-        const imgBbRes = await fetch('https://api.imgbb.com/1/upload?key=bcb2cb00b4f772d037f699e40d2a82fc', {
-          method: 'POST',
-          body: formData
-        });
-        const imgBbData = await imgBbRes.json();
-        
-        if(!imgBbData.success) {
-          throw new Error("Resim yüklenemedi: " + imgBbData.error.message);
-        }
-        
-        const imgUrl = imgBbData.data.url;
-
-        // Save to Firestore
-        await addDoc(collection(db, "qa_box"), {
-          student_email: currentUser.email,
-          student_name: currentUser.displayName || currentUser.email.split('@')[0],
-          question_link: imgUrl,
-          question_note: note,
-          status: 'Bekliyor',
-          solution_link: '',
-          createdAt: new Date()
-        });
-
-        qForm.reset();
-        toast.success('Sorunuz başarıyla gönderildi! Çözüm yüklendiğinde burada görebilirsiniz.');
-      } catch (error) {
-        console.error("Soru gönderme hatası:", error);
-        toast.error("Soru gönderilirken hata oluştu: " + error.message);
-      } finally {
-        submitQBtn.innerHTML = originalBtnText;
-        submitQBtn.disabled = false;
-        submitQBtn.classList.remove('opacity-70', 'cursor-not-allowed');
-      }
-    });
-
-    // Kullanıcının Sorularını Dinle
-    onAuthStateChanged(auth, (user) => {
-      if (user && user.email !== 'omerfarukmetin037@gmail.com') {
-        loadingQ.classList.remove('hidden');
-        emptyQ.classList.add('hidden');
-
-        try {
-          // Firebase Index hatasını aşmak için orderBy kaldırıldı. 
-          // Sıralama (sorting) işlemi aşağıda JavaScript ile frontend tarafında yapılacak.
-          const myQuestionsQuery = query(
-            collection(db, "qa_box"), 
-            where("student_email", "==", user.email)
-          );
-          
-          if (qSnapshotUnsubscribe) qSnapshotUnsubscribe();
-
-          qSnapshotUnsubscribe = onSnapshot(myQuestionsQuery, (snapshot) => {
-            loadingQ.classList.add('hidden');
-            myQuestionsGrid.innerHTML = '';
-            
-            if (snapshot.empty) {
-              emptyQ.classList.remove('hidden');
-              return;
-            } else {
-              emptyQ.classList.add('hidden');
-            }
-
-            // Belgeleri bir diziye al ve createdAt'e göre JavaScript ile sırala (descending)
-            const docsArray = [];
-            snapshot.forEach((docSnapshot) => {
-              docsArray.push({ id: docSnapshot.id, data: docSnapshot.data() });
-            });
-
-            docsArray.sort((a, b) => {
-              const timeA = a.data.createdAt ? a.data.createdAt.toMillis() : 0;
-              const timeB = b.data.createdAt ? b.data.createdAt.toMillis() : 0;
-              return timeB - timeA; // En yeni en üstte
-            });
-
-            docsArray.forEach((docObj) => {
-              const data = docObj.data;
-              const docId = docObj.id;
-              const isPending = data.status === 'Bekliyor';
-
-              const card = document.createElement('div');
-              card.className = `rounded-[2rem] p-5 shadow-lg shadow-purple-950/10 transition-all bg-white border-2 ${isPending ? 'border-amber-200' : 'border-emerald-300'}`;
-              
-              let statusHtml = isPending 
-                ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-black uppercase tracking-wider">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Çözüm Bekleniyor
-                   </span>`
-                : `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-black uppercase tracking-wider">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                    Çözüldü
-                   </span>`;
-
-              let actionHtml = isPending 
-                ? `<div class="mt-4 pt-4 border-t border-amber-200/50">
-                     <p class="text-sm font-semibold text-amber-700 mb-3">Ömer Hoca sorunuzu inceliyor...</p>
-                     <img src="${data.question_link}" onclick="openImageModal('${data.question_link}', event)" class="h-48 w-full object-cover rounded-md cursor-pointer hover:opacity-90 transition-opacity shadow-sm" alt="Soru Görseli" loading="lazy">
-                   </div>`
-                : `<div class="mt-4 pt-4 border-t border-emerald-200/50">
-                     <p class="text-sm font-bold text-emerald-700 mb-3">Çözümün hazır!</p>
-                     <div class="flex flex-col gap-4">
-                       <div>
-                         <p class="text-xs font-bold text-slate-500 mb-1 uppercase tracking-wide">Sorun:</p>
-                         <img src="${data.question_link}" onclick="openImageModal('${data.question_link}', event)" class="h-32 w-full object-cover rounded-md cursor-pointer hover:opacity-90 transition-opacity border border-emerald-200/50 shadow-sm" alt="Soru Görseli" loading="lazy">
-                       </div>
-                       <div>
-                         <p class="text-xs font-bold text-emerald-600 mb-1 uppercase tracking-wide">Çözüm:</p>
-                         <img src="${data.solution_link}" onclick="openImageModal('${data.solution_link}', event)" class="h-48 w-full object-cover rounded-md cursor-pointer hover:opacity-90 transition-opacity border-2 border-emerald-400 shadow-md" alt="Çözüm Görseli" loading="lazy">
-                       </div>
-                     </div>
-                   </div>`;
-
-              let dateText = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleDateString('tr-TR') : 'Tarih Yok';
-
-              card.innerHTML = `
-                <div class="flex justify-between items-start mb-2">
-                  <div class="flex items-center gap-2">
-                    ${statusHtml}
-                    <button onclick="deleteQuestion('${docId}')" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded-lg transition-colors" title="Soruyu Sil">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    </button>
-                  </div>
-                  <span class="text-xs font-semibold text-slate-400">${dateText}</span>
-                </div>
-                ${data.question_note ? `<p class="text-sm text-slate-700 font-medium mt-3 italic">"${data.question_note}"</p>` : ''}
-                ${actionHtml}
-              `;
-              myQuestionsGrid.appendChild(card);
-            });
-          }, (error) => {
-            console.error("Soru okuma hatası:", error);
-            myQuestionsGrid.innerHTML = `<div class="text-center py-10"><p class="text-red-500 font-bold mb-2">Veriler yüklenirken hata oluştu.</p><p class="text-sm text-slate-500 max-w-md mx-auto">${error.message}</p></div>`;
-          });
-        } catch (err) {
-          console.error("Firebase hata:", err);
-        }
-      }
-    });
-
-    window.deleteQuestion = async (docId) => {
-      if (confirm('Bu soruyu silmek istediğinize emin misiniz?')) {
-        try {
-          await deleteDoc(doc(db, "qa_box", docId));
-        } catch (error) {
-          console.error("Soru silme hatası:", error);
-          toast.error("Silinirken hata oluştu: " + error.message);
-        }
-      }
-    };
-
-    // TAKVİM (SCHEDULE) LOGIC
-    const days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
-    const hours = [
-      "12:00 - 13:00", "13:00 - 14:00", "14:00 - 15:00", "15:00 - 16:00",
-      "16:00 - 17:00", "17:00 - 18:00", "18:00 - 19:00", "19:00 - 20:00",
-      "20:00 - 21:00"
-    ];
-    let scheduleDataMap = {}; // From Firestore (all users)
-    let mySelectedSlots = new Set(); // Local state for UI changes
-    let initialMySlots = new Set(); // To know what to delete/add on save
-
-    const limitSelect = document.getElementById('weekly-hours-limit');
-    const remainingHoursEl = document.getElementById('remaining-hours');
-    const studentCalendarBody = document.getElementById('student-calendar-body');
-
-    function updateRemaining() {
-      const limit = parseInt(limitSelect.value);
-      const remaining = limit - mySelectedSlots.size;
-      remainingHoursEl.textContent = remaining + " Saat";
-      if(remaining < 0) remainingHoursEl.classList.add('text-red-500');
-      else remainingHoursEl.classList.remove('text-red-500');
-    }
-
-    limitSelect.addEventListener('change', updateRemaining);
-
-    function toggleSlot(day, hour) {
-      if(!currentUser) return;
-      const key = day + "_" + hour;
-      const slotData = scheduleDataMap[key];
-      
-      // If taken by someone else
-      if(slotData && slotData.student_email !== currentUser.email) return;
-
-      const limit = parseInt(limitSelect.value);
-
-      if(mySelectedSlots.has(key)) {
-        // Immutably remove selection using filter over a spread array copy
-        const filteredSlots = [...mySelectedSlots].filter(x => x !== key);
-        mySelectedSlots = new Set(filteredSlots);
-      } else {
-        if(mySelectedSlots.size >= limit) {
-          toast.error("Haftalık ders limitinize ulaştınız. Yeni bir saat seçmek için önce mevcut seçimlerinizden birini kaldırmalısınız.");
+        const snap = await getDocs(query(collection(db, 'approved_students'), where('email', '==', user.email.toLowerCase())));
+        if (snap.empty) {
+          await signOut(auth);
+          window.location.href = '/giris';
           return;
         }
-        // Immutably add selection by creating a new Set with the spread operator
-        mySelectedSlots = new Set([...mySelectedSlots, key]);
+        student = snap.docs[0].data();
+      } catch (err) {
+        console.error('Yetki kontrol hatası', err);
+        window.location.href = '/giris';
+        return;
       }
-      renderStudentCalendar();
-      updateRemaining();
-    }
 
-    function renderStudentCalendar() {
-      studentCalendarBody.innerHTML = '';
-      hours.forEach(hour => {
-        const row = document.createElement('div');
-        row.className = 'grid grid-cols-8 gap-2';
+      // Karşılama
+      const fullName = (student.name || user.displayName || '').trim();
+      if (fullName) {
+        const firstName = fullName.split(/\s+/)[0];
+        document.getElementById('student-first-name').textContent = `Merhaba ${firstName}!`;
+        document.getElementById('student-name-header').textContent = fullName;
+        document.getElementById('student-avatar').textContent = firstName.charAt(0).toLocaleUpperCase('tr-TR');
+      }
 
-        const timeCol = document.createElement('div');
-        timeCol.className = 'flex items-center justify-center font-bold text-slate-500 text-sm bg-slate-50 rounded-xl h-14';
-        timeCol.textContent = hour;
-        row.appendChild(timeCol);
+      startDenemeler(user, student, fullName);
+      startOdevler(user);
+    });
 
-        days.forEach(day => {
-          const key = day + "_" + hour;
-          const slotData = scheduleDataMap[key];
-          const isSelectedByMe = mySelectedSlots.has(key);
-          
-          const cell = document.createElement('div');
-          
-          if(slotData && slotData.student_email !== currentUser?.email && !isSelectedByMe) {
-            // Başkası almış
-            cell.className = 'bg-red-100 border border-red-200 rounded-xl h-14 flex items-center justify-center cursor-not-allowed opacity-70';
-          } else if(isSelectedByMe) {
-            // Benim seçimim (veya zaten benimdi)
-            cell.className = 'bg-[#6b46ff] border border-[#5835ea] rounded-xl h-14 flex items-center justify-center cursor-pointer text-white transition-transform active:scale-95 shadow-md';
-            cell.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>';
-            cell.onclick = () => toggleSlot(day, hour);
-          } else {
-            // Boş
-            cell.className = 'bg-green-100 border border-green-300 rounded-xl h-14 flex items-center justify-center cursor-pointer hover:bg-green-200 transition-colors active:scale-95';
-            cell.onclick = () => toggleSlot(day, hour);
-          }
-          row.appendChild(cell);
-        });
-        studentCalendarBody.appendChild(row);
+    // ------------------------------------------------------------------
+    // DENEMELER
+    // ------------------------------------------------------------------
+    function startDenemeler(user, student, fullName) {
+      const root = document.getElementById('deneme-root');
+      const dashboard = createDenemeDashboard(root, {
+        grade: student.grade,
+        addedBy: 'ogrenci',
+        canDelete: d => d.created_by !== 'admin',
+        onAdd: data => addDoc(collection(db, 'denemeler'), {
+          ...data,
+          student_email: user.email,
+          student_name: fullName || '',
+          createdAt: serverTimestamp(),
+        }),
+        onDelete: id => deleteDoc(doc(db, 'denemeler', id)),
+      });
+
+      onSnapshot(query(collection(db, 'denemeler'), where('student_email', '==', user.email)), snap => {
+        dashboard.update(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      }, err => {
+        console.error('Deneme okuma hatası', err);
+        root.innerHTML = '<div class="bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Denemeler yüklenemedi. Sayfayı yenileyip tekrar dene.</div>';
       });
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (user && user.email !== 'omerfarukmetin037@gmail.com') {
-        // Read Schedule
-        onSnapshot(collection(db, "weekly_schedule"), (snapshot) => {
-          scheduleDataMap = {};
-          initialMySlots = new Set();
-          const newSelectedSlots = new Set();
-          let myCount = 0;
+    // ------------------------------------------------------------------
+    // ÖDEVLER
+    // ------------------------------------------------------------------
+    function parseDate(iso) {
+      const [y, m, d] = String(iso || '').split('-').map(Number);
+      return y ? new Date(y, (m || 1) - 1, d || 1) : null;
+    }
 
-          snapshot.forEach(docSnap => {
-            const data = docSnap.data();
-            const key = data.day + "_" + data.time_slot;
-            data.id = docSnap.id;
-            scheduleDataMap[key] = data;
+    function dueInfo(iso) {
+      const due = parseDate(iso);
+      if (!due) return { text: 'Teslim tarihi yok', tone: 'muted' };
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const days = Math.round((due - today) / 86400000);
+      const dateText = due.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+      if (days < 0) return { text: `${dateText} · ${Math.abs(days)} gün gecikti`, tone: 'late' };
+      if (days === 0) return { text: `${dateText} · Bugün`, tone: 'soon' };
+      if (days === 1) return { text: `${dateText} · Yarın`, tone: 'soon' };
+      return { text: `${dateText} · ${days} gün kaldı`, tone: 'ok' };
+    }
 
-            if(data.student_email === user.email) {
-              initialMySlots.add(key);
-              newSelectedSlots.add(key);
-              myCount++;
-            }
-          });
-          mySelectedSlots = newSelectedSlots;
-          
-          // Auto adjust limit if they have more slots than default limit
-          if(parseInt(limitSelect.value) < myCount) {
-             limitSelect.value = myCount;
-          }
-          
-          renderStudentCalendar();
-          updateRemaining();
-        });
-      }
-    });
-
-    document.getElementById('save-schedule-btn').addEventListener('click', async () => {
-      if(!currentUser) return;
-      const btn = document.getElementById('save-schedule-btn');
-      const origText = btn.innerHTML;
-      btn.innerHTML = 'Sabitleniyor...';
-      btn.disabled = true;
-
+    window.markHomeworkCompleted = async (id, btn) => {
+      if (btn) { btn.disabled = true; btn.textContent = 'Kaydediliyor...'; }
       try {
-        // Find deletions (in initial but not in selected)
-        const toDelete = [...initialMySlots].filter(x => !mySelectedSlots.has(x));
-        // Find additions (in selected but not in initial)
-        const toAdd = [...mySelectedSlots].filter(x => !initialMySlots.has(x));
-
-        // Delete old
-        for(const key of toDelete) {
-           const docId = scheduleDataMap[key].id;
-           await deleteDoc(doc(db, "weekly_schedule", docId));
-        }
-
-        // Add new
-        for(const key of toAdd) {
-           const [day, hour] = key.split('_');
-           await addDoc(collection(db, "weekly_schedule"), {
-             day: day,
-             time_slot: hour,
-             student_email: currentUser.email,
-             student_name: currentUser.displayName || "İsimsiz Öğrenci",
-             createdAt: new Date(),
-             expiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
-           });
-        }
-
-        // Notify admin via Serverless API if there were changes
-        if (toAdd.length > 0 || toDelete.length > 0) {
-          try {
-            await fetch('/api/send-notification', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                studentName: currentUser.displayName || "İsimsiz Öğrenci",
-                studentEmail: currentUser.email
-              })
-            });
-          } catch(apiErr) {
-            console.error("Bildirim API hatası:", apiErr);
-          }
-        }
-
-        toast.success('Ders programınız başarıyla sabitlendi!');
-      } catch(err) {
-        console.error("Takvim kayıt hatası:", err);
-        toast.error("Hata: " + err.message);
-      } finally {
-        btn.innerHTML = origText;
-        btn.disabled = false;
-      }
-    });
-
-    // ÖDEVLERİM (HOMEWORKS) LOGIC
-    const odevlerGrid = document.getElementById('odevler-grid');
-    const loadingOdev = document.getElementById('loading-odev');
-    const emptyOdev = document.getElementById('empty-odev');
-
-    window.markHomeworkCompleted = async (docId) => {
-      try {
-        const { updateDoc, doc } = await import("https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js");
-        await updateDoc(doc(db, "homeworks", docId), {
-          status: 'Tamamlandı'
-        });
-      } catch (error) {
-        console.error("Ödev güncellenirken hata:", error);
-        toast.error("Güncellenirken hata oluştu: " + error.message);
+        await updateDoc(doc(db, 'homeworks', id), { status: 'Tamamlandı' });
+        if (window.toast) toast.success('Ödev tamamlandı olarak işaretlendi. Aferin! 👏');
+      } catch (err) {
+        console.error('Ödev güncelleme hatası', err);
+        if (window.toast) toast.error('Güncellenemedi: ' + err.message);
+        if (btn) { btn.disabled = false; btn.textContent = 'Tamamladım'; }
       }
     };
 
-    onAuthStateChanged(auth, async (user) => {
-      if (user && user.email !== 'omerfarukmetin037@gmail.com') {
-        const { query, where } = await import("https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js");
-        
-        loadingOdev.classList.remove('hidden');
-        emptyOdev.classList.add('hidden');
+    function startOdevler(user) {
+      const loading = document.getElementById('hw-loading');
+      const empty = document.getElementById('hw-empty');
+      const pendingBox = document.getElementById('hw-pending');
+      const doneWrap = document.getElementById('hw-done-wrap');
+      const doneBox = document.getElementById('hw-done');
+      const badge = document.getElementById('hw-badge');
 
-        try {
-          const hwQuery = query(
-            collection(db, "homeworks"),
-            where("student_email", "==", user.email)
-          );
+      onSnapshot(query(collection(db, 'homeworks'), where('student_email', '==', user.email)), snap => {
+        loading.classList.add('hidden');
+        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const byDue = (a, b) => (parseDate(a.due_date)?.getTime() ?? Infinity) - (parseDate(b.due_date)?.getTime() ?? Infinity);
+        const pending = all.filter(h => h.status !== 'Tamamlandı').sort(byDue);
+        const done = all.filter(h => h.status === 'Tamamlandı').sort((a, b) => byDue(b, a));
 
-          onSnapshot(hwQuery, (snapshot) => {
-            loadingOdev.classList.add('hidden');
-            odevlerGrid.innerHTML = '';
-            
-            if (snapshot.empty) {
-              emptyOdev.classList.remove('hidden');
-              return;
-            } else {
-              emptyOdev.classList.add('hidden');
-            }
+        badge.textContent = pending.length;
+        badge.classList.toggle('hidden', pending.length === 0);
+        document.getElementById('welcome-summary').textContent = pending.length
+          ? `Bir sonraki derse kadar ${pending.length} ödevin var. Denemelerini de eklemeyi unutma!`
+          : 'Bekleyen ödevin yok. Denemelerini ekleyip gelişimini takip et!';
 
-            const homeworks = [];
-            snapshot.forEach((docSnap) => {
-              homeworks.push({ id: docSnap.id, ...docSnap.data() });
-            });
+        empty.classList.toggle('hidden', pending.length > 0);
+        pendingBox.innerHTML = pending.map((h, i) => {
+          const due = dueInfo(h.due_date);
+          const first = i === 0;
+          const toneCls = due.tone === 'late' ? 'bg-red-100 text-red-700' : due.tone === 'soon' ? 'bg-amber-100 text-amber-800' : (first ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700');
+          return first ? `
+            <article class="bg-[#6b46ff] rounded-[2rem] p-6 md:p-8 shadow-xl shadow-purple-950/20 text-white">
+              <p class="font-handwriting text-[#d4ff00] text-3xl leading-none">Sıradaki ödevin</p>
+              <h3 class="text-2xl md:text-3xl font-black mt-2 leading-tight">${esc(h.title)}</h3>
+              <span class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full text-xs font-extrabold ${toneCls}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                ${esc(due.text)}
+              </span>
+              ${h.description ? `<p class="mt-4 text-white/90 font-medium whitespace-pre-wrap leading-relaxed">${esc(h.description)}</p>` : ''}
+              <button type="button" onclick="markHomeworkCompleted('${esc(h.id)}', this)" class="mt-6 w-full sm:w-auto bg-[#d4ff00] text-[#1b004e] px-6 py-3 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-95 transition-all">Tamamladım</button>
+            </article>` : `
+            <article class="bg-white rounded-[2rem] p-5 md:p-6 shadow-lg shadow-purple-950/10 flex flex-col sm:flex-row sm:items-start gap-4">
+              <div class="flex-1 min-w-0">
+                <h3 class="text-lg font-black text-slate-900 leading-tight">${esc(h.title)}</h3>
+                <span class="inline-flex mt-2 px-3 py-1 rounded-full text-xs font-extrabold ${toneCls}">${esc(due.text)}</span>
+                ${h.description ? `<p class="mt-3 text-slate-600 font-medium text-sm whitespace-pre-wrap">${esc(h.description)}</p>` : ''}
+              </div>
+              <button type="button" onclick="markHomeworkCompleted('${esc(h.id)}', this)" class="shrink-0 bg-[#6b46ff] hover:bg-[#5835ea] text-white px-5 py-2.5 rounded-2xl font-extrabold text-sm shadow-md active:scale-95 transition-all">Tamamladım</button>
+            </article>`;
+        }).join('');
 
-            // Sort by status ('Bekliyor' first) then by due_date
-            homeworks.sort((a, b) => {
-              if (a.status !== b.status) {
-                return a.status === 'Bekliyor' ? -1 : 1;
-              }
-              const dateA = new Date(a.due_date || 0);
-              const dateB = new Date(b.due_date || 0);
-              return dateA - dateB;
-            });
-
-            homeworks.forEach(data => {
-              const isCompleted = data.status === 'Tamamlandı';
-              
-              const card = document.createElement('div');
-              card.className = `p-6 rounded-[2rem] border-2 shadow-lg shadow-purple-950/10 flex flex-col h-full transition-all ${
-                isCompleted 
-                  ? 'bg-green-50 border-green-200 opacity-90' 
-                  : 'bg-white border-white hover:-translate-y-1'
-              }`;
-
-              const statusBadge = isCompleted 
-                ? `<span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 text-xs font-black rounded-full"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Tamamlandı</span>`
-                : `<span class="inline-flex items-center gap-1 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-black rounded-full"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Bekliyor</span>`;
-
-              const dateText = data.due_date ? new Date(data.due_date).toLocaleDateString('tr-TR') : 'Belirtilmedi';
-              
-              const actionButton = !isCompleted 
-                ? `<button onclick="markHomeworkCompleted('${data.id}')" class="w-full mt-auto bg-[#6b46ff] text-white py-3 rounded-2xl font-extrabold hover:bg-[#5835ea] transition-colors shadow-md active:scale-95 flex items-center justify-center gap-2">
-                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                     Görevi Tamamladım
-                   </button>`
-                : `<div class="w-full mt-auto bg-green-100 text-green-700 py-3 rounded-xl font-bold text-center border border-green-200">
-                     Ödev Tamamlandı
-                   </div>`;
-
-              card.innerHTML = `
-                <div class="flex justify-between items-start mb-4">
-                  ${statusBadge}
-                  <div class="text-right">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Son Teslim</p>
-                    <p class="text-sm font-black ${isCompleted ? 'text-green-700' : 'text-red-500'}">${dateText}</p>
-                  </div>
-                </div>
-                <h3 class="text-xl font-black text-slate-900 mb-2 leading-tight">${data.title}</h3>
-                <p class="text-slate-600 font-medium text-sm mb-6 flex-1 whitespace-pre-wrap">${data.description}</p>
-                ${actionButton}
-              `;
-              
-              odevlerGrid.appendChild(card);
-            });
-          }, (error) => {
-            console.error("Ödev okuma hatası:", error);
-            emptyOdev.classList.remove('hidden');
-            emptyOdev.innerHTML = `<p class="text-red-500 font-bold mb-2">Veriler yüklenirken hata oluştu.</p><p class="text-sm text-slate-500 max-w-md mx-auto">${error.message}</p>`;
-          });
-        } catch (err) {
-          console.error("Firebase hata:", err);
-        }
-      }
-    });
-
+        doneWrap.classList.toggle('hidden', done.length === 0);
+        document.getElementById('hw-done-count').textContent = done.length;
+        doneBox.innerHTML = done.map(h => `
+          <div class="bg-white/70 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 shrink-0 rounded-full bg-green-100 text-green-700 flex items-center justify-center" aria-hidden="true">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <div class="min-w-0">
+              <p class="font-extrabold text-slate-800 leading-tight">${esc(h.title)}</p>
+              <p class="text-xs font-semibold text-slate-500 mt-0.5">${h.due_date ? esc(parseDate(h.due_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })) : ''}</p>
+            </div>
+          </div>`).join('');
+      }, err => {
+        console.error('Ödev okuma hatası', err);
+        loading.classList.add('hidden');
+        pendingBox.innerHTML = '<div class="bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Ödevler yüklenemedi. Sayfayı yenileyip tekrar dene.</div>';
+      });
+    }
   </script>
 </body>
 </html>

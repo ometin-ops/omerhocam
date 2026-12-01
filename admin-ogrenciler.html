@@ -16,6 +16,7 @@
   <title>ÖmerHocam - Öğrenci Yönetimi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="toast.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -195,6 +196,13 @@
           <span id="detail-student-grade" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm">Sınıf</span>
         </div>
 
+        <!-- DENEMELER (öğrencinin panelindekiyle aynı görünüm) -->
+        <div class="mb-10">
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-1">Denemeler</h2>
+          <p class="text-slate-700 font-semibold mb-5">Öğrencinin girdiği ve senin eklediğin denemeler. Yanlış girilen denemeyi silebilirsin.</p>
+          <div id="admin-deneme-root"></div>
+        </div>
+
         <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-8">
           <h2 class="text-xl font-extrabold text-slate-900 mb-4">Öğrenciye Özel Matematik Fasikülü/Denemesi Gönder</h2>
           <form id="assign-pdf-form" class="flex flex-col md:flex-row gap-4">
@@ -263,6 +271,7 @@
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, writeBatch, getDocs, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { createDenemeDashboard } from "./deneme.js";
 
     // Rota Koruması (Admin Değilse At)
     onAuthStateChanged(auth, (user) => {
@@ -548,8 +557,42 @@
         currentPdfUnsubscribe();
         currentPdfUnsubscribe = null;
       }
+      stopStudentDenemeler();
       currentSelectedStudentEmail = null;
     };
+
+    // --- DENEMELER ---
+    let currentDenemeUnsubscribe = null;
+    let currentDenemeDashboard = null;
+
+    function stopStudentDenemeler() {
+      if (currentDenemeUnsubscribe) { currentDenemeUnsubscribe(); currentDenemeUnsubscribe = null; }
+      if (currentDenemeDashboard) { currentDenemeDashboard.destroy(); currentDenemeDashboard = null; }
+    }
+
+    function loadStudentDenemeler(name, email, grade) {
+      stopStudentDenemeler();
+      const root = document.getElementById('admin-deneme-root');
+      currentDenemeDashboard = createDenemeDashboard(root, {
+        grade,
+        addedBy: 'admin',
+        canDelete: () => true,
+        onAdd: data => addDoc(collection(db, "denemeler"), {
+          ...data,
+          student_email: email,
+          student_name: name || '',
+          createdAt: serverTimestamp()
+        }),
+        onDelete: id => deleteDoc(doc(db, "denemeler", id)),
+      });
+      const dashboard = currentDenemeDashboard;
+      currentDenemeUnsubscribe = onSnapshot(query(collection(db, "denemeler"), where("student_email", "==", email)), snap => {
+        dashboard.update(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      }, err => {
+        console.error("Deneme okuma hatası:", err);
+        root.innerHTML = '<div class="bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Denemeler yüklenemedi: ' + err.message + '</div>';
+      });
+    }
 
     window.openDetailView = (name, email, grade) => {
       document.getElementById('detail-student-name').textContent = name || 'İsim Yok';
@@ -562,6 +605,7 @@
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if(email) {
+        loadStudentDenemeler(name, email, grade);
         loadStudentQuestions(email);
         loadStudentHomeworks(email);
         loadStudentPdfs(email);
