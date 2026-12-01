@@ -115,9 +115,11 @@ export function createDenemeDashboard(root, opts) {
       </button>
     </div>
 
-    <form data-role="form" class="hidden bg-white p-6 md:p-7 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-6" novalidate></form>
+    <dialog data-role="dialog" aria-label="Deneme ekle" class="w-[min(680px,94vw)] max-h-[92vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#1b004e]/50 backdrop:backdrop-blur-sm">
+      <form data-role="form" class="bg-white p-6 md:p-7 overflow-y-auto" novalidate></form>
+    </dialog>
 
-    <div data-role="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+    <div data-role="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
 
     <div data-role="charts" class="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-8"></div>
 
@@ -127,12 +129,21 @@ export function createDenemeDashboard(root, opts) {
 
   const $ = sel => root.querySelector(sel);
   const form = $('[data-role="form"]');
+  const dialog = $('[data-role="dialog"]');
+  if (opts.showAddButton === false) $('[data-role="toggle-form"]').classList.add('hidden');
+
+  function openForm(type) {
+    if (type === 'genel' || type === 'brans') { tab = type; render(); }
+    renderForm();
+    if (!dialog.open) dialog.showModal();
+    setTimeout(() => form.querySelector('input[name="title"]')?.focus(), 30);
+  }
+  function closeForm() { if (dialog.open) dialog.close(); }
+  // Pencerenin dışına tıklayınca kapansın
+  dialog.addEventListener('click', e => { if (e.target === dialog) closeForm(); });
 
   root.querySelectorAll('.dtab').forEach(b => b.addEventListener('click', () => { tab = b.dataset.dtab; renderForm(); render(); }));
-  $('[data-role="toggle-form"]').addEventListener('click', () => {
-    form.classList.toggle('hidden');
-    if (!form.classList.contains('hidden')) form.querySelector('input[name="title"]')?.focus();
-  });
+  $('[data-role="toggle-form"]').addEventListener('click', () => openForm());
 
   // ---------------- Form ----------------
   function subjectRows() {
@@ -145,9 +156,14 @@ export function createDenemeDashboard(root, opts) {
     const rows = subjectRows();
     const placeholder = tab === 'genel' ? `Örn: ${cfg.label} Deneme 3` : 'Örn: Matematik Branş Denemesi 5';
     form.innerHTML = `
-      <div class="flex items-center justify-between gap-3 mb-5">
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
         <h4 class="text-lg font-extrabold text-slate-900">${tab === 'genel' ? `Genel Deneme Ekle <span class="text-sm font-bold text-[#6b46ff]">(${esc(cfg.label)})</span>` : `Branş Denemesi Ekle <span class="text-sm font-bold text-[#6b46ff]">(${esc(bransSubject)})</span>`}</h4>
-        <p class="text-xs font-semibold text-slate-500">${cfg.penalty} yanlış 1 doğruyu götürür</p>
+        <p class="text-xs font-semibold text-slate-500 mt-0.5">${cfg.penalty} yanlış 1 doğruyu götürür · Net otomatik hesaplanır</p>
+        </div>
+        <button type="button" data-role="close" class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
         <div class="sm:col-span-2">
@@ -173,8 +189,8 @@ export function createDenemeDashboard(root, opts) {
             ${rows.map((s, i) => `
               <tr class="border-t border-slate-100" data-row="${i}">
                 <td class="py-2 pr-3 font-bold text-slate-800">${esc(s.name)}${s.max ? `<span class="text-xs font-semibold text-slate-400 ml-1">/${s.max}</span>` : ''}</td>
-                <td class="py-2 px-2"><input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="d${i}" value="0" aria-label="${esc(s.name)} doğru" class="w-20 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></td>
-                <td class="py-2 px-2"><input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="y${i}" value="0" aria-label="${esc(s.name)} yanlış" class="w-20 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></td>
+                <td class="py-2 px-2"><input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="d${i}" value="" placeholder="0" aria-label="${esc(s.name)} doğru" class="w-20 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></td>
+                <td class="py-2 px-2"><input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="y${i}" value="" placeholder="0" aria-label="${esc(s.name)} yanlış" class="w-20 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></td>
                 <td class="py-2 pl-2 text-right font-black text-slate-900 tabular-nums" data-net="${i}">0</td>
               </tr>`).join('')}
           </tbody>
@@ -194,7 +210,8 @@ export function createDenemeDashboard(root, opts) {
         <button type="submit" data-role="save" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-6 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all disabled:opacity-60">Kaydet</button>
       </div>
     `;
-    form.querySelector('[data-role="cancel"]').addEventListener('click', () => form.classList.add('hidden'));
+    form.querySelector('[data-role="cancel"]').addEventListener('click', closeForm);
+    form.querySelector('[data-role="close"]').addEventListener('click', closeForm);
   }
   form.addEventListener('input', () => updateFormTotals());
 
@@ -248,8 +265,8 @@ export function createDenemeDashboard(root, opts) {
     saveBtn.textContent = 'Kaydediliyor...';
     try {
       await opts.onAdd(data);
+      closeForm();
       renderForm();
-      form.classList.add('hidden');
       if (window.toast) window.toast.success('Deneme kaydedildi.');
     } catch (err) {
       showErr('Kaydedilemedi: ' + (err?.message || err));
@@ -267,10 +284,10 @@ export function createDenemeDashboard(root, opts) {
 
   function statTile(label, value, sub) {
     return `
-      <div class="bg-white rounded-2xl p-4 shadow-lg shadow-purple-950/10">
-        <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">${label}</p>
-        <p class="text-2xl font-black text-slate-900 tabular-nums mt-1">${value}</p>
-        ${sub ? `<p class="text-xs font-semibold text-slate-500 mt-0.5">${sub}</p>` : ''}
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-lg shadow-purple-950/10 min-w-0">
+        <p class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-slate-500 truncate">${label}</p>
+        <p class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums mt-1">${value}</p>
+        ${sub ? `<p class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5 truncate" title="${sub}">${sub}</p>` : ''}
       </div>`;
   }
 
@@ -303,8 +320,7 @@ export function createDenemeDashboard(root, opts) {
       stats.innerHTML =
         statTile('Son Net', fmtNet(last.total_net), change || esc(shortDate(last.date))) +
         statTile('En Yüksek', fmtNet(best.total_net), esc(best.title)) +
-        statTile('Ortalama', fmtNet(avg), `${list.length} denemede`) +
-        statTile('Deneme Sayısı', list.length, tab === 'genel' ? esc(cfg.label) : esc(bransSubject));
+        statTile('Ortalama', fmtNet(avg), `${list.length} denemede`);
     }
 
     // Grafikler
@@ -517,6 +533,7 @@ export function createDenemeDashboard(root, opts) {
   render();
 
   return {
+    openForm,
     update(list) {
       all = list.map(d => ({ ...d, _created: d.createdAt?.toMillis?.() || 0 }));
       render();

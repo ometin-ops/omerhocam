@@ -13,248 +13,171 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ÖmerHocam - Öğrenci Yönetimi</title>
+  <title>ÖmerHocam - Öğrenciler</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="toast.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-
-    /* Site tasarımı (ana sayfa ile aynı renkler ve yazı tipleri) */
-    body { font-family: 'Plus Jakarta Sans', sans-serif !important; background-color: #d4ff00 !important; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-handwriting { font-family: 'Caveat', cursive; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    ::selection { background: #6b46ff; color: #d4ff00; }
+    .field { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
+    .field:focus { outline: none; box-shadow: 0 0 0 2px #6b46ff; border-color: transparent; }
   </style>
 </head>
-<body class="flex h-screen overflow-hidden text-slate-800">
+<body class="bg-[#d4ff00] min-h-screen text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00]">
 
-  <!-- YAN MENÜ (Sidebar) -->
-  <aside class="w-72 bg-[#6b46ff] text-white flex-col justify-between z-10 hidden md:flex m-4 mr-0 rounded-[2rem] shadow-xl shadow-purple-950/20 overflow-y-auto">
-    <div>
-      <!-- Logo Alanı -->
-      <div class="px-6 pt-7 pb-5">
-        <a href="/" class="inline-flex items-center bg-white rounded-2xl px-3 py-2 shadow-md hover:scale-105 transition-transform" aria-label="Siteye dön">
-          <img src="/b25.png" alt="Rakun Logo" class="h-8 w-auto object-contain hover:scale-105 transition-transform" />
-        </a>
-        <p class="font-handwriting text-[#d4ff00] text-3xl leading-none mt-3">Yönetici Paneli</p>
-      </div>
-
-      <!-- Menü Linkleri -->
-      <nav class="px-4 space-y-1.5" aria-label="Yönetici menüsü">
-        <a href="/admin-ogrenciler" aria-current="page" class="flex items-center gap-3 px-4 py-3 bg-[#d4ff00] text-[#1b004e] rounded-2xl font-extrabold shadow-md transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-          Öğrenciler
-        </a>
-      </nav>
-
-      <div class="px-4 mt-6">
-        <p class="px-4 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-white/60">Diğer Paneller</p>
-        <div class="space-y-1">
-        <a href="/kutuphane-admin" class="flex items-center gap-3 px-4 py-2.5 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold text-sm transition-all">
-          <img src="/defter.png" alt="" class="w-6 h-6 object-contain" />
-          Kütüphane Paneli
-        </a>
-        <a href="/oyun-admin" class="flex items-center gap-3 px-4 py-2.5 text-white/85 hover:bg-white/10 hover:text-white rounded-2xl font-bold text-sm transition-all">
-          <img src="/konsol.png" alt="" class="w-6 h-6 object-contain" />
-          Oyun Paneli
-        </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Profil / Çıkış -->
-    <div class="p-4">
-      <div class="flex items-center gap-3 px-3 py-3 bg-white/10 rounded-2xl">
-        <div class="w-10 h-10 rounded-full bg-[#d4ff00] text-[#1b004e] flex items-center justify-center font-black">Ö</div>
-        <div class="min-w-0">
-          <p class="text-sm font-extrabold text-white truncate">Ömer Hoca</p>
-          <a href="#" class="logout-btn text-xs text-[#d4ff00] hover:underline font-bold">Güvenli Çıkış</a>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Mobil Üst Menü -->
-  <header class="md:hidden fixed top-0 w-full bg-[#d4ff00] h-16 flex items-center justify-between px-4 z-20">
-    <a href="/" aria-label="Siteye dön"><img src="/b25.png" alt="Rakun Logo" class="h-8 w-auto object-contain" /></a>
-    <a href="#" class="logout-btn bg-[#6b46ff] text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-md">Çıkış</a>
+  <!-- ÜST MENÜ -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center gap-3">
+    <a href="/" class="shrink-0" aria-label="Siteye dön">
+      <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-10 w-auto object-contain hover:scale-105 transition-transform" />
+    </a>
+    <span class="hidden md:inline font-handwriting text-[#6b46ff] text-3xl leading-none shrink-0">Yönetici</span>
+    <nav class="order-last w-full md:order-none md:w-auto md:flex-1 min-w-0 flex gap-1.5 overflow-x-auto no-scrollbar md:justify-center" aria-label="Yönetici menüsü">
+      <a href="/admin-ogrenciler" aria-current="page" class="px-4 py-2 rounded-full bg-[#6b46ff] text-[#d4ff00] text-sm font-extrabold whitespace-nowrap shadow-md">Öğrenciler</a>
+      <a href="/kutuphane-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Kütüphane</a>
+      <a href="/oyun-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Oyunlar</a>
+    </nav>
+    <a href="#" class="logout-btn ml-auto md:ml-0 shrink-0 bg-white/70 hover:bg-white text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full transition-all active:scale-95 flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+      <span class="hidden sm:inline">Çıkış</span>
+    </a>
   </header>
 
-  <!-- ANA İÇERİK (Main Content) -->
-  <main class="flex-1 overflow-y-auto pt-20 md:pt-8 pb-12 px-4 md:px-12 relative">
-    
-    <div class="max-w-4xl mx-auto">
-      <!-- Mobil Navigasyon (Sadece Mobilde Görünür) -->
-      <div class="md:hidden flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-2">
-        <a href="/admin-ogrenciler" class="px-4 py-2 bg-[#6b46ff] text-[#d4ff00] rounded-full text-sm font-extrabold whitespace-nowrap shadow-md">Öğrenciler</a>
-        <a href="/kutuphane-admin" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">Kütüphane Paneli</a>
-        <a href="/oyun-admin" class="px-4 py-2 bg-white/70 text-slate-900 rounded-full text-sm font-bold whitespace-nowrap">Oyun Paneli</a>
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-8 pb-16">
+
+    <!-- ================= ÖĞRENCİ LİSTESİ ================= -->
+    <div id="master-view">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div>
+          <h1 class="text-3xl font-black text-slate-900 tracking-tight">Öğrencilerim <span id="student-count" class="text-[#6b46ff]"></span></h1>
+          <p class="text-slate-700 font-semibold mt-1">Bir öğrenciye tıklayarak denemelerini ve ödevlerini yönet.</p>
+        </div>
+        <button type="button" id="open-add-student" class="self-start sm:self-auto bg-[#6b46ff] hover:bg-[#5835ea] text-white px-5 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+          Öğrenci Ekle
+        </button>
       </div>
 
-      <!-- MASTER VIEW: Öğrenci Listesi -->
-      <div id="master-view">
-        <div class="mb-8">
-          <h1 class="text-3xl font-black text-slate-900 tracking-tight">Öğrencilerim</h1>
-          <p class="text-slate-700 mt-2 font-semibold">Bir öğrenciye tıklayarak denemelerini görebilir, deneme ekleyebilir ve ödev verebilirsiniz.</p>
-        </div>
+      <div class="relative mb-5">
+        <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg>
+        <input type="search" id="student-search" placeholder="İsim veya telefonla ara..." aria-label="Öğrenci ara" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white shadow-lg shadow-purple-950/10 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
+      </div>
 
-      <div class="grid grid-cols-1 gap-8">
-        
-        <!-- YENİ ÖĞRENCİ EKLEME FORMU -->
-        <div class="bg-white p-8 rounded-[2rem] shadow-lg shadow-purple-950/10">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 bg-green-50 text-green-500 rounded-full flex items-center justify-center">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-            </div>
-            <h2 class="text-xl font-extrabold text-slate-900">Yeni Öğrenci Ekle</h2>
+      <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Öğrenciler yükleniyor...</div>
+      </div>
+    </div>
+
+    <!-- ================= ÖĞRENCİ DETAYI ================= -->
+    <div id="detail-view" class="hidden">
+      <button type="button" onclick="closeDetailView()" class="mb-4 inline-flex items-center gap-2 bg-white/70 hover:bg-white px-4 py-2 rounded-full text-sm font-extrabold text-slate-900 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+        Öğrenciler
+      </button>
+
+      <div class="bg-[#6b46ff] text-white rounded-[2rem] p-5 sm:p-6 shadow-xl shadow-purple-950/20 mb-5 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-[#d4ff00] text-[#1b004e] flex items-center justify-center font-black text-2xl shrink-0" id="detail-avatar">A</div>
+        <div class="flex-1 min-w-0">
+          <h1 id="detail-student-name" class="text-2xl sm:text-3xl font-black tracking-tight truncate">Öğrenci</h1>
+          <p class="text-white/85 font-semibold mt-0.5"><span id="detail-student-phone"></span> · <span id="detail-student-grade"></span></p>
+        </div>
+        <button type="button" id="detail-reset-password" class="self-start sm:self-auto bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-sm font-extrabold transition-colors">Şifre Değiştir</button>
+      </div>
+
+      <!-- Sekmeler -->
+      <div class="inline-flex bg-white/70 p-1 rounded-full shadow-sm mb-5" role="tablist">
+        <button type="button" data-dtab="denemeler" class="detail-tab px-5 py-2 rounded-full text-sm font-extrabold">Denemeler</button>
+        <button type="button" data-dtab="odevler" class="detail-tab px-5 py-2 rounded-full text-sm font-extrabold flex items-center gap-2">Ödevler <span id="detail-hw-badge" class="hidden min-w-[1.3rem] h-[1.3rem] px-1 rounded-full bg-[#6b46ff] text-[#d4ff00] text-xs font-black inline-flex items-center justify-center"></span></button>
+      </div>
+
+      <section id="tab-denemeler">
+        <div id="admin-deneme-root"></div>
+      </section>
+
+      <section id="tab-odevler" class="hidden">
+        <form id="assign-hw-form" class="bg-white rounded-[2rem] p-4 sm:p-5 shadow-lg shadow-purple-950/10 mb-5">
+          <div class="flex flex-col md:flex-row gap-3">
+            <input type="text" id="hw-title" required maxlength="120" placeholder="Ödev (örn: Üslü Sayılar Test 4-5)" aria-label="Ödev başlığı" class="field flex-1">
+            <input type="date" id="hw-date" required aria-label="Son teslim tarihi" class="field md:w-48">
+            <button type="submit" id="submit-hw-btn" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-6 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all whitespace-nowrap">Ödev Ver</button>
           </div>
+          <details class="mt-3">
+            <summary class="cursor-pointer text-sm font-bold text-[#6b46ff] select-none">+ Açıklama ekle (isteğe bağlı)</summary>
+            <textarea id="hw-desc" rows="2" placeholder="Sayfa numaraları, notlar..." class="field mt-2"></textarea>
+          </details>
+        </form>
 
-          <form id="student-form" class="space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label class="block text-sm font-bold text-gray-700 mb-1.5">Öğrenci Adı Soyadı</label>
-                <input type="text" id="student-name" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-gray-50/50" placeholder="Örn: Ahmet Yılmaz">
-              </div>
-              <div>
-                <label class="block text-sm font-bold text-gray-700 mb-1.5">Sınıf Seviyesi</label>
-                <select id="student-grade" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-gray-50/50">
-                  <option value="5. Sınıf">5. Sınıf</option>
-                  <option value="6. Sınıf">6. Sınıf</option>
-                  <option value="7. Sınıf">7. Sınıf</option>
-                  <option value="8. Sınıf (LGS)">8. Sınıf (LGS)</option>
-                  <option value="9. Sınıf">9. Sınıf</option>
-                  <option value="10. Sınıf">10. Sınıf</option>
-                  <option value="11. Sınıf">11. Sınıf</option>
-                  <option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
-                <input type="tel" id="student-phone" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-gray-50/50" placeholder="05XX XXX XX XX">
-              </div>
-              <div>
-                <label class="block text-sm font-bold text-gray-700 mb-1.5">Şifre</label>
-                <div class="flex gap-2">
-                  <input type="text" id="student-password" required minlength="6" autocomplete="off" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-gray-50/50" placeholder="En az 6 karakter">
-                  <button type="button" id="generate-password-btn" class="px-4 rounded-xl border border-gray-200 text-sm font-bold text-slate-600 hover:bg-slate-50">Oluştur</button>
-                </div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-500 -mt-2">Öğrenci <strong>/giris</strong> sayfasından bu telefon numarası ve şifreyle giriş yapar. Şifreyi öğrenciye sen ilet.</p>
-            <button id="submit-student-btn" type="submit" class="w-full bg-[#6b46ff] text-white py-3.5 rounded-xl font-bold text-lg hover:bg-[#5835ea] transition-all shadow-lg active:scale-[0.98] mt-2">
-              Sisteme Ekle ve Yetki Ver
-            </button>
-          </form>
-        </div>
-
-        <!-- KAYITLI ÖĞRENCİLER LİSTESİ (KARTLAR) -->
-        <div>
-          <h2 class="text-xl font-extrabold text-slate-900 mb-6">Kayıtlı Öğrenciler</h2>
-          
-          <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- JS ile kartlar buraya gelecek -->
-            <div class="col-span-full text-center py-12 text-slate-500 font-medium">Öğrenciler Yükleniyor...</div>
-          </div>
-        </div>
-      </div> <!-- /END grid -->
-      </div> <!-- /MASTER VIEW -->
-
-      <!-- DETAIL VIEW: Öğrenci Dosyası -->
-      <div id="detail-view" class="hidden">
-        <button onclick="closeDetailView()" class="mb-6 flex items-center gap-2 text-slate-500 hover:text-slate-900 font-bold transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-          Öğrencilere Dön
-        </button>
-
-        <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 id="detail-student-name" class="text-3xl font-black text-slate-900 tracking-tight">Öğrenci Adı</h1>
-            <p id="detail-student-email" class="text-[#6b46ff] font-bold mt-1">email@example.com</p>
-          </div>
-          <span id="detail-student-grade" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm">Sınıf</span>
-        </div>
-
-        <!-- DENEMELER (öğrencinin panelindekiyle aynı görünüm) -->
-        <div class="mb-10">
-          <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-1">Denemeler</h2>
-          <p class="text-slate-700 font-semibold mb-5">Öğrencinin girdiği ve senin eklediğin denemeler. Yanlış girilen denemeyi silebilirsin.</p>
-          <div id="admin-deneme-root"></div>
-        </div>
-
-        <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-8">
-          <h2 class="text-xl font-extrabold text-slate-900 mb-4">Yeni Ödev Ata</h2>
-          <form id="assign-hw-form" class="flex flex-col gap-4">
-            <div class="flex flex-col md:flex-row gap-4">
-              <input type="text" id="hw-title" placeholder="Ödev Başlığı (Örn: Üslü Sayılar Soru Bankası Test 4-5)" class="flex-1 px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] font-medium" required>
-              <input type="date" id="hw-date" class="px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] font-medium text-slate-600" required>
-            </div>
-            <textarea id="hw-desc" placeholder="Ödev ile ilgili detaylı açıklama veya notlarınız..." rows="3" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] font-medium" required></textarea>
-            <button type="submit" id="submit-hw-btn" class="bg-[#6b46ff] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#5835ea] transition-colors self-end shadow-md">
-              Ödev Ver
-            </button>
-          </form>
-
-          <h3 class="font-bold text-slate-900 mt-8 mb-4 border-b pb-2">Verilen Ödevler</h3>
-          <div id="hw-empty" class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 hidden">
-            <p class="text-slate-500 font-bold text-sm">Bu öğrenciye atanmış ödev bulunmuyor.</p>
-          </div>
-          <div id="hw-grid" class="grid grid-cols-1 gap-4">
-            <!-- Ödevler JS ile buraya yüklenecek -->
-          </div>
-        </div>
-
-      </div> <!-- /DETAIL VIEW -->
-
+        <div id="hw-empty" class="hidden bg-white/70 rounded-[2rem] p-6 text-center text-slate-700 font-bold">Bu öğrenciye henüz ödev verilmedi.</div>
+        <ul id="hw-grid" class="space-y-2.5"></ul>
+      </section>
     </div>
   </main>
 
-  <!-- Firebase Auth, Firestore -->
+  <!-- ================= ÖĞRENCİ EKLE PENCERESİ ================= -->
+  <dialog id="add-student-dialog" aria-label="Öğrenci ekle" class="w-[min(560px,94vw)] p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#1b004e]/50 backdrop:backdrop-blur-sm">
+    <form id="student-form" class="bg-white p-6 sm:p-7 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Yeni Öğrenci</h2>
+          <p class="text-xs font-semibold text-slate-500 mt-0.5">Öğrenci /giris sayfasından bu telefon ve şifreyle girer.</p>
+        </div>
+        <button type="button" data-close class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">Ad Soyad</label>
+          <input type="text" id="student-name" required class="field" placeholder="Ahmet Yılmaz">
+        </div>
+        <div>
+          <label for="student-grade" class="block text-sm font-bold text-slate-700 mb-1.5">Sınıf</label>
+          <select id="student-grade" class="field">
+            <option value="5. Sınıf">5. Sınıf</option>
+            <option value="6. Sınıf">6. Sınıf</option>
+            <option value="7. Sınıf">7. Sınıf</option>
+            <option value="8. Sınıf (LGS)" selected>8. Sınıf (LGS)</option>
+            <option value="9. Sınıf">9. Sınıf</option>
+            <option value="10. Sınıf">10. Sınıf</option>
+            <option value="11. Sınıf">11. Sınıf</option>
+            <option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option>
+          </select>
+        </div>
+        <div>
+          <label for="student-phone" class="block text-sm font-bold text-slate-700 mb-1.5">Telefon</label>
+          <input type="tel" id="student-phone" required class="field" placeholder="05XX XXX XX XX">
+        </div>
+        <div>
+          <label for="student-password" class="block text-sm font-bold text-slate-700 mb-1.5">Şifre</label>
+          <div class="flex gap-2">
+            <input type="text" id="student-password" required minlength="6" autocomplete="off" class="field min-w-0" placeholder="En az 6 karakter">
+            <button type="button" id="generate-password-btn" class="px-3 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 shrink-0">Oluştur</button>
+          </div>
+        </div>
+      </div>
+      <p id="add-student-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
+      <button id="submit-student-btn" type="submit" class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white py-3.5 rounded-2xl font-extrabold shadow-md active:scale-[0.98] transition-all">Ekle ve Giriş İzni Ver</button>
+    </form>
+  </dialog>
+
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
-    import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, writeBatch, getDocs, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { createDenemeDashboard } from "./deneme.js";
 
-    // Rota Koruması (Admin Değilse At)
-    onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        window.location.href = '/giris';
-      } else if (user.email !== 'omerfarukmetin037@gmail.com') {
-        window.location.href = 'ogrenci-paneli.html';
-      }
-    });
+    const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 
-    // Çıkış Yapma Mantığı
-    const logoutBtns = document.querySelectorAll('.logout-btn');
-    logoutBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        signOut(auth).then(() => {
-          window.location.href = 'index.html';
-        });
-      });
-    });
-
-    // Öğrenci hesap işlemleri (sunucu: api/ogrenci-hesap.js)
-    async function studentAccountApi(payload) {
-      const user = auth.currentUser;
-      if (!user) throw new Error('Oturum bulunamadı, tekrar giriş yapın.');
-      const token = await user.getIdToken();
-      const res = await fetch('/api/ogrenci-hesap', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify(payload)
-      });
-      let data = {};
-      try { data = await res.json(); } catch {}
-      if (!res.ok) throw new Error(data.message || ('Sunucu hatası (' + res.status + ')'));
-      return data;
+    // ---------------------------------------------------------------
+    // Yardımcılar
+    // ---------------------------------------------------------------
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     // "0532 123 45 67", "+90 532...", "532..." → "905321234567" (sunucudakiyle aynı kural)
@@ -277,391 +200,393 @@
       return Array.from(arr, n => chars[n % chars.length]).join('');
     }
 
+    function parseDate(iso) {
+      const [y, m, d] = String(iso || '').split('-').map(Number);
+      return y ? new Date(y, (m || 1) - 1, d || 1) : null;
+    }
+
+    function fmtNet(n) {
+      return Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+    }
+
+    // Öğrenci hesap işlemleri (sunucu: api/ogrenci-hesap.js)
+    async function studentAccountApi(payload) {
+      const user = auth.currentUser;
+      if (!user) throw new Error('Oturum bulunamadı, tekrar giriş yapın.');
+      const token = await user.getIdToken();
+      const res = await fetch('/api/ogrenci-hesap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(payload)
+      });
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok) throw new Error(data.message || ('Sunucu hatası (' + res.status + ')'));
+      return data;
+    }
+
+    async function changePassword(student) {
+      const newPassword = prompt(`"${student.name || 'Öğrenci'}" için yeni şifre (en az 6 karakter):`, randomPassword());
+      if (newPassword === null) return;
+      if (newPassword.length < 6) { toast.error("Şifre en az 6 karakter olmalı."); return; }
+      try {
+        await studentAccountApi({ action: 'sifre', phone: student.phone, password: newPassword });
+        toast.success(`Şifre değişti. Yeni şifre: ${newPassword}`);
+      } catch (err) {
+        toast.error("Şifre değiştirilemedi: " + err.message);
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Oturum
+    // ---------------------------------------------------------------
+    document.querySelectorAll('.logout-btn').forEach(btn => btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await signOut(auth);
+      window.location.href = '/';
+    }));
+
+    let started = false;
+    onAuthStateChanged(auth, (user) => {
+      if (!user) { window.location.href = '/giris'; return; }
+      if (user.email !== ADMIN_EMAIL) { window.location.href = '/ogrenci-paneli'; return; }
+      if (!started) { started = true; startMaster(); }
+    });
+
+    // ---------------------------------------------------------------
+    // ÖĞRENCİ EKLE
+    // ---------------------------------------------------------------
+    const addDialog = document.getElementById('add-student-dialog');
+    const studentForm = document.getElementById('student-form');
+    const submitBtn = document.getElementById('submit-student-btn');
+
+    const addError = document.getElementById('add-student-error');
+    function showAddError(msg) { addError.textContent = msg; addError.classList.remove('hidden'); }
+
+    document.getElementById('open-add-student').addEventListener('click', () => {
+      addError.classList.add('hidden');
+      addDialog.showModal();
+      setTimeout(() => document.getElementById('student-name').focus(), 30);
+    });
+    addDialog.querySelector('[data-close]').addEventListener('click', () => addDialog.close());
+    addDialog.addEventListener('click', e => { if (e.target === addDialog) addDialog.close(); });
     document.getElementById('generate-password-btn').addEventListener('click', () => {
       document.getElementById('student-password').value = randomPassword();
     });
 
-    // Öğrenci Ekleme Mantığı
-    const studentForm = document.getElementById('student-form');
-    const submitBtn = document.getElementById('submit-student-btn');
-    let isSubmitting = false;
-
     studentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (isSubmitting) return;
+      if (submitBtn.disabled) return;
 
       const name = document.getElementById('student-name').value.trim();
       const grade = document.getElementById('student-grade').value;
       const phone = document.getElementById('student-phone').value.trim();
       const password = document.getElementById('student-password').value;
 
-      if (!phone) {
-        toast.error("Telefon numarası girin.");
-        return;
-      }
-      if (password.length < 6) {
-        toast.error("Şifre en az 6 karakter olmalı.");
-        return;
-      }
+      const normalizedPhone = normalizePhone(phone);
+      addError.classList.add('hidden');
+      if (!name) { showAddError("Öğrencinin adını yazın."); return; }
+      if (!normalizedPhone) { showAddError("Telefon numarasını 05XX XXX XX XX şeklinde yazın."); return; }
+      if (password.length < 6) { showAddError("Şifre en az 6 karakter olmalı."); return; }
 
-      isSubmitting = true;
-      const originalBtnText = submitBtn.innerHTML;
-      submitBtn.innerHTML = 'Ekleniyor...';
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Ekleniyor...';
       submitBtn.disabled = true;
-      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
 
       try {
         // 1. Bu numara zaten izin listesinde mi?
-        const normalizedPhone = normalizePhone(phone);
-        if (!normalizedPhone) throw new Error('Telefon numarasını 05XX XXX XX XX şeklinde yazın.');
         const studentEmail = `${normalizedPhone}@ogrenci.omerhocam.com`;
         const approvedRef = doc(db, "approved_students", studentEmail);
         if ((await getDoc(approvedRef)).exists()) {
           throw new Error('Bu telefon numarasıyla kayıtlı bir öğrenci zaten var.');
         }
-
         // 2. Giriş hesabını aç (sunucu)
         await studentAccountApi({ action: 'olustur', name, grade, phone, password });
-
         // 3. İzin listesine ekle (yönetici oturumuyla)
         await setDoc(approvedRef, {
-          name: name,
-          grade: grade,
+          name, grade,
           phone: normalizedPhone,
           email: studentEmail,
           createdAt: serverTimestamp()
         });
-
         studentForm.reset();
-        toast.success(`Öğrenci eklendi. Giriş bilgisi: ${phone} / ${password}`);
+        addDialog.close();
+        toast.success(`Öğrenci eklendi. Giriş bilgisi: ${formatPhone(normalizedPhone)} / ${password}`);
       } catch (error) {
         console.error("Öğrenci ekleme hatası:", error);
-        toast.error("Hata oluştu: " + error.message);
+        showAddError(error.message);
       } finally {
-        isSubmitting = false;
-        submitBtn.innerHTML = originalBtnText;
+        submitBtn.textContent = originalText;
         submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
       }
     });
 
-    // MASTER VIEW: Öğrencileri Listeleme
+    // ---------------------------------------------------------------
+    // ÖĞRENCİ LİSTESİ (arama + son net + bekleyen ödev)
+    // ---------------------------------------------------------------
     const studentsGrid = document.getElementById('students-grid');
-    
-    try {
-      const q = query(collection(db, "approved_students"), orderBy("createdAt", "desc"));
-      
-      onSnapshot(q, (snapshot) => {
-        studentsGrid.innerHTML = ''; 
-        
-        if (snapshot.empty) {
-          studentsGrid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-500 font-medium bg-white rounded-[2rem] border border-slate-100">Sisteme kayıtlı öğrenci bulunmuyor.</div>';
-          return;
-        }
+    const searchInput = document.getElementById('student-search');
+    let students = [];
+    const lastNetBy = {};     // email -> { net, date }
+    const pendingHwBy = {};   // email -> sayı
 
-        snapshot.forEach((docSnapshot) => {
-          const student = docSnapshot.data();
-          const docId = docSnapshot.id;
-          
-          const card = document.createElement('div');
-          card.className = 'bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between';
-          
-          card.innerHTML = `
-            <div>
-              <div class="flex justify-between items-start mb-3">
-                <div class="w-12 h-12 bg-[#6b46ff]/10 text-[#6b46ff] rounded-2xl flex items-center justify-center font-black text-xl group-hover:scale-110 transition-transform">
-                  ${(student?.name || 'İ').charAt(0).toUpperCase()}
-                </div>
-                <button class="delete-student-btn text-slate-400 hover:text-red-500 p-2 rounded-lg transition-colors z-10" data-id="${docId}" title="Öğrenciyi Sil">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                </button>
-              </div>
-              <h3 class="font-black text-lg text-slate-900 group-hover:text-[#6b46ff] transition-colors">${student?.name || 'İsim Yok'}</h3>
-              <p class="text-sm font-semibold text-slate-500 mt-1">${student?.phone ? formatPhone(student.phone) : (student?.email || 'Telefon Yok')}</p>
-              ${student?.phone ? '' : '<p class="text-xs font-bold text-amber-600 mt-1">Eski Google kaydı: telefonla giriş yapamaz</p>'}
+    function renderStudents() {
+      document.getElementById('student-count').textContent = students.length ? `(${students.length})` : '';
+      const q = searchInput.value.trim().toLocaleLowerCase('tr-TR');
+      const qDigits = q.replace(/\D/g, '');
+      const list = students.filter(s => !q
+        || (s.name || '').toLocaleLowerCase('tr-TR').includes(q)
+        || (qDigits && (s.phone || '').includes(qDigits.replace(/^0/, ''))));
+
+      if (!students.length) {
+        studentsGrid.innerHTML = '<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Henüz öğrenci yok. "Öğrenci Ekle" ile başla.</div>';
+        return;
+      }
+      if (!list.length) {
+        studentsGrid.innerHTML = '<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Aramaya uyan öğrenci bulunamadı.</div>';
+        return;
+      }
+
+      studentsGrid.innerHTML = '';
+      list.forEach(student => {
+        const last = lastNetBy[student.email];
+        const pending = pendingHwBy[student.email] || 0;
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-[1.75rem] p-5 shadow-lg shadow-purple-950/10 hover:-translate-y-0.5 hover:shadow-xl transition-all cursor-pointer focus-within:ring-2 focus-within:ring-[#6b46ff]';
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#6b46ff] text-[#d4ff00] flex items-center justify-center font-black text-lg shrink-0">${esc((student.name || '?').charAt(0).toLocaleUpperCase('tr-TR'))}</div>
+            <div class="flex-1 min-w-0">
+              <button type="button" class="open-btn text-left font-black text-slate-900 leading-tight truncate block w-full focus:outline-none">${esc(student.name || 'İsim yok')}</button>
+              <p class="text-sm font-semibold text-slate-500 truncate">${student.phone ? esc(formatPhone(student.phone)) : esc(student.email || '')} · ${esc(student.grade || '')}</p>
+              ${student.phone ? '' : '<p class="text-xs font-bold text-amber-600 mt-1">Eski Google kaydı: telefonla giremez</p>'}
             </div>
-            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
-              <span class="flex items-center gap-2">
-                <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold">${student?.grade || 'Sınıf Yok'}</span>
-                ${student?.phone ? '<button class="reset-password-btn px-3 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg text-xs font-bold">Şifre Değiştir</button>' : ''}
-              </span>
-              <span class="text-[#6b46ff] text-sm font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                İncele
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-              </span>
+            <button type="button" class="delete-btn p-2 -m-1 rounded-xl text-slate-300 hover:text-red-600 hover:bg-red-50 transition-colors" title="Öğrenciyi sil" aria-label="${esc(student.name)} öğrencisini sil">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <div class="bg-slate-50 rounded-xl px-3 py-2">
+              <p class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Son net</p>
+              <p class="font-black text-slate-900 tabular-nums">${last ? fmtNet(last.net) : '–'}</p>
             </div>
-          `;
-          
-          // Delete click engelleme ve silme işlemi
-          const deleteBtn = card.querySelector('.delete-student-btn');
-          deleteBtn.addEventListener('click', async (e) => {
-            e.stopPropagation(); // Kart tıklanmasını engelle
-            if(confirm(`"${student?.name || 'Öğrenci'}" isimli öğrencinin erişimini kaldırmak istediğinize emin misiniz?`)) {
-              try {
-                // 0. Telefonlu öğrencinin giriş hesabını sunucudan sil
-                if (student?.phone) {
-                  await studentAccountApi({ action: 'sil', phone: student.phone });
-                }
+            <div class="rounded-xl px-3 py-2 ${pending ? 'bg-amber-50' : 'bg-slate-50'}">
+              <p class="text-[10px] font-extrabold uppercase tracking-wide ${pending ? 'text-amber-700' : 'text-slate-500'}">Bekleyen ödev</p>
+              <p class="font-black tabular-nums ${pending ? 'text-amber-800' : 'text-slate-900'}">${pending}</p>
+            </div>
+          </div>`;
 
-                const batch = writeBatch(db);
-
-                // 1. Öğrenciyi sistemden (approved_students) sil
-                batch.delete(doc(db, "approved_students", docId));
-                
-                // 2. Öğrenciye ait takvim rezervasyonlarını bul ve batch'e ekle
-                if (student?.email) {
-                  const scheduleQuery = query(collection(db, "weekly_schedule"), where("student_email", "==", student.email));
-                  const scheduleDocs = await getDocs(scheduleQuery);
-                  scheduleDocs.forEach((scheduleDoc) => {
-                    batch.delete(scheduleDoc.ref);
-                  });
-                }
-                
-                // 3. Tüm silme işlemlerini tek seferde (atomic) uygula
-                await batch.commit();
-              } catch (err) {
-                console.error("Öğrenci silinirken hata:", err);
-                toast.error("Silinemedi: " + err.message);
-              }
-            }
-          });
-
-          const resetBtn = card.querySelector('.reset-password-btn');
-          if (resetBtn) {
-            resetBtn.addEventListener('click', async (e) => {
-              e.stopPropagation();
-              const newPassword = prompt(`"${student?.name || 'Öğrenci'}" için yeni şifre (en az 6 karakter):`, randomPassword());
-              if (newPassword === null) return;
-              if (newPassword.length < 6) {
-                toast.error("Şifre en az 6 karakter olmalı.");
-                return;
-              }
-              try {
-                await studentAccountApi({ action: 'sifre', phone: student.phone, password: newPassword });
-                toast.success(`Şifre değişti. Yeni şifre: ${newPassword}`);
-              } catch (err) {
-                toast.error("Şifre değiştirilemedi: " + err.message);
-              }
-            });
+        card.addEventListener('click', () => openDetailView(student));
+        card.querySelector('.delete-btn').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (!confirm(`"${student.name || 'Öğrenci'}" silinsin mi? Öğrenci artık giriş yapamaz. (Denemeleri ve ödevleri silinmez.)`)) return;
+          try {
+            if (student.phone) await studentAccountApi({ action: 'sil', phone: student.phone });
+            await deleteDoc(doc(db, "approved_students", student.id));
+            toast.success('Öğrenci silindi.');
+          } catch (err) {
+            console.error("Öğrenci silinirken hata:", err);
+            toast.error("Silinemedi: " + err.message);
           }
-
-          // Karta tıklandığında detay aç
-          card.addEventListener('click', () => {
-            if(typeof window.openDetailView === 'function') {
-              window.openDetailView(student?.name, student?.email, student?.grade);
-            }
-          });
-
-          studentsGrid.appendChild(card);
         });
-      }, (error) => {
-        console.error("Öğrenci okuma hatası (Firebase Snapshot):", error);
-        studentsGrid.innerHTML = '<div class="col-span-full text-center py-8 text-red-500 font-bold">Veriler yüklenirken hata oluştu.</div>';
+        studentsGrid.appendChild(card);
       });
-    } catch (error) {
-      console.error("Öğrencileri Listeleme Başlatılamadı:", error);
-      studentsGrid.innerHTML = '<div class="col-span-full text-center py-8 text-red-500 font-bold">Liste yüklenirken bir hata oluştu.</div>';
     }
 
-    // --- DETAIL VIEW LOGIC ---
+    searchInput.addEventListener('input', renderStudents);
+
+    function startMaster() {
+      onSnapshot(query(collection(db, "approved_students"), orderBy("createdAt", "desc")), snap => {
+        students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderStudents();
+      }, err => {
+        console.error("Öğrenci okuma hatası:", err);
+        studentsGrid.innerHTML = `<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Öğrenciler yüklenemedi: ${esc(err.message)}</div>`;
+      });
+
+      // Kartlardaki "son net" için tüm denemeler
+      onSnapshot(collection(db, "denemeler"), snap => {
+        Object.keys(lastNetBy).forEach(k => delete lastNetBy[k]);
+        snap.docs.forEach(d => {
+          const x = d.data();
+          const cur = lastNetBy[x.student_email];
+          if (!cur || String(x.date) > String(cur.date)) lastNetBy[x.student_email] = { net: x.total_net, date: x.date };
+        });
+        renderStudents();
+      }, err => console.warn("Deneme özetleri okunamadı:", err.message));
+
+      // Kartlardaki "bekleyen ödev" için tüm ödevler
+      onSnapshot(collection(db, "homeworks"), snap => {
+        Object.keys(pendingHwBy).forEach(k => delete pendingHwBy[k]);
+        snap.docs.forEach(d => {
+          const x = d.data();
+          if (x.status !== 'Tamamlandı') pendingHwBy[x.student_email] = (pendingHwBy[x.student_email] || 0) + 1;
+        });
+        renderStudents();
+      }, err => console.warn("Ödev özetleri okunamadı:", err.message));
+    }
+
+    // ---------------------------------------------------------------
+    // ÖĞRENCİ DETAYI
+    // ---------------------------------------------------------------
     const masterView = document.getElementById('master-view');
     const detailView = document.getElementById('detail-view');
-    let currentSelectedStudentEmail = null;
+    let current = null;
+    let unsubs = [];
+    let dashboard = null;
 
-    let currentHwUnsubscribe = null;
+    function setDetailTab(name) {
+      document.querySelectorAll('.detail-tab').forEach(b => {
+        const on = b.dataset.dtab === name;
+        b.className = `detail-tab px-5 py-2 rounded-full text-sm font-extrabold flex items-center gap-2 transition-all ${on ? 'bg-[#6b46ff] text-[#d4ff00] shadow-md' : 'text-slate-700 hover:bg-white'}`;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.getElementById('tab-denemeler').classList.toggle('hidden', name !== 'denemeler');
+      document.getElementById('tab-odevler').classList.toggle('hidden', name !== 'odevler');
+    }
+    document.querySelectorAll('.detail-tab').forEach(b => b.addEventListener('click', () => setDetailTab(b.dataset.dtab)));
 
-    window.closeDetailView = () => {
-      detailView.classList.add('hidden');
-      masterView.classList.remove('hidden');
-      if (currentHwUnsubscribe) {
-        currentHwUnsubscribe();
-        currentHwUnsubscribe = null;
-      }
-      stopStudentDenemeler();
-      currentSelectedStudentEmail = null;
-    };
-
-    // --- DENEMELER ---
-    let currentDenemeUnsubscribe = null;
-    let currentDenemeDashboard = null;
-
-    function stopStudentDenemeler() {
-      if (currentDenemeUnsubscribe) { currentDenemeUnsubscribe(); currentDenemeUnsubscribe = null; }
-      if (currentDenemeDashboard) { currentDenemeDashboard.destroy(); currentDenemeDashboard = null; }
+    function stopDetail() {
+      unsubs.forEach(u => u());
+      unsubs = [];
+      if (dashboard) { dashboard.destroy(); dashboard = null; }
     }
 
-    function loadStudentDenemeler(name, email, grade) {
-      stopStudentDenemeler();
+    window.closeDetailView = () => {
+      stopDetail();
+      current = null;
+      detailView.classList.add('hidden');
+      masterView.classList.remove('hidden');
+    };
+
+    document.getElementById('detail-reset-password').addEventListener('click', () => current && changePassword(current));
+
+    function openDetailView(student) {
+      stopDetail();
+      current = student;
+      const name = student.name || 'İsim yok';
+      document.getElementById('detail-student-name').textContent = name;
+      document.getElementById('detail-avatar').textContent = name.charAt(0).toLocaleUpperCase('tr-TR');
+      document.getElementById('detail-student-phone').textContent = student.phone ? formatPhone(student.phone) : (student.email || '');
+      document.getElementById('detail-student-grade').textContent = student.grade || '';
+      document.getElementById('detail-reset-password').classList.toggle('hidden', !student.phone);
+
+      masterView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+      setDetailTab('denemeler');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Denemeler
       const root = document.getElementById('admin-deneme-root');
-      currentDenemeDashboard = createDenemeDashboard(root, {
-        grade,
+      const dash = dashboard = createDenemeDashboard(root, {
+        grade: student.grade,
         addedBy: 'admin',
         canDelete: () => true,
         onAdd: data => addDoc(collection(db, "denemeler"), {
           ...data,
-          student_email: email,
-          student_name: name || '',
+          student_email: student.email,
+          student_name: student.name || '',
           createdAt: serverTimestamp()
         }),
         onDelete: id => deleteDoc(doc(db, "denemeler", id)),
       });
-      const dashboard = currentDenemeDashboard;
-      currentDenemeUnsubscribe = onSnapshot(query(collection(db, "denemeler"), where("student_email", "==", email)), snap => {
-        dashboard.update(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      unsubs.push(onSnapshot(query(collection(db, "denemeler"), where("student_email", "==", student.email)), snap => {
+        dash.update(snap.docs.map(d => ({ id: d.id, ...d.data() })));
       }, err => {
         console.error("Deneme okuma hatası:", err);
-        root.innerHTML = '<div class="bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Denemeler yüklenemedi: ' + err.message + '</div>';
-      });
+        root.innerHTML = `<div class="bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Denemeler yüklenemedi: ${esc(err.message)}</div>`;
+      }));
+
+      // Ödevler
+      unsubs.push(onSnapshot(query(collection(db, "homeworks"), where("student_email", "==", student.email)), renderHomeworks, err => {
+        console.error("Ödev okuma hatası:", err);
+        document.getElementById('hw-grid').innerHTML = `<li class="bg-white/70 rounded-2xl p-5 text-center text-red-600 font-bold">Ödevler yüklenemedi: ${esc(err.message)}</li>`;
+      }));
     }
 
-    window.openDetailView = (name, email, grade) => {
-      document.getElementById('detail-student-name').textContent = name || 'İsim Yok';
-      document.getElementById('detail-student-email').textContent = email && email.endsWith('@ogrenci.omerhocam.com') ? formatPhone(email.split('@')[0]) : (email || 'Telefon Yok');
-      document.getElementById('detail-student-grade').textContent = grade || 'Sınıf Yok';
-      currentSelectedStudentEmail = email;
-      
-      masterView.classList.add('hidden');
-      detailView.classList.remove('hidden');
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if(email) {
-        loadStudentDenemeler(name, email, grade);
-        loadStudentHomeworks(email);
-      }
-    };
-
-    // --- HOMEWORK (ÖDEV) LOGIC ---
+    // ---------------------------------------------------------------
+    // ÖDEVLER
+    // ---------------------------------------------------------------
     const hwForm = document.getElementById('assign-hw-form');
     const hwGrid = document.getElementById('hw-grid');
     const hwEmpty = document.getElementById('hw-empty');
 
-    if (hwForm) {
-      hwForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if(!currentSelectedStudentEmail) {
-          toast.error("Öğrenci seçilmedi!");
-          return;
-        }
+    function renderHomeworks(snap) {
+      const time = h => parseDate(h.due_date)?.getTime() ?? Infinity;
+      const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const pending = all.filter(h => h.status !== 'Tamamlandı').sort((a, b) => time(a) - time(b));
+      const done = all.filter(h => h.status === 'Tamamlandı').sort((a, b) => time(b) - time(a));
 
-        const title = document.getElementById('hw-title').value;
-        const date = document.getElementById('hw-date').value;
-        const desc = document.getElementById('hw-desc').value;
-        const btn = document.getElementById('submit-hw-btn');
-        
-        const origBtnText = btn.innerHTML;
-        btn.innerHTML = 'Atanıyor...';
-        btn.disabled = true;
+      const badge = document.getElementById('detail-hw-badge');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', pending.length === 0);
+      hwEmpty.classList.toggle('hidden', all.length > 0);
 
-        try {
-          await addDoc(collection(db, "homeworks"), {
-            student_email: currentSelectedStudentEmail,
-            title: title,
-            due_date: date,
-            description: desc,
-            status: 'Bekliyor',
-            created_at: new Date()
-          });
-          hwForm.reset();
-          toast.success("Ödev başarıyla atandı.");
-        } catch(err) {
-          console.error("Ödev atama hatası:", err);
-          toast.error("Hata: " + err.message);
-        } finally {
-          btn.innerHTML = origBtnText;
-          btn.disabled = false;
-        }
-      });
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      hwGrid.innerHTML = [...pending, ...done].map(h => {
+        const isDone = h.status === 'Tamamlandı';
+        const due = parseDate(h.due_date);
+        const late = !isDone && due && due < today;
+        const dateStr = due ? due.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : 'Tarih yok';
+        return `
+          <li class="rounded-2xl px-4 py-3 flex items-center gap-3 ${isDone ? 'bg-white/50' : 'bg-white shadow-lg shadow-purple-950/10'}">
+            <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${isDone ? 'bg-green-100 text-green-700' : 'border-2 border-slate-300'}" aria-hidden="true">
+              ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' : ''}
+            </span>
+            <div class="flex-1 min-w-0">
+              <p class="font-extrabold leading-snug ${isDone ? 'text-slate-500 line-through' : 'text-slate-900'}">${esc(h.title)}</p>
+              <p class="text-xs font-semibold ${late ? 'text-red-600' : 'text-slate-500'}">${esc(dateStr)}${late ? ' · gecikti' : ''}${isDone ? ' · tamamlandı' : ''}</p>
+              ${h.description ? `<p class="text-sm text-slate-600 mt-1 whitespace-pre-wrap">${esc(h.description)}</p>` : ''}
+            </div>
+            ${isDone ? '' : `<button type="button" data-done="${esc(h.id)}" class="shrink-0 px-3 py-2 rounded-xl bg-green-50 text-green-700 hover:bg-green-100 text-xs font-extrabold">Tamamlandı</button>`}
+            <button type="button" data-del="${esc(h.id)}" class="shrink-0 p-2 rounded-xl text-slate-300 hover:text-red-600 hover:bg-red-50" title="Ödevi sil" aria-label="${esc(h.title)} ödevini sil">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </li>`;
+      }).join('');
+
+      hwGrid.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', async () => {
+        try { await updateDoc(doc(db, "homeworks", b.dataset.done), { status: 'Tamamlandı' }); }
+        catch (err) { toast.error("Güncellenemedi: " + err.message); }
+      }));
+      hwGrid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Bu ödev silinsin mi?')) return;
+        try { await deleteDoc(doc(db, "homeworks", b.dataset.del)); }
+        catch (err) { toast.error("Silinemedi: " + err.message); }
+      }));
     }
 
-    window.markHomeworkAsDoneAdmin = async (docId) => {
+    hwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!current) return;
+      const title = document.getElementById('hw-title').value.trim();
+      const date = document.getElementById('hw-date').value;
+      const desc = document.getElementById('hw-desc').value.trim();
+      if (!title || !date) { toast.error("Ödev ve teslim tarihini yazın."); return; }
+
+      const btn = document.getElementById('submit-hw-btn');
+      btn.disabled = true;
+      btn.textContent = 'Veriliyor...';
       try {
-        await updateDoc(doc(db, "homeworks", docId), { status: 'Tamamlandı' });
-      } catch (err) {
-        console.error("Ödev güncellenirken hata:", err);
-        toast.error("Güncelleme hatası: " + err.message);
-      }
-    };
-
-    window.deleteHomeworkAdmin = async (docId) => {
-      if(confirm('Bu ödevi silmek istediğinize emin misiniz?')) {
-        try {
-          await deleteDoc(doc(db, "homeworks", docId));
-        } catch(err) {
-          console.error("Silme hatası:", err);
-          toast.error("Silinirken hata oluştu: " + err.message);
-        }
-      }
-    };
-
-    function loadStudentHomeworks(studentEmail) {
-      if (currentHwUnsubscribe) {
-        currentHwUnsubscribe();
-      }
-
-      hwGrid.innerHTML = '<div class="text-center py-6 text-slate-500">Ödevler yükleniyor...</div>';
-      hwEmpty.classList.add('hidden');
-
-      try {
-        const q = query(collection(db, "homeworks"), where("student_email", "==", studentEmail));
-        
-        currentHwUnsubscribe = onSnapshot(q, (snapshot) => {
-          hwGrid.innerHTML = '';
-          
-          if (snapshot.empty) {
-            hwEmpty.classList.remove('hidden');
-            return;
-          } else {
-            hwEmpty.classList.add('hidden');
-          }
-
-          const docsArray = [];
-          snapshot.forEach(docSnap => {
-            docsArray.push({ id: docSnap.id, data: docSnap.data() });
-          });
-
-          // Sort by date manually to avoid Firebase index requirement
-          docsArray.sort((a, b) => {
-             const dA = new Date(a.data.due_date || 0);
-             const dB = new Date(b.data.due_date || 0);
-             return dA - dB;
-          });
-
-          docsArray.forEach(docObj => {
-            const data = docObj.data;
-            const docId = docObj.id;
-            const isCompleted = data.status === 'Tamamlandı';
-            
-            const card = document.createElement('div');
-            card.className = `p-5 rounded-2xl border flex flex-col md:flex-row md:items-center gap-4 ${isCompleted ? 'bg-green-50 border-green-200' : 'bg-white border-slate-100 shadow-sm'}`;
-            
-            const statusBadge = isCompleted 
-              ? `<span class="px-2.5 py-1 bg-green-100 text-green-700 text-[10px] font-black rounded-full uppercase tracking-wider">Tamamlandı</span>`
-              : `<span class="px-2.5 py-1 bg-amber-100 text-amber-700 text-[10px] font-black rounded-full uppercase tracking-wider">Bekliyor</span>`;
-            
-            const dateStr = data.due_date ? new Date(data.due_date).toLocaleDateString('tr-TR') : '-';
-
-            card.innerHTML = `
-              <div class="flex-1">
-                <div class="flex items-center gap-3 mb-2">
-                  <h4 class="font-black text-slate-900">${data.title}</h4>
-                  ${statusBadge}
-                </div>
-                <p class="text-sm text-slate-600 mb-3">${data.description}</p>
-                <div class="text-xs font-bold text-slate-400">Son Teslim: <span class="text-slate-600">${dateStr}</span></div>
-              </div>
-              <div class="flex flex-row md:flex-col gap-2 shrink-0">
-                ${!isCompleted ? `<button onclick="markHomeworkAsDoneAdmin('${docId}')" class="px-4 py-2 bg-green-500 text-white font-bold text-xs rounded-xl hover:bg-green-600 transition-colors">Tamamlandı İşaretle</button>` : ''}
-                <button onclick="deleteHomeworkAdmin('${docId}')" class="px-4 py-2 bg-red-50 text-red-500 hover:bg-red-100 font-bold text-xs rounded-xl transition-colors">Sil</button>
-              </div>
-            `;
-            hwGrid.appendChild(card);
-          });
+        await addDoc(collection(db, "homeworks"), {
+          student_email: current.email,
+          title,
+          due_date: date,
+          description: desc,
+          status: 'Bekliyor',
+          created_at: new Date()
         });
+        hwForm.reset();
+        hwForm.querySelector('details').open = false;
+        toast.success("Ödev verildi.");
       } catch (err) {
-        console.error("Ödev dinleme hatası:", err);
+        console.error("Ödev atama hatası:", err);
+        toast.error("Hata: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ödev Ver';
       }
-    }
-
+    });
   </script>
 </body>
 </html>
