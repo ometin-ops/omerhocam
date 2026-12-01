@@ -262,7 +262,7 @@
   <!-- Firebase Auth, Firestore -->
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
-    import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, writeBatch, getDocs, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
     // Rota Koruması (Admin Değilse At)
     onAuthStateChanged(auth, (user) => {
@@ -316,6 +316,14 @@
       return data;
     }
 
+    // "0532 123 45 67", "+90 532...", "532..." → "905321234567" (sunucudakiyle aynı kural)
+    function normalizePhone(input) {
+      let digits = String(input || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = digits.slice(1);
+      if (digits.length === 10) digits = '90' + digits;
+      return /^905\d{9}$/.test(digits) ? digits : null;
+    }
+
     function formatPhone(p) {
       const d = String(p || '').replace(/\D/g, '');
       if (!/^90\d{10}$/.test(d)) return p || '';
@@ -362,7 +370,26 @@
       submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
 
       try {
+        // 1. Bu numara zaten izin listesinde mi?
+        const normalizedPhone = normalizePhone(phone);
+        if (!normalizedPhone) throw new Error('Telefon numarasını 05XX XXX XX XX şeklinde yazın.');
+        const studentEmail = `${normalizedPhone}@ogrenci.omerhocam.com`;
+        const approvedRef = doc(db, "approved_students", studentEmail);
+        if ((await getDoc(approvedRef)).exists()) {
+          throw new Error('Bu telefon numarasıyla kayıtlı bir öğrenci zaten var.');
+        }
+
+        // 2. Giriş hesabını aç (sunucu)
         await studentAccountApi({ action: 'olustur', name, grade, phone, password });
+
+        // 3. İzin listesine ekle (yönetici oturumuyla)
+        await setDoc(approvedRef, {
+          name: name,
+          grade: grade,
+          phone: normalizedPhone,
+          email: studentEmail,
+          createdAt: serverTimestamp()
+        });
 
         studentForm.reset();
         toast.success(`Öğrenci eklendi. Giriş bilgisi: ${phone} / ${password}`);

@@ -1,5 +1,9 @@
-// Öğrenci hesaplarını yöneten sunucu fonksiyonu (sadece admin çağırabilir).
+// Öğrenci giriş hesaplarını yöneten sunucu fonksiyonu (sadece admin çağırabilir).
 // İşlemler: olustur (telefon + şifre ile hesap aç), sifre (şifre değiştir), sil.
+//
+// Not: Bu fonksiyon sadece Firebase Authentication hesaplarıyla ilgilenir.
+// approved_students (izin listesi) kaydını admin-ogrenciler.html sayfası, yöneticinin
+// kendi oturumuyla Firestore'a yazar/siler.
 //
 // Gerekli Vercel ortam değişkeni:
 //   FIREBASE_SERVICE_ACCOUNT = Firebase Console > Proje Ayarları > Hizmet Hesapları >
@@ -7,7 +11,6 @@
 
 const { initializeApp, getApps, cert } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
-const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 const STUDENT_EMAIL_DOMAIN = 'ogrenci.omerhocam.com';
@@ -37,14 +40,12 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ message: 'Sadece POST isteği kabul edilir.' });
   }
 
-  let app;
+  let auth;
   try {
-    app = getAdminApp();
+    auth = getAuth(getAdminApp());
   } catch (err) {
     return res.status(500).json({ message: err.message });
   }
-  const auth = getAuth(app);
-  const db = getFirestore(app);
 
   // Çağıranın admin olduğunu doğrula
   const token = (req.headers.authorization || '').replace(/^Bearer /, '');
@@ -57,13 +58,12 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ message: 'Oturum doğrulanamadı. Tekrar giriş yapın.' });
   }
 
-  const { action, phone, password, name, grade } = req.body || {};
+  const { action, phone, password, name } = req.body || {};
   const normalized = normalizePhone(phone);
   if (!normalized) {
     return res.status(400).json({ message: 'Geçerli bir cep telefonu numarası girin (05XX XXX XX XX).' });
   }
   const email = phoneToEmail(normalized);
-  const studentRef = db.collection('approved_students').doc(email);
 
   try {
     if (action === 'olustur') {
@@ -73,22 +73,17 @@ module.exports = async function handler(req, res) {
       if (!password || String(password).length < 6) {
         return res.status(400).json({ message: 'Şifre en az 6 karakter olmalı.' });
       }
+      const displayName = String(name).trim();
       try {
-        await auth.createUser({ email, password: String(password), displayName: String(name).trim() });
+        await auth.createUser({ email, password: String(password), displayName });
       } catch (err) {
-        if (err.code === 'auth/email-already-exists') {
-          return res.status(409).json({ message: 'Bu telefon numarasıyla kayıtlı bir öğrenci zaten var.' });
-        }
-        throw err;
+        if (err.code !== 'auth/email-already-exists') throw err;
+        // Hesap daha önce açılmış (ör. yarım kalan bir ekleme): şifre ve adı güncelle.
+        // İzin listesinde zaten kayıtlı olup olmadığını sayfa kendisi kontrol eder.
+        const user = await auth.getUserByEmail(email);
+        await auth.updateUser(user.uid, { password: String(password), displayName });
       }
-      await studentRef.set({
-        name: String(name).trim(),
-        grade: grade || '',
-        phone: normalized,
-        email,
-        createdAt: FieldValue.serverTimestamp(),
-      });
-      return res.status(200).json({ success: true, email });
+      return res.status(200).json({ success: true, email, phone: normalized });
     }
 
     if (action === 'sifre') {
@@ -109,7 +104,6 @@ module.exports = async function handler(req, res) {
       } catch (err) {
         if (err.code !== 'auth/user-not-found') throw err;
       }
-      await studentRef.delete();
       return res.status(200).json({ success: true });
     }
 
