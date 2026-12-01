@@ -88,6 +88,28 @@ function todayIso() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+
+// Sihirbaz animasyonları (sayfaya bir kez eklenir)
+function injectWizardStyles() {
+  if (document.getElementById('dn-wizard-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'dn-wizard-styles';
+  st.textContent = `
+    @keyframes dnFade { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+    @keyframes dnScale { 0% { transform: scale(0); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes dnDraw { to { stroke-dashoffset: 0; } }
+    @keyframes dnUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .dn-step { animation: dnFade .35s cubic-bezier(.16,1,.3,1) both; }
+    .dn-check-bg { transform-origin: 60px 60px; animation: dnScale .5s cubic-bezier(.34,1.56,.64,1) both; }
+    .dn-check-ring { stroke-dasharray: 340; stroke-dashoffset: 340; transform: rotate(-90deg); transform-origin: 60px 60px; animation: dnDraw .6s ease-out .15s forwards; }
+    .dn-check-mark { stroke-dasharray: 80; stroke-dashoffset: 80; animation: dnDraw .4s ease-out .6s forwards; }
+    .dn-pop { opacity: 0; animation: dnUp .4s ease-out .7s forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .dn-step, .dn-check-bg, .dn-check-ring, .dn-check-mark, .dn-pop { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
+    }`;
+  document.head.appendChild(st);
+}
+
 // ---------------------------------------------------------------------------
 // Pano: sekmeler + özet + grafikler + ekleme formu + liste
 // ---------------------------------------------------------------------------
@@ -132,125 +154,307 @@ export function createDenemeDashboard(root, opts) {
   const dialog = $('[data-role="dialog"]');
   if (opts.showAddButton === false) $('[data-role="toggle-form"]').classList.add('hidden');
 
-  function openForm(type) {
-    if (type === 'genel' || type === 'brans') { tab = type; render(); }
-    renderForm();
-    if (!dialog.open) dialog.showModal();
-    setTimeout(() => form.querySelector('input[name="title"]')?.focus(), 30);
+  // ---------------- Deneme ekleme sihirbazı (2 adım) ----------------
+  injectWizardStyles();
+
+  let step = 1;
+  let draft = null;
+
+  function newDraft(type) {
+    return {
+      type: type === 'brans' || type === 'genel' ? type : tab,
+      title: '',
+      date: todayIso(),
+      vals: { genel: cfg.subjects.map(() => ({ d: '', y: '' })), brans: [{ d: '', y: '' }] },
+    };
   }
-  function closeForm() { if (dialog.open) dialog.close(); }
-  // Pencerenin dışına tıklayınca kapansın
-  dialog.addEventListener('click', e => { if (e.target === dialog) closeForm(); });
 
-  root.querySelectorAll('.dtab').forEach(b => b.addEventListener('click', () => { tab = b.dataset.dtab; renderForm(); render(); }));
-  $('[data-role="toggle-form"]').addEventListener('click', () => openForm());
-
-  // ---------------- Form ----------------
-  function subjectRows() {
-    return tab === 'genel'
+  function subjectRows(type = draft?.type || tab) {
+    return type === 'genel'
       ? cfg.subjects
       : [{ name: bransSubject, max: cfg.bransMax }];
   }
 
-  function renderForm() {
-    const rows = subjectRows();
-    const placeholder = tab === 'genel' ? `Örn: ${cfg.label} Deneme 3` : 'Örn: Matematik Branş Denemesi 5';
-    form.innerHTML = `
-      <div class="flex items-start justify-between gap-3 mb-5">
-        <div>
-        <h4 class="text-lg font-extrabold text-slate-900">${tab === 'genel' ? `Genel Deneme Ekle <span class="text-sm font-bold text-[#6b46ff]">(${esc(cfg.label)})</span>` : `Branş Denemesi Ekle <span class="text-sm font-bold text-[#6b46ff]">(${esc(bransSubject)})</span>`}</h4>
-        <p class="text-xs font-semibold text-slate-500 mt-0.5">${cfg.penalty} yanlış 1 doğruyu götürür · Net otomatik hesaplanır</p>
-        </div>
-        <button type="button" data-role="close" class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-bold text-slate-700 mb-1.5" for="d-title">Deneme Adı</label>
-          <input id="d-title" name="title" type="text" required maxlength="80" placeholder="${esc(placeholder)}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5" for="d-date">Tarih</label>
-          <input id="d-date" name="date" type="date" required value="${todayIso()}" max="${todayIso()}" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
-        </div>
-      </div>
-      <div class="overflow-x-auto -mx-1 px-1">
-        <table class="w-full text-sm min-w-[420px]">
-          <thead>
-            <tr class="text-left text-xs font-extrabold uppercase tracking-wide text-slate-500">
-              <th class="py-2 pr-3">Ders</th>
-              <th class="py-2 px-2 w-24">Doğru</th>
-              <th class="py-2 px-2 w-24">Yanlış</th>
-              <th class="py-2 pl-2 w-20 text-right">Net</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.map((s, i) => `
-              <tr class="border-t border-slate-100" data-row="${i}">
-                <td class="py-2 pr-3 font-bold text-slate-800">${esc(s.name)}${s.max ? `<span class="text-xs font-semibold text-slate-400 ml-1">/${s.max}</span>` : ''}</td>
-                <td class="py-2 px-2"><input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="d${i}" value="" placeholder="0" aria-label="${esc(s.name)} doğru" class="w-20 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></td>
-                <td class="py-2 px-2"><input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="y${i}" value="" placeholder="0" aria-label="${esc(s.name)} yanlış" class="w-20 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></td>
-                <td class="py-2 pl-2 text-right font-black text-slate-900 tabular-nums" data-net="${i}">0</td>
-              </tr>`).join('')}
-          </tbody>
-          <tfoot>
-            <tr class="border-t-2 border-slate-200">
-              <td class="py-3 pr-3 font-black text-slate-900">Toplam</td>
-              <td class="py-3 px-2 font-bold text-slate-700 tabular-nums" data-total="d">0</td>
-              <td class="py-3 px-2 font-bold text-slate-700 tabular-nums" data-total="y">0</td>
-              <td class="py-3 pl-2 text-right font-black text-[#6b46ff] text-base tabular-nums" data-total="net">0</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      <p data-role="form-error" class="hidden mt-4 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
-      <div class="flex justify-end gap-3 mt-5">
-        <button type="button" data-role="cancel" class="px-5 py-3 rounded-2xl font-bold text-slate-600 hover:bg-slate-100">Vazgeç</button>
-        <button type="submit" data-role="save" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-6 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all disabled:opacity-60">Kaydet</button>
-      </div>
-    `;
-    form.querySelector('[data-role="cancel"]').addEventListener('click', closeForm);
-    form.querySelector('[data-role="close"]').addEventListener('click', closeForm);
+  function openForm(type) {
+    draft = newDraft(type);
+    step = 1;
+    renderForm();
+    if (!dialog.open) dialog.showModal();
+    focusStep();
   }
-  form.addEventListener('input', () => updateFormTotals());
+  function closeForm() {
+    clearTimeout(autoCloseTimer);
+    if (dialog.open) dialog.close();
+  }
+  let autoCloseTimer = null;
+  // Pencerenin dışına tıklayınca kapansın (başarı ekranında da)
+  dialog.addEventListener('click', e => { if (e.target === dialog) closeForm(); });
 
-  function readForm() {
-    const rows = subjectRows();
-    return rows.map((s, i) => {
-      const d = Math.max(0, parseInt(form.querySelector(`[name="d${i}"]`).value || '0', 10) || 0);
-      const y = Math.max(0, parseInt(form.querySelector(`[name="y${i}"]`).value || '0', 10) || 0);
+  root.querySelectorAll('.dtab').forEach(b => b.addEventListener('click', () => { tab = b.dataset.dtab; render(); }));
+  $('[data-role="toggle-form"]').addEventListener('click', () => openForm());
+
+  function focusStep() {
+    setTimeout(() => {
+      const el = step === 1 ? form.querySelector('[name="title"]') : form.querySelector('[name="d0"]');
+      el?.focus();
+    }, 40);
+  }
+
+  function rowValues() {
+    return subjectRows().map((s, i) => {
+      const v = draft.vals[draft.type][i];
+      const d = Math.max(0, parseInt(v.d || '0', 10) || 0);
+      const y = Math.max(0, parseInt(v.y || '0', 10) || 0);
       return { name: s.name, max: s.max, dogru: d, yanlis: y, net: calcNet(d, y, cfg.penalty) };
     });
   }
 
-  function updateFormTotals() {
-    const rows = readForm();
-    rows.forEach((r, i) => { form.querySelector(`[data-net="${i}"]`).textContent = fmtNet(r.net); });
+  function stepper() {
+    const item = (n, label, short) => {
+      const state = step === 'done' || step > n ? 'done' : step === n ? 'current' : 'todo';
+      const circle = state === 'done'
+        ? `<span class="w-8 h-8 rounded-full bg-[#d4ff00] text-[#1b004e] flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg></span>`
+        : `<span class="w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${state === 'current' ? 'bg-[#6b46ff] text-white ring-4 ring-[#6b46ff]/20' : 'bg-slate-100 text-slate-400'}">${n}</span>`;
+      return `
+        <li class="flex items-center gap-2 min-w-0" ${state === 'current' ? 'aria-current="step"' : ''}>
+          ${circle}
+          <span class="text-sm font-extrabold whitespace-nowrap ${state === 'todo' ? 'text-slate-400' : 'text-slate-900'}"><span class="sm:hidden">${short}</span><span class="hidden sm:inline">${label}</span></span>
+        </li>`;
+    };
+    const lineDone = step === 'done' || step > 1;
+    return `
+      <ol class="flex items-center gap-3 mb-6" aria-label="Adımlar">
+        ${item(1, 'Deneme bilgisi', 'Bilgiler')}
+        <li class="flex-1 h-1 rounded-full ${lineDone ? 'bg-[#6b46ff]' : 'bg-slate-100'} transition-colors" aria-hidden="true"></li>
+        ${item(2, 'Doğru / Yanlış', 'Sonuçlar')}
+      </ol>`;
+  }
+
+  const closeBtn = `
+    <button type="button" data-role="close" class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>`;
+
+  const errorBox = `<p data-role="form-error" class="hidden mt-4 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>`;
+
+  function typeCard(type, title, sub) {
+    const on = draft.type === type;
+    return `
+      <label class="relative cursor-pointer rounded-2xl border-2 p-4 transition-all ${on ? 'border-[#6b46ff] bg-[#6b46ff]/5' : 'border-slate-200 hover:border-slate-300'}">
+        <input type="radio" name="type" value="${type}" ${on ? 'checked' : ''} class="sr-only">
+        <span class="block font-extrabold text-slate-900 pr-6">${title}</span>
+        <span class="block text-xs font-semibold text-slate-500 mt-0.5">${sub}</span>
+        <span class="absolute top-3 right-3 w-5 h-5 rounded-full border-2 flex items-center justify-center ${on ? 'border-[#6b46ff] bg-[#6b46ff]' : 'border-slate-300'}" aria-hidden="true">
+          ${on ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+        </span>
+      </label>`;
+  }
+
+  function dateChip(label, iso) {
+    const on = draft.date === iso;
+    return `<button type="button" data-date="${iso}" class="px-3 py-1.5 rounded-full text-xs font-extrabold transition-colors ${on ? 'bg-[#6b46ff] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${label}</button>`;
+  }
+
+  function renderForm() {
+    if (step === 1) renderStep1();
+    else if (step === 2) renderStep2();
+    else renderDone();
+    form.querySelector('[data-role="close"]')?.addEventListener('click', closeForm);
+    form.querySelector('[data-role="cancel"]')?.addEventListener('click', closeForm);
+  }
+
+  function renderStep1() {
+    const yesterday = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+    const placeholder = draft.type === 'genel' ? `Örn: ${cfg.label} Deneme 3` : `Örn: ${bransSubject} Branş Denemesi 5`;
+    form.innerHTML = `
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">Adım 1 / 2</p>
+          <h4 class="text-xl font-black text-slate-900 mt-0.5">Deneme Ekle</h4>
+        </div>
+        ${closeBtn}
+      </div>
+      ${stepper()}
+      <div class="dn-step space-y-5">
+        <fieldset>
+          <legend class="block text-sm font-bold text-slate-700 mb-2">Deneme türü</legend>
+          <div class="grid grid-cols-2 gap-3">
+            ${typeCard('genel', 'Genel Deneme', `${esc(cfg.label)} · ${cfg.subjects.length} ders`)}
+            ${typeCard('brans', 'Branş Denemesi', esc(bransSubject))}
+          </div>
+        </fieldset>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5" for="d-title">Deneme adı</label>
+          <input id="d-title" name="title" type="text" maxlength="80" value="${esc(draft.title)}" placeholder="${esc(placeholder)}" autocomplete="off" class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-base font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5" for="d-date">Tarih</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="d-date" name="date" type="date" value="${esc(draft.date)}" max="${todayIso()}" class="px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white">
+            ${dateChip('Bugün', todayIso())}
+            ${dateChip('Dün', yesterday)}
+          </div>
+        </div>
+      </div>
+      ${errorBox}
+      <div class="flex items-center justify-between gap-3 mt-7">
+        <button type="button" data-role="cancel" class="px-5 py-3 rounded-2xl font-bold text-slate-600 hover:bg-slate-100">Vazgeç</button>
+        <button type="submit" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white pl-6 pr-5 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
+          Sonraki
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>`;
+
+    form.querySelectorAll('input[name="type"]').forEach(r => r.addEventListener('change', () => {
+      draft.type = r.value;
+      draft.title = form.querySelector('[name="title"]').value;
+      renderForm();
+    }));
+    form.querySelector('[name="title"]').addEventListener('input', e => { draft.title = e.target.value; });
+    form.querySelector('[name="date"]').addEventListener('input', e => { draft.date = e.target.value; renderChipsOnly(); });
+    form.querySelectorAll('[data-date]').forEach(b => b.addEventListener('click', () => {
+      draft.date = b.dataset.date;
+      form.querySelector('[name="date"]').value = draft.date;
+      renderChipsOnly();
+    }));
+  }
+
+  function renderChipsOnly() {
+    form.querySelectorAll('[data-date]').forEach(b => {
+      const on = b.dataset.date === draft.date;
+      b.className = `px-3 py-1.5 rounded-full text-xs font-extrabold transition-colors ${on ? 'bg-[#6b46ff] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+    });
+  }
+
+  function renderStep2() {
+    const rows = subjectRows();
+    const vals = draft.vals[draft.type];
+    const inputCls = 'w-full text-center px-2 py-2.5 rounded-xl border-2 bg-white font-black text-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6b46ff]';
+    form.innerHTML = `
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">Adım 2 / 2</p>
+          <h4 class="text-xl font-black text-slate-900 mt-0.5">Doğru ve yanlışlarını gir</h4>
+        </div>
+        ${closeBtn}
+      </div>
+      ${stepper()}
+      <div class="dn-step">
+        <div class="flex items-center justify-between gap-3 bg-slate-50 rounded-2xl px-4 py-3 mb-4">
+          <div class="min-w-0">
+            <p class="font-extrabold text-slate-900 truncate">${esc(draft.title)}</p>
+            <p class="text-xs font-semibold text-slate-500">${draft.type === 'genel' ? 'Genel deneme' : 'Branş denemesi'} · ${esc(longDate(draft.date))} · ${cfg.penalty} yanlış 1 doğruyu götürür</p>
+          </div>
+          <button type="button" data-role="back-edit" class="shrink-0 text-xs font-extrabold text-[#6b46ff] hover:underline">Düzenle</button>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-[1fr_5.5rem_5.5rem_4.5rem] gap-x-2 sm:gap-x-3 px-3 mb-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-500" aria-hidden="true">
+          <span class="hidden sm:block">Ders</span><span class="text-center text-emerald-700">Doğru</span><span class="text-center text-rose-600">Yanlış</span><span class="text-center sm:text-right">Net</span>
+        </div>
+        <div class="space-y-2">
+          ${rows.map((s, i) => `
+            <div data-row="${i}" class="grid grid-cols-3 sm:grid-cols-[1fr_5.5rem_5.5rem_4.5rem] gap-x-2 sm:gap-x-3 gap-y-1.5 items-center rounded-2xl bg-slate-50 px-3 py-2.5 transition-colors">
+              <div class="col-span-3 sm:col-span-1 min-w-0 flex sm:block items-baseline gap-2">
+                <p class="font-extrabold text-slate-900 text-sm leading-tight">${esc(s.name)}</p>
+                ${s.max ? `<p class="text-[11px] font-semibold text-slate-500">${s.max} soru</p>` : ''}
+              </div>
+              <input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="d${i}" value="${esc(vals[i].d)}" placeholder="0" aria-label="${esc(s.name)} doğru" class="${inputCls} border-emerald-200 text-emerald-800">
+              <input type="number" inputmode="numeric" min="0" ${s.max ? `max="${s.max}"` : ''} step="1" name="y${i}" value="${esc(vals[i].y)}" placeholder="0" aria-label="${esc(s.name)} yanlış" class="${inputCls} border-rose-200 text-rose-700">
+              <span class="text-center sm:text-right font-black text-slate-900 text-lg sm:text-base tabular-nums" data-net="${i}">0</span>
+            </div>
+            <p data-row-err="${i}" class="hidden text-xs font-bold text-red-600 px-3 -mt-1"></p>`).join('')}
+        </div>
+
+        <div class="mt-4 rounded-2xl bg-[#6b46ff] text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div class="text-sm font-bold text-white/85"><span data-total="d">0</span> doğru · <span data-total="y">0</span> yanlış</div>
+          <div class="text-right">
+            <p class="text-[11px] font-extrabold uppercase tracking-wide text-white/70">Toplam net</p>
+            <p class="text-3xl font-black text-[#d4ff00] tabular-nums leading-none mt-0.5" data-total="net">0</p>
+          </div>
+        </div>
+      </div>
+      ${errorBox}
+      <div class="flex items-center justify-between gap-3 mt-6">
+        <button type="button" data-role="back" class="pl-4 pr-5 py-3 rounded-2xl font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+          Geri
+        </button>
+        <button type="submit" data-role="save" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-7 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all disabled:opacity-60">Kaydet</button>
+      </div>`;
+
+    const goBack = () => { step = 1; renderForm(); focusStep(); };
+    form.querySelector('[data-role="back"]').addEventListener('click', goBack);
+    form.querySelector('[data-role="back-edit"]').addEventListener('click', goBack);
+    form.querySelectorAll('input[type="number"]').forEach(inp => inp.addEventListener('input', () => {
+      const i = Number(inp.name.slice(1));
+      draft.vals[draft.type][i][inp.name[0]] = inp.value;
+      updateTotals();
+    }));
+    updateTotals();
+  }
+
+  function updateTotals() {
+    const rows = rowValues();
+    rows.forEach((r, i) => {
+      form.querySelector(`[data-net="${i}"]`).textContent = fmtNet(r.net);
+      const over = r.max && r.dogru + r.yanlis > r.max;
+      const rowEl = form.querySelector(`[data-row="${i}"]`);
+      rowEl.classList.toggle('bg-red-50', !!over);
+      rowEl.classList.toggle('bg-slate-50', !over);
+      const err = form.querySelector(`[data-row-err="${i}"]`);
+      err.textContent = over ? `Doğru + yanlış en fazla ${r.max} olabilir.` : '';
+      err.classList.toggle('hidden', !over);
+    });
     form.querySelector('[data-total="d"]').textContent = rows.reduce((a, r) => a + r.dogru, 0);
     form.querySelector('[data-total="y"]').textContent = rows.reduce((a, r) => a + r.yanlis, 0);
     form.querySelector('[data-total="net"]').textContent = fmtNet(rows.reduce((a, r) => a + r.net, 0));
+  }
+
+  function renderDone(saved) {
+    form.innerHTML = `
+      <div class="flex justify-end">${closeBtn}</div>
+      <div class="flex flex-col items-center text-center pt-2 pb-6 px-2" role="status" aria-live="polite">
+        <svg class="dn-check w-28 h-28" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="dn-check-bg" cx="60" cy="60" r="54" fill="#d4ff00"></circle>
+          <circle class="dn-check-ring" cx="60" cy="60" r="54" fill="none" stroke="#6b46ff" stroke-width="8" stroke-linecap="round"></circle>
+          <path class="dn-check-mark" d="M38 62 L54 77 L84 45" fill="none" stroke="#1b004e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <h4 class="dn-pop text-2xl font-black text-slate-900 mt-5">Eklendi!</h4>
+        ${saved ? `<p class="dn-pop text-slate-600 font-semibold mt-1" style="animation-delay:.75s">${esc(saved.title)} · <span class="font-black text-[#6b46ff]">${fmtNet(saved.total_net)} net</span></p>` : ''}
+        <button type="button" data-role="cancel" class="dn-pop mt-6 bg-[#6b46ff] hover:bg-[#5835ea] text-white px-8 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all" style="animation-delay:.85s">Tamam</button>
+      </div>`;
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const errBox = form.querySelector('[data-role="form-error"]');
     const showErr = msg => { errBox.textContent = msg; errBox.classList.remove('hidden'); };
-    errBox.classList.add('hidden');
+    errBox?.classList.add('hidden');
 
-    const title = form.querySelector('[name="title"]').value.trim();
-    const date = form.querySelector('[name="date"]').value;
-    if (!title) return showErr('Deneme adını yaz.');
-    if (!date) return showErr('Deneme tarihini seç.');
-    const rows = readForm();
+    // Adım 1 -> Adım 2
+    if (step === 1) {
+      draft.title = form.querySelector('[name="title"]').value.trim();
+      draft.date = form.querySelector('[name="date"]').value;
+      if (!draft.title) { showErr('Deneme adını yaz.'); form.querySelector('[name="title"]').focus(); return; }
+      if (!draft.date) { showErr('Deneme tarihini seç.'); return; }
+      if (draft.date > todayIso()) { showErr('Tarih bugünden sonra olamaz.'); return; }
+      step = 2;
+      renderForm();
+      focusStep();
+      return;
+    }
+    if (step !== 2) return;
+
+    // Adım 2 -> Kaydet
+    const rows = rowValues();
     const over = rows.find(r => r.max && r.dogru + r.yanlis > r.max);
     if (over) return showErr(`${over.name}: doğru + yanlış en fazla ${over.max} olabilir.`);
-    if (rows.every(r => r.dogru === 0 && r.yanlis === 0)) return showErr('En az bir ders için doğru/yanlış gir.');
+    if (rows.every(r => r.dogru === 0 && r.yanlis === 0)) return showErr('En az bir ders için doğru veya yanlış sayısı gir.');
 
     const data = {
-      type: tab,
-      title,
-      date,
+      type: draft.type,
+      title: draft.title,
+      date: draft.date,
       format: cfg.format,
       penalty: cfg.penalty,
       subjects: rows.map(({ name, dogru, yanlis, net }) => ({ name, dogru, yanlis, net })),
@@ -265,12 +469,17 @@ export function createDenemeDashboard(root, opts) {
     saveBtn.textContent = 'Kaydediliyor...';
     try {
       await opts.onAdd(data);
-      closeForm();
-      renderForm();
-      if (window.toast) window.toast.success('Deneme kaydedildi.');
+      // Eklenen denemenin sekmesini göster
+      if (tab !== data.type) { tab = data.type; render(); }
+      step = 'done';
+      renderDone(data);
+      form.querySelector('[data-role="close"]')?.addEventListener('click', closeForm);
+      form.querySelector('[data-role="cancel"]')?.addEventListener('click', closeForm);
+      form.querySelector('[data-role="cancel"]')?.focus();
+      clearTimeout(autoCloseTimer);
+      autoCloseTimer = setTimeout(closeForm, 2600);
     } catch (err) {
       showErr('Kaydedilemedi: ' + (err?.message || err));
-    } finally {
       saveBtn.disabled = false;
       saveBtn.textContent = 'Kaydet';
     }
@@ -529,7 +738,6 @@ export function createDenemeDashboard(root, opts) {
     charts.push(chart);
   }
 
-  renderForm();
   render();
 
   return {
