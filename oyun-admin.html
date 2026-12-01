@@ -21,7 +21,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -42,13 +42,13 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen antialiased flex flex-col">
+<body class="bg-[#d4ff00] text-slate-800 min-h-screen antialiased flex flex-col selection:bg-[#6b46ff] selection:text-[#d4ff00]">
 
   <!-- ========================================================================= -->
   <!-- 1. YÜKLENİYOR DURUMU (Auth Loading State) -->
   <!-- ========================================================================= -->
   <div id="auth-loading" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white">
-    <div class="w-12 h-12 border-4 border-white/30 border-t-yellow-400 rounded-full animate-spin mb-4"></div>
+    <div class="w-12 h-12 border-4 border-white/30 border-t-[#6b46ff] rounded-full animate-spin mb-4"></div>
     <p class="font-bold text-sm tracking-wide">Güvenlik ve Yetki Kontrol Ediliyor...</p>
   </div>
 
@@ -56,8 +56,8 @@
   <!-- 2. GİRİŞ YAPILMAMIŞ DURUM (Google Sign-In State) -->
   <!-- ========================================================================= -->
   <div id="login-view" class="hidden flex-1 flex items-center justify-center p-4">
-    <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-md w-full shadow-2xl border border-slate-200/80 text-center">
-      <div class="w-16 h-16 bg-yellow-100 text-slate-950 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner text-3xl">
+    <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-md w-full shadow-2xl shadow-purple-950/20 text-center">
+      <div class="w-16 h-16 bg-[#6b46ff]/15 text-slate-950 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner text-3xl">
         🎮
       </div>
 
@@ -66,7 +66,7 @@
         Bu alana sadece yetkili yönetici erişebilir. Lütfen Google hesabınız ile giriş yapın.
       </p>
 
-      <button id="btn-google-login" class="w-full bg-slate-950 hover:bg-yellow-400 hover:text-slate-950 text-white font-bold py-3.5 px-6 rounded-2xl text-sm flex items-center justify-center gap-3 transition-all shadow-lg active:scale-95">
+      <button id="btn-google-login" class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-bold py-3.5 px-6 rounded-2xl text-sm flex items-center justify-center gap-3 transition-all shadow-lg active:scale-95">
         <svg class="w-5 h-5" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -88,7 +88,7 @@
   <!-- 3. YETKİSİZ ERİŞİM DURUMU (Unauthorized State) -->
   <!-- ========================================================================= -->
   <div id="unauthorized-view" class="hidden flex-1 flex items-center justify-center p-4">
-    <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-md w-full shadow-2xl border border-red-100 text-center">
+    <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-md w-full shadow-2xl shadow-purple-950/20 text-center">
       <div class="w-16 h-16 bg-red-50 text-red-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
@@ -123,7 +123,7 @@
   <div id="admin-view" class="hidden flex-1 flex flex-col">
     
     <!-- Üst Menü (Navbar) -->
-    <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-30 shadow-sm">
+    <header class="bg-[#d4ff00]/90 backdrop-blur-md px-6 py-4 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto flex items-center justify-between">
         
         <!-- Sol: Logo & Başlık -->
@@ -133,8 +133,8 @@
           </a>
           <div>
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 bg-yellow-100 text-slate-950 font-black text-[10px] uppercase tracking-wider rounded-md border border-yellow-300">Oyun Admin</span>
-              <span class="text-xs font-semibold text-slate-400">v2.2</span>
+              <span class="px-2 py-0.5 bg-[#6b46ff] text-[#d4ff00] font-black text-[10px] uppercase tracking-wider rounded-md">Oyun Admin</span>
+              <span class="text-xs font-semibold text-slate-600">v2.2</span>
             </div>
             <h1 class="text-lg font-black text-slate-900 tracking-tight">Oyun Dükkanı İçerik Yönetimi</h1>
           </div>
@@ -142,16 +142,20 @@
 
         <!-- Sağ: Aksiyonlar & Profil -->
         <div class="flex items-center gap-3">
+          <a href="/admin-ogrenciler" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-white/70 hover:bg-white text-slate-900 font-extrabold text-xs rounded-xl transition-all shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+            Yönetici Paneli
+          </a>
           <!-- Kütüphane Yönetimi Sekmesi -->
-          <a href="/kutuphane-admin" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-all shadow-sm">
-            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <a href="/kutuphane-admin" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] font-bold text-xs rounded-xl transition-all shadow-sm">
+            <svg class="w-4 h-4 text-[#6b46ff]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
             </svg>
             Kütüphane Yönetimi
           </a>
 
           <!-- Oyun Dükkanını Canlı Gör -->
-          <a href="/oyun-dukkani" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-sm">
+          <a href="/oyun-dukkani" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-[#6b46ff] hover:bg-[#5835ea] text-white font-bold text-xs rounded-xl transition-all shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
               <line x1="6" y1="12" x2="10" y2="12"></line>
               <line x1="8" y1="10" x2="8" y2="14"></line>
@@ -162,12 +166,12 @@
             Oyun Dükkanını Canlı Gör
           </a>
 
-          <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
+          <div class="flex items-center gap-3 pl-3 border-l border-black/10">
             <div class="text-right hidden md:block">
               <p class="text-xs font-bold text-slate-900">Ömer Faruk Metin</p>
-              <p class="text-[11px] font-medium text-slate-400">Yönetici</p>
+              <p class="text-[11px] font-semibold text-slate-600">Yönetici</p>
             </div>
-            <button id="btn-admin-logout" class="p-2.5 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-xl transition-colors" title="Güvenli Çıkış">
+            <button id="btn-admin-logout" class="p-2.5 bg-white/70 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-xl transition-colors" title="Güvenli Çıkış">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
               </svg>
@@ -184,11 +188,11 @@
         
         <!-- SOL SÜTUN: SADELEŞTİRİLMİŞ OYUN EKLEME / DÜZENLEME FORMU (lg:col-span-5) -->
         <div class="lg:col-span-5">
-          <div class="bg-white rounded-[2.5rem] p-6 md:p-8 shadow-sm border border-slate-200/80 sticky top-28">
+          <div class="bg-white rounded-[2.5rem] p-6 md:p-8 shadow-lg shadow-purple-950/10 sticky top-28">
             
             <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
               <div class="flex items-center gap-3">
-                <div id="form-icon-container" class="w-10 h-10 rounded-2xl bg-yellow-100 text-slate-950 flex items-center justify-center font-black text-xl">
+                <div id="form-icon-container" class="w-10 h-10 rounded-2xl bg-[#6b46ff]/15 text-slate-950 flex items-center justify-center font-black text-xl">
                   🎮
                 </div>
                 <div>
@@ -215,7 +219,7 @@
                   id="form-title" 
                   required 
                   placeholder="Örn: Kareköklü Sayılar Labirenti" 
-                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:bg-white transition-all placeholder-slate-400"
+                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white transition-all placeholder-slate-400"
                 />
               </div>
 
@@ -229,7 +233,7 @@
                   id="form-game-url" 
                   required 
                   placeholder="https://... veya oyun bağlantısı" 
-                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:bg-white transition-all placeholder-slate-400"
+                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white transition-all placeholder-slate-400"
                 />
                 <p class="text-[11px] text-slate-400 mt-1">Öğrencinin oyunu oynayacağı web/canvas/iframe veya harici oyun linki.</p>
               </div>
@@ -245,7 +249,7 @@
                     type="url" 
                     id="form-cover-url" 
                     placeholder="Görsel URL'si (Örn: https://images.unsplash.com/...)" 
-                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:bg-white transition-all placeholder-slate-400"
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white transition-all placeholder-slate-400"
                   />
 
                   <!-- Dosya Seçici & 1:1 Kare Önizleme -->
@@ -280,7 +284,7 @@
                 </label>
                 <select 
                   id="form-theme" 
-                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:bg-white transition-all"
+                  class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white transition-all"
                 >
                   <option value="amber" selected>🟠 Amber & Turuncu (Klasik)</option>
                   <option value="blue">🔵 Mavi & İndigo</option>
@@ -292,11 +296,11 @@
               </div>
 
               <!-- 5. Önerilen Oyun Olarak Belirle (Checkbox / Switch) -->
-              <div class="bg-yellow-50/70 border border-yellow-200/80 rounded-2xl p-4 flex items-start gap-3">
+              <div class="bg-[#6b46ff]/10 border border-[#6b46ff]/25 rounded-2xl p-4 flex items-start gap-3">
                 <input 
                   type="checkbox" 
                   id="form-is-featured" 
-                  class="w-5 h-5 mt-0.5 rounded-lg text-yellow-500 focus:ring-yellow-400 border-yellow-300 transition-all cursor-pointer"
+                  class="w-5 h-5 mt-0.5 rounded-lg text-[#6b46ff] focus:ring-[#6b46ff] border-[#6b46ff]/40 transition-all cursor-pointer"
                 />
                 <label for="form-is-featured" class="cursor-pointer select-none">
                   <span class="block text-xs font-extrabold text-slate-900">⭐ Önerilen Oyun Olarak Belirle</span>
@@ -311,7 +315,7 @@
                 <button 
                   type="submit" 
                   id="btn-submit-game" 
-                  class="flex-1 bg-slate-950 hover:bg-yellow-400 hover:text-slate-950 text-white font-extrabold py-4 px-6 rounded-2xl text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95"
+                  class="flex-1 bg-[#6b46ff] hover:bg-[#5835ea] text-white font-extrabold py-4 px-6 rounded-2xl text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95"
                 >
                   <span id="btn-submit-text">Oyunu Dükkana Ekle</span>
                 </button>
@@ -333,7 +337,7 @@
 
         <!-- SAĞ SÜTUN: KAYITLI OYUNLAR LİSTESİ & SİLME (lg:col-span-7) -->
         <div class="lg:col-span-7">
-          <div class="bg-white rounded-[2.5rem] p-6 md:p-8 shadow-sm border border-slate-200/80">
+          <div class="bg-white rounded-[2.5rem] p-6 md:p-8 shadow-lg shadow-purple-950/10">
             
             <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 flex-wrap gap-2">
               <div>
@@ -344,12 +348,12 @@
                 <button 
                   id="btn-seed-header" 
                   onclick="window.seedMockGames()" 
-                  class="px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-900 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 shadow-sm"
+                  class="px-3 py-1.5 bg-[#6b46ff]/15 hover:bg-[#6b46ff]/25 text-[#1b004e] rounded-xl text-xs font-bold transition-colors flex items-center gap-1 shadow-sm"
                   title="Başlangıç Oyunlarını Firestore'a Aktar"
                 >
                   ⚡ Başlangıç Oyunlarını Yükle
                 </button>
-                <span id="admin-game-count" class="px-3 py-1 bg-yellow-400 text-slate-950 rounded-full text-xs font-black">
+                <span id="admin-game-count" class="px-3 py-1 bg-[#6b46ff] text-[#d4ff00] rounded-full text-xs font-black">
                   0 Oyun
                 </span>
               </div>
@@ -362,14 +366,14 @@
                 id="admin-search" 
                 oninput="window.filterAdminGames()" 
                 placeholder="Listede oyun ara..." 
-                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-all"
+                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] transition-all"
               />
             </div>
 
             <!-- Oyun Listesi Container -->
             <div id="admin-game-list" class="space-y-3">
               <div class="text-center py-12 text-slate-400">
-                <div class="w-8 h-8 border-2 border-slate-300 border-t-yellow-500 rounded-full animate-spin mx-auto mb-3"></div>
+                <div class="w-8 h-8 border-2 border-slate-300 border-t-[#6b46ff] rounded-full animate-spin mx-auto mb-3"></div>
                 <p class="text-xs font-semibold">Oyunlar Yükleniyor...</p>
               </div>
             </div>
@@ -660,11 +664,11 @@
 
         if (snapshot.empty) {
           gameListContainer.innerHTML = `
-            <div class="text-center py-12 px-4 bg-yellow-50/60 rounded-3xl border border-dashed border-yellow-300">
+            <div class="text-center py-12 px-4 bg-[#6b46ff]/10 rounded-3xl border border-dashed border-[#6b46ff]/40">
               <div class="text-4xl mb-3">🎮</div>
               <p class="text-sm font-black text-slate-900">Henüz Veritabanında Oyun Kaydı Yok</p>
               <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Sol taraftaki sadeleştirilmiş formdan oyun ekleyebilir veya aşağıdaki butona basarak 6 başlangıç oyununu Firestore'a aktarabilirsiniz.</p>
-              <button onclick="window.seedMockGames()" class="mt-4 px-5 py-2.5 bg-slate-950 hover:bg-yellow-400 hover:text-slate-950 text-white rounded-xl text-xs font-black transition-all shadow-md active:scale-95 inline-flex items-center gap-2">
+              <button onclick="window.seedMockGames()" class="mt-4 px-5 py-2.5 bg-[#6b46ff] hover:bg-[#5835ea] text-white rounded-xl text-xs font-black transition-all shadow-md active:scale-95 inline-flex items-center gap-2">
                 <span>⚡ 6 Başlangıç Oyununu Firestore'a Yükle (Seed)</span>
               </button>
             </div>
@@ -732,7 +736,7 @@
 
         const themeBadges = {
           'amber': 'bg-amber-100 text-amber-900 border-amber-200',
-          'blue': 'bg-blue-100 text-blue-900 border-blue-200',
+          'blue': 'bg-[#6b46ff]/15 text-[#1b004e] border-[#6b46ff]/25',
           'emerald': 'bg-emerald-100 text-emerald-900 border-emerald-200',
           'violet': 'bg-violet-100 text-violet-900 border-violet-200',
           'rose': 'bg-rose-100 text-rose-900 border-rose-200',
@@ -759,7 +763,7 @@
                   <span class="px-2 py-0.5 text-[10px] font-black uppercase rounded-md border ${themeBadgeClass}">
                     ${item.theme || 'Tema'}
                   </span>
-                  ${item.isFeatured ? `<span class="px-2 py-0.5 bg-yellow-400 text-slate-950 text-[10px] font-black rounded-md flex items-center gap-1 shadow-sm">⭐ Önerilen</span>` : ''}
+                  ${item.isFeatured ? `<span class="px-2 py-0.5 bg-[#6b46ff] text-[#d4ff00] text-[10px] font-black rounded-md flex items-center gap-1 shadow-sm">⭐ Önerilen</span>` : ''}
                   ${isCurrentlyEditing ? '<span class="px-2 py-0.5 bg-amber-200 text-amber-900 text-[10px] font-black rounded-md animate-pulse">Düzenleniyor</span>' : ''}
                 </div>
                 <h4 class="text-sm font-extrabold text-slate-900 truncate">${item.title}</h4>
@@ -774,7 +778,7 @@
                 </a>
               ` : ''}
               
-              <button onclick="window.startEdit('${id}')" class="px-3 py-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-900 text-xs font-bold rounded-xl border border-yellow-200 transition-colors flex items-center gap-1.5 active:scale-95" title="Oyunu Düzenle">
+              <button onclick="window.startEdit('${id}')" class="px-3 py-2 bg-[#6b46ff]/10 hover:bg-[#6b46ff]/15 text-[#1b004e] text-xs font-bold rounded-xl border border-[#6b46ff]/25 transition-colors flex items-center gap-1.5 active:scale-95" title="Oyunu Düzenle">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                 Düzenle
               </button>
