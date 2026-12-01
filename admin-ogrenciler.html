@@ -116,11 +116,20 @@
                 </select>
               </div>
             </div>
-            <div>
-              <label class="block text-sm font-bold text-gray-700 mb-1.5">Google Hesabı (Gmail Adresi)</label>
-              <input type="email" id="student-email" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] focus:border-transparent font-medium bg-gray-50/50" placeholder="Örn: ornekogrenci@gmail.com">
-              <p class="text-xs text-slate-500 mt-1">Öğrencinin sisteme 'Google ile Giriş Yap' derken kullanacağı mail adresi olmalıdır.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
+                <input type="tel" id="student-phone" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] focus:border-transparent font-medium bg-gray-50/50" placeholder="05XX XXX XX XX">
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1.5">Şifre</label>
+                <div class="flex gap-2">
+                  <input type="text" id="student-password" required minlength="6" autocomplete="off" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] focus:border-transparent font-medium bg-gray-50/50" placeholder="En az 6 karakter">
+                  <button type="button" id="generate-password-btn" class="px-4 rounded-xl border border-gray-200 text-sm font-bold text-slate-600 hover:bg-slate-50">Oluştur</button>
+                </div>
+              </div>
             </div>
+            <p class="text-xs text-slate-500 -mt-2">Öğrenci <strong>/giris</strong> sayfasından bu telefon numarası ve şifreyle giriş yapar. Şifreyi öğrenciye sen ilet.</p>
             <button id="submit-student-btn" type="submit" class="w-full bg-[#1b004e] text-white py-3.5 rounded-xl font-bold text-lg hover:bg-[#2c0080] transition-all shadow-lg active:scale-[0.98] mt-2">
               Sisteme Ekle ve Yetki Ver
             </button>
@@ -226,7 +235,7 @@
     // Rota Koruması (Admin Değilse At)
     onAuthStateChanged(auth, (user) => {
       if (!user) {
-        window.location.href = 'index.html';
+        window.location.href = '/giris';
       } else if (user.email !== 'omerfarukmetin037@gmail.com') {
         window.location.href = 'ogrenci-paneli.html';
       }
@@ -259,6 +268,38 @@
       });
     });
 
+    // Öğrenci hesap işlemleri (sunucu: api/ogrenci-hesap.js)
+    async function studentAccountApi(payload) {
+      const user = auth.currentUser;
+      if (!user) throw new Error('Oturum bulunamadı, tekrar giriş yapın.');
+      const token = await user.getIdToken();
+      const res = await fetch('/api/ogrenci-hesap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(payload)
+      });
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok) throw new Error(data.message || ('Sunucu hatası (' + res.status + ')'));
+      return data;
+    }
+
+    function formatPhone(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      if (!/^90\d{10}$/.test(d)) return p || '';
+      return `0${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8, 10)} ${d.slice(10)}`;
+    }
+
+    function randomPassword() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      const arr = crypto.getRandomValues(new Uint32Array(8));
+      return Array.from(arr, n => chars[n % chars.length]).join('');
+    }
+
+    document.getElementById('generate-password-btn').addEventListener('click', () => {
+      document.getElementById('student-password').value = randomPassword();
+    });
+
     // Öğrenci Ekleme Mantığı
     const studentForm = document.getElementById('student-form');
     const submitBtn = document.getElementById('submit-student-btn');
@@ -267,16 +308,21 @@
     studentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (isSubmitting) return;
-      
-      const name = document.getElementById('student-name').value;
-      const grade = document.getElementById('student-grade').value;
-      const email = document.getElementById('student-email').value.trim().toLowerCase();
 
-      if (!email) {
-        toast.error("Geçerli bir e-posta adresi girin.");
+      const name = document.getElementById('student-name').value.trim();
+      const grade = document.getElementById('student-grade').value;
+      const phone = document.getElementById('student-phone').value.trim();
+      const password = document.getElementById('student-password').value;
+
+      if (!phone) {
+        toast.error("Telefon numarası girin.");
         return;
       }
-      
+      if (password.length < 6) {
+        toast.error("Şifre en az 6 karakter olmalı.");
+        return;
+      }
+
       isSubmitting = true;
       const originalBtnText = submitBtn.innerHTML;
       submitBtn.innerHTML = 'Ekleniyor...';
@@ -284,15 +330,10 @@
       submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
 
       try {
-        await addDoc(collection(db, "approved_students"), {
-          name: name,
-          grade: grade,
-          email: email,
-          createdAt: new Date()
-        });
+        await studentAccountApi({ action: 'olustur', name, grade, phone, password });
 
         studentForm.reset();
-        toast.success('Öğrenci sisteme başarıyla eklendi! Artık giriş yapabilir.');
+        toast.success(`Öğrenci eklendi. Giriş bilgisi: ${phone} / ${password}`);
       } catch (error) {
         console.error("Öğrenci ekleme hatası:", error);
         toast.error("Hata oluştu: " + error.message);
@@ -336,10 +377,14 @@
                 </button>
               </div>
               <h3 class="font-black text-lg text-slate-900 group-hover:text-[#0047ff] transition-colors">${student?.name || 'İsim Yok'}</h3>
-              <p class="text-sm font-semibold text-slate-500 mt-1">${student?.email || 'Mail Yok'}</p>
+              <p class="text-sm font-semibold text-slate-500 mt-1">${student?.phone ? formatPhone(student.phone) : (student?.email || 'Telefon Yok')}</p>
+              ${student?.phone ? '' : '<p class="text-xs font-bold text-amber-600 mt-1">Eski Google kaydı: telefonla giriş yapamaz</p>'}
             </div>
             <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
-              <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold">${student?.grade || 'Sınıf Yok'}</span>
+              <span class="flex items-center gap-2">
+                <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold">${student?.grade || 'Sınıf Yok'}</span>
+                ${student?.phone ? '<button class="reset-password-btn px-3 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg text-xs font-bold">Şifre Değiştir</button>' : ''}
+              </span>
               <span class="text-[#0047ff] text-sm font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 İncele
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
@@ -353,8 +398,13 @@
             e.stopPropagation(); // Kart tıklanmasını engelle
             if(confirm(`"${student?.name || 'Öğrenci'}" isimli öğrencinin erişimini kaldırmak istediğinize emin misiniz?`)) {
               try {
+                // 0. Telefonlu öğrencinin giriş hesabını sunucudan sil
+                if (student?.phone) {
+                  await studentAccountApi({ action: 'sil', phone: student.phone });
+                }
+
                 const batch = writeBatch(db);
-                
+
                 // 1. Öğrenciyi sistemden (approved_students) sil
                 batch.delete(doc(db, "approved_students", docId));
                 
@@ -375,6 +425,25 @@
               }
             }
           });
+
+          const resetBtn = card.querySelector('.reset-password-btn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              const newPassword = prompt(`"${student?.name || 'Öğrenci'}" için yeni şifre (en az 6 karakter):`, randomPassword());
+              if (newPassword === null) return;
+              if (newPassword.length < 6) {
+                toast.error("Şifre en az 6 karakter olmalı.");
+                return;
+              }
+              try {
+                await studentAccountApi({ action: 'sifre', phone: student.phone, password: newPassword });
+                toast.success(`Şifre değişti. Yeni şifre: ${newPassword}`);
+              } catch (err) {
+                toast.error("Şifre değiştirilemedi: " + err.message);
+              }
+            });
+          }
 
           // Karta tıklandığında detay aç
           card.addEventListener('click', () => {

@@ -13,187 +13,176 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kampüs - Öğrenci Paneli</title>
+  <title>Öğrenci Paneli — Ömer Hoca</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="toast.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Caveat (El Yazısı), Plus Jakarta Sans & Inter (sitenin geneliyle aynı) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .font-handwriting { font-family: 'Caveat', cursive; }
+
+    /* Bölüm başlıklarının altındaki el çizimi çizgi */
+    @keyframes draw-line { to { stroke-dashoffset: 0; } }
+    .handwriting-underline {
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      animation: draw-line 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+    }
+
+    /* Bölüm geçiş animasyonu */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* Sekme çubuğunda kaydırma çubuğunu gizle */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sekmeler */
+    .tab-btn {
+      display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
+      padding: 0.65rem 1.1rem; border-radius: 9999px;
+      font-weight: 800; font-size: 0.875rem; white-space: nowrap;
+      background: rgba(255,255,255,0.7); color: #0f172a;
+      transition: all .2s ease; box-shadow: 0 1px 2px rgba(46,16,101,.06);
+    }
+    .tab-btn:hover { background: #fff; transform: translateY(-1px); }
+    .tab-btn.is-active {
+      background: #6b46ff; color: #d4ff00;
+      box-shadow: 0 10px 20px -8px rgba(107,70,255,.6);
+    }
+    .tab-btn img, .tab-btn svg { width: 1.35rem; height: 1.35rem; object-fit: contain; }
   </style>
 </head>
-<body class="flex h-screen overflow-hidden text-slate-800">
+<body class="bg-[#d4ff00] min-h-screen text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00] overflow-x-hidden">
 
-  <!-- YAN MENÜ (Sidebar) -->
-  <aside class="w-72 bg-white border-r border-slate-200 flex flex-col justify-between shadow-sm z-10 hidden md:flex">
-    <div>
-      <!-- Logo Alanı -->
-      <div class="h-20 flex items-center px-6 border-b border-slate-100 mb-2">
-        <img src="/b25.png" alt="Kampüs Logo" class="h-12 w-auto object-contain" />
-      </div>
-      
-      <!-- Menü Linkleri -->
-      <nav class="p-4 space-y-2 mt-4">
-        <a href="#" onclick="showSection('matematik')" id="nav-matematik" class="flex items-center gap-3 px-4 py-3 bg-blue-50 text-[#0047ff] rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-          Matematik Kütüphanesi
-        </a>
-        <a href="#" onclick="showSection('oyunlar')" id="nav-oyunlar" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          Dijital Oyunlar
-        </a>
-        <a href="#" onclick="showSection('kronometre')" id="nav-kronometre" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          Kronometre
-        </a>
-        <a href="#" onclick="showSection('sorular')" id="nav-sorular" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-          Soru Kutusu
-        </a>
-        <a href="#" onclick="showSection('takvim')" id="nav-takvim" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-          Ders Programım
-        </a>
-        <a href="#" onclick="showSection('odevler')" id="nav-odevler" class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-          Ödevlerim
-        </a>
-      </nav>
-    </div>
-
-    <!-- Profil / Çıkış -->
-    <div class="p-4 border-t border-slate-100">
-      <div class="flex items-center gap-3 px-4 py-3">
-        <div class="w-10 h-10 rounded-full bg-[#0047ff] text-white flex items-center justify-center font-bold">Ö</div>
-        <div>
-          <p class="text-sm font-bold text-slate-900">Öğrenci Hesabı</p>
-          <a href="#" class="logout-btn text-xs text-red-500 hover:underline font-semibold">Çıkış Yap</a>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Mobil Üst Menü (Kaldırıldı) -->
-
-  <!-- Mobil Alt Menü -->
-  <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-slate-200 h-16 flex items-center justify-between px-4 z-40 pb-safe shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
-    <!-- Sol Taraf (Çıkış Butonu) -->
-    <a href="#" class="logout-btn flex items-center justify-center w-10 h-10 text-red-500 hover:bg-red-50 rounded-full transition-colors">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+  <!-- ========================================================================= -->
+  <!-- ÜST MENÜ (HEADER) — ana sayfayla aynı -->
+  <!-- ========================================================================= -->
+  <header class="w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-between">
+    <a href="/" class="flex items-center" aria-label="Ana Sayfa">
+      <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-9 md:h-11 w-auto object-contain hover:scale-105 transition-transform" />
     </a>
 
-    <!-- Orta Kısım (Logo) -->
-    <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="focus:outline-none flex justify-center">
-      <img src="/b25.png" alt="Rakun Logo" class="h-8 w-auto object-contain">
-    </button>
-
-    <!-- Sağ Taraf (Hamburger Menü) -->
-    <button onclick="toggleBottomSheet()" class="flex items-center justify-center w-10 h-10 text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-    </button>
-  </nav>
-
-  <!-- Mobil Açılır Menü (Bottom Sheet) -->
-  <div id="mobile-bottom-sheet" class="md:hidden fixed inset-0 z-30 pointer-events-none">
-    <!-- Karanlık Arka Plan (Backdrop) -->
-    <div id="bottom-sheet-backdrop" class="absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-300 pointer-events-none" onclick="toggleBottomSheet()"></div>
-    
-    <!-- Menü İçeriği -->
-    <div id="bottom-sheet-content" class="absolute bottom-16 left-0 right-0 bg-white rounded-t-[2rem] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] transform translate-y-full transition-transform duration-300 ease-out pointer-events-auto flex flex-col border-t border-slate-100 pb-8">
-      <!-- Handlebar -->
-      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto my-3 cursor-pointer" onclick="toggleBottomSheet()"></div>
-      
-      <div class="grid grid-cols-2 gap-3 p-4">
-        <button onclick="showSection('matematik'); toggleBottomSheet()" id="mob-sheet-matematik" class="flex flex-col items-center justify-center text-center gap-2 p-3 bg-blue-50 text-[#0047ff] rounded-2xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-          <span class="text-sm">Matematik Kütüphanesi</span>
-        </button>
-        
-        <button onclick="showSection('oyunlar'); toggleBottomSheet()" id="mob-sheet-oyunlar" class="flex flex-col items-center justify-center text-center gap-2 p-3 text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-2xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          <span class="text-sm">Dijital Oyunlar</span>
-        </button>
-        
-        <button onclick="showSection('kronometre'); toggleBottomSheet()" id="mob-sheet-kronometre" class="flex flex-col items-center justify-center text-center gap-2 p-3 text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-2xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          <span class="text-sm">Kronometre</span>
-        </button>
-
-        <button onclick="showSection('sorular'); toggleBottomSheet()" id="mob-sheet-sorular" class="flex flex-col items-center justify-center text-center gap-2 p-3 text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-2xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-          <span class="text-sm">Soru Kutusu</span>
-        </button>
-
-        <button onclick="showSection('takvim'); toggleBottomSheet()" id="mob-sheet-takvim" class="flex flex-col items-center justify-center text-center gap-2 p-3 text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-2xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-          <span class="text-sm">Ders Programım</span>
-        </button>
-
-        <button onclick="showSection('odevler'); toggleBottomSheet()" id="mob-sheet-odevler" class="flex flex-col items-center justify-center text-center gap-2 p-3 text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-2xl font-bold transition-all">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-          <span class="text-sm">Ödevlerim</span>
-        </button>
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:flex items-center gap-2 bg-white/70 rounded-full pl-1.5 pr-4 py-1.5 shadow-sm">
+        <span id="student-avatar" class="w-8 h-8 rounded-full bg-[#6b46ff] text-[#d4ff00] flex items-center justify-center font-black text-sm">Ö</span>
+        <span id="student-name-header" class="text-sm font-extrabold text-slate-900 max-w-[160px] truncate">Öğrenci</span>
       </div>
+      <a href="#" class="logout-btn bg-[#6b46ff] hover:bg-[#5835ea] text-white font-extrabold text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 rounded-full md:rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        Çıkış
+      </a>
     </div>
-  </div>
+  </header>
 
-  <!-- ANA İÇERİK (Main Content) -->
-  <main class="flex-1 overflow-y-auto bg-slate-50/50 pt-8 pb-24 md:pb-8 px-4 md:px-12 relative">
-    
-    <!-- 1. MATEMATİK KÜTÜPHANESİ SECTION -->
-    <section id="section-matematik" class="block animate-fade-up transition-opacity duration-300">
-      <div class="mb-8">
-        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Matematik Kütüphanesi</h1>
-        <p class="text-slate-500 mt-2 font-medium">LGS ve YKS matematik konularına ait güncel fasiküller.</p>
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-8 md:px-12 pb-16">
+
+    <!-- ===================================================================== -->
+    <!-- KARŞILAMA KARTI -->
+    <!-- ===================================================================== -->
+    <div class="relative bg-[#6b46ff] rounded-[2rem] md:rounded-[2.5rem] px-6 sm:px-10 py-7 sm:py-9 shadow-xl shadow-purple-950/20 overflow-hidden">
+      <div class="relative z-10 sm:max-w-[62%]">
+        <p class="text-white/80 font-bold text-sm sm:text-base">Hoş geldin 👋</p>
+        <h1 class="font-handwriting text-[#d4ff00] text-4xl sm:text-5xl md:text-6xl leading-none mt-1">
+          <span id="student-first-name">Merhaba!</span>
+        </h1>
+        <svg class="w-32 sm:w-44 h-3 text-[#d4ff00] mt-1" viewBox="0 0 100 12" fill="none" aria-hidden="true">
+          <path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <p class="text-white/90 font-semibold text-sm sm:text-base mt-3">Bugün ne çalışıyoruz? Fasiküllerin, ödevlerin ve soruların hep burada.</p>
+      </div>
+      <img src="/w4.png" alt="Ömer Hoca" class="hidden sm:block absolute right-6 -bottom-6 h-[135%] w-auto object-contain object-bottom pointer-events-none select-none" />
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SEKMELER -->
+    <!-- ===================================================================== -->
+    <nav class="mt-6 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2.5 overflow-x-auto no-scrollbar pb-2" aria-label="Panel bölümleri">
+      <button type="button" class="tab-btn is-active" data-section="matematik">
+        <img src="/defter.png" alt="" /> Kütüphanem
+      </button>
+      <button type="button" class="tab-btn" data-section="odevler">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+        Ödevlerim
+      </button>
+      <button type="button" class="tab-btn" data-section="sorular">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        Soru Kutusu
+      </button>
+      <button type="button" class="tab-btn" data-section="takvim">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        Ders Programım
+      </button>
+      <button type="button" class="tab-btn" data-section="kronometre">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        Kronometre
+      </button>
+      <button type="button" class="tab-btn" data-section="oyunlar">
+        <img src="/konsol.png" alt="" /> Oyunlar
+      </button>
+    </nav>
+
+    <main class="mt-6">
+
+    <!-- 1. KÜTÜPHANEM SECTION -->
+    <section id="section-matematik" class="block animate-fade-up">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Kütüphanem</h2>
+        <p class="text-slate-700 mt-1 font-semibold">Ömer Hoca'nın sana özel gönderdiği fasiküller.</p>
       </div>
 
       <!-- Kategori Filtresi (Açılır Menü) -->
       <div class="relative mb-6 z-10 w-full sm:w-auto sm:max-w-xs">
-        <button id="dropdown-filter-btn" class="w-full flex items-center justify-between px-5 py-3 bg-white text-slate-700 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">
+        <button id="dropdown-filter-btn" class="w-full flex items-center justify-between px-5 py-3 bg-white text-slate-800 rounded-2xl font-extrabold hover:bg-white/90 transition-colors shadow-sm">
           <span id="current-filter-text">Filtrele: Tümü</span>
-          <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          <svg class="w-5 h-5 text-[#6b46ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
         </button>
         <!-- Dropdown İçeriği -->
-        <div id="dropdown-filter-menu" class="hidden absolute top-full mt-2 w-full bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden py-2 max-h-60 overflow-y-auto">
-          <button data-filter="Tümü" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">Tümü</button>
-          <button data-filter="5. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">5. Sınıf</button>
-          <button data-filter="6. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">6. Sınıf</button>
-          <button data-filter="7. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">7. Sınıf</button>
-          <button data-filter="8. Sınıf (LGS)" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">8. Sınıf (LGS)</button>
-          <button data-filter="9. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">9. Sınıf</button>
-          <button data-filter="10. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">10. Sınıf</button>
-          <button data-filter="11. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">11. Sınıf</button>
-          <button data-filter="12. Sınıf (YKS)" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#0047ff] transition-colors">12. Sınıf (YKS)</button>
+        <div id="dropdown-filter-menu" class="hidden absolute top-full mt-2 w-full bg-white rounded-2xl shadow-xl shadow-purple-950/10 overflow-hidden py-2 max-h-60 overflow-y-auto">
+          <button data-filter="Tümü" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">Tümü</button>
+          <button data-filter="5. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">5. Sınıf</button>
+          <button data-filter="6. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">6. Sınıf</button>
+          <button data-filter="7. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">7. Sınıf</button>
+          <button data-filter="8. Sınıf (LGS)" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">8. Sınıf (LGS)</button>
+          <button data-filter="9. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">9. Sınıf</button>
+          <button data-filter="10. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">10. Sınıf</button>
+          <button data-filter="11. Sınıf" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">11. Sınıf</button>
+          <button data-filter="12. Sınıf (YKS)" class="filter-btn w-full text-left px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-[#6b46ff]/10 hover:text-[#6b46ff] transition-colors">12. Sınıf (YKS)</button>
         </div>
       </div>
 
       <!-- Kart Grid (Dinamik) -->
-      <div id="pdf-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Kartlar JS (renderPdfCards) ile buraya eklenecek -->
+      <div id="pdf-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-full text-center py-10 text-slate-700 font-bold">Fasiküllerin yükleniyor...</div>
       </div>
     </section>
 
-    <!-- 2. DİJİTAL OYUNLAR SECTION -->
-    <section id="section-oyunlar" class="hidden animate-fade-up transition-opacity duration-300">
-      <div class="mb-8">
-        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Dijital Oyunlar</h1>
-        <p class="text-slate-500 mt-2 font-medium">Matematiği eğlenerek öğrenin. İnteraktif eğitim oyunları galerisi.</p>
+    <!-- 2. OYUNLAR SECTION -->
+    <section id="section-oyunlar" class="hidden animate-fade-up">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Oyunlar</h2>
+        <p class="text-slate-700 mt-1 font-semibold">Matematiği eğlenerek öğren.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Oyun Kartı 1 -->
-        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 group">
-          <div class="w-full aspect-video bg-indigo-100 relative overflow-hidden">
-            <!-- Oyun Görseli (Dummy) -->
-            <div class="absolute inset-0 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-              <svg class="w-16 h-16 text-white opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-purple-950/10 group">
+          <div class="w-full aspect-video relative overflow-hidden">
+            <div class="absolute inset-0 bg-[#6b46ff] flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+              <img src="/konsol.png" alt="" class="w-24 h-24 object-contain drop-shadow-md group-hover:-rotate-6 transition-transform duration-300" />
             </div>
           </div>
           <div class="p-6">
             <h3 class="text-xl font-extrabold text-slate-900 mb-2">Çarpanlar Kalesi</h3>
             <p class="text-slate-500 font-medium text-sm mb-6">Asal sayıları ve çarpanları bulup kaleyi savunduğun heyecanlı bir matematik oyunu.</p>
-            <button class="w-full bg-[#0047ff] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#0039cc] transition-colors shadow-lg shadow-[#0047ff]/30">
+            <button class="w-full bg-[#6b46ff] text-white py-3 rounded-2xl font-extrabold flex items-center justify-center gap-2 hover:bg-[#5835ea] transition-colors shadow-md">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
               Oyunu Başlat
             </button>
@@ -201,48 +190,43 @@
         </div>
 
         <!-- Oyun Kartı 2 -->
-        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 group">
-          <div class="w-full aspect-video bg-indigo-100 relative overflow-hidden">
-            <!-- Oyun Görseli (Dummy) -->
-            <div class="absolute inset-0 bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-              <svg class="w-16 h-16 text-white opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-purple-950/10 group">
+          <div class="w-full aspect-video relative overflow-hidden">
+            <div class="absolute inset-0 bg-[#1b004e] flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
+              <img src="/roket.png" alt="" class="w-24 h-24 object-contain drop-shadow-md group-hover:rotate-6 transition-transform duration-300" />
             </div>
           </div>
           <div class="p-6">
             <h3 class="text-xl font-extrabold text-slate-900 mb-2">Denklem Yarışı</h3>
             <p class="text-slate-500 font-medium text-sm mb-6">Karşına çıkan 1. dereceden denklemleri hızlıca çöz ve bitiş çizgisine ilk sen ulaş.</p>
-            <button class="w-full bg-[#0047ff] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#0039cc] transition-colors shadow-lg shadow-[#0047ff]/30">
+            <button class="w-full bg-[#6b46ff] text-white py-3 rounded-2xl font-extrabold flex items-center justify-center gap-2 hover:bg-[#5835ea] transition-colors shadow-md">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
               Oyunu Başlat
             </button>
           </div>
         </div>
-
       </div>
     </section>
 
     <!-- 3. KRONOMETRE SECTION -->
-    <section id="section-kronometre" class="hidden animate-fade-up transition-opacity duration-300">
-      <div class="mb-8">
-        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Kronometre</h1>
-        <p class="text-slate-500 mt-2 font-medium">Test çözerken süreni takip et, hızını ölç.</p>
+    <section id="section-kronometre" class="hidden animate-fade-up">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Kronometre</h2>
+        <p class="text-slate-700 mt-1 font-semibold">Test çözerken süreni takip et, hızını ölç.</p>
       </div>
 
-      <div class="w-full max-w-md mx-auto mt-12 bg-white p-10 rounded-[2rem] shadow-xl border border-slate-100 flex flex-col items-center">
-        <!-- Zaman Göstergesi -->
-        <div id="stopwatch-display" class="text-7xl font-black text-[#1b004e] tracking-tighter tabular-nums mb-10">
+      <div class="w-full max-w-md mx-auto mt-8 bg-[#6b46ff] p-8 sm:p-10 rounded-[2.5rem] shadow-xl shadow-purple-950/20 flex flex-col items-center">
+        <div id="stopwatch-display" class="text-6xl sm:text-7xl font-black text-[#d4ff00] tracking-tighter tabular-nums mb-8" style="font-family: Inter, sans-serif;">
           00:00:00
         </div>
-        
-        <!-- Butonlar -->
-        <div class="flex gap-4 w-full">
-          <button id="btn-start" onclick="startStopwatch()" class="flex-1 bg-emerald-500 text-white py-4 rounded-xl font-bold text-lg hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/30">
+        <div class="flex gap-3 w-full">
+          <button id="btn-start" onclick="startStopwatch()" class="flex-1 bg-[#d4ff00] text-[#1b004e] py-4 rounded-2xl font-black text-lg hover:brightness-95 transition-all shadow-md active:scale-95">
             Başlat
           </button>
-          <button id="btn-stop" onclick="stopStopwatch()" class="hidden flex-1 bg-red-500 text-white py-4 rounded-xl font-bold text-lg hover:bg-red-600 transition-colors shadow-lg shadow-red-500/30">
+          <button id="btn-stop" onclick="stopStopwatch()" class="hidden flex-1 bg-white text-[#6b46ff] py-4 rounded-2xl font-black text-lg hover:bg-white/90 transition-all shadow-md active:scale-95">
             Durdur
           </button>
-          <button onclick="resetStopwatch()" class="w-16 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center hover:bg-slate-200 transition-colors font-bold">
+          <button onclick="resetStopwatch()" class="w-16 bg-white/15 text-white rounded-2xl flex items-center justify-center hover:bg-white/25 transition-colors" aria-label="Sıfırla">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           </button>
         </div>
@@ -250,61 +234,63 @@
     </section>
 
     <!-- 4. SORU KUTUSU SECTION -->
-    <section id="section-sorular" class="hidden animate-fade-up transition-opacity duration-300">
-      <div class="mb-8">
-        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Soru Kutusu</h1>
-        <p class="text-slate-500 mt-2 font-medium">Yapamadığın soruların linkini gönder, çözümünü en kısa sürede buraya yükleyelim.</p>
+    <section id="section-sorular" class="hidden animate-fade-up">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Soru Kutusu</h2>
+        <p class="text-slate-700 mt-1 font-semibold">Yapamadığın sorunun fotoğrafını gönder, çözümü buraya gelsin.</p>
       </div>
 
       <!-- Yeni Soru Formu -->
-      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100 mb-10">
-        <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-          <svg class="w-6 h-6 text-[#0047ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-10">
+        <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-[#6b46ff] text-[#d4ff00] flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+          </span>
           Yeni Soru Gönder
-        </h2>
+        </h3>
         <form id="question-form" class="space-y-4">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Soru Görseli Seç <span class="text-red-500">*</span></label>
-            <input type="file" id="q-file" accept="image/*" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] transition-all bg-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-[#0047ff] hover:file:bg-blue-100">
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Soru Görseli Seç <span class="text-red-500">*</span></label>
+            <input type="file" id="q-file" accept="image/*" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] transition-all bg-slate-50 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-[#6b46ff] file:text-white hover:file:bg-[#5835ea]">
           </div>
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Öğretmene Not (İsteğe bağlı)</label>
-            <textarea id="q-note" rows="2" placeholder="Hocam şu kısmı hiç anlamadım..." class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] transition-all"></textarea>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">Hocana Not (İsteğe bağlı)</label>
+            <textarea id="q-note" rows="2" placeholder="Hocam şu kısmı hiç anlamadım..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] transition-all"></textarea>
           </div>
-          <button type="submit" id="submit-q-btn" class="w-full bg-[#0047ff] text-white py-3.5 rounded-xl font-bold hover:bg-[#0039cc] transition-colors shadow-lg shadow-[#0047ff]/30">
+          <button type="submit" id="submit-q-btn" class="w-full bg-[#6b46ff] text-white py-3.5 rounded-2xl font-extrabold hover:bg-[#5835ea] transition-colors shadow-md active:scale-[0.98]">
             Soruyu Gönder
           </button>
         </form>
       </div>
 
       <!-- Sorularım Listesi -->
-      <h2 class="text-xl font-black text-slate-900 mb-6">Geçmiş Sorularım</h2>
-      
+      <h3 class="text-xl font-black text-slate-900 mb-5">Geçmiş Sorularım</h3>
+
       <div id="loading-q" class="text-center py-10 hidden">
-        <p class="text-slate-500 font-bold">Sorularınız Yükleniyor...</p>
-      </div>
-      
-      <div id="empty-q" class="text-center py-10 bg-white rounded-2xl border border-slate-100 hidden">
-        <p class="text-slate-500 font-bold">Henüz hiç soru göndermediniz.</p>
+        <p class="text-slate-700 font-bold">Soruların yükleniyor...</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="my-questions-grid">
+      <div id="empty-q" class="text-center py-10 bg-white/70 rounded-[2rem] hidden">
+        <p class="text-slate-600 font-bold">Henüz hiç soru göndermedin.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="my-questions-grid">
         <!-- Sorular JS ile buraya gelecek -->
       </div>
     </section>
 
-    <!-- 5. DERS TAKVİMİ SECTION -->
-    <section id="section-takvim" class="hidden animate-fade-up transition-opacity duration-300">
-      <div class="mb-8">
-        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Haftalık Ders Programı</h1>
-        <p class="text-slate-500 mt-2 font-medium">Bu haftaki size ayrılmış özel ders saatlerinizi seçin. Seçtiğiniz saatler her hafta sabit kalacaktır.</p>
+    <!-- 5. DERS PROGRAMI SECTION -->
+    <section id="section-takvim" class="hidden animate-fade-up">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Ders Programım</h2>
+        <p class="text-slate-700 mt-1 font-semibold">Özel ders saatlerini seç. Seçtiğin saatler her hafta sabit kalır.</p>
       </div>
 
-      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100 mb-8">
+      <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-lg shadow-purple-950/10 mb-8">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div class="flex-1">
-            <label class="block text-sm font-bold text-gray-700 mb-2">Haftalık Özel Ders Limiti</label>
-            <select id="weekly-hours-limit" class="w-full max-w-xs px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0047ff] font-medium bg-gray-50/50">
+            <label class="block text-sm font-bold text-slate-700 mb-2">Haftalık Özel Ders Limiti</label>
+            <select id="weekly-hours-limit" class="w-full max-w-xs px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] font-bold bg-slate-50">
               <option value="1">Haftada 1 Saat</option>
               <option value="2">Haftada 2 Saat</option>
               <option value="3">Haftada 3 Saat</option>
@@ -312,9 +298,9 @@
               <option value="5">Haftada 5 Saat</option>
             </select>
           </div>
-          <div>
-            <p class="text-sm font-bold text-slate-600 mb-2">Kalan Hakkınız:</p>
-            <div class="text-2xl font-black text-[#0047ff]" id="remaining-hours">1 Saat</div>
+          <div class="bg-[#6b46ff] rounded-2xl px-5 py-3">
+            <p class="text-xs font-bold text-white/80 uppercase tracking-wide">Kalan Hakkın</p>
+            <div class="text-2xl font-black text-[#d4ff00]" id="remaining-hours">1 Saat</div>
           </div>
         </div>
 
@@ -322,7 +308,7 @@
         <div class="flex flex-wrap gap-4 mb-6 text-sm font-bold">
           <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-green-100 border border-green-300"></div> Müsait</div>
           <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-red-100 border border-red-300"></div> Dolu</div>
-          <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-blue-500 border border-blue-600"></div> Sizin Seçiminiz</div>
+          <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-[#6b46ff] border border-[#5835ea]"></div> Senin Seçimin</div>
         </div>
 
         <div class="overflow-x-auto pb-4">
@@ -330,13 +316,13 @@
             <!-- Gün Başlıkları -->
             <div class="grid grid-cols-8 gap-2 mb-4">
               <div class="font-black text-slate-400 text-sm flex items-center justify-center">SAAT</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Pazartesi</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Salı</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Çarşamba</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Perşembe</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Cuma</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Cumartesi</div>
-              <div class="font-black text-slate-800 text-center bg-slate-50 rounded-xl py-3">Pazar</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Pazartesi</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Salı</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Çarşamba</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Perşembe</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Cuma</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Cumartesi</div>
+              <div class="font-black text-[#1b004e] text-center bg-[#d4ff00]/60 rounded-xl py-3">Pazar</div>
             </div>
 
             <!-- Saat Satırları -->
@@ -347,7 +333,7 @@
         </div>
 
         <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
-          <button id="save-schedule-btn" class="bg-[#1b004e] text-white px-8 py-3.5 rounded-xl font-bold hover:bg-[#2c0080] transition-colors shadow-lg">
+          <button id="save-schedule-btn" class="bg-[#6b46ff] text-white px-8 py-3.5 rounded-2xl font-extrabold hover:bg-[#5835ea] transition-colors shadow-md active:scale-95">
             Onayla
           </button>
         </div>
@@ -355,31 +341,30 @@
     </section>
 
     <!-- 6. ÖDEVLERİM SECTION -->
-    <section id="section-odevler" class="hidden animate-fade-up transition-opacity duration-300">
-      <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-3xl font-black text-slate-900 tracking-tight">Ödevlerim</h1>
-          <p class="text-slate-500 mt-2 font-medium">Ömer Hoca'nın size atadığı tüm ödevleri buradan takip edebilir ve tamamlandı olarak işaretleyebilirsiniz.</p>
-        </div>
+    <section id="section-odevler" class="hidden animate-fade-up">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Ödevlerim</h2>
+        <p class="text-slate-700 mt-1 font-semibold">Ömer Hoca'nın verdiği ödevler. Bitirdiğinde "tamamladım" olarak işaretle.</p>
       </div>
 
       <div id="loading-odev" class="text-center py-10 hidden">
-        <p class="text-slate-500 font-bold">Ödevleriniz Yükleniyor...</p>
-      </div>
-      
-      <div id="empty-odev" class="text-center py-16 bg-white rounded-3xl border border-slate-100 shadow-sm hidden">
-        <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-        </div>
-        <p class="text-slate-500 font-bold text-lg">Şu an için atanmış bir ödeviniz bulunmuyor.</p>
+        <p class="text-slate-700 font-bold">Ödevlerin yükleniyor...</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="odevler-grid">
+      <div id="empty-odev" class="text-center py-14 bg-white/70 rounded-[2rem] hidden">
+        <div class="w-16 h-16 bg-[#6b46ff] text-[#d4ff00] rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <p class="text-slate-700 font-extrabold text-lg">Şu an bekleyen ödevin yok. Keyfine bak! 🎉</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="odevler-grid">
         <!-- Ödevler buraya render edilecek -->
       </div>
     </section>
 
-  </main>
+    </main>
+  </div>
 
   <!-- Image Modal (Lightbox) -->
   <div id="image-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 hidden p-4 transition-opacity cursor-zoom-out" onclick="closeImageModal()">
@@ -406,77 +391,34 @@
       e.stopPropagation();
     });
 
-    // Tab Navigation Logic
+    // Sekme (Tab) Geçişleri
+    const SECTIONS = ['matematik', 'oyunlar', 'kronometre', 'sorular', 'takvim', 'odevler'];
+
     function showSection(sectionId) {
-      // Hide all sections
-      const sections = ['matematik', 'oyunlar', 'kronometre', 'sorular', 'takvim', 'odevler'];
-      sections.forEach(id => {
+      SECTIONS.forEach(id => {
         const sec = document.getElementById('section-' + id);
-        if(sec) {
-          sec.classList.add('hidden');
-          sec.classList.remove('block');
+        if (!sec) return;
+        const active = id === sectionId;
+        sec.classList.toggle('hidden', !active);
+        sec.classList.toggle('block', active);
+        if (active) {
+          // Animasyonu yeniden tetikle
+          sec.classList.remove('animate-fade-up');
+          void sec.offsetWidth;
+          sec.classList.add('animate-fade-up');
         }
       });
-      
-      // Reset Desktop Nav Styles
-      const desktopNavs = ['nav-matematik', 'nav-oyunlar', 'nav-kronometre', 'nav-sorular', 'nav-takvim', 'nav-odevler'];
-      desktopNavs.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.className = 'flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-bold transition-all';
-        }
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.section === sectionId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-current', active ? 'page' : 'false');
+        if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       });
-
-      // Reset Mobile Sheet Styles
-      const mobileSheets = ['mob-sheet-matematik', 'mob-sheet-oyunlar', 'mob-sheet-kronometre', 'mob-sheet-sorular', 'mob-sheet-takvim', 'mob-sheet-odevler'];
-      mobileSheets.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.className = 'flex flex-col items-center justify-center text-center gap-2 p-3 text-slate-600 hover:bg-slate-50 border border-slate-100 rounded-2xl font-bold transition-all';
-        }
-      });
-
-      // Show targeted section
-      const targetSec = document.getElementById('section-' + sectionId);
-      if(targetSec) {
-        targetSec.classList.remove('hidden');
-        targetSec.classList.add('block');
-      }
-
-      // Set Active Desktop Nav
-      const activeDesktop = document.getElementById('nav-' + sectionId);
-      if(activeDesktop) {
-        activeDesktop.className = 'flex items-center gap-3 px-4 py-3 bg-blue-50 text-[#0047ff] rounded-xl font-bold transition-all';
-      }
-
-      // Set Active Mobile Sheet
-      const activeMobile = document.getElementById('mob-sheet-' + sectionId);
-      if (activeMobile) {
-        activeMobile.className = 'flex flex-col items-center justify-center text-center gap-2 p-3 bg-blue-50 text-[#0047ff] rounded-2xl font-bold transition-all';
-      }
     }
 
-    // Bottom Sheet Logic (Simulating React State)
-    let isMenuOpen = false;
-    function toggleBottomSheet() {
-      isMenuOpen = !isMenuOpen;
-      const backdrop = document.getElementById('bottom-sheet-backdrop');
-      const content = document.getElementById('bottom-sheet-content');
-      
-      if (isMenuOpen) {
-        backdrop.classList.remove('pointer-events-none', 'opacity-0');
-        backdrop.classList.add('pointer-events-auto', 'opacity-100');
-        
-        content.classList.remove('translate-y-full');
-        content.classList.add('translate-y-0');
-      } else {
-        backdrop.classList.remove('pointer-events-auto', 'opacity-100');
-        backdrop.classList.add('pointer-events-none', 'opacity-0');
-        
-        content.classList.remove('translate-y-0');
-        content.classList.add('translate-y-full');
-      }
-    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => showSection(btn.dataset.section));
+    });
 
     // Stopwatch Logic
     let timerInterval;
@@ -526,7 +468,7 @@
     // Rota Koruması (VIP Kontrolü)
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        window.location.href = 'index.html';
+        window.location.href = '/giris';
       } else if (user.email !== 'omerfarukmetin037@gmail.com') {
         try {
           currentUser = user;
@@ -535,8 +477,18 @@
           if (querySnapshot.empty) {
             // Kullanıcı yetkisiz, oturumu kapat ve geri at
             await signOut(auth);
-            window.location.href = 'index.html';
+            window.location.href = '/giris';
           } else {
+            // Öğrencinin adını başlıkta göster
+            const studentData = querySnapshot.docs[0].data() || {};
+            const fullName = (studentData.name || user.displayName || '').trim();
+            if (fullName) {
+              const firstName = fullName.split(/\s+/)[0];
+              document.getElementById('student-first-name').textContent = `Merhaba ${firstName}!`;
+              document.getElementById('student-name-header').textContent = fullName;
+              document.getElementById('student-avatar').textContent = firstName.charAt(0).toLocaleUpperCase('tr-TR');
+            }
+
             // PDF'leri getir (Sadece bu öğrenciye zimmetli olanları)
             const pdfQuery = query(collection(db, "pdfs"), where("assigned_to", "==", user.email));
             onSnapshot(pdfQuery, (snapshot) => {
@@ -560,7 +512,7 @@
           }
         } catch(err) {
           console.error("Yetki kontrol hatası", err);
-          window.location.href = 'index.html';
+          window.location.href = '/giris';
         }
       }
     });
@@ -623,14 +575,14 @@
         : allPdfs.filter(pdf => pdf.category === currentFilter);
 
       if (filteredPdfs.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 font-medium">Bu kategoriye ait fasikül bulunamadı.</div>';
+        grid.innerHTML = '<div class="col-span-full text-center py-10 bg-white/70 rounded-[2rem] text-slate-600 font-bold">Bu kategoride henüz fasikülün yok.</div>';
         return;
       }
 
       filteredPdfs.forEach(pdf => {
         const link = pdf.url || pdf.fileUrl || '#';
         const actionButtonHTML = `
-          <a href="${link}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#eff6ff] text-[#0047ff] hover:bg-[#0047ff] hover:text-white py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors mt-auto">
+          <a href="${link}" target="_blank" rel="noopener noreferrer" class="w-full bg-[#6b46ff] text-white hover:bg-[#5835ea] py-3 rounded-2xl font-extrabold flex items-center justify-center gap-2 transition-colors mt-auto">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
             PDF İndir / Görüntüle
           </a>
@@ -639,11 +591,11 @@
         const desc = pdf.description || pdf.desc || '';
 
         const cardHTML = `
-          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow group flex flex-col h-full animate-fade-up">
-            <div class="w-12 h-12 bg-red-50 text-red-500 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+          <div class="bg-white p-6 rounded-[2rem] shadow-lg shadow-purple-950/10 hover:-translate-y-1 hover:shadow-xl transition-all group flex flex-col h-full animate-fade-up">
+            <div class="w-12 h-12 bg-[#6b46ff] text-[#d4ff00] rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:-rotate-6 transition-transform">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
             </div>
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">${pdf.category}</span>
+            <span class="self-start text-[11px] font-extrabold text-[#6b46ff] bg-[#6b46ff]/10 px-2.5 py-1 rounded-full mb-2">${pdf.category}</span>
             <h3 class="text-lg font-extrabold text-slate-900 mb-2 leading-tight">${pdf.title}</h3>
             <p class="text-sm text-slate-500 font-medium mb-6">${desc}</p>
             ${actionButtonHTML}
@@ -765,7 +717,7 @@
               const isPending = data.status === 'Bekliyor';
 
               const card = document.createElement('div');
-              card.className = `border rounded-2xl p-5 transition-all ${isPending ? 'border-amber-200 bg-amber-50/50' : 'border-emerald-200 bg-emerald-50/50'}`;
+              card.className = `rounded-[2rem] p-5 shadow-lg shadow-purple-950/10 transition-all bg-white border-2 ${isPending ? 'border-amber-200' : 'border-emerald-300'}`;
               
               let statusHtml = isPending 
                 ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-black uppercase tracking-wider">
@@ -908,7 +860,7 @@
             cell.className = 'bg-red-100 border border-red-200 rounded-xl h-14 flex items-center justify-center cursor-not-allowed opacity-70';
           } else if(isSelectedByMe) {
             // Benim seçimim (veya zaten benimdi)
-            cell.className = 'bg-blue-500 border border-blue-600 rounded-xl h-14 flex items-center justify-center cursor-pointer text-white transition-transform active:scale-95 shadow-md';
+            cell.className = 'bg-[#6b46ff] border border-[#5835ea] rounded-xl h-14 flex items-center justify-center cursor-pointer text-white transition-transform active:scale-95 shadow-md';
             cell.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>';
             cell.onclick = () => toggleSlot(day, hour);
           } else {
@@ -1074,10 +1026,10 @@
               const isCompleted = data.status === 'Tamamlandı';
               
               const card = document.createElement('div');
-              card.className = `p-6 rounded-3xl border shadow-sm flex flex-col h-full transition-all ${
+              card.className = `p-6 rounded-[2rem] border-2 shadow-lg shadow-purple-950/10 flex flex-col h-full transition-all ${
                 isCompleted 
-                  ? 'bg-green-50 border-green-100 opacity-80' 
-                  : 'bg-white border-slate-100 hover:shadow-md'
+                  ? 'bg-green-50 border-green-200 opacity-90' 
+                  : 'bg-white border-white hover:-translate-y-1'
               }`;
 
               const statusBadge = isCompleted 
@@ -1087,7 +1039,7 @@
               const dateText = data.due_date ? new Date(data.due_date).toLocaleDateString('tr-TR') : 'Belirtilmedi';
               
               const actionButton = !isCompleted 
-                ? `<button onclick="markHomeworkCompleted('${data.id}')" class="w-full mt-auto bg-[#0047ff] text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-md active:scale-95 flex items-center justify-center gap-2">
+                ? `<button onclick="markHomeworkCompleted('${data.id}')" class="w-full mt-auto bg-[#6b46ff] text-white py-3 rounded-2xl font-extrabold hover:bg-[#5835ea] transition-colors shadow-md active:scale-95 flex items-center justify-center gap-2">
                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
                      Görevi Tamamladım
                    </button>`

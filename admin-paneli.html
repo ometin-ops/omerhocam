@@ -175,7 +175,7 @@
     // Rota Koruması (Kullanıcı giriş yapmamışsa veya admin değilse)
     onAuthStateChanged(auth, (user) => {
       if (!user) {
-        window.location.href = 'index.html';
+        window.location.href = '/giris';
       } else if (user.email !== 'omerfarukmetin037@gmail.com') {
         // Eğer giriş yapan var ama admin değilse, öğrenci paneline yolla
         window.location.href = 'ogrenci-paneli.html';

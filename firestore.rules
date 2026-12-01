@@ -1,0 +1,79 @@
+// Firestore güvenlik kuralları
+// Firebase Console > Firestore Database > Kurallar (Rules) sekmesine bu dosyanın içeriğini yapıştırıp "Yayınla"ya bas.
+//
+// Mantık:
+//  - Admin (Google hesabın) her şeyi okuyup yazabilir.
+//  - Öğrenci = approved_students koleksiyonunda kendi e-posta kimliğiyle kaydı olan kişi.
+//    (Telefonla eklenen öğrencilerde bu "905XXXXXXXXX@ogrenci.omerhocam.com" şeklindedir.)
+//  - Öğrenci sadece kendi verisini görür; listeden silinen öğrenci hiçbir şeye erişemez.
+//  - Kütüphane ve oyun dükkanı herkese açık okunur.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'omerfarukmetin037@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isStudent() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/approved_students/$(myEmail()));
+    }
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // İzin listesi: öğrenci sadece kendi kaydını okuyabilir, yazma sadece admin (ve sunucu fonksiyonu)
+    match /approved_students/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.email == myEmail());
+      allow write: if isAdmin();
+    }
+
+    // Öğrenciye atanan PDF'ler
+    match /pdfs/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.assigned_to == myEmail());
+      allow write: if isAdmin();
+    }
+
+    // Ödevler: öğrenci kendininkini görür, sadece "status" alanını değiştirebilir
+    match /homeworks/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow update: if isAdmin()
+        || (isStudent() && resource.data.student_email == myEmail() && onlyChanges(['status']));
+      allow create, delete: if isAdmin();
+    }
+
+    // Soru kutusu
+    match /qa_box/{id} {
+      allow read, delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow create: if isAdmin() || (isStudent() && request.resource.data.student_email == myEmail());
+      allow update: if isAdmin();
+    }
+
+    // Haftalık takvim: öğrenciler dolu saatleri görebilsin diye hepsini okur, sadece kendi kaydını ekler/siler
+    match /weekly_schedule/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create: if isAdmin() || (isStudent() && request.resource.data.student_email == myEmail());
+      allow delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow update: if isAdmin();
+    }
+
+    // Kütüphane: herkes okur, ziyaretçiler sadece görüntülenme sayısını artırabilir
+    match /library_pdfs/{id} {
+      allow read: if true;
+      allow update: if isAdmin()
+        || (onlyChanges(['views']) && request.resource.data.views == resource.data.get('views', 0) + 1);
+      allow create, delete: if isAdmin();
+    }
+
+    // Oyun dükkanı: herkes okur, sadece admin yazar
+    match /games/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

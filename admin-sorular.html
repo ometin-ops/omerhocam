@@ -109,7 +109,7 @@
     // Rota Koruması
     onAuthStateChanged(auth, (user) => {
       if (!user) {
-        window.location.href = 'index.html';
+        window.location.href = '/giris';
       } else if (user.email !== 'omerfarukmetin037@gmail.com') {
         window.location.href = 'ogrenci-paneli.html';
       }

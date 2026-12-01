@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8MRFQRNX0W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8MRFQRNX0W');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş Yap - ÖmerHocam</title>
+  <link rel="icon" type="image/png" href="fav1.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-handwriting { font-family: 'Caveat', cursive; }
+    @keyframes draw-line { to { stroke-dashoffset: 0; } }
+    .handwriting-underline { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw-line 1s cubic-bezier(0.4,0,0.2,1) .2s forwards; }
+  </style>
+</head>
+<body class="bg-[#d4ff00] min-h-screen flex flex-col text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00]">
+
+  <header class="w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-center">
+    <a href="/" aria-label="Ana Sayfa">
+      <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-9 md:h-11 w-auto object-contain hover:scale-105 transition-transform" />
+    </a>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-4 pb-12">
+  <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-md w-full shadow-2xl shadow-purple-950/20">
+    <div class="text-center">
+      <h1 class="font-handwriting text-[#6b46ff] text-5xl leading-none">Öğrenci Girişi</h1>
+      <svg class="w-40 h-3 text-[#6b46ff] mx-auto mt-1 mb-4" viewBox="0 0 100 12" fill="none" aria-hidden="true">
+        <path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+      </svg>
+      <p class="text-sm font-semibold text-slate-500 mb-8 leading-relaxed">
+        Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.
+      </p>
+    </div>
+
+    <form id="login-form" class="space-y-4" novalidate>
+      <div>
+        <label for="phone" class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
+        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" required
+          class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-slate-50"
+          placeholder="05XX XXX XX XX">
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-bold text-gray-700 mb-1.5">Şifre</label>
+        <div class="relative">
+          <input type="password" id="password" autocomplete="current-password" required
+            class="w-full px-4 py-3 pr-20 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-slate-50"
+            placeholder="Şifren">
+          <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">Göster</button>
+        </div>
+      </div>
+
+      <p id="error-box" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
+
+      <button id="login-btn" type="submit"
+        class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed">
+        Giriş Yap
+      </button>
+    </form>
+
+    <p class="text-xs text-slate-500 text-center mt-6 leading-relaxed">
+      Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.
+    </p>
+
+    <div class="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
+      <a href="/" class="text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors">← Ana Sayfa</a>
+      <button id="admin-login-btn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors">Yönetici girişi</button>
+    </div>
+  </div>
+  </main>
+
+  <script type="module">
+    import { auth, googleProvider, signInWithPopup, onAuthStateChanged, db } from './firebase-config.js';
+    import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+    const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
+    const STUDENT_EMAIL_DOMAIN = 'ogrenci.omerhocam.com';
+
+    const form = document.getElementById('login-form');
+    const phoneInput = document.getElementById('phone');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('login-btn');
+    const errorBox = document.getElementById('error-box');
+    let busy = false;
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    // "0532 123 45 67", "+90 532...", "532..." → "905321234567"
+    function normalizePhone(input) {
+      let digits = String(input || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = digits.slice(1);
+      if (digits.length === 10) digits = '90' + digits;
+      return /^905\d{9}$/.test(digits) ? digits : null;
+    }
+
+    async function routeUser(user) {
+      if (user.email === ADMIN_EMAIL) {
+        window.location.href = '/admin-paneli';
+        return;
+      }
+      // İzin listesinde mi?
+      const snap = await getDoc(doc(db, 'approved_students', user.email.toLowerCase()));
+      if (snap.exists()) {
+        window.location.href = '/ogrenci-paneli';
+      } else {
+        await signOut(auth);
+        showError('Bu hesabın giriş izni yok. Ömer Hocana ulaş.');
+      }
+    }
+
+    // Zaten giriş yapmışsa doğrudan panele gönder
+    onAuthStateChanged(auth, (user) => {
+      if (user && !busy) routeUser(user).catch(() => {});
+    });
+
+    document.getElementById('toggle-password').addEventListener('click', (e) => {
+      const hidden = passwordInput.type === 'password';
+      passwordInput.type = hidden ? 'text' : 'password';
+      e.currentTarget.textContent = hidden ? 'Gizle' : 'Göster';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      errorBox.classList.add('hidden');
+
+      const phone = normalizePhone(phoneInput.value);
+      if (!phone) {
+        showError('Telefon numaranı 05XX XXX XX XX şeklinde yaz.');
+        phoneInput.focus();
+        return;
+      }
+      if (!passwordInput.value) {
+        showError('Şifreni yaz.');
+        passwordInput.focus();
+        return;
+      }
+
+      busy = true;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Giriş yapılıyor...';
+      try {
+        const cred = await signInWithEmailAndPassword(auth, `${phone}@${STUDENT_EMAIL_DOMAIN}`, passwordInput.value);
+        await routeUser(cred.user);
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/too-many-requests') {
+          showError('Çok fazla hatalı deneme yapıldı. Biraz bekleyip tekrar dene.');
+        } else if (code === 'auth/network-request-failed') {
+          showError('İnternet bağlantını kontrol et.');
+        } else {
+          showError('Telefon numarası veya şifre hatalı.');
+        }
+      } finally {
+        busy = false;
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Giriş Yap';
+      }
+    });
+
+    document.getElementById('admin-login-btn').addEventListener('click', async () => {
+      errorBox.classList.add('hidden');
+      busy = true;
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        if (cred.user.email !== ADMIN_EMAIL) {
+          await signOut(auth);
+          showError('Bu Google hesabı yönetici değil.');
+          return;
+        }
+        window.location.href = '/admin-paneli';
+      } catch (err) {
+        if (err?.code !== 'auth/popup-closed-by-user') showError('Google girişi başarısız: ' + (err?.message || ''));
+      } finally {
+        busy = false;
+      }
+    });
+  </script>
+</body>
+</html>
