@@ -2,7 +2,7 @@
 // mountShell({ items: [{ key, label, icon, href }], footer: [{ key, label, icon, href?, onClick? }], active })
 // setBadge(key, sayı)  ·  setActive(key)
 import { icon } from './ikon.js';
-import { startWinter } from './kar.js';
+import { startTheme } from './tema.js';
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,7 +29,7 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
     if (it?.onClick) el.addEventListener('click', e => { e.preventDefault(); it.onClick(); });
   });
   setActive(active);
-  requestAnimationFrame(() => startWinter());
+  requestAnimationFrame(() => startTheme());
 }
 
 export function setActive(key) {

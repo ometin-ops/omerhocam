@@ -44,6 +44,7 @@
             <span class="sr-only">Ders videosu ara</span>
             <input type="search" id="global-search" placeholder="Ders videosu ara..." autocomplete="off">
           </label>
+          <div data-theme-picker class="hidden md:block shrink-0"></div>
           <button type="button" data-open-avatar class="xl:hidden icon-btn bg-white overflow-hidden" aria-label="Avatarını değiştir"><span id="top-avatar"></span></button>
           <button type="button" class="logout-btn icon-btn bg-white text-ink md:hidden" aria-label="Çıkış yap"><i data-icon="log-out" class="w-5 h-5"></i></button>
         </div>
@@ -155,6 +156,7 @@
     import { mountYazililar } from './yazililar-panel.js';
     import { rakuKankaHtml } from './raku.js';
     import { mountKutuphane } from './kutuphane.js';
+    import { mountThemePicker } from './tema.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane'];
@@ -198,6 +200,7 @@
       if (h === 'plan-root') document.getElementById('plan-root').scrollIntoView({ behavior: 'smooth' });
       else window.scrollTo({ top: 0 });
     }
+    mountThemePicker(document.querySelector('[data-theme-picker]'));
     window.addEventListener('hashchange', showView);
     showView();
 
