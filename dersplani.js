@@ -62,6 +62,19 @@ function injectStyles() {
     .vw button { display: inline-flex; align-items: center; gap: .35rem; height: 2.5rem; padding: 0 .95rem; border-radius: 9999px; font-weight: 900; font-size: .88rem; color: #64607F; transition: all .15s; }
     .vw button:hover { color: #2D2A4A; }
     .vw button.is-on { background: #2D2A4A; color: #fff; }
+    .dp-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
+    .dp-day { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .5rem .2rem .45rem; border-radius: 1rem; background: #fff; box-shadow: 0 1px 2px rgba(45,42,74,.05); border: 2px solid transparent; }
+    .dp-day .dn { font-size: .66rem; font-weight: 900; letter-spacing: .06em; color: #8B88A6; text-transform: uppercase; }
+    .dp-day b { font-family: 'Baloo 2', sans-serif; font-size: 1.15rem; font-weight: 700; line-height: 1.1; color: #2D2A4A; }
+    .dp-day .dd { height: .75rem; display: flex; align-items: center; gap: .2rem; }
+    .dp-day .dd i { width: .45rem; height: .45rem; border-radius: 9999px; }
+    .dp-day .dd em { width: .7rem; height: 2px; border-radius: 2px; background: #E4E1EE; }
+    .dp-day.is-we .dn { color: #E77FA2; }
+    .dp-day.has { background: #F4F1FF; }
+    .dp-day.is-done { background: #E4F8EF; } .dp-day.is-done .dd { color: #138A6C; }
+    .dp-day.is-today { border-color: #FF8A6B; background: #FFF4EF; } .dp-day.is-today .dn { color: #E4573E; }
+    .dp-day.is-out { background: transparent; box-shadow: none; opacity: .38; }
+    @media (max-width: 420px) { .dp-strip { gap: .25rem; } .dp-day { padding: .4rem 0; border-radius: .8rem; } .dp-day .dn { font-size: .58rem; } .dp-day b { font-size: 1rem; } }
     ${ROAD_CSS}
   `;
   document.head.appendChild(st);
@@ -147,13 +160,20 @@ export function createLessonPlan(root, opts = {}) {
 
     const weeksBox = $('[data-weeks]');
 
+    // Ayın tüm günleri (dersi olmayan günler de görünsün)
+    const daysIn = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    const allDays = Array.from({ length: daysIn }, (_, i) => {
+      const d = new Date(view.getFullYear(), view.getMonth(), i + 1);
+      return { d, lessons: inMonth.filter(x => x.d.getDate() === i + 1).map(x => x.v) };
+    });
+
     if (mode === 'yol') {
       const w = weeksBox.clientWidth || root.clientWidth || 800;
       lastW = w;
       const cur = seasonNow();
       weeksBox.innerHTML = `
         <div class="yl-wrap">
-          ${roadHtml({ items: inMonth, width: w, season: cur, today, stepsOf, colorFor, me: opts.me?.() })}
+          ${roadHtml({ days: allDays, width: w, season: cur, today, stepsOf, colorFor, me: opts.me?.() })}
           <div class="yl-seasons" role="radiogroup" aria-label="Yol mevsimi">${ROAD_SEASONS.map(t => `
             <button type="button" role="radio" aria-checked="${t.key === cur}" class="${t.key === cur ? 'is-on' : ''}" style="--c:${t.color}" data-season="${t.key}" title="${t.label}">${icon(t.icon, 'w-4 h-4', 2.4)}<span>${t.label}</span></button>`).join('')}
           </div>
@@ -164,39 +184,39 @@ export function createLessonPlan(root, opts = {}) {
       return;
     }
 
-    if (!inMonth.length) {
-      weeksBox.innerHTML = `
-        <div class="bg-white/70 rounded-[2rem] p-8 text-center">
-          <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[var(--primary-50,#EFECFF)] text-[var(--primary,#6C5CE7)] flex items-center justify-center">${icon('calendar-days', 'w-6 h-6')}</span>
-          <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
-          <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
-        </div>`;
-      return;
-    }
-
-    // Haftalara grupla (Pazartesi başlangıçlı)
+    // Bilet: ayın bütün haftaları; her haftada 7 günlük şerit + o haftanın ders biletleri
     const firstMonday = mondayOf(new Date(view.getFullYear(), view.getMonth(), 1));
-    const groups = new Map();
-    inMonth.forEach(x => {
-      const wk = Math.round((mondayOf(x.d) - firstMonday) / (7 * 86400000));
-      if (!groups.has(wk)) groups.set(wk, []);
-      groups.get(wk).push(x);
-    });
+    const lastDay = new Date(view.getFullYear(), view.getMonth(), daysIn);
+    const weeks = [];
+    for (let m = new Date(firstMonday); m <= lastDay; m.setDate(m.getDate() + 7)) weeks.push(new Date(m));
+    const MON = MONTHS[view.getMonth()].toLocaleUpperCase('tr-TR');
+    const SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
-    weeksBox.innerHTML = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([wk, items]) => {
-      const days = items.map(x => x.d.getDate());
-      const range = Math.min(...days) === Math.max(...days) ? `${days[0]}` : `${Math.min(...days)}–${Math.max(...days)}`;
+    weeksBox.innerHTML = weeks.map((mon, wk) => {
+      const cells = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
+      const inM = cells.filter(d => d.getMonth() === view.getMonth());
+      const range = `${inM[0].getDate()}–${inM[inM.length - 1].getDate()}`;
+      const items = inMonth.filter(x => x.d >= cells[0] && x.d <= cells[6]);
       const wDone = items.filter(x => { const s = stepsOf(x.v); return s.done === s.total; }).length;
+      const strip = cells.map((d, i) => {
+        const out = d.getMonth() !== view.getMonth();
+        const ls = out ? [] : allDays[d.getDate() - 1].lessons;
+        const done = ls.length && ls.every(v => { const s = stepsOf(v); return s.done === s.total; });
+        const isT = d.getTime() === today.getTime();
+        const cls = ['dp-day', out ? 'is-out' : '', ls.length ? 'has' : '', done ? 'is-done' : '', isT ? 'is-today' : '', i > 4 ? 'is-we' : ''].join(' ');
+        const dots = ls.slice(0, 3).map(v => `<i style="background:${colorFor(v.konu || v.title)}"></i>`).join('');
+        return `<div class="${cls}" ${isT ? 'aria-current="date"' : ''}><span class="dn">${SHORT[i]}</span><b>${d.getDate()}</b><span class="dd">${done ? icon('check', 'w-3 h-3', 3.4) : dots || (out ? '' : '<em></em>')}</span></div>`;
+      }).join('');
       return `
         <section>
           <div class="flex items-center gap-3 mb-3">
-            <h3 class="shrink-0 text-xs sm:text-sm font-black tracking-[.18em] text-[var(--muted,#8B88A6)]">${wk + 1}. HAFTA · ${range} ${MONTHS[view.getMonth()].toLocaleUpperCase('tr-TR')}</h3>
+            <h3 class="shrink-0 text-xs sm:text-sm font-black tracking-[.18em] text-[var(--muted,#8B88A6)]">${wk + 1}. HAFTA · ${range} ${MON}</h3>
             <span class="flex-1 border-t-2 border-dashed border-slate-900/15" aria-hidden="true"></span>
             <span class="shrink-0 text-xs font-black text-slate-600 tabular-nums">${wDone}/${items.length} ders</span>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
-            ${items.map(({ v, d }) => ticket(v, d)).join('')}
-          </div>
+          <div class="dp-strip mb-3">${strip}</div>
+          ${items.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">${items.map(({ v, d }) => ticket(v, d)).join('')}</div>`
+            : `<p class="flex items-center gap-2 text-sm font-bold text-[var(--muted,#8B88A6)] px-1">${icon('sun', 'w-4 h-4', 2.2)} Bu hafta planlanmış ders yok.</p>`}
         </section>`;
     }).join('');
   }

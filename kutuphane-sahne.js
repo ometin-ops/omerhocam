@@ -29,9 +29,9 @@ export const SKINS = {
 // Açık hava sahnelerinde masa yok: avatarlar çatılarda, çimende, iskelede yuvarlak rozetler olarak durur.
 // İlk iki nokta Raku'nun yanı (ilki her zaman "sen").
 export const SPOTS = {
-  koy: {
-    raku: [600, 452], me: [482, 462],
-    others: [[718, 462], [232, 112], [382, 116], [775, 114], [240, 292], [960, 292], [59, 350], [1141, 350], [252, 604], [948, 604], [390, 650], [820, 650], [130, 200], [1070, 200]],
+  koy: { // rozetler evlerin çatısında; Raku ve sen nehrin üstündeki kameriyede
+    raku: [600, 446], me: [530, 458],
+    others: [[670, 458], [325, 390], [875, 390], [329, 179], [779, 185], [119, 382], [1081, 382], [129, 188], [975, 188], [325, 610], [875, 610], [135, 602], [1065, 602]],
   },
   sehir: { // her rozet bir rezidansın çatısında; Raku ve sen en büyük kulenin terasında
     raku: [600, 268], me: [514, 268],
@@ -103,30 +103,6 @@ const VGROUND = { ilkbahar: ['#A8DA8A', '#B9E39C'], yaz: ['#97C965', '#A9D474'],
 const riverX = y => 600 + 16 * Math.sin(y / 110 + .6);
 const RIVER_HW = 60;
 
-function house(x, y, w, h, roof, season, night, glows) {
-  const wallH = Math.round(h * .42), roofH = h - wallH;
-  const snow = season === 'kis';
-  const roofCol = snow ? '#F4F8FF' : roof;
-  const roofLight = snow ? '#FFFFFF' : shade(roof, 18);
-  const win = night ? '#FFD36B' : '#8FC4E8';
-  let o = `<rect x="${x + 9}" y="${y + 12}" width="${w}" height="${h}" rx="6" fill="#0B1A10" opacity=".22"/>
-    <rect x="${x}" y="${y + roofH - 4}" width="${w}" height="${wallH + 4}" rx="3" fill="#FFF1DA" stroke="#E2CDA9" stroke-width="2"/>
-    <rect x="${x + w / 2 - 9}" y="${y + h - 24}" width="18" height="24" rx="4" fill="#8A5A3C"/><circle cx="${x + w / 2 + 4}" cy="${y + h - 12}" r="1.6" fill="#FFD36B"/>`;
-  for (const wx of [x + 12, x + w - 32]) {
-    o += `<rect x="${wx}" y="${y + roofH + 7}" width="20" height="15" rx="2" fill="${win}" stroke="#fff" stroke-width="2.5"/><line x1="${wx + 10}" y1="${y + roofH + 7}" x2="${wx + 10}" y2="${y + roofH + 22}" stroke="#fff" stroke-width="2"/>`;
-    if (night) glows.push([wx + 10, y + roofH + 16, 46]);
-    if (season === 'ilkbahar' || season === 'yaz') o += `<rect x="${wx - 2}" y="${y + roofH + 22}" width="24" height="5" rx="2" fill="#8E6A48"/>${[2, 9, 16].map(dx => `<circle cx="${wx + dx + 1}" cy="${y + roofH + 22}" r="2.6" fill="${season === 'yaz' ? '#FF6B6B' : '#FF9CC2'}"/>`).join('')}`;
-  }
-  o += `<rect x="${x - 7}" y="${y}" width="${w + 14}" height="${roofH}" rx="5" fill="${roofCol}" ${snow ? 'stroke="#C9D7EC" stroke-width="2"' : ''}/>
-    <rect x="${x - 7}" y="${y}" width="${w + 14}" height="${Math.round(roofH * .46)}" rx="5" fill="${roofLight}"/>
-    <line x1="${x - 7}" y1="${y + Math.round(roofH * .46)}" x2="${x + w + 7}" y2="${y + Math.round(roofH * .46)}" stroke="${snow ? '#D5E1F2' : shade(roof, -22)}" stroke-width="3"/>`;
-  if (!snow) for (let i = 1; i < 4; i++) o += `<line x1="${x - 7}" y1="${y + roofH * (.46 + i * .135)}" x2="${x + w + 7}" y2="${y + roofH * (.46 + i * .135)}" stroke="${shade(roof, -14)}" stroke-width="1.5" opacity=".7"/>`;
-  else for (let i = 0; i < Math.floor(w / 14); i++) o += `<path d="M${x - 2 + i * 14} ${y + roofH} l3 ${6 + (i % 3) * 2} l3 ${-6 - (i % 3) * 2} Z" fill="#E6F2FF"/>`;
-  const cx = x + w * .72;
-  o += `<rect x="${f1(cx)}" y="${y + 3}" width="14" height="20" rx="2" fill="#B5614A"/><rect x="${f1(cx - 2)}" y="${y + 1}" width="18" height="6" rx="2" fill="${snow ? '#fff' : '#8E4535'}"/>
-    <g class="ks-smoke">${[0, 1, 2].map(i => `<circle cx="${f1(cx + 7)}" cy="${y - 4}" r="${6 + i}" fill="#fff" opacity=".7" style="animation-delay:-${i * 1.3}s"/>`).join('')}</g>`;
-  return o;
-}
 function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
   const c = s => Math.max(0, Math.min(255, ((n >> s) & 255) + amt));
@@ -144,86 +120,229 @@ function duck(x, y) {
     <ellipse rx="11" ry="7.5" fill="#FFFDF5"/><circle cx="8" cy="-1" r="5" fill="#FFFDF5"/><path d="M12 -2 L17 -1 L12 1 Z" fill="#FF9F3D"/><circle cx="9" cy="-2.5" r="1" fill="#2D2A4A"/></g>`;
 }
 
+// Köy evleri (3/4 kuşbakışı): x, y (çatı üstü), w, d (çatı derinliği), h (ön duvar). Rozetler çatının ortasında durur.
+const COTTAGES = [
+  { x: 64, y: 150, w: 130, d: 76, h: 54, wall: '#FFF1DC', roof: '#E5735F', shut: '#5B8FD6' },
+  { x: 262, y: 140, w: 134, d: 78, h: 56, wall: '#FDE8E4', roof: '#5E8FD2', shut: '#E5735F' },
+  { x: 712, y: 146, w: 134, d: 78, h: 56, wall: '#EAF4E6', roof: '#EF9F45', shut: '#3CA98A' },
+  { x: 910, y: 150, w: 130, d: 76, h: 54, wall: '#FFF6E0', roof: '#8A7CF0', shut: '#E0A045' },
+  { x: 54, y: 344, w: 130, d: 76, h: 54, wall: '#E9F0FB', roof: '#3CA98A', shut: '#D9677E' },
+  { x: 262, y: 352, w: 126, d: 76, h: 54, wall: '#FFF1DC', roof: '#D9677E', shut: '#5B8FD6' },
+  { x: 812, y: 352, w: 126, d: 76, h: 54, wall: '#FDE8E4', roof: '#4F9BD0', shut: '#EF9F45' },
+  { x: 1016, y: 344, w: 130, d: 76, h: 54, wall: '#F3EEFB', roof: '#E5735F', shut: '#3CA98A' },
+  { x: 70, y: 566, w: 130, d: 72, h: 52, wall: '#FFF6E0', roof: '#7E6CDC', shut: '#E5735F' },
+  { x: 262, y: 574, w: 126, d: 72, h: 52, wall: '#EAF4E6', roof: '#EF9F45', shut: '#5B8FD6' },
+  { x: 812, y: 574, w: 126, d: 72, h: 52, wall: '#FFF1DC', roof: '#3CA98A', shut: '#D9677E' },
+  { x: 1000, y: 566, w: 130, d: 72, h: 52, wall: '#FDE8E4', roof: '#5E8FD2', shut: '#EF9F45' },
+];
+const FIELDS = { ilkbahar: ['#A7D987', '#BFE59E'], yaz: ['#F0CD67', '#E5BA4C'], sonbahar: ['#C99E68', '#B88A57'], kis: ['#F6F9FE', '#E5ECF7'] };
+const PAVILION = [600, 452, 112];
+
+function cottage(t, season, night, glows) {
+  const { x, y, w, d, h, wall, roof, shut } = t;
+  const snow = season === 'kis';
+  const fy = y + d, fb = fy + h;
+  const roofCol = snow ? '#F6F9FF' : roof;
+  let o = `<path d="M${x + w + 4} ${y + 6} L${x + w + 22} ${y + 22} L${x + w + 22} ${fb + 12} L${x + 14} ${fb + 12} L${x} ${fb} L${x + w} ${fb} Z" fill="#14301C" opacity=".2"/>`;
+  // ön duvar: ahşap kirişli, panjurlu pencereler, çiçek kutuları, kemerli kapı
+  o += `<rect x="${x}" y="${fy - 6}" width="${w}" height="${h + 6}" rx="3" fill="${wall}"/>
+    <rect x="${x}" y="${fb - 6}" width="${w}" height="6" fill="${shade(wall, -26)}"/>
+    <rect x="${x}" y="${fy - 6}" width="${w}" height="${h + 6}" fill="url(#ksWallShade)"/>`;
+  const win = night ? '#FFD36B' : '#9CCDEB';
+  for (const wx of [x + 14, x + w - 36]) {
+    const wy = fy + 8;
+    o += `<rect x="${wx - 7}" y="${wy}" width="6" height="18" rx="1.5" fill="${shut}"/><rect x="${wx + 23}" y="${wy}" width="6" height="18" rx="1.5" fill="${shut}"/>
+      <rect x="${wx}" y="${wy}" width="22" height="18" rx="2" fill="${win}" stroke="#fff" stroke-width="2.5"/>
+      <path d="M${wx + 11} ${wy} v18 M${wx} ${wy + 9} h22" stroke="#fff" stroke-width="1.8"/>`;
+    if (!night) o += `<path d="M${wx + 3} ${wy + 14} l6 -10" stroke="#fff" stroke-width="2" opacity=".55"/>`;
+    if (night) glows.push([wx + 11, wy + 9, 44]);
+    if (!snow) o += `<rect x="${wx - 3}" y="${wy + 19}" width="28" height="6" rx="2" fill="#8E6A48"/>${[2, 9, 16, 23].map((dx, i) => `<circle cx="${wx - 1 + dx}" cy="${wy + 19}" r="3" fill="${season === 'sonbahar' ? ['#E9853C', '#F5B63F'][i % 2] : ['#FF7EB3', '#FFC94D', '#FF6B6B', '#fff'][i]}"/>`).join('')}`;
+    else o += `<rect x="${wx - 3}" y="${wy + 18}" width="28" height="5" rx="2.5" fill="#fff"/>`;
+  }
+  const dx = x + w / 2;
+  o += `<path d="M${dx - 11} ${fb - 1} V${fb - 22} a11 11 0 0 1 22 0 V${fb - 1} Z" fill="#8A5A3C"/><path d="M${dx} ${fb - 33} V${fb - 1}" stroke="#6E4630" stroke-width="1.5"/><circle cx="${dx + 6}" cy="${fb - 12}" r="1.6" fill="#FFD36B"/>
+    <rect x="${dx - 15}" y="${fb - 1}" width="30" height="5" rx="2" fill="#C9BBA4"/>`;
+  if (night) glows.push([dx, fb - 30, 30]);
+  // kiremit çatı: arka eğim (açık), mahya, ön eğim (pul pul kiremit sıraları)
+  const back = Math.round(d * .32);
+  o += `<rect x="${x - 8}" y="${y + 6}" width="${w + 16}" height="${d}" rx="6" fill="#000" opacity=".12"/>
+    <rect x="${x - 8}" y="${y}" width="${w + 16}" height="${d}" rx="6" fill="${snow ? '#DCE6F3' : shade(roof, -26)}"/>
+    <rect x="${x - 6}" y="${y + 2}" width="${w + 12}" height="${back}" rx="5" fill="${snow ? '#FFFFFF' : shade(roof, 26)}"/>
+    <rect x="${x - 6}" y="${y + back}" width="${w + 12}" height="${d - back - 4}" rx="3" fill="${roofCol}"/>`;
+  if (!snow) {
+    for (let ry = y + back + 7, row = 0; ry < y + d - 6; ry += 8, row++) {
+      let p = `M${x - 6} ${ry}`;
+      for (let sx = x - 6 + (row % 2 ? 6 : 0); sx < x + w + 6; sx += 12) p += ` q6 5 12 0`;
+      o += `<path d="${p}" stroke="${shade(roof, -22)}" stroke-width="1.4" fill="none" opacity=".75"/>`;
+    }
+  } else {
+    o += `<path d="M${x - 8} ${y + d - 6} ${Array.from({ length: Math.floor((w + 16) / 10) }, (_, i) => `l5 ${4 + (i % 3) * 3} l5 ${-4 - (i % 3) * 3}`).join(' ')}" fill="#EAF3FF" stroke="#D3DFF0" stroke-width="1"/>`;
+  }
+  o += `<rect x="${x - 6}" y="${y + back - 2}" width="${w + 12}" height="4" rx="2" fill="${snow ? '#E6EEF8' : shade(roof, -34)}"/>`;
+  // baca ve duman
+  const cx = x + w * .78;
+  o += `<rect x="${f1(cx)}" y="${y - 6}" width="15" height="${back + 6}" rx="2" fill="#B5614A"/><rect x="${f1(cx - 2)}" y="${y - 9}" width="19" height="6" rx="2" fill="${snow ? '#fff' : '#8E4535'}"/>
+    <g class="ks-smoke">${[0, 1, 2].map(i => `<circle cx="${f1(cx + 7.5)}" cy="${y - 14}" r="${6 + i}" fill="#fff" opacity=".75" style="animation-delay:-${i * 1.3}s"/>`).join('')}</g>`;
+  return o;
+}
+
+function picket(x0, y, x1, snow) {
+  let o = `<rect x="${x0}" y="${y - 1}" width="${x1 - x0}" height="3" rx="1.5" fill="${snow ? '#E2E8F2' : '#F4E9D6'}"/><rect x="${x0}" y="${y + 6}" width="${x1 - x0}" height="2.5" rx="1" fill="${snow ? '#E2E8F2' : '#F4E9D6'}"/>`;
+  for (let x = x0; x <= x1; x += 9) o += `<path d="M${x} ${y + 12} V${y - 5} l2.5 -3 l2.5 3 V${y + 12} Z" fill="${snow ? '#FFFFFF' : '#FFF8EC'}" stroke="${snow ? '#D3DFF0' : '#D8C6A6'}" stroke-width=".8"/>`;
+  return o;
+}
+function garden(x, y, w, h, season) {
+  const snow = season === 'kis';
+  let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${snow ? '#F3F6FB' : '#9B7451'}"/>`;
+  for (let ry = y + 8; ry < y + h - 4; ry += 12) {
+    o += `<rect x="${x + 5}" y="${ry}" width="${w - 10}" height="6" rx="3" fill="${snow ? '#E6ECF6' : '#7E5A3C'}"/>`;
+    if (!snow) for (let cx = x + 10; cx < x + w - 6; cx += 10) {
+      if (season === 'sonbahar') o += `<circle cx="${cx}" cy="${ry + 3}" r="3.6" fill="${(cx + ry) % 3 ? '#F07A2F' : '#7FA650'}"/>`;
+      else o += `<circle cx="${cx}" cy="${ry + 3}" r="3.4" fill="${season === 'yaz' ? '#59A84A' : '#7CC76A'}"/>${season === 'yaz' && (cx + ry) % 4 === 0 ? `<circle cx="${cx + 1.5}" cy="${ry + 2}" r="1.6" fill="#E84A4A"/>` : ''}`;
+    }
+  }
+  return o;
+}
+function windmill(x, y, season) {
+  const snow = season === 'kis';
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="10" cy="34" rx="30" ry="9" fill="#000" opacity=".16"/>
+    <path d="M-16 34 L-10 -6 L10 -6 L16 34 Z" fill="#F4E6D0" stroke="#D8C2A0" stroke-width="1.5"/>
+    <path d="M-14 -4 L0 -20 L14 -4 Z" fill="${snow ? '#fff' : '#B5614A'}"/>
+    <rect x="-5" y="18" width="10" height="16" rx="5" fill="#8A5A3C"/>
+    <g transform="translate(0 -8)"><g class="ks-mill">${[0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><rect x="-2" y="-40" width="4" height="40" fill="#8A6A4E"/><rect x="2" y="-38" width="10" height="28" fill="#FFF8EC" stroke="#C9B08C" stroke-width="1"/></g>`).join('')}</g><circle r="4" fill="#5E3F2B"/></g>
+  </g>`;
+}
+function rowboat(x, y) {
+  return `<g transform="translate(${x} ${y}) rotate(-8)" class="ks-bob"><ellipse cx="3" cy="4" rx="30" ry="10" fill="#0B2A44" opacity=".2"/>
+    <path d="M-30 0 Q-24 -11 0 -11 Q24 -11 30 0 Q24 11 0 11 Q-24 11 -30 0 Z" fill="#B5784A" stroke="#8A5636" stroke-width="2"/>
+    <path d="M-24 0 Q-19 -7 0 -7 Q19 -7 24 0 Q19 7 0 7 Q-19 7 -24 0 Z" fill="#D9A877"/>
+    <rect x="-4" y="-7" width="5" height="14" fill="#8A5636"/><rect x="12" y="-7" width="5" height="14" fill="#8A5636"/></g>`;
+}
+function reeds(x, y, season) {
+  if (season === 'kis') return '';
+  const c = season === 'sonbahar' ? '#B9A15A' : '#5FA35A';
+  return `<g transform="translate(${x} ${y})">${[-6, -2, 3, 7].map((dx, i) => `<path d="M${dx} 0 q${i % 2 ? 2 : -2} -9 ${i % 2 ? 1 : -1} -${14 + i * 2}" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="0" cy="-17" rx="2" ry="5" fill="#8A5A3C"/></g>`;
+}
+function pavilion(season, night, glows) {
+  const [cx, cy, r] = PAVILION;
+  const snow = season === 'kis';
+  const wood = snow ? ['#D2B48E', '#BC9C74'] : ['#D6AC75', '#C0915A'];
+  let o = `<rect x="${cx - r - 60}" y="${cy - 14}" width="60" height="28" fill="${wood[1]}"/><rect x="${cx + r}" y="${cy - 14}" width="60" height="28" fill="${wood[1]}"/>`;
+  for (let x = cx - r - 56; x < cx - r; x += 8) o += `<line x1="${x}" y1="${cy - 14}" x2="${x}" y2="${cy + 14}" stroke="${wood[0]}" stroke-width="3"/>`;
+  for (let x = cx + r + 4; x < cx + r + 60; x += 8) o += `<line x1="${x}" y1="${cy - 14}" x2="${x}" y2="${cy + 14}" stroke="${wood[0]}" stroke-width="3"/>`;
+  o += `<circle cx="${cx + 8}" cy="${cy + 12}" r="${r + 6}" fill="#0B2A44" opacity=".22"/>
+    <circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="${wood[1]}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${wood[0]}"/>`;
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; o += `<line x1="${cx}" y1="${cy}" x2="${f1(cx + Math.cos(a) * r)}" y2="${f1(cy + Math.sin(a) * r)}" stroke="${wood[1]}" stroke-width="1.6" opacity=".7"/>`; }
+  o += `<circle cx="${cx}" cy="${cy}" r="${r - 26}" fill="none" stroke="${wood[1]}" stroke-width="1.6" opacity=".7"/>`;
+  if (snow) o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" opacity=".55"/>`;
+  // korkuluk dikmeleri ve fenerler
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    const px = cx + Math.cos(a) * (r + 1), py = cy + Math.sin(a) * (r + 1);
+    if (Math.abs(Math.sin(a)) < .2) continue; // iskele girişleri açık
+    o += `<circle cx="${f1(px)}" cy="${f1(py)}" r="4.5" fill="#8E6438"/>`;
+  }
+  for (const a of [Math.PI * .25, Math.PI * .75, Math.PI * 1.25, Math.PI * 1.75]) {
+    const px = cx + Math.cos(a) * (r + 1), py = cy + Math.sin(a) * (r + 1);
+    o += `<circle cx="${f1(px)}" cy="${f1(py)}" r="7" fill="#3D4458"/><circle cx="${f1(px)}" cy="${f1(py)}" r="4" fill="${night ? '#FFE7A3' : '#F3F1E8'}"/>`;
+    if (night) glows.push([px, py, 60]);
+  }
+  return o;
+}
+
 export function villageBack(season, night) {
   const R = rng(91);
   const [g0, g1] = VGROUND[season];
   const glows = [];
-  const ice = season === 'kis';
-  const water = night ? ['#22406F', '#1A3360'] : ice ? ['#CFE7F7', '#B5D8F0'] : ['#71C8F0', '#4FAEE3'];
+  const snow = season === 'kis';
+  const water = night ? ['#22406F', '#1A3360'] : snow ? ['#CFE7F7', '#B5D8F0'] : ['#71C8F0', '#4FAEE3'];
   let o = `${SVG}>
     <defs>
-      <radialGradient id="ksGround" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g0}"/></radialGradient>
+      <radialGradient id="ksGround" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g0}"/></radialGradient>
       <linearGradient id="ksWater" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${water[1]}"/><stop offset=".5" stop-color="${water[0]}"/><stop offset="1" stop-color="${water[1]}"/></linearGradient>
+      <linearGradient id="ksWallShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3A1E" stop-opacity=".22"/><stop offset=".35" stop-color="#5A3A1E" stop-opacity="0"/><stop offset="1" stop-color="#5A3A1E" stop-opacity=".08"/></linearGradient>
       ${GLOW_DEFS}
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#ksGround)"/>
-    ${groundTexture(season, R, 0, 0, W, H, 220)}`;
-  // patikalar: köprüye inen toprak yollar
-  const path = season === 'kis' ? '#DCE5F2' : '#E6CF9C';
-  o += `<path d="M0 420 C 160 430, 260 470, 370 470" stroke="${path}" stroke-width="34" fill="none" stroke-linecap="round"/>
-    <path d="M${W} 420 C ${W - 160} 430, ${W - 260} 470, ${W - 370} 470" stroke="${path}" stroke-width="34" fill="none" stroke-linecap="round"/>`;
+    <rect width="${W}" height="${H}" fill="url(#ksGround)"/>`;
+  // üst şerit: tarlalar (mevsime göre ekin, hasat, sürülmüş toprak ya da kar)
+  const [fa, fb] = FIELDS[season];
+  const field = (x, y, w, h, rot) => {
+    let s = `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fa}"/>`;
+    for (let yy = y + 6; yy < y + h; yy += 12) s += `<rect x="${x + 4}" y="${yy}" width="${w - 8}" height="5" rx="2.5" fill="${fb}"/>`;
+    return s + '</g>';
+  };
+  o += field(-20, -10, 250, 118, -3) + field(240, -6, 230, 112, 2) + field(720, -8, 230, 116, -2) + field(960, -10, 260, 118, 3);
+  o += picket(0, 122, 500, snow) + picket(700, 122, 1200, snow);
+  o += groundTexture(season, R, 0, 130, W, H, 240);
+  // patikalar
+  const path = snow ? '#DCE5F2' : '#E3C894', pathEdge = snow ? '#CBD7E8' : '#CDAE76';
+  const pathLine = (dd, w) => `<path d="${dd}" stroke="${pathEdge}" stroke-width="${w + 6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${dd}" stroke="${path}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  o += pathLine(`M-10 308 C 160 300, 320 316, 520 310`, 22) + pathLine(`M680 310 C 860 304, 1020 318, 1210 308`, 22)
+    + pathLine(`M-10 530 C 160 524, 320 538, 520 532`, 22) + pathLine(`M680 532 C 860 526, 1020 540, 1210 530`, 22)
+    + pathLine(`M452 312 C 446 380, 458 430, 448 530`, 18) + pathLine(`M748 312 C 754 380, 742 430, 752 530`, 18);
+  for (const t of COTTAGES) o += pathLine(`M${t.x + t.w / 2} ${t.y + t.d + t.h + 4} L${t.x + t.w / 2} ${t.y < 300 ? 300 : t.y < 500 ? 522 : 742}`, 9);
+  // bahçeler ve çitler
+  o += garden(196, 392, 58, 74, season) + garden(946, 392, 58, 74, season) + garden(200, 610, 54, 70, season) + garden(946, 610, 52, 70, season);
+  o += picket(192, 386, 258, snow) + picket(942, 386, 1008, snow);
   // nehir
-  o += `<path d="${riverPath(RIVER_HW + 10)}" fill="${season === 'kis' ? '#E2EAF4' : '#CDB98C'}"/>
+  o += `<path d="${riverPath(RIVER_HW + 10)}" fill="${snow ? '#E2EAF4' : '#CDB98C'}"/>
     <path d="${riverPath(RIVER_HW)}" fill="url(#ksWater)"/>`;
-  for (let y = 10; y < H; y += 46) { // kıyı taşları
-    o += `<ellipse cx="${f1(riverX(y) - RIVER_HW - 4 + R() * 6)}" cy="${y + R() * 20}" rx="${5 + R() * 5}" ry="${4 + R() * 3}" fill="${season === 'kis' ? '#fff' : '#A9A397'}"/>
-      <ellipse cx="${f1(riverX(y + 23) + RIVER_HW + 4 - R() * 6)}" cy="${y + 23 + R() * 20}" rx="${5 + R() * 5}" ry="${4 + R() * 3}" fill="${season === 'kis' ? '#fff' : '#A9A397'}"/>`;
+  for (let y = 10; y < H; y += 46) {
+    o += `<ellipse cx="${f1(riverX(y) - RIVER_HW - 4 + R() * 6)}" cy="${f1(y + R() * 20)}" rx="${f1(5 + R() * 5)}" ry="${f1(4 + R() * 3)}" fill="${snow ? '#fff' : '#A9A397'}"/>
+      <ellipse cx="${f1(riverX(y + 23) + RIVER_HW + 4 - R() * 6)}" cy="${f1(y + 23 + R() * 20)}" rx="${f1(5 + R() * 5)}" ry="${f1(4 + R() * 3)}" fill="${snow ? '#fff' : '#A9A397'}"/>`;
   }
-  if (ice) {
+  o += riverFlow(season, night);
+  for (const y of [200, 250, 600, 660, 710]) o += reeds(f1(riverX(y) - RIVER_HW + 4), y, season) + reeds(f1(riverX(y + 30) + RIVER_HW - 4), y + 30, season);
+  if (snow) {
     o += `<path d="${riverPath(RIVER_HW * .34)}" fill="${night ? '#1A3360' : '#7FBFE6'}" opacity=".9"/>`;
     for (let i = 0; i < 14; i++) { const y = R() * H; o += `<path d="M${f1(riverX(y) - 40 + R() * 20)} ${f1(y)} l${f1(12 + R() * 14)} ${f1(6 + R() * 8)} l${f1(10 + R() * 10)} ${f1(-4 + R() * 8)}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/>`; }
-  }
-  if (season === 'ilkbahar' || season === 'yaz') { // nilüferler
-    for (const [y, dx] of [[120, -34], [300, 30], [610, -30], [700, 26]]) {
+  } else {
+    for (const [y, dx] of [[120, -34], [560, 30], [640, -30], [720, 26]]) {
       const x = riverX(y) + dx;
       o += `<circle cx="${f1(x)}" cy="${y}" r="9" fill="#4FA35C"/><path d="M${f1(x)} ${y} L${f1(x + 9)} ${y - 3} L${f1(x + 9)} ${y + 3} Z" fill="${water[0]}"/>${y % 2 ? '' : `<circle cx="${f1(x - 2)}" cy="${y - 2}" r="3.2" fill="#FFB6D1"/>`}`;
     }
+    o += duck(f1(riverX(200) + 22), 200) + duck(f1(riverX(226) + 4), 226) + rowboat(f1(riverX(690) - 18), 690);
   }
-  // Raku'nun masasının altındaki ahşap iskele / köprü
-  const deck = season === 'kis' ? ['#C9A27A', '#B48E66'] : ['#C99A62', '#B5854E'];
-  o += `<rect x="372" y="352" width="468" height="214" rx="16" fill="#0B1A10" opacity=".22" transform="translate(8 12)"/>
-    ${[[380, 360], [820, 360], [380, 548], [820, 548]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#7A5434"/>`).join('')}
-    <rect x="372" y="352" width="468" height="214" rx="14" fill="${deck[0]}"/>`;
-  for (let y = 352 + 22; y < 566; y += 22) o += `<line x1="374" y1="${y}" x2="838" y2="${y}" stroke="${deck[1]}" stroke-width="3"/>`;
-  o += `<rect x="372" y="352" width="468" height="214" rx="14" fill="none" stroke="#8E6438" stroke-width="6"/>`;
-  if (season === 'kis') o += `<path d="M380 360 h452 v14 q-60 10 -120 0 q-80 -8 -160 2 q-90 8 -172 -2 Z" fill="#fff" opacity=".9"/>`;
-  // ördekler
-  if (!ice) o += duck(f1(riverX(200) + 18), 200) + duck(f1(riverX(226) - 6), 226) + duck(f1(riverX(660) - 20), 660);
-  // evler: üst şerit ve yanlar
-  const ROOFS = ['#E96F5C', '#5B8FD6', '#F0A04B', '#8A7CF0', '#3CA98A', '#D9677E'];
-  const houses = [[24, 14, 124, 122], [176, 8, 112, 124], [318, 18, 128, 118], [712, 16, 126, 120], [866, 8, 114, 126], [1024, 14, 150, 122], [10, 300, 98, 116], [1092, 300, 98, 116]];
-  houses.forEach(([x, y, w, h], i) => { o += house(x, y, w, h, ROOFS[i % ROOFS.length], season, night, glows); });
-  // çit ve ağaçlar
-  const trees = [[46, 236, 30], [1154, 236, 30], [44, 560, 34], [1156, 560, 34], [492, 690, 28], [712, 696, 26], [480, 196, 22], [692, 186, 20], [160, 720, 24], [1046, 724, 24], [286, 724, 18], [920, 722, 18]];
+  // taş köprü (üst patika)
+  o += `<g><rect x="514" y="292" width="172" height="36" rx="8" fill="#0B2A44" opacity=".18" transform="translate(4 6)"/>
+    <rect x="514" y="292" width="172" height="36" rx="8" fill="${snow ? '#E8EDF5' : '#C9C2B4'}"/>
+    ${Array.from({ length: 10 }, (_, i) => `<rect x="${520 + i * 16.4}" y="297" width="14" height="26" rx="3" fill="${snow ? '#F6F9FE' : i % 2 ? '#D8D2C5' : '#E0DACD'}"/>`).join('')}
+    <rect x="514" y="288" width="172" height="7" rx="3" fill="${snow ? '#fff' : '#ADA595'}"/><rect x="514" y="325" width="172" height="7" rx="3" fill="${snow ? '#fff' : '#ADA595'}"/></g>`;
+  o += pavilion(season, night, glows);
+  // yel değirmeni
+  o += windmill(500, 64, season);
+  // evler
+  for (const t of COTTAGES) o += cottage(t, season, night, glows);
+  // ağaçlar: köşeler, alt kenar, evlerin arası
+  const trees = [[34, 268, 22], [218, 272, 16], [990, 280, 18], [1170, 270, 22], [30, 486, 24], [226, 300 + 186, 14], [418, 420, 14], [786, 422, 14], [1170, 486, 24], [22, 720, 26], [150, 736, 22], [262, 740, 18], [400, 712, 22], [470, 748, 16], [736, 744, 16], [800, 712, 22], [940, 740, 18], [1060, 736, 22], [1182, 720, 26], [420, 640, 16], [780, 640, 16]];
   trees.forEach(([x, y, r]) => { o += treeTop(x, y, r, season, R); });
   // fenerler
-  const lamps = [[352, 340], [860, 340], [352, 580], [860, 580]];
-  lamps.forEach(([x, y]) => { o += lamp(x, y, night); if (night) glows.push([x, y, 70]); });
-  // kış: kardan adam, sonbahar: balkabağı, ilkbahar/yaz: çiçek tarhı
-  if (season === 'kis') o += `<g transform="translate(${W - 200} 700)"><ellipse cx="6" cy="8" rx="22" ry="12" fill="#8FA4C8" opacity=".3"/><circle r="20" fill="#fff" stroke="#D3DDF0" stroke-width="2"/><circle cx="0" cy="-4" r="12" fill="#fff" stroke="#D3DDF0" stroke-width="2"/><path d="M0 -4 L9 -2 L0 0 Z" fill="#FF8A4C"/><rect x="-8" y="-20" width="16" height="7" rx="2" fill="#4C5578"/></g>`;
-  if (season === 'sonbahar') o += [[250, 700], [270, 712], [960, 700]].map(([x, y]) => `<g transform="translate(${x} ${y})"><ellipse cx="3" cy="4" rx="12" ry="7" fill="#000" opacity=".15"/><circle r="10" fill="#F07A2F"/><circle r="6" fill="#FF9443"/><rect x="-1.5" y="-12" width="3" height="5" fill="#6B8E3A"/></g>`).join('');
+  const lamps = [[200, 296], [380, 296], [820, 296], [1000, 296], [200, 546], [380, 546], [820, 546], [1000, 546]];
+  lamps.forEach(([x, y]) => { o += lamp(x, y, night); if (night) glows.push([x, y, 64]); });
+  if (snow) o += `<g transform="translate(470 668)"><ellipse cx="6" cy="8" rx="20" ry="11" fill="#8FA4C8" opacity=".3"/><circle r="18" fill="#fff" stroke="#D3DDF0" stroke-width="2"/><circle cx="0" cy="-4" r="11" fill="#fff" stroke="#D3DDF0" stroke-width="2"/><path d="M0 -4 L9 -2 L0 0 Z" fill="#FF8A4C"/><rect x="-8" y="-19" width="16" height="7" rx="2" fill="#4C5578"/></g>`;
   if (night) {
     o += `<rect width="${W}" height="${H}" fill="#0A1236" opacity=".55"/>`;
-    o += `<ellipse cx="${f1(riverX(300) + 10)}" cy="300" rx="26" ry="60" fill="#E9F1FF" opacity=".16"/>`;
+    o += `<ellipse cx="${f1(riverX(200) + 10)}" cy="200" rx="24" ry="56" fill="#E9F1FF" opacity=".16"/>`;
     o += glows.map(([x, y, r]) => glow(x, y, r)).join('');
   }
-  o += '</svg>';
-  return o;
+  return o + '</svg>';
 }
 
 // Akan su: sabit bir maske içinde dalga çizgileri aşağı kayar
-export function villageFx(season, night) {
+function riverFlow(season, night) {
   const R = rng(5);
-  const ice = season === 'kis';
-  const hw = ice ? RIVER_HW * .34 : RIVER_HW - 4;
+  const hw = season === 'kis' ? RIVER_HW * .34 : RIVER_HW - 4;
   let marks = '';
   for (let y = -240; y < H + 240; y += 30) {
     const x = riverX(y) + (R() - .5) * hw * 1.2;
     marks += `<path d="M${f1(x - 10)} ${y} q10 -6 20 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="${night ? .25 : .55}"/>`;
   }
-  return `${SVG}><defs><clipPath id="ksRiverClip"><path d="${riverPath(hw)}"/></clipPath></defs>
-    <g clip-path="url(#ksRiverClip)"><g class="ks-flow">${marks}</g></g></svg>`;
+  return `<clipPath id="ksRiverClip"><path d="${riverPath(hw)}"/></clipPath><g clip-path="url(#ksRiverClip)"><g class="ks-flow">${marks}</g></g>`;
 }
+// Akan su artık villageBack içinde (köprü ve kameriyenin altında) çiziliyor
+export function villageFx() { return ''; }
 
 // ------------------------------------------------------------------
 // ŞEHİR: sokak ağıyla bölünmüş adalarda rezidans kuleleri (3/4 kuşbakışı: çatı + ön cephe)
@@ -493,6 +612,8 @@ export const SCENE_CSS = `
   @keyframes ksFlow { from { transform: translateY(-240px); } to { transform: translateY(0); } }
   .ks-smoke circle { animation: ksSmoke 3.9s ease-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes ksSmoke { from { transform: translate(0,0) scale(.5); opacity: .7; } to { transform: translate(14px,-34px) scale(1.6); opacity: 0; } }
+  .ks-mill { animation: ksMill 9s linear infinite; }
+  @keyframes ksMill { to { transform: rotate(360deg); } }
   .ks-bob { animation: ksBob 3s ease-in-out infinite; }
   @keyframes ksBob { 50% { transform: translateY(3px); } }
   .ks-blink { animation: ksBlink 1.6s steps(1) infinite; }
@@ -519,7 +640,7 @@ export const SCENE_CSS = `
   @keyframes ksBfly { to { translate: var(--dx) -60px; } }
   @keyframes ksFlap { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
   @media (prefers-reduced-motion: reduce) {
-    .ks-flow, .ks-smoke circle, .ks-bob, .ks-blink, .ks-ripple, .ks-lane-h, .ks-lane-v, .ks-fx i { animation: none !important; }
+    .ks-flow, .ks-smoke circle, .ks-bob, .ks-mill, .ks-blink, .ks-ripple, .ks-lane-h, .ks-lane-v, .ks-fx i { animation: none !important; }
     .ks-fx { display: none; }
   }
 `;

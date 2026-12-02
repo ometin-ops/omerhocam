@@ -1,6 +1,7 @@
 // Ders planının "Yol" görünümü: ayın dersleri kıvrılan bir yolun üstünde durak durak dizilir.
 // Mevsime göre (ilkbahar · yaz · sonbahar · kış) gökyüzü, zemin, ağaçlar ve süsler değişir.
-// roadHtml({ items, width, season, today, stepsOf, colorFor, me }) -> <svg> metni
+// roadHtml({ days, width, season, today, stepsOf, colorFor, me }) -> <svg> metni
+// days: ayın her günü için { d: Date, lessons: [video] } (dersi olmayan günler de yolda durak olarak görünür)
 import { THEMES } from './tema.js';
 
 export const ROAD_SEASONS = THEMES;
@@ -173,11 +174,11 @@ function particles(W, H, P) {
 }
 
 // ---------- Yol ----------
-export function roadHtml({ items, width, season, today, stepsOf, colorFor, me }) {
+export function roadHtml({ days: items, width, season, today, stepsOf, colorFor, me }) {
   const P = PAL[season] || PAL.ilkbahar;
   const W = Math.max(300, Math.round(width));
-  const cols = W < 560 ? 2 : W < 860 ? 3 : W < 1180 ? 4 : 5;
-  const RH = 180;
+  const cols = W < 560 ? 3 : W < 820 ? 5 : 7;
+  const RH = 170;
   const rt = 56;
   const xa = rt + 34;
   const xb = W - xa;
@@ -220,14 +221,21 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
   const total = n ? lenAt(n - 1) + LEAD : 0;
 
   // durum
-  const state = items.map(({ v, d: date }) => {
-    const s = stepsOf(v);
-    return { s, complete: s.total > 0 && s.done === s.total, past: date < today, isToday: date.getTime() === today.getTime() };
+  const state = items.map(({ lessons, d: date }) => {
+    const ss = lessons.map(stepsOf);
+    const s = { done: ss.reduce((a, x) => a + x.done, 0), total: ss.reduce((a, x) => a + x.total, 0) };
+    const has = lessons.length > 0;
+    const main = lessons.find((v, i) => ss[i].done < ss[i].total) || lessons[0];
+    return { s, has, main, complete: has && s.total > 0 && s.done === s.total, past: date < today, isToday: date.getTime() === today.getTime() };
   });
-  let cur = state.findIndex((st, k) => !st.complete && items[k].d <= today);
-  if (cur < 0) cur = state.findIndex((st, k) => !st.complete && items[k].d >= today);
-  const allDone = state.every(st => st.complete);
-  const traveled = allDone ? total : cur > 0 ? lenAt(cur) : cur === 0 ? LEAD : 0;
+  let cur = state.findIndex((st, k) => st.has && !st.complete && items[k].d <= today);
+  if (cur < 0) cur = state.findIndex((st, k) => st.has && !st.complete && items[k].d >= today);
+  const todayIdx = state.findIndex(st => st.isToday);
+  const hereIdx = cur >= 0 ? cur : todayIdx;
+  const anyLesson = state.some(st => st.has);
+  const allDone = anyLesson && state.filter(st => st.has).every(st => st.complete);
+  const lastLesson = state.map(st => st.has).lastIndexOf(true);
+  const traveled = allDone ? lenAt(lastLesson) : hereIdx > 0 ? lenAt(hereIdx) : hereIdx === 0 ? LEAD : 0;
 
   // zemin dokusu
   const tufts = [];
@@ -273,14 +281,25 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
   const sign = `<g transform="translate(${startX + 14} ${y0 - 19})">${Array.from({ length: 12 }, (_, q) => `<rect x="${(q % 2) * 6}" y="${Math.floor(q / 2) * 6.33}" width="6" height="6.33" fill="${(q + Math.floor(q / 2)) % 2 ? '#2D2A4A' : '#fff'}"/>`).join('')}</g>`;
 
   // düğümler ve etiketler
-  const maxChars = Math.max(12, Math.floor(Math.min(sp - 14, 190) / 7));
-  const nodes = items.map(({ v, d: date }, k) => {
+  const maxChars = Math.max(10, Math.floor(Math.min(sp - 14, 190) / (sp < 130 ? 6.6 : 7)));
+  const nodes = items.map(({ lessons, d: date }, k) => {
     const { x, y } = pos[k];
     const st = state[k];
+    const weekend = date.getDay() === 0 || date.getDay() === 6;
+    if (!st.has) {
+      const ring = st.isToday ? `<circle r="19" fill="none" stroke="#FF8A6B" stroke-width="2.5" stroke-dasharray="5 4"/>` : '';
+      return `<g transform="translate(${x.toFixed(1)} ${y})" aria-label="${date.getDate()} ${MON3[date.getMonth()]}, ders yok">
+        ${ring}<circle r="13" fill="${st.past && !st.isToday ? '#F1EFF7' : '#fff'}" stroke="${weekend ? '#FFB3C9' : '#CFCBE0'}" stroke-width="3"/>
+        <text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${st.past && !st.isToday ? '#ADA9C2' : '#6E6A8A'}">${date.getDate()}</text>
+        <text y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="${st.isToday ? '#E4573E' : '#8B88A6'}" opacity=".9">${st.isToday ? 'BUGÜN' : DAY3[date.getDay()]}</text>
+      </g>`;
+    }
+    const v = st.main;
     const color = colorFor(v.konu || v.title);
     const isCur = k === cur;
     const href = `/ders?v=${encodeURIComponent(v.id)}`;
-    const lines = wrap(v.title, maxChars);
+    let lines = wrap(v.title, maxChars);
+    if (lessons.length > 1) lines = [lines[0], `+${lessons.length - 1} ders daha`];
     const meta = `${date.getDate()} ${MON3[date.getMonth()]} · ${DAY3[date.getDay()]}`;
     let dot;
     if (isCur) {
@@ -297,28 +316,29 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
     }
     const todayRing = st.isToday && !isCur ? `<circle r="26" fill="none" stroke="#FF8A6B" stroke-width="2.5" stroke-dasharray="5 4"/>` : '';
     const ly = 44;
+    const lw = Math.min(sp, 196) - 8;
     return `<a href="${href}" class="yl-node" aria-label="${esc(v.title)}, ${esc(meta)}${st.complete ? ', tamamlandı' : ''}">
       <g transform="translate(${x.toFixed(1)} ${y})">
         <circle r="30" fill="transparent"/>
         ${todayRing}<g class="yl-dot">${dot}</g>
         <g class="yl-label">
-          <rect x="${-Math.min(sp, 196) / 2 + 6}" y="${ly - 14}" width="${Math.min(sp, 196) - 12}" height="${lines.length > 1 ? 54 : 38}" rx="12" fill="#fff" opacity=".82"/>
+          <rect x="${-lw / 2}" y="${ly - 14}" width="${lw}" height="${lines.length > 1 ? 54 : 38}" rx="12" fill="#fff" opacity=".88"/>
           <circle cx="${-(meta.length * 3.1) - 6}" cy="${ly - 3.5}" r="3.6" fill="${color}"/>
           <text y="${ly}" text-anchor="middle" font-size="11" font-weight="800" fill="#8B88A6">${esc(meta)}${st.isToday ? ' · BUGÜN' : ''}</text>
-          ${lines.map((l, li) => `<text y="${ly + 16 + li * 16}" text-anchor="middle" font-size="13" font-weight="800" fill="#2D2A4A">${esc(l)}</text>`).join('')}
+          ${lines.map((l, li) => `<text y="${ly + 16 + li * 16}" text-anchor="middle" font-size="${sp < 130 ? 12 : 13}" font-weight="800" fill="${li && lessons.length > 1 ? '#6C5CE7' : '#2D2A4A'}">${esc(l)}</text>`).join('')}
         </g>
       </g></a>`;
   }).join('');
 
   // "Buradasın" balonu
   let here = '';
-  if (cur >= 0) {
-    const { x, y } = pos[cur];
-    const st = state[cur].s;
+  if (hereIdx >= 0) {
+    const { x, y } = pos[hereIdx];
+    const st = state[hereIdx].s;
     const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
     const bw = 150, bh = 40;
     const bx = Math.min(Math.max(x - bw / 2, 6), W - bw - 6);
-    const by = y - 34 - bh - 12;
+    const by = y - (hereIdx === cur ? 34 : 24) - bh - 12;
     const av = me?.avatarUrl
       ? `<clipPath id="ylAv"><circle cx="${bx + 21}" cy="${by + 20}" r="15"/></clipPath>
          <circle cx="${bx + 21}" cy="${by + 20}" r="16" fill="#EFE9FF"/>
@@ -350,7 +370,7 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
     ${traveled > 0 ? `<path d="${roadD}" fill="none" stroke="#6C5CE7" stroke-width="6" stroke-linecap="round" stroke-dasharray="${traveled.toFixed(1)} ${(total + 999).toFixed(0)}"/>` : ''}
     ${sign}${endX ? finish(endX + (last.ltr ? 10 : -10), last.y - 24) : ''}`}
     ${decor.join('')}
-    ${n ? '' : `<g transform="translate(${W / 2} ${y0 + 78})">
+    ${anyLesson ? '' : `<g transform="translate(${W / 2} ${TOP - 52})">
       <rect x="-150" y="-26" width="300" height="52" rx="18" fill="#fff" opacity=".92"/>
       <text y="-4" text-anchor="middle" font-size="14" font-weight="800" fill="#2D2A4A">Bu ay için planlanmış ders yok</text>
       <text y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8B88A6">Ömer Hoca tarih verdikçe duraklar yola eklenecek</text></g>`}
