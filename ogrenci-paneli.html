@@ -111,6 +111,9 @@
 
         <!-- ============ KÜTÜPHANE ============ -->
         <section id="view-kutuphane" data-view="kutuphane" class="hidden" aria-label="Kütüphane"></section>
+
+        <!-- ============ OYUNLAR ============ -->
+        <section id="view-oyunlar" data-view="oyunlar" class="hidden" aria-label="Oyunlar"></section>
       </main>
 
       <aside class="app-right"><div class="app-right-inner" data-right></div><div class="app-right-inner hidden" data-chat-side style="height: calc(100vh - 8rem)"></div></aside>
@@ -158,10 +161,12 @@
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker } from './tema.js';
     import { mountSohbet } from './sohbet.js';
+    import { mountOyunlar } from './oyunlar.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane'];
+    const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane', 'oyunlar'];
     let kutuphane = null;
+    let oyunlar = null;
     let sohbet = null;
     const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
@@ -199,6 +204,7 @@
       });
       setActive(name);
       if (name === 'kutuphane') kutuphane?.play();
+      if (name !== 'oyunlar') oyunlar?.leave();
       syncRight();
       if (h === 'plan-root') document.getElementById('plan-root').scrollIntoView({ behavior: 'smooth' });
       else window.scrollTo({ top: 0 });
@@ -254,6 +260,7 @@
       sohbet.el.style.height = '100%';
       syncRight();
       if (location.hash === '#kutuphane') kutuphane.play();
+      oyunlar = mountOyunlar({ root: document.getElementById('view-oyunlar'), db, me: { uid: user.uid, name: me.name, avatar: me.avatar } });
     });
 
     // ------------------------------------------------------------------
@@ -312,6 +319,7 @@
           paintAvatars();
           kutuphane?.update({ avatar: pick });
           sohbet?.update({ avatar: pick });
+          oyunlar?.update({ avatar: pick });
           close();
           if (window.toast) toast.success(`Yeni avatarın: ${avatarName(pick)}`);
         } catch (err) {

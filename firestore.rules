@@ -144,6 +144,24 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
     }
 
+    // Halat çekme oyunu: odalar ve oyuncular (sadece ad + soyad baş harfi ve avatar tutulur)
+    match /halat_odalar/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create: if isStudent() && request.resource.data.kurucu == request.auth.uid
+        && request.resource.data.keys().hasOnly(['durum', 'kurucu', 'olusturma', 'seed', 'sure', 'baslangic', 'takimBoyu', 'botlar', 'kazanan']);
+      allow update: if isStudent() && request.resource.data.kurucu == resource.data.kurucu
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'baslangic', 'botlar', 'kazanan', 'takimBoyu']);
+      allow delete: if isAdmin() || (isStudent() && resource.data.kurucu == request.auth.uid);
+    }
+    match /halat_oyuncular/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create, update: if isStudent() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.oda + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['oda', 'uid', 'ad', 'avatar', 'takim', 'dogru', 'yanlis', 'guncel'])
+        && request.resource.data.takim in ['A', 'B'];
+      allow delete: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
+    }
+
     match /notlar/{id} {
       allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
       allow create, update: if isStudent()

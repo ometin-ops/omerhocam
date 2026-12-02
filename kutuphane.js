@@ -367,7 +367,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
   let secDk = Number(localStorage.getItem('kt-sure')) || 30;
   let suresiz = localStorage.getItem('kt-suresiz') === '1';
   let sonBitis = null;       // yeni biten tur (tebrik kartı)
-  let lastSig = '';
+  let lastSig = null;
   const seen = new Set();
   let heartbeat = null, ticker = null, rulesWarned = false;
   const pref = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -459,7 +459,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     fr.querySelector('[data-title-sub]').textContent = tx.sub;
     fr.querySelector('[data-place-hud]').textContent = tx.hud;
     fr.querySelector('[data-place-ic]').innerHTML = icon(PLACES.find(p => p.key === place).icon, 'w-3.5 h-3.5', 2.4);
-    lastSig = '';
+    lastSig = null;
     paintTools();
   }
 
@@ -563,7 +563,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
   }
   function render() {
     const sat = seating();
-    const sig = sat.map(x => `${x.p.id}:${x.p.avatar}:${x.p.ders}`).join('|');
+    const sig = place + '#' + sat.map(x => `${x.p.id}:${x.p.avatar}:${x.p.ders}`).join('|');
     if (sig !== lastSig) { lastSig = sig; paintScene(sat); }
     updateMins();
     const n = sat.length;
@@ -767,7 +767,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     // Avatar değişince masadaki görünüm de değişsin
     update(next) {
       Object.assign(me, next);
-      lastSig = '';
+      lastSig = null;
       if (oturum) writeMe();
       render();
     },

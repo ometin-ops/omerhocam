@@ -116,8 +116,8 @@ function riverPath(hw) {
 }
 
 function duck(x, y) {
-  return `<g transform="translate(${x} ${y})" class="ks-bob"><ellipse cx="2" cy="3" rx="11" ry="7" fill="#0B2A44" opacity=".2"/>
-    <ellipse rx="11" ry="7.5" fill="#FFFDF5"/><circle cx="8" cy="-1" r="5" fill="#FFFDF5"/><path d="M12 -2 L17 -1 L12 1 Z" fill="#FF9F3D"/><circle cx="9" cy="-2.5" r="1" fill="#2D2A4A"/></g>`;
+  return `<g transform="translate(${x} ${y})"><g class="ks-bob"><ellipse cx="2" cy="3" rx="11" ry="7" fill="#0B2A44" opacity=".2"/>
+    <ellipse rx="11" ry="7.5" fill="#FFFDF5"/><circle cx="8" cy="-1" r="5" fill="#FFFDF5"/><path d="M12 -2 L17 -1 L12 1 Z" fill="#FF9F3D"/><circle cx="9" cy="-2.5" r="1" fill="#2D2A4A"/></g></g>`;
 }
 
 // Köy evleri (3/4 kuşbakışı): x, y (çatı üstü), w, d (çatı derinliği), h (ön duvar). Rozetler çatının ortasında durur.
@@ -214,10 +214,10 @@ function windmill(x, y, season) {
   </g>`;
 }
 function rowboat(x, y) {
-  return `<g transform="translate(${x} ${y}) rotate(-8)" class="ks-bob"><ellipse cx="3" cy="4" rx="30" ry="10" fill="#0B2A44" opacity=".2"/>
+  return `<g transform="translate(${x} ${y}) rotate(-8)"><g class="ks-bob"><ellipse cx="3" cy="4" rx="30" ry="10" fill="#0B2A44" opacity=".2"/>
     <path d="M-30 0 Q-24 -11 0 -11 Q24 -11 30 0 Q24 11 0 11 Q-24 11 -30 0 Z" fill="#B5784A" stroke="#8A5636" stroke-width="2"/>
     <path d="M-24 0 Q-19 -7 0 -7 Q19 -7 24 0 Q19 7 0 7 Q-19 7 -24 0 Z" fill="#D9A877"/>
-    <rect x="-4" y="-7" width="5" height="14" fill="#8A5636"/><rect x="12" y="-7" width="5" height="14" fill="#8A5636"/></g>`;
+    <rect x="-4" y="-7" width="5" height="14" fill="#8A5636"/><rect x="12" y="-7" width="5" height="14" fill="#8A5636"/></g></g>`;
 }
 function reeds(x, y, season) {
   if (season === 'kis') return '';
