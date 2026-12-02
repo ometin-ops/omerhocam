@@ -36,7 +36,7 @@ function injectStyles() {
       -webkit-mask: radial-gradient(circle at 4.6rem 0, transparent .62rem, #000 .66rem) top / 100% 51% no-repeat, radial-gradient(circle at 4.6rem 100%, transparent .62rem, #000 .66rem) bottom / 100% 51% no-repeat;
               mask: radial-gradient(circle at 4.6rem 0, transparent .62rem, #000 .66rem) top / 100% 51% no-repeat, radial-gradient(circle at 4.6rem 100%, transparent .62rem, #000 .66rem) bottom / 100% 51% no-repeat; }
     .tk-strip { width: 4.6rem; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: #fff; text-align: center; line-height: 1; }
-    .tk-strip .d { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 2rem; }
+    .tk-strip .d { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 2rem; }
     .tk-strip .m { font-weight: 900; font-size: .66rem; letter-spacing: .12em; opacity: .95; }
     .tk-strip .today { margin-top: .3rem; padding: .15rem .4rem; border-radius: .45rem; background: #fff; font-size: .56rem; font-weight: 900; letter-spacing: .06em; }
     .tk-body { position: relative; flex: 1; min-width: 0; padding: .85rem 1rem .85rem 1.2rem; display: flex; flex-direction: column; }

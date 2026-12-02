@@ -104,17 +104,17 @@ function injectStyles() {
   .pf-paper.crumpled .pf-wrinkle { animation: pfWrinkle 2.4s ease .75s both; }
   @keyframes pfWrinkle { 0% { opacity: .9; } 70% { opacity: .35; } 100% { opacity: .18; } }
   .pf-head { position: absolute; left: 3.2rem; right: 1rem; top: 1rem; text-align: left; }
-  .pf-ders { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.15rem; color: #2D2A4A; line-height: 1.15; }
+  .pf-ders { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 1.15rem; color: #2D2A4A; line-height: 1.15; }
   .pf-sinav { font-size: .72rem; font-weight: 800; color: #8B88A6; margin-top: .15rem; }
-  .pf-name { font-family: 'Fredoka', sans-serif; font-size: .8rem; color: #6C5CE7; margin-top: .2rem; }
+  .pf-name { font-family: 'Baloo 2', sans-serif; font-size: .8rem; color: #6C5CE7; margin-top: .2rem; }
   .pf-score { position: absolute; left: 50%; top: 52%; width: 78%; transform: translate(-50%, -50%) rotate(-6deg); overflow: visible; }
-  .pf-score text { font-family: 'Fredoka', sans-serif; font-weight: 700; fill: transparent; stroke: #E5484D; stroke-width: 2.2; stroke-linejoin: round;
+  .pf-score text { font-family: 'Baloo 2', sans-serif; font-weight: 700; fill: transparent; stroke: #E5484D; stroke-width: 2.2; stroke-linejoin: round;
     stroke-dasharray: 600; stroke-dashoffset: 600; animation: pfWrite 1.1s ease forwards, pfFill .4s ease forwards; }
   @keyframes pfWrite { to { stroke-dashoffset: 0; } }
   @keyframes pfFill { to { fill: #E5484D; } }
   .pf-score .ring { fill: none; stroke: #E5484D; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 520; stroke-dashoffset: 520; animation: pfWrite .8s ease forwards; }
   .pf-stamp { position: absolute; right: 1rem; bottom: 1.2rem; padding: .35rem .8rem; border: 3px solid currentColor; border-radius: .6rem;
-    font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-12deg) scale(2.4); opacity: 0;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-12deg) scale(2.4); opacity: 0;
     animation: pfStamp .35s cubic-bezier(.3,1.6,.5,1) forwards; mix-blend-mode: multiply; }
   @keyframes pfStamp { to { transform: rotate(-12deg) scale(1); opacity: .9; } }
   .pf-paper.thump { animation: pfThump .25s ease; }
@@ -123,7 +123,7 @@ function injectStyles() {
     font-size: .75rem; font-weight: 900; opacity: 0; animation: pfPop .4s cubic-bezier(.3,1.6,.5,1) forwards; }
   @keyframes pfPop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
   .pf-msg { margin-top: 1.4rem; color: #fff; opacity: 0; animation: pfUp .5s ease forwards; }
-  .pf-msg h3 { font-family: 'Fredoka', sans-serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
+  .pf-msg h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
   .pf-msg p { margin-top: .4rem; font-weight: 700; font-size: .95rem; opacity: .95; }
   .pf-msg button { margin-top: 1rem; background: #fff; color: #2D2A4A; font-weight: 900; padding: .8rem 1.8rem; border-radius: 1rem; box-shadow: 0 12px 24px -12px rgba(0,0,0,.5); }
   @keyframes pfUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

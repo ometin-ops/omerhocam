@@ -63,7 +63,7 @@ function injectStyles() {
   .kt-title { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; color: #FFE9C7; text-align: center; }
   .kt-intro .kt-title { animation: ktTitle 3.6s ease both; }
   @keyframes ktTitle { 0%,18% { opacity: 0; letter-spacing: .2em; } 38% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; letter-spacing: .62em; } }
-  .kt-title b { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(1.6rem, 4.4vw, 3.4rem); letter-spacing: .5em; text-indent: .5em; text-shadow: 0 0 30px rgba(255,190,110,.55); }
+  .kt-title b { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: clamp(1.6rem, 4.4vw, 3.4rem); letter-spacing: .5em; text-indent: .5em; text-shadow: 0 0 30px rgba(255,190,110,.55); }
   .kt-title span { margin-top: .4rem; font-weight: 700; font-size: clamp(.75rem, 1.4vw, 1rem); letter-spacing: .18em; color: #E8C9A0; }
   .kt-hud { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: .45rem; padding: .38rem .8rem; border-radius: 9999px; font-size: .74rem; font-weight: 800;
     color: #FFF2DE; background: rgba(18,10,16,.72); border: 1px solid rgba(255,220,170,.18); }
@@ -76,7 +76,7 @@ function injectStyles() {
   .kt-watch-ic { width: 2.4rem; height: 2.4rem; border-radius: .9rem; display: flex; align-items: center; justify-content: center; background: rgba(255,201,77,.16); color: #FFC94D; }
   .kt-watch.on .kt-watch-ic { animation: ktTickPulse 1s ease-in-out infinite; }
   @keyframes ktTickPulse { 50% { background: rgba(255,201,77,.32); } }
-  .kt-watch b { display: block; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.45rem; line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .kt-watch b { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 1.45rem; line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
   .kt-watch small { display: block; font-size: .66rem; font-weight: 800; color: #E8CDA6; margin-top: .2rem; }
   .kt-watch .kt-wbtn { margin-left: .3rem; padding: .45rem .8rem; border-radius: 9999px; font-size: .72rem; font-weight: 900; background: #FFC94D; color: #2D2A4A; }
   .kt-watch.on .kt-wbtn { background: rgba(255,255,255,.14); color: #FFF2DE; }
@@ -194,19 +194,23 @@ function table(t) {
     <rect x="${t.x}" y="${t.y + t.h - 8}" width="${t.w}" height="8" rx="4" fill="#5E3A25"/>
     <rect x="${t.x + 6}" y="${t.y + 4}" width="${t.w - 12}" height="2" rx="1" fill="#E2B184" opacity=".5"/>`;
 }
-// Sade karakter: düz renkli omuz + avatar başı (masanın arkasında oturur)
+// Sade karakter: her avatar aynı boyda yuvarlak bir rozette durur (yüz ya da tam boy emoji fark etmez),
+// altında düz renkli omuzlar. Raku'nun rozetiyle aynı dil.
+const TINTS = { '#7C6CF0': '#ECE8FF', '#FF8A6B': '#FFE6DE', '#3CC9A6': '#DDF6EE', '#4DB5F0': '#DDF0FC', '#FF7EB3': '#FFE3EF', '#FFC94D': '#FFF1CC', '#9B8CF5': '#EEEAFF', '#5CC9B0': '#DDF5EF' };
 function token(x, y, p, i, isMe, fresh) {
   const url = avatarUrl(p.avatar);
   const col = SWEATERS[hash(p.id) % SWEATERS.length];
-  const head = url
-    ? `<image href="${esc(url)}" x="-40" y="-90" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`
-    : `<circle cx="0" cy="-48" r="34" fill="#FFE2C6"/><text x="0" y="-37" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#6C5CE7">${esc((p.ad || '?')[0])}</text>`;
+  const inner = url
+    ? `<image href="${esc(url)}" x="-29" y="-81" width="58" height="58" preserveAspectRatio="xMidYMid meet"/>`
+    : `<text x="0" y="-40" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="700" font-size="34" fill="#6C5CE7">${esc((p.ad || '?')[0])}</text>`;
   return `<g transform="translate(${x} ${y})"><title>${esc(p.ad)} · ${esc(p.ders || 'Çalışıyor')}</title>
     <g class="${fresh ? 'kt-arrive' : ''}">
-      ${isMe ? `<ellipse class="kt-me-ring" cx="0" cy="-34" rx="54" ry="54" fill="none" stroke="#B9AEFF" stroke-width="3"/>` : ''}
+      ${isMe ? `<circle class="kt-me-ring" cx="0" cy="-52" r="47" fill="none" stroke="#B9AEFF" stroke-width="3.5"/>` : ''}
       <g class="kt-tok" style="animation-delay:-${(i * 1.3) % 6}s">
-        <ellipse cx="0" cy="-8" rx="38" ry="19" fill="${col}"/>
-        ${head}
+        <ellipse cx="0" cy="-8" rx="40" ry="20" fill="${col}"/>
+        <circle cx="0" cy="-52" r="40" fill="${TINTS[col] || '#F4F1FF'}"/>
+        ${inner}
+        <circle cx="0" cy="-52" r="39" fill="none" stroke="${col}" stroke-width="3.5"/>
       </g>
     </g>
   </g>`;
@@ -214,7 +218,7 @@ function token(x, y, p, i, isMe, fresh) {
 function rakuToken(x, y) {
   // Raku: aynı sade dil, biraz daha büyük; başı yuvarlak bir çerçevede
   return `<g transform="translate(${x} ${y})"><title>Raku · her zaman burada</title>
-    <defs><clipPath id="ktRakuClip"><circle cx="0" cy="-52" r="42"/></clipPath></defs>
+    <defs><clipPath id="ktRakuClip"><circle cx="0" cy="-54" r="42"/></clipPath></defs>
     <g class="kt-tok">
       <ellipse cx="0" cy="-8" rx="46" ry="21" fill="#6C5CE7"/>
       <circle cx="0" cy="-52" r="45" fill="#FFE9C7"/>
