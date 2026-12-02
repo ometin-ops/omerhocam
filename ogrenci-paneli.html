@@ -150,6 +150,7 @@
     import { icon } from './ikon.js';
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
+    import { rakuKankaHtml } from './raku.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'videolar', 'yazililar'];
@@ -373,14 +374,14 @@
       const doneCount = month.filter(x => stepsOf(x.v).complete).length;
       const cont = inProgress().slice(0, 6);
       const html = `
-        <div class="flex items-center gap-4 mb-7">
-          <button type="button" data-open-avatar class="shrink-0 rounded-[1.6rem] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--primary)]" aria-label="Avatarını değiştir">
-            ${avatarHtml(me.avatar, me.name, 'w-20 h-20 text-3xl', 'rounded-[1.6rem]')}
-          </button>
-          <div class="min-w-0">
-            <p class="font-display text-xl font-semibold text-ink leading-tight truncate">${esc(me.name || 'Öğrenci')}</p>
-            <p class="text-sm font-semibold text-muted">${esc(me.grade || '')}</p>
-            <button type="button" data-open-avatar class="mt-2 pill bg-[var(--coral)] text-white">${icon('smile', 'w-3.5 h-3.5', 2.5)}Avatarını değiştir</button>
+        <div class="mb-7">
+          ${rakuKankaHtml({ avatarKey: me.avatar, name: me.name })}
+          <div class="flex items-center gap-3 mt-3 px-1">
+            <div class="min-w-0 flex-1">
+              <p class="font-display text-xl font-semibold text-ink leading-tight truncate">${esc(me.name || 'Öğrenci')}</p>
+              <p class="text-sm font-semibold text-muted">${esc(me.grade || '')}</p>
+            </div>
+            <button type="button" data-open-avatar class="pill bg-[var(--coral)] text-white shrink-0">${icon('smile', 'w-3.5 h-3.5', 2.5)}${me.avatar ? 'Kankanı değiştir' : 'Kanka seç'}</button>
           </div>
         </div>
 
