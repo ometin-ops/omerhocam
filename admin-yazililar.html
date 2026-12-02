@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8MRFQRNX0W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8MRFQRNX0W');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÖmerHocam - Yazılılar</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="toast.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
+  <style>
+    .seg { flex: 1; padding: .6rem .4rem; border-radius: .8rem; font-weight: 800; font-size: .85rem; color: #6B6888; transition: all .15s; }
+    .seg.is-on { background: #fff; color: var(--primary); box-shadow: 0 4px 10px -6px rgba(45,42,74,.4); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
+          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="graduation-cap" class="w-4 h-4"></i>Yönetici</span>
+          <div class="flex-1"></div>
+          <span class="hidden sm:inline text-sm font-bold text-[#8B88A6]" id="today-date"></span>
+          <a href="#" class="logout-btn md:hidden icon-btn bg-white text-[#2D2A4A] shadow-sm" aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></a>
+        </div>
+
+        <div class="mb-5">
+          <h1 class="font-display text-3xl font-semibold tracking-tight">Yazılılar <span id="count" class="text-[#6C5CE7]"></span></h1>
+          <p class="text-slate-700 font-semibold mt-1">Yazılı kâğıdını Google Drive'a yükle, paylaşım bağlantısını yapıştır. Öğrenciler sitede kalemle çözebilir ya da PDF olarak indirebilir.</p>
+        </div>
+
+        <!-- EKLE / DÜZENLE -->
+        <form id="form" class="card p-5 sm:p-6 mb-8 scroll-mt-4" novalidate>
+          <div id="edit-banner" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-bold text-amber-800 flex items-center justify-between gap-3">
+            <span>Düzenleniyor: <span id="edit-title"></span></span>
+            <button type="button" id="cancel-edit" class="text-amber-900 underline">Vazgeç</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="f-grade" class="block text-sm font-bold text-slate-700 mb-1.5">Sınıf</label>
+              <select id="f-grade" class="field"></select>
+            </div>
+            <div>
+              <label for="f-ders" class="block text-sm font-bold text-slate-700 mb-1.5">Ders</label>
+              <select id="f-ders" class="field"></select>
+            </div>
+            <fieldset>
+              <legend class="block text-sm font-bold text-slate-700 mb-1.5">Dönem</legend>
+              <div class="flex gap-1.5 bg-[#F4F2FA] rounded-2xl p-1" data-group="donem">
+                <button type="button" data-v="1" class="seg">1. Dönem</button><button type="button" data-v="2" class="seg">2. Dönem</button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="block text-sm font-bold text-slate-700 mb-1.5">Yazılı</legend>
+              <div class="flex gap-1.5 bg-[#F4F2FA] rounded-2xl p-1" data-group="sinav">
+                <button type="button" data-v="1" class="seg">1. Yazılı</button><button type="button" data-v="2" class="seg">2. Yazılı</button><button type="button" data-v="3" class="seg">3. Yazılı</button>
+              </div>
+            </fieldset>
+            <div class="md:col-span-2">
+              <label for="f-title" class="block text-sm font-bold text-slate-700 mb-1.5">Başlık <span class="font-semibold text-slate-400">(boş bırakırsan otomatik: <span id="auto-title"></span>)</span></label>
+              <input id="f-title" type="text" maxlength="100" class="field" placeholder="Örn: Matematik 1. Dönem 1. Yazılı — Örnek 2">
+            </div>
+            <div>
+              <label for="f-pdf" class="block text-sm font-bold text-slate-700 mb-1.5">Yazılı PDF'i (Google Drive bağlantısı)</label>
+              <input id="f-pdf" type="url" class="field" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
+            </div>
+            <div>
+              <label for="f-key" class="block text-sm font-bold text-slate-700 mb-1.5">Cevap anahtarı <span class="font-semibold text-slate-400">(isteğe bağlı, Drive bağlantısı)</span></label>
+              <input id="f-key" type="url" class="field" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
+            </div>
+            <div class="md:col-span-2">
+              <label for="f-desc" class="block text-sm font-bold text-slate-700 mb-1.5">Not <span class="font-semibold text-slate-400">(isteğe bağlı, örn. kazanımlar ya da okul adı)</span></label>
+              <input id="f-desc" type="text" maxlength="160" class="field" placeholder="Örn: Kesirler, ondalık gösterim, yüzdeler">
+            </div>
+          </div>
+          <p class="text-xs font-semibold text-slate-500 mt-3 flex items-start gap-1.5"><i data-icon="info" class="w-4 h-4 shrink-0 mt-px"></i>Drive'da dosyaya sağ tık → Paylaş → Genel erişim: "Bağlantıya sahip olan herkes" yap, sonra bağlantıyı kopyala.</p>
+          <p id="err" class="hidden mt-4 rounded-2xl bg-red-50 text-red-700 border border-red-100 px-4 py-3 text-sm font-bold" role="alert"></p>
+          <div class="flex flex-wrap items-center gap-3 mt-5">
+            <button type="submit" id="submit" class="btn btn-primary !px-8">Yazılıyı ekle</button>
+            <a id="test-pdf" href="#" target="_blank" rel="noopener" class="hidden btn btn-ghost">PDF'i kontrol et</a>
+          </div>
+        </form>
+
+        <!-- LİSTE -->
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <h2 class="sec-title"><b>Eklenen</b> <span>yazılılar</span></h2>
+          <select id="filter" aria-label="Sınıfa göre süz" class="px-4 py-2.5 rounded-2xl bg-white shadow-sm font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"></select>
+        </div>
+        <div id="list" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
+          <div class="col-span-full soft p-6 text-center text-muted font-bold">Yükleniyor...</div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Yönetici menüsü"></nav>
+
+  <script type="module">
+    import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
+    import { collection, addDoc, updateDoc, deleteDoc, onSnapshot, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { icon } from './ikon.js';
+    import { mountShell, ADMIN_NAV } from './kabuk.js';
+    import { SINIFLAR, derslerOf, dersStil, driveId, driveDownload, aktifDonem } from './yazili-ortak.js';
+    import { ADMIN_EMAIL } from './yonetici.js';
+
+    const $ = s => document.getElementById(s);
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    async function logout() { await signOut(auth); window.location.href = '/giris'; }
+    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: logout }], active: 'yazililar' });
+    document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); logout(); }));
+    $('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    let started = false;
+    onAuthStateChanged(auth, user => {
+      if (!user) { location.href = '/giris'; return; }
+      if (user.email !== ADMIN_EMAIL) { location.href = '/ogrenci-paneli'; return; }
+      if (!started) { started = true; startList(); }
+    });
+
+    // ---------- Form ----------
+    const state = { donem: aktifDonem(), sinav: 1 };
+    let editingId = null;
+    $('f-grade').innerHTML = SINIFLAR.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+    $('f-grade').value = '8. Sınıf (LGS)';
+    $('filter').innerHTML = `<option value="">Tüm sınıflar</option>` + SINIFLAR.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+
+    function fillDersler(keep) {
+      const list = derslerOf($('f-grade').value);
+      $('f-ders').innerHTML = list.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      $('f-ders').value = list.includes(keep) ? keep : (list.includes('Matematik') ? 'Matematik' : list[0]);
+    }
+    const autoTitle = () => `${$('f-ders').value} ${state.donem}. Dönem ${state.sinav}. Yazılı`;
+    function paint() {
+      document.querySelectorAll('[data-group]').forEach(g => g.querySelectorAll('.seg').forEach(b => {
+        const on = Number(b.dataset.v) === state[g.dataset.group]; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+      }));
+      $('auto-title').textContent = autoTitle();
+      const id = driveId($('f-pdf').value);
+      $('test-pdf').classList.toggle('hidden', !id);
+      if (id) $('test-pdf').href = driveDownload(id);
+    }
+    $('f-grade').addEventListener('change', () => { fillDersler($('f-ders').value); paint(); });
+    $('f-ders').addEventListener('change', paint);
+    $('f-pdf').addEventListener('input', paint);
+    $('form').addEventListener('click', e => {
+      const b = e.target.closest('.seg'); if (!b) return;
+      state[b.closest('[data-group]').dataset.group] = Number(b.dataset.v); paint();
+    });
+    fillDersler('Matematik'); paint();
+
+    const showErr = m => { $('err').textContent = m; $('err').classList.remove('hidden'); };
+    function resetForm() {
+      $('form').reset(); editingId = null;
+      $('f-grade').value = '8. Sınıf (LGS)'; fillDersler('Matematik');
+      state.sinav = 1; state.donem = aktifDonem();
+      $('err').classList.add('hidden'); $('edit-banner').classList.add('hidden');
+      $('submit').textContent = 'Yazılıyı ekle';
+      paint();
+    }
+    $('cancel-edit').addEventListener('click', resetForm);
+
+    $('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('err').classList.add('hidden');
+      const pdfId = driveId($('f-pdf').value);
+      const keyRaw = $('f-key').value.trim();
+      const keyId = keyRaw ? driveId(keyRaw) : null;
+      if (!pdfId) return showErr('Yazılı PDF\'i için geçerli bir Google Drive bağlantısı yapıştır (drive.google.com/file/d/... şeklinde).');
+      if (keyRaw && !keyId) return showErr('Cevap anahtarı bağlantısı bir Google Drive dosya bağlantısı gibi görünmüyor.');
+      const data = {
+        title: $('f-title').value.trim() || autoTitle(),
+        grade: $('f-grade').value, ders: $('f-ders').value,
+        donem: state.donem, sinav: state.sinav,
+        drive_id: pdfId, pdf_url: $('f-pdf').value.trim(),
+        cevap_id: keyId, cevap_url: keyRaw || null,
+        aciklama: $('f-desc').value.trim(),
+      };
+      $('submit').disabled = true;
+      try {
+        if (editingId) { await updateDoc(doc(db, 'yazililar', editingId), { ...data, updatedAt: serverTimestamp() }); toast.success('Yazılı güncellendi.'); }
+        else { await addDoc(collection(db, 'yazililar'), { ...data, createdAt: serverTimestamp() }); toast.success('Yazılı eklendi. Öğrenciler artık görebilir.'); }
+        resetForm();
+      } catch (err) {
+        showErr('Kaydedilemedi: ' + err.message);
+      } finally { $('submit').disabled = false; }
+    });
+
+    function startEdit(y) {
+      editingId = y.id;
+      $('f-grade').value = y.grade; fillDersler(y.ders);
+      state.donem = y.donem; state.sinav = y.sinav;
+      $('f-title').value = y.title || ''; $('f-pdf').value = y.pdf_url || ''; $('f-key').value = y.cevap_url || ''; $('f-desc').value = y.aciklama || '';
+      $('edit-title').textContent = y.title; $('edit-banner').classList.remove('hidden');
+      $('submit').textContent = 'Değişiklikleri kaydet';
+      paint();
+      $('form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ---------- Liste ----------
+    let items = [];
+    function renderList() {
+      const g = $('filter').value;
+      const list = items.filter(y => !g || y.grade === g)
+        .sort((a, b) => SINIFLAR.indexOf(a.grade) - SINIFLAR.indexOf(b.grade) || a.ders.localeCompare(b.ders, 'tr') || (a.donem * 10 + a.sinav) - (b.donem * 10 + b.sinav));
+      $('count').textContent = items.length ? `(${items.length})` : '';
+      $('list').innerHTML = list.length ? list.map(y => {
+        const [tone, ic] = dersStil(y.ders);
+        return `
+          <div class="soft p-4 flex flex-col">
+            <div class="flex items-start gap-3">
+              <span class="tile ${tone} w-12 h-12">${icon(ic, 'w-6 h-6', 2)}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-muted">${esc(y.grade)} · ${esc(y.ders)}</p>
+                <p class="font-extrabold leading-snug">${esc(y.title)}</p>
+                <p class="text-xs font-semibold text-muted mt-0.5">${y.donem}. Dönem · ${y.sinav}. Yazılı${y.cevap_id ? ' · Cevap anahtarı var' : ''}</p>
+              </div>
+            </div>
+            <div class="flex gap-2 mt-4">
+              <a href="/yazili?id=${encodeURIComponent(y.id)}" class="flex-1 btn btn-ghost !py-2 !text-sm">Aç</a>
+              <button type="button" data-edit="${esc(y.id)}" class="flex-1 btn btn-ghost !py-2 !text-sm">Düzenle</button>
+              <button type="button" data-del="${esc(y.id)}" class="btn !py-2 !text-sm text-red-600 hover:bg-red-50">Sil</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="col-span-full soft p-8 text-center text-muted font-bold">${items.length ? 'Bu sınıf için yazılı yok.' : 'Henüz yazılı eklemedin.'}</div>`;
+    }
+    $('filter').addEventListener('change', renderList);
+    $('list').addEventListener('click', async e => {
+      const ed = e.target.closest('[data-edit]'); if (ed) { const y = items.find(x => x.id === ed.dataset.edit); if (y) startEdit(y); return; }
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        const y = items.find(x => x.id === del.dataset.del);
+        if (!y || !confirm(`"${y.title}" silinsin mi? Öğrenciler artık göremez. (Drive'daki dosyan silinmez.)`)) return;
+        try { await deleteDoc(doc(db, 'yazililar', y.id)); toast.success('Silindi.'); } catch (err) { toast.error('Silinemedi: ' + err.message); }
+      }
+    });
+    function startList() {
+      onSnapshot(collection(db, 'yazililar'), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderList(); },
+        err => { $('list').innerHTML = `<div class="col-span-full soft p-6 text-center text-red-600 font-bold">Yazılılar yüklenemedi: ${esc(err.message)}</div>`; });
+    }
+  </script>
+</body>
+</html>

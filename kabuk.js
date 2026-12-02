@@ -49,6 +49,14 @@ export function setBadge(key, n) {
 export const ADMIN_NAV = [
   { key: 'ogrenciler', label: 'Öğrenciler', icon: 'users', href: '/admin-ogrenciler' },
   { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: '/admin-videolar' },
+  { key: 'yazililar', label: 'Yazılılar', icon: 'file-pen-line', href: '/admin-yazililar' },
   { key: 'kutuphane', label: 'Kütüphane', icon: 'library', href: '/kutuphane-admin' },
   { key: 'oyunlar', label: 'Oyunlar', icon: 'gamepad', href: '/oyun-admin' },
+];
+
+// Öğrenci menüsü. Panel içinde base = '' (#plan), diğer sayfalarda base = '/ogrenci-paneli'
+export const studentNav = (base = '') => [
+  { key: 'plan', label: 'Ana sayfa', icon: 'home', href: `${base}#plan` },
+  { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: `${base}#videolar` },
+  { key: 'yazililar', label: 'Yazılılar', icon: 'file-pen-line', href: `${base}#yazililar` },
 ];

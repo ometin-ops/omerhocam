@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8MRFQRNX0W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8MRFQRNX0W');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yazılı — Ömer Hoca</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="toast.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
+  <style>
+    .tools { position: sticky; top: .75rem; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .45rem; background: #fff; border-radius: 1.3rem;
+      box-shadow: 0 14px 30px -18px rgba(45,42,74,.55); }
+    .tool { width: 44px; height: 44px; border-radius: .95rem; display: flex; align-items: center; justify-content: center; color: #6B6888; transition: background .15s, color .15s; position: relative; }
+    .tool:hover { background: #F4F2FA; color: #2D2A4A; }
+    .tool.is-on { background: var(--primary); color: #fff; box-shadow: 0 8px 16px -8px rgba(108,92,231,.9); }
+    .tool:disabled { opacity: .35; pointer-events: none; }
+    .tool-label { font-size: .6rem; font-weight: 800; position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; line-height: 1; }
+    .sep { width: 1px; height: 28px; background: #EEEAF5; margin: 0 .15rem; }
+    .swatch { width: 30px; height: 30px; border-radius: 9999px; border: 3px solid #fff; box-shadow: 0 0 0 2px #EEEAF5; transition: transform .15s, box-shadow .15s; }
+    .swatch.is-on { box-shadow: 0 0 0 2px var(--ink); transform: scale(1.08); }
+    .size { width: 36px; height: 36px; border-radius: .8rem; display: flex; align-items: center; justify-content: center; }
+    .size span { display: block; border-radius: 9999px; background: #2D2A4A; }
+    .size.is-on { background: #EFECFF; }
+    .page { position: relative; margin: 0 auto 1.25rem; background: #fff; border-radius: .6rem; box-shadow: 0 18px 40px -24px rgba(45,42,74,.55); overflow: hidden; }
+    .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .page .ink { touch-action: none; cursor: crosshair; }
+    body.mode-hand .page .ink { touch-action: pan-x pan-y pinch-zoom; cursor: grab; }
+    body.mode-eraser .page .ink { cursor: cell; }
+    .page-no { position: absolute; right: .6rem; bottom: .5rem; font-size: .7rem; font-weight: 800; color: #B3B0C8; pointer-events: none; }
+    @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    .skeleton { background: linear-gradient(90deg, #F4F2FA 0, #FBFAFF 50%, #F4F2FA 100%); background-size: 800px 100%; animation: shimmer 1.3s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen mode-pen">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
+          <a id="back-link" href="/ogrenci-paneli#yazililar" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#EFECFF] px-4 h-11 rounded-2xl text-sm font-extrabold text-[#2D2A4A] shadow-sm transition-colors">
+            <i data-icon="arrow-left" class="w-4 h-4" data-stroke="2.5"></i> Yazılılar
+          </a>
+          <div class="flex-1"></div>
+          <a href="#" class="logout-btn md:hidden icon-btn bg-white text-[#2D2A4A] shadow-sm" aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></a>
+        </div>
+
+        <div id="not-found" class="hidden card p-10 text-center">
+          <span class="mx-auto mb-3 tile t-violet w-12 h-12"><i data-icon="search" class="w-6 h-6"></i></span>
+          <p class="font-extrabold text-lg">Bu yazılı bulunamadı.</p>
+          <a href="/ogrenci-paneli#yazililar" class="btn btn-primary mt-4">Yazılılara dön</a>
+        </div>
+
+        <div id="sheet" class="hidden">
+          <!-- Başlık kartı -->
+          <div class="card p-5 sm:p-6 mb-4 flex flex-col lg:flex-row lg:items-center gap-4">
+            <div class="flex items-center gap-4 min-w-0 flex-1">
+              <span id="ders-tile" class="tile t-violet w-14 h-14"></span>
+              <div class="min-w-0">
+                <p id="meta" class="text-xs font-extrabold uppercase tracking-wider text-[#6C5CE7]"></p>
+                <h1 id="title" class="font-display text-2xl sm:text-3xl font-semibold leading-tight"></h1>
+                <p id="desc" class="text-sm font-semibold text-muted mt-0.5 hidden"></p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a id="download" class="btn btn-ghost" target="_blank" rel="noopener"><i data-icon="download" class="w-5 h-5"></i> PDF indir</a>
+              <button type="button" id="open-key" class="btn btn-ghost hidden"><i data-icon="key" class="w-5 h-5"></i> Cevap anahtarı</button>
+              <button type="button" id="open-not" class="btn btn-coral hidden"><i data-icon="notebook-pen" class="w-5 h-5"></i> Notumu gir</button>
+            </div>
+          </div>
+
+          <!-- Araç çubuğu -->
+          <div class="tools mb-4" role="toolbar" aria-label="Kalem araçları">
+            <button type="button" class="tool" data-mode="hand" title="Kaydır" aria-label="Kaydır"><i data-icon="hand" class="w-5 h-5"></i></button>
+            <button type="button" class="tool is-on" data-mode="pen" title="Kalem" aria-label="Kalem"><i data-icon="pen" class="w-5 h-5"></i></button>
+            <button type="button" class="tool" data-mode="hl" title="Fosforlu kalem" aria-label="Fosforlu kalem"><i data-icon="highlighter" class="w-5 h-5"></i></button>
+            <button type="button" class="tool" data-mode="eraser" title="Silgi" aria-label="Silgi"><i data-icon="eraser" class="w-5 h-5"></i></button>
+            <span class="sep" aria-hidden="true"></span>
+            <div class="flex items-center gap-1.5 px-1" id="swatches" role="group" aria-label="Renk"></div>
+            <span class="sep hidden sm:block" aria-hidden="true"></span>
+            <div class="flex items-center gap-0.5" id="sizes" role="group" aria-label="Kalınlık"></div>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" class="tool" id="undo" title="Geri al" aria-label="Geri al" disabled><i data-icon="undo" class="w-5 h-5"></i></button>
+            <button type="button" class="tool" id="clear" title="Tümünü sil" aria-label="Tüm yazdıklarımı sil"><i data-icon="trash" class="w-5 h-5"></i></button>
+            <div class="flex-1"></div>
+            <button type="button" class="tool" id="zoom-out" title="Küçült" aria-label="Küçült"><i data-icon="zoom-out" class="w-5 h-5"></i></button>
+            <span id="zoom-label" class="text-xs font-black text-muted w-10 text-center tabular-nums">100%</span>
+            <button type="button" class="tool" id="zoom-in" title="Büyüt" aria-label="Büyüt"><i data-icon="zoom-in" class="w-5 h-5"></i></button>
+          </div>
+          <p id="hint" class="text-xs font-bold text-muted mb-3 px-1">Kalemi seçip kâğıdın üstüne yaz. Sayfayı kaydırmak için el aracını seç ya da iki parmakla kaydır. Yazdıkların bu cihazda saklanır.</p>
+
+          <div id="viewer-wrap" class="overflow-x-auto pb-6">
+            <div id="pages"></div>
+          </div>
+
+          <div id="fallback" class="hidden card p-3">
+            <p id="fallback-msg" class="text-sm font-bold text-[#8A6100] bg-[#FFF5DA] rounded-xl px-4 py-3 mb-3"></p>
+            <div class="relative w-full rounded-2xl overflow-hidden bg-slate-100" style="height:80vh"><iframe id="fallback-frame" class="absolute inset-0 w-full h-full" title="Yazılı PDF" allow="autoplay"></iframe></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Menü"></nav>
+
+  <!-- Cevap anahtarı -->
+  <dialog id="key-dialog" aria-label="Cevap anahtarı" class="w-[min(900px,96vw)] p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#2D2A4A]/50 backdrop:backdrop-blur-sm">
+    <div class="bg-white p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-3 mb-3 px-1">
+        <h2 class="font-display text-xl font-semibold flex items-center gap-2"><span class="tile t-sun w-9 h-9 !rounded-xl"><i data-icon="key" class="w-5 h-5"></i></span>Cevap anahtarı</h2>
+        <button type="button" data-close class="p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat"><i data-icon="x" class="w-5 h-5" data-stroke="2.5"></i></button>
+      </div>
+      <div class="relative w-full rounded-2xl overflow-hidden bg-slate-100" style="height:75vh"><iframe id="key-frame" class="absolute inset-0 w-full h-full" title="Cevap anahtarı"></iframe></div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
+    import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { icon } from './ikon.js';
+    import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
+    import { dersStil, driveDownload, drivePreview } from './yazili-ortak.js';
+    import { openNotDialog } from './not-girisi.js';
+
+    const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
+    const id = new URLSearchParams(location.search).get('id');
+    const $ = s => document.getElementById(s);
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    async function logout() { await signOut(auth); window.location.href = '/giris'; }
+    document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); logout(); }));
+    const LOGOUT = { key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: logout };
+
+    let me = null, yazili = null, notlar = [];
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) { location.href = '/giris'; return; }
+      if (me) return;
+      try {
+        if (user.email === ADMIN_EMAIL) {
+          me = { email: user.email, name: 'Ömer Hoca', grade: '', isAdmin: true };
+          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: 'yazililar' });
+          $('back-link').href = '/admin-yazililar';
+        } else {
+          const snap = await getDocs(query(collection(db, 'approved_students'), where('email', '==', user.email.toLowerCase())));
+          if (snap.empty) { await signOut(auth); location.href = '/giris'; return; }
+          const s = snap.docs[0].data();
+          me = { email: user.email, name: (s.name || '').trim(), grade: s.grade || '', isAdmin: false };
+          mountShell({ items: studentNav('/ogrenci-paneli'), footer: [LOGOUT], active: 'yazililar' });
+          getDocs(query(collection(db, 'notlar'), where('student_email', '==', me.email)))
+            .then(ns => { notlar = ns.docs.map(d => d.data()); }).catch(() => {});
+        }
+        await load();
+      } catch (err) {
+        console.error(err);
+        $('not-found').classList.remove('hidden');
+      }
+    });
+
+    async function load() {
+      if (!id) { $('not-found').classList.remove('hidden'); return; }
+      const snap = await getDoc(doc(db, 'yazililar', id));
+      if (!snap.exists()) { $('not-found').classList.remove('hidden'); return; }
+      yazili = { id: snap.id, ...snap.data() };
+      const [tone, ic] = dersStil(yazili.ders);
+      document.title = `${yazili.title || yazili.ders} — Ömer Hoca`;
+      $('ders-tile').className = `tile ${tone} w-14 h-14`;
+      $('ders-tile').innerHTML = icon(ic, 'w-7 h-7', 2);
+      $('meta').textContent = [yazili.grade, yazili.ders].filter(Boolean).join(' · ');
+      $('title').textContent = yazili.title || `${yazili.donem}. Dönem ${yazili.sinav}. Yazılı`;
+      if (yazili.aciklama) { $('desc').textContent = yazili.aciklama; $('desc').classList.remove('hidden'); }
+      $('download').href = driveDownload(yazili.drive_id);
+      if (yazili.cevap_id) $('open-key').classList.remove('hidden');
+      if (!me.isAdmin) $('open-not').classList.remove('hidden');
+      $('sheet').classList.remove('hidden');
+      ink.load();
+      loadPdf();
+    }
+
+    // Cevap anahtarı
+    $('open-key').addEventListener('click', () => {
+      if (!me.isAdmin && !confirm('Önce soruları kendin çözmeyi denedin mi? Cevap anahtarı açılsın mı?')) return;
+      if (!$('key-frame').src) $('key-frame').src = drivePreview(yazili.cevap_id);
+      $('key-dialog').showModal();
+    });
+    $('key-dialog').querySelector('[data-close]').addEventListener('click', () => $('key-dialog').close());
+    $('key-dialog').addEventListener('click', e => { if (e.target === $('key-dialog')) $('key-dialog').close(); });
+
+    // Not gir
+    $('open-not').addEventListener('click', async () => {
+      const rec = await openNotDialog({ db, me, notlar, preset: { ders: yazili.ders, donem: yazili.donem, sinav: yazili.sinav } });
+      if (rec) {
+        notlar = notlar.filter(n => !(n.yil === rec.yil && n.ders === rec.ders && n.donem === rec.donem && n.sinav === rec.sinav)).concat(rec);
+      }
+    });
+
+    // ------------------------------------------------------------------
+    // PDF
+    // ------------------------------------------------------------------
+    const pagesEl = $('pages');
+    let pdf = null, zoom = 1;
+    const pageBox = [];   // { el, pdfCanvas, inkCanvas, w, h, ratio }
+
+    function showFallback(msg) {
+      $('fallback-msg').textContent = msg;
+      $('fallback-frame').src = drivePreview(yazili.drive_id);
+      $('fallback').classList.remove('hidden');
+      document.querySelector('.tools').classList.add('hidden');
+      $('hint').classList.add('hidden');
+      $('viewer-wrap').classList.add('hidden');
+    }
+
+    async function loadPdf() {
+      pagesEl.innerHTML = `<div class="page skeleton" style="width:min(100%,820px); aspect-ratio:1/1.414"></div>`;
+      try {
+        const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+        const token = await auth.currentUser.getIdToken();
+        const r = await fetch(`/api/pdf?id=${encodeURIComponent(yazili.drive_id)}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          throw new Error(j.message || 'PDF yüklenemedi.');
+        }
+        const data = new Uint8Array(await r.arrayBuffer());
+        pdf = await pdfjs.getDocument({ data }).promise;
+        pagesEl.innerHTML = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale: 1 });
+          const el = document.createElement('div');
+          el.className = 'page';
+          el.innerHTML = `<canvas class="pdf"></canvas><canvas class="ink" aria-label="${i}. sayfa, üzerine yazma alanı"></canvas><span class="page-no">${i} / ${pdf.numPages}</span>`;
+          pagesEl.appendChild(el);
+          const box = { i: i - 1, page, el, pdfCanvas: el.querySelector('.pdf'), inkCanvas: el.querySelector('.ink'), ratio: vp.height / vp.width, baseW: vp.width };
+          pageBox.push(box);
+          ink.attach(box);
+        }
+        await layout();
+      } catch (err) {
+        console.warn('PDF sitede açılamadı', err);
+        showFallback(`${err.message} Aşağıda PDF'i görebilirsin; kalemle yazmak için "PDF indir" ile tabletindeki bir uygulamada açabilirsin.`);
+      }
+    }
+
+    let layoutTimer = null, renderSeq = 0;
+    async function layout() {
+      const seq = ++renderSeq;
+      const avail = Math.min($('viewer-wrap').clientWidth, 900);
+      const w = Math.round(avail * zoom);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      $('zoom-label').textContent = Math.round(zoom * 100) + '%';
+      for (const b of pageBox) {
+        b.w = w; b.h = Math.round(w * b.ratio);
+        b.el.style.width = w + 'px'; b.el.style.height = b.h + 'px';
+        for (const c of [b.pdfCanvas, b.inkCanvas]) { c.width = Math.round(b.w * dpr); c.height = Math.round(b.h * dpr); }
+        ink.redraw(b.i);
+      }
+      for (const b of pageBox) {
+        if (seq !== renderSeq) return;
+        const scale = (b.w * dpr) / b.baseW;
+        const ctx = b.pdfCanvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, b.pdfCanvas.width, b.pdfCanvas.height);
+        try { await b.page.render({ canvasContext: ctx, viewport: b.page.getViewport({ scale }) }).promise; } catch { /* yeniden çizim iptal */ }
+      }
+    }
+    window.addEventListener('resize', () => { clearTimeout(layoutTimer); layoutTimer = setTimeout(layout, 200); });
+    const setZoom = z => { zoom = Math.max(.6, Math.min(2.5, Math.round(z * 10) / 10)); layout(); };
+    $('zoom-in').addEventListener('click', () => setZoom(zoom + .2));
+    $('zoom-out').addEventListener('click', () => setZoom(zoom - .2));
+
+    // ------------------------------------------------------------------
+    // KALEM
+    // ------------------------------------------------------------------
+    const COLORS = ['#1F2A5A', '#2F7BF5', '#E5484D', '#159A7A'];
+    const HL_COLORS = ['#FFE04D', '#7CF0C0', '#FFB3D1', '#9FD8FF'];
+    const SIZES = [1.6, 3, 5];          // kalem kalınlığı (sayfa genişliği 800px'e göre)
+    const tool = { mode: 'pen', color: 0, size: 1 };
+
+    const ink = {
+      strokes: [],      // sayfa başına çizgi listeleri
+      history: [],
+      key: '',
+      load() {
+        this.key = `yazili-ink:${me.email}:${yazili.id}`;
+        try { this.strokes = JSON.parse(localStorage.getItem(this.key) || '[]'); } catch { this.strokes = []; }
+      },
+      saveTimer: null,
+      save() {
+        clearTimeout(this.saveTimer);
+        this.saveTimer = setTimeout(() => {
+          try { localStorage.setItem(this.key, JSON.stringify(this.strokes)); }
+          catch { toast?.error?.('Cihazda yer kalmadı, yazdıkların kaydedilemedi.'); }
+        }, 400);
+        $('undo').disabled = !this.history.length;
+      },
+      page(i) { return (this.strokes[i] ||= []); },
+      drawStroke(ctx, s, W, H, dpr) {
+        const pts = s.p; if (!pts.length) return;
+        const base = s.w * (W / 800) * dpr;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = s.c;
+        if (s.t === 'hl') { ctx.globalAlpha = .38; ctx.globalCompositeOperation = 'multiply'; }
+        if (pts.length === 1) {
+          ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(pts[0][0] * W * dpr, pts[0][1] * H * dpr, base / 2, 0, Math.PI * 2); ctx.fill();
+        } else if (s.t === 'hl') {
+          ctx.lineWidth = base; ctx.beginPath(); ctx.moveTo(pts[0][0] * W * dpr, pts[0][1] * H * dpr);
+          for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0] * W * dpr, pts[k][1] * H * dpr);
+          ctx.stroke();
+        } else {
+          for (let k = 1; k < pts.length; k++) {
+            const a = pts[k - 1], b = pts[k];
+            ctx.lineWidth = base * (0.55 + (b[2] ?? .5) * 0.9);
+            ctx.beginPath(); ctx.moveTo(a[0] * W * dpr, a[1] * H * dpr); ctx.lineTo(b[0] * W * dpr, b[1] * H * dpr); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      },
+      redraw(i, extra) {
+        const b = pageBox[i]; if (!b) return;
+        const ctx = b.inkCanvas.getContext('2d');
+        const dpr = b.inkCanvas.width / b.w;
+        ctx.clearRect(0, 0, b.inkCanvas.width, b.inkCanvas.height);
+        for (const s of this.page(i)) this.drawStroke(ctx, s, b.w, b.h, dpr);
+        if (extra) this.drawStroke(ctx, extra, b.w, b.h, dpr);
+      },
+      attach(b) {
+        const cv = b.inkCanvas;
+        let cur = null, pid = null, raf = 0, erased = null;
+        const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, e.pointerType === 'pen' ? (e.pressure || .5) : .5]; };
+        // Silgi: imlecin çizginin herhangi bir parçasına (noktalar arası dahil) uzaklığı
+        const segDist = (p, a, c) => {
+          const ax = a[0], ay = a[1] * b.ratio, cx = c[0], cy = c[1] * b.ratio, px = p[0], py = p[1] * b.ratio;
+          const dx = cx - ax, dy = cy - ay, L = dx * dx + dy * dy;
+          const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+          return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+        };
+        const eraseAt = p => {
+          const list = this.page(b.i), rad = 14 / b.w;
+          for (let k = list.length - 1; k >= 0; k--) {
+            const pts = list[k].p, lim = rad + list[k].w / 1600;
+            const hit = pts.length === 1 ? segDist(p, pts[0], pts[0]) < lim : pts.some((q, j) => j > 0 && segDist(p, pts[j - 1], q) < lim);
+            if (hit) { erased.push(list[k]); list.splice(k, 1); }
+          }
+        };
+        cv.addEventListener('pointerdown', e => {
+          if (pid !== null) return;
+          const penInput = e.pointerType === 'pen';
+          if (penInput) ink.sawPen = true;
+          if (tool.mode === 'hand' && !penInput) return;               // el aracı: parmakla kaydır
+          if (e.pointerType === 'touch' && ink.sawPen) return;          // kalem kullanılıyorsa avuç içini yok say
+          if (e.button && e.button !== 0) return;
+          e.preventDefault();
+          pid = e.pointerId; cv.setPointerCapture(pid);
+          const mode = tool.mode === 'hand' ? 'pen' : tool.mode;
+          if (mode === 'eraser') { erased = []; eraseAt(pos(e)); this.redraw(b.i); return; }
+          cur = { t: mode, c: mode === 'hl' ? HL_COLORS[tool.color] : COLORS[tool.color], w: mode === 'hl' ? 16 : SIZES[tool.size], p: [pos(e)] };
+          this.redraw(b.i, cur);
+        });
+        cv.addEventListener('pointermove', e => {
+          if (e.pointerId !== pid) return;
+          const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+          if (erased) { evs.forEach(ev => eraseAt(pos(ev))); }
+          else if (cur) { evs.forEach(ev => { const p = pos(ev); const l = cur.p[cur.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .0008) cur.p.push(p); }); }
+          if (!raf) raf = requestAnimationFrame(() => { raf = 0; this.redraw(b.i, cur); });
+        });
+        const end = e => {
+          if (e.pointerId !== pid) return;
+          pid = null;
+          if (erased) { if (erased.length) this.history.push({ i: b.i, type: 'erase', s: erased }); erased = null; this.redraw(b.i); this.save(); return; }
+          if (cur) {
+            cur.p = cur.p.map(q => [Math.round(q[0] * 1e4) / 1e4, Math.round(q[1] * 1e4) / 1e4, Math.round((q[2] ?? .5) * 100) / 100]);
+            this.page(b.i).push(cur); this.history.push({ i: b.i, type: 'add', s: [cur] }); cur = null;
+            this.redraw(b.i); this.save();
+          }
+        };
+        cv.addEventListener('pointerup', end);
+        cv.addEventListener('pointercancel', end);
+      },
+      undo() {
+        const h = this.history.pop(); if (!h) return;
+        const list = this.page(h.i);
+        if (h.type === 'add') h.s.forEach(s => { const k = list.indexOf(s); if (k > -1) list.splice(k, 1); });
+        else if (h.type === 'erase') list.push(...h.s);
+        else if (h.type === 'clear') this.strokes = h.s;
+        if (h.type === 'clear') pageBox.forEach(b => this.redraw(b.i)); else this.redraw(h.i);
+        this.save();
+      },
+      clear() {
+        if (!this.strokes.some(l => l?.length)) return;
+        if (!confirm('Bu yazılıdaki tüm yazdıkların silinsin mi?')) return;
+        this.history.push({ type: 'clear', s: this.strokes });
+        this.strokes = [];
+        pageBox.forEach(b => this.redraw(b.i));
+        this.save();
+      },
+    };
+
+    // Araç çubuğu
+    function paintTools() {
+      document.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === tool.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+      document.body.className = document.body.className.replace(/mode-\w+/g, '') + ' mode-' + tool.mode;
+      const pal = tool.mode === 'hl' ? HL_COLORS : COLORS;
+      $('swatches').innerHTML = pal.map((c, k) => `<button type="button" class="swatch ${k === tool.color ? 'is-on' : ''}" style="background:${c}" data-color="${k}" aria-label="Renk ${k + 1}" aria-pressed="${k === tool.color}"></button>`).join('');
+      $('sizes').innerHTML = SIZES.map((s, k) => `<button type="button" class="size ${k === tool.size ? 'is-on' : ''}" data-size="${k}" aria-label="Kalınlık ${k + 1}" aria-pressed="${k === tool.size}"><span style="width:${4 + k * 4}px;height:${4 + k * 4}px"></span></button>`).join('');
+      $('sizes').classList.toggle('hidden', tool.mode !== 'pen');
+    }
+    document.querySelector('.tools').addEventListener('click', e => {
+      const m = e.target.closest('[data-mode]'), c = e.target.closest('[data-color]'), s = e.target.closest('[data-size]');
+      if (m) { tool.mode = m.dataset.mode; if (tool.mode === 'hand' || tool.mode === 'eraser') {} paintTools(); }
+      if (c) { tool.color = Number(c.dataset.color); if (tool.mode === 'hand' || tool.mode === 'eraser') tool.mode = 'pen'; paintTools(); }
+      if (s) { tool.size = Number(s.dataset.size); paintTools(); }
+    });
+    $('undo').addEventListener('click', () => ink.undo());
+    $('clear').addEventListener('click', () => ink.clear());
+    document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); ink.undo(); } });
+    paintTools();
+  </script>
+</body>
+</html>

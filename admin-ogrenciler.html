@@ -97,6 +97,18 @@
           <li class="bg-white rounded-2xl p-5 text-center text-slate-700 font-bold">Yükleniyor...</li>
         </ul>
       </section>
+
+      <!-- Yazılı notları -->
+      <section aria-labelledby="not-title" class="mt-8">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-11 h-11 rounded-2xl bg-white text-[#E8603F] shadow-sm flex items-center justify-center"><i data-icon="notebook-pen" class="w-6 h-6"></i></span>
+          <div>
+            <h2 id="not-title" class="text-2xl font-black text-slate-900 tracking-tight leading-tight">Yazılı notları</h2>
+            <p class="text-slate-700 font-semibold text-sm">Öğrencinin kendi girdiği yazılı notları (bu eğitim yılı).</p>
+          </div>
+        </div>
+        <div id="not-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
     </div>
       </main>
       <aside class="app-right"><div class="app-right-inner" data-right></div></aside>
@@ -159,6 +171,7 @@
     import { parseVideoUrl } from "./video.js";
     import { attachPhoneMask } from "./telefon.js";
     import { avatarHtml } from "./avatar.js";
+    import { egitimYili, bant, dersStil } from "./yazili-ortak.js";
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 
@@ -504,6 +517,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       loadProgress(student);
+      loadNotlar(student);
     }
 
     async function loadProgress(student) {
@@ -586,6 +600,36 @@
         marksLoaded = true;
         render();
       }, err => { console.warn('Takıldığı yerler okunamadı', err.message); marksLoaded = true; render(); }));
+    }
+
+    // Yazılı notları
+    function loadNotlar(student) {
+      const box = document.getElementById('not-list');
+      box.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-5 text-center text-slate-700 font-bold">Yükleniyor...</div>';
+      const yil = egitimYili();
+      unsubs.push(onSnapshot(query(collection(db, "notlar"), where("student_email", "==", student.email)), snap => {
+        const ns = snap.docs.map(d => d.data()).filter(n => n.yil === yil);
+        if (!ns.length) { box.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-5 text-center text-slate-500 font-bold">Bu yıl için henüz not girilmemiş.</div>'; return; }
+        const by = {};
+        ns.forEach(n => (by[n.ders] ||= []).push(n));
+        box.innerHTML = Object.entries(by).sort((a, b) => a[0].localeCompare(b[0], 'tr')).map(([ders, list]) => {
+          const [tone, ic] = dersStil(ders);
+          const ort = list.reduce((a, n) => a + n.puan, 0) / list.length;
+          const ob = bant(ort);
+          const chips = list.sort((a, b) => (a.donem * 10 + a.sinav) - (b.donem * 10 + b.sinav)).map(n => {
+            const b = bant(n.puan);
+            return `<span class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold" style="background:${b.renk}1a;color:${b.renk}">${n.donem}.D ${n.sinav}.Y · <b class="text-sm">${String(n.puan).replace('.', ',')}</b></span>`;
+          }).join('');
+          return `<div class="bg-white rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center gap-3 mb-2.5">
+              <span class="tile ${tone} w-10 h-10 !rounded-xl">${icon(ic, 'w-5 h-5', 2.2)}</span>
+              <p class="flex-1 font-extrabold text-slate-900">${esc(ders)}</p>
+              <span class="pill" style="background:${ob.renk}1f;color:${ob.renk}">Ort. ${String(Math.round(ort * 10) / 10).replace('.', ',')}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${chips}</div>
+          </div>`;
+        }).join('');
+      }, err => { box.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-5 text-center text-red-600 font-bold">Notlar okunamadı: ${esc(err.message)}</div>`; }));
     }
 
   </script>

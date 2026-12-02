@@ -119,6 +119,23 @@ service cloud.firestore {
     }
 
     // Kütüphane: herkes okur, ziyaretçiler sadece görüntülenme sayısını artırabilir
+    // Yazılı kâğıtları: öğrenciler okur, sadece admin yazar
+    match /yazililar/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow write: if isAdmin();
+    }
+
+    // Yazılı notları: öğrenci kendi notunu girer/görür, öğretmen hepsini görür
+    match /notlar/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow create, update: if isStudent()
+        && request.resource.data.student_email == myEmail()
+        && id.split('__')[0] == myEmail()
+        && request.resource.data.puan is number
+        && request.resource.data.puan >= 0 && request.resource.data.puan <= 100;
+      allow delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+    }
+
     match /library_pdfs/{id} {
       allow read: if true;
       allow update: if isAdmin()

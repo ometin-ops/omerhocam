@@ -69,6 +69,14 @@
     {
       "source": "/ders",
       "destination": "/ders.html"
+    },
+    {
+      "source": "/yazili",
+      "destination": "/yazili.html"
+    },
+    {
+      "source": "/admin-yazililar",
+      "destination": "/admin-yazililar.html"
     }
   ],
   "redirects": [

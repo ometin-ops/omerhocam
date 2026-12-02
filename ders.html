@@ -183,7 +183,7 @@
     import { parseVideoUrl } from './video.js';
     import { avatarHtml } from './avatar.js';
     import { icon } from './ikon.js';
-    import { mountShell, ADMIN_NAV } from './kabuk.js';
+    import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -231,10 +231,7 @@
           const s = snap.docs[0].data();
           me = { email: user.email, name: (s.name || user.displayName || 'Öğrenci').trim(), avatar: s.avatar || null, grade: s.grade, isAdmin: false };
           mountShell({
-            items: [
-              { key: 'plan', label: 'Ana sayfa', icon: 'home', href: '/ogrenci-paneli#plan' },
-              { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: '/ogrenci-paneli#videolar' },
-            ],
+            items: studentNav('/ogrenci-paneli'),
             footer: [LOGOUT], active: 'videolar',
           });
         }

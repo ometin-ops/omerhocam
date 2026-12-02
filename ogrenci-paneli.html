@@ -70,7 +70,7 @@
               <a href="#" id="sc-today" class="shortcut"><span class="tile t-coral w-12 h-12"><i data-icon="play" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Bugünkü ders</b><span id="sc-today-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
               <a href="#" id="sc-continue" class="shortcut"><span class="tile t-mint w-12 h-12"><i data-icon="rotate-ccw" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Kaldığın yer</b><span id="sc-continue-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
               <a href="#videolar" class="shortcut"><span class="tile t-sky w-12 h-12"><i data-icon="clapperboard" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Ders videoları</b><span id="sc-videos-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
-              <button type="button" data-open-avatar class="shortcut"><span class="tile t-sun w-12 h-12"><i data-icon="smile" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Avatarım</b><span class="block text-xs font-semibold text-muted">Değiştir</span></span></button>
+              <a href="#yazililar" class="shortcut"><span class="tile t-sun w-12 h-12"><i data-icon="file-pen-line" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Yazılılarım</b><span id="sc-yazili-sub" class="block text-xs font-semibold text-muted truncate">Notlar ve kâğıtlar</span></span></a>
             </div>
           </div>
 
@@ -104,6 +104,9 @@
             <div class="col-span-full soft p-6 text-center text-muted font-bold">Videolar yükleniyor...</div>
           </div>
         </section>
+
+        <!-- ============ YAZILILAR ============ -->
+        <section id="view-yazililar" data-view="yazililar" class="hidden" aria-label="Yazılılar"></section>
       </main>
 
       <aside class="app-right"><div class="app-right-inner" data-right></div></aside>
@@ -145,10 +148,11 @@
     import { AVATARS, avatarHtml, avatarName } from './avatar.js';
     import { createLessonPlan } from './dersplani.js';
     import { icon } from './ikon.js';
-    import { mountShell, setActive, setBadge } from './kabuk.js';
+    import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
+    import { mountYazililar } from './yazililar-panel.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const VIEWS = ['plan', 'videolar'];
+    const VIEWS = ['plan', 'videolar', 'yazililar'];
     const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
     function esc(s) {
@@ -165,10 +169,7 @@
     let me = { name: '', avatar: null, grade: '' };
 
     mountShell({
-      items: [
-        { key: 'plan', label: 'Ana sayfa', icon: 'home', href: '#plan' },
-        { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: '#videolar' },
-      ],
+      items: studentNav(''),
       footer: [
         { key: 'avatar', label: 'Avatarım', icon: 'smile', onClick: () => openAvatar && openAvatar() },
         { key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: logout },
@@ -213,6 +214,11 @@
       document.getElementById('greeting').textContent = me.name ? `Merhaba ${me.name.split(/\s+/)[0]}!` : 'Merhaba!';
       startAvatar(student);
       startLessons(student);
+      mountYazililar({
+        root: document.getElementById('view-yazililar'), db,
+        me: { email: student.email, name: me.name, grade: me.grade },
+        onCount: n => { document.getElementById('sc-yazili-sub').textContent = n ? `${n} yazılı kâğıdı` : 'Notlarını gir'; },
+      });
     });
 
     // ------------------------------------------------------------------
