@@ -98,6 +98,16 @@
               </select>
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="v-tarih" class="block text-sm font-bold text-slate-700 mb-1.5">Ders tarihi <span class="font-semibold text-slate-400">(ders planında bu güne yerleşir)</span></label>
+              <input id="v-tarih" type="date" class="field">
+            </div>
+            <div>
+              <label for="v-kod" class="block text-sm font-bold text-slate-700 mb-1.5">Ders kodu <span class="font-semibold text-slate-400">(isteğe bağlı)</span></label>
+              <input id="v-kod" type="text" maxlength="16" class="field uppercase" placeholder="Örn: 8MAT3">
+            </div>
+          </div>
           <div>
             <label for="v-desc" class="block text-sm font-bold text-slate-700 mb-1.5">Açıklama <span class="font-semibold text-slate-400">(isteğe bağlı, yapay zekâ soruları buna göre de hazırlar)</span></label>
             <textarea id="v-desc" rows="2" maxlength="1500" class="field" placeholder="Videoda neler anlatılıyor? Örn: Negatif üs, üslü sayılarda çarpma ve bölme, 10'un kuvvetleri..."></textarea>
@@ -111,6 +121,27 @@
             <p class="text-sm font-bold text-slate-400 px-6">Bağlantıyı yapıştırınca burada görünecek</p>
           </div>
         </div>
+      </div>
+
+      <!-- İÇE AKTAR -->
+      <div class="mt-6 rounded-2xl bg-[#1b004e] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <div>
+          <p class="font-extrabold">📋 Bölümler, video arası sorular ve konu testi</p>
+          <p class="text-xs font-semibold text-white/70 mt-0.5">Gemini ya da Claude'a tek komut ver, cevabı yapıştır; üçü birden dolsun. Sonra aşağıdan kontrol et.</p>
+        </div>
+        <button type="button" id="open-import-top" class="shrink-0 bg-[#d4ff00] text-[#1b004e] px-5 py-3 rounded-xl text-sm font-black shadow-md active:scale-95 transition-all">Yapay zekâdan içe aktar</button>
+      </div>
+
+      <!-- BÖLÜMLER -->
+      <div class="mt-6 pt-6 border-t border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">Bölümler <span id="ch-count" class="text-[#6b46ff]"></span></h2>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5">Videonun altında dakikalı kartlar olarak görünür; öğrenci tıklayınca video oraya atlar.</p>
+          </div>
+          <button type="button" id="ch-add" class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Bölüm ekle</button>
+        </div>
+        <ol id="ch-list" class="space-y-2"></ol>
       </div>
 
       <!-- VİDEO ARASI SORULAR -->
@@ -153,6 +184,19 @@
         <p id="q-empty" class="text-sm font-semibold text-slate-500 bg-slate-50 rounded-2xl px-4 py-3">Henüz soru yok. Yapay zekâ ile üretebilir ya da kendin ekleyebilirsin. Soru eklemezsen video sorusuz oynar.</p>
       </div>
 
+      <!-- KONU TESTİ -->
+      <div class="mt-6 pt-6 border-t border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">Konu testi <span id="t-count" class="text-[#6b46ff]"></span></h2>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5">Öğrenci videodan sonra sağ paneldeki "Konu testi" adımından çözer; her sorudan sonra çözümü görür.</p>
+          </div>
+          <button type="button" id="t-add" class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Test sorusu ekle</button>
+        </div>
+        <ol id="t-list" class="space-y-3"></ol>
+        <p id="t-empty" class="text-sm font-semibold text-slate-500 bg-slate-50 rounded-2xl px-4 py-3">Henüz test sorusu yok.</p>
+      </div>
+
       <p id="v-error" class="hidden mt-5 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
       <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         <button type="button" id="reset-form" class="px-5 py-3 rounded-2xl font-bold text-slate-600 hover:bg-slate-100">Formu temizle</button>
@@ -186,7 +230,7 @@
     <div class="bg-white p-5 sm:p-7">
       <div class="flex items-start justify-between gap-3 mb-5">
         <div>
-          <h2 id="import-title" class="text-xl sm:text-2xl font-black text-slate-900">Yapay zekâdan soru içe aktar</h2>
+          <h2 id="import-title" class="text-xl sm:text-2xl font-black text-slate-900">Yapay zekâdan içe aktar</h2>
           <p class="text-sm font-semibold text-slate-500 mt-0.5">Gemini ya da Claude üyeliğinle ücretsiz: komutu kopyala, cevabı geri yapıştır.</p>
         </div>
         <button type="button" data-close-import class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
@@ -200,9 +244,14 @@
         <h3 class="font-extrabold text-slate-900">Komutu kopyala</h3>
       </div>
       <div class="flex flex-wrap items-center gap-3 mb-2 text-sm font-bold text-slate-700">
-        <label class="flex items-center gap-2">Soru sayısı
+        <label class="flex items-center gap-2">Video arası soru
           <select id="imp-count" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold">
-            <option>4</option><option selected>6</option><option>8</option><option>10</option>
+            <option>0</option><option>4</option><option selected>6</option><option>8</option><option>10</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2">Konu testi
+          <select id="imp-tcount" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold">
+            <option>0</option><option>5</option><option selected>8</option><option>10</option><option>15</option>
           </select>
         </label>
         <label class="flex items-center gap-2">Kullanacağın yapay zekâ
@@ -311,64 +360,132 @@
     }
 
     // ---------------------------------------------------------------
-    // Soru düzenleyici
+    // Soru düzenleyici (video arası sorular + konu testi)
     // ---------------------------------------------------------------
-    const qList = document.getElementById('q-list');
-
-    function renderQuestions() {
-      document.getElementById('q-count').textContent = questions.length ? `(${questions.length})` : '';
-      document.getElementById('q-empty').classList.toggle('hidden', questions.length > 0);
-      qList.innerHTML = questions.map((q, i) => `
-        <li class="rounded-2xl bg-slate-50 p-4" data-q="${i}">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">Soru ${i + 1}${q.ai ? ' · yapay zekâ' : ''}</span>
-            <label class="ml-auto mr-1 flex items-center gap-1.5 text-xs font-bold text-slate-500" title="Sorunun videoda soracağı an. Boş bırakırsan sorular videoya eşit aralıklarla dağıtılır.">
-              ⏱
-              <input type="text" data-time inputmode="numeric" value="${esc(q.zamanText ?? fmtTime(q.zaman))}" placeholder="dk:sn" aria-label="Soru ${i + 1} videodaki zamanı" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
-            </label>
-            <div class="flex items-center gap-1">
-              <button type="button" data-move="-1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
-              <button type="button" data-move="1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === questions.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
-              <button type="button" data-remove class="px-2.5 h-8 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50">Sil</button>
+    function makeQEditor({ listId, emptyId, countId, withTime, label }) {
+      const listEl = document.getElementById(listId);
+      const ed = { items: [] };
+      ed.render = () => {
+        const items = ed.items;
+        document.getElementById(countId).textContent = items.length ? `(${items.length})` : '';
+        document.getElementById(emptyId).classList.toggle('hidden', items.length > 0);
+        listEl.innerHTML = items.map((q, i) => `
+          <li class="rounded-2xl bg-slate-50 p-4" data-q="${i}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">${label} ${i + 1}${q.ai ? ' · yapay zekâ' : ''}</span>
+              ${withTime ? `
+              <label class="ml-auto mr-1 flex items-center gap-1.5 text-xs font-bold text-slate-500" title="Sorunun videoda soracağı an. Boş bırakırsan sorular videoya eşit aralıklarla dağıtılır.">
+                ⏱
+                <input type="text" data-time inputmode="numeric" value="${esc(q.zamanText ?? fmtTime(q.zaman))}" placeholder="dk:sn" aria-label="${label} ${i + 1} videodaki zamanı" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
+              </label>` : ''}
+              <div class="flex items-center gap-1 ${withTime ? '' : 'ml-auto'}">
+                <button type="button" data-move="-1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
+                <button type="button" data-move="1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === items.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
+                <button type="button" data-remove class="px-2.5 h-8 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50">Sil</button>
+              </div>
             </div>
-          </div>
-          <textarea data-field="soru" rows="2" class="qfield" placeholder="Soru metni">${esc(q.soru)}</textarea>
-          <div class="mt-2 space-y-1.5" role="radiogroup" aria-label="Soru ${i + 1} şıkları">
-            ${q.secenekler.map((s, j) => `
-              <label class="flex items-center gap-2">
-                <input type="radio" name="dogru-${i}" value="${j}" ${q.dogru === j ? 'checked' : ''} class="w-4 h-4 accent-[#6b46ff] shrink-0" aria-label="${LETTERS[j]} şıkkı doğru">
-                <span class="w-6 text-sm font-black ${q.dogru === j ? 'text-emerald-600' : 'text-slate-500'}">${LETTERS[j]}</span>
-                <input type="text" data-opt="${j}" value="${esc(s)}" class="qfield ${q.dogru === j ? 'ring-2 ring-emerald-400' : ''}" placeholder="${LETTERS[j]} şıkkı">
-              </label>`).join('')}
-          </div>
-          <textarea data-field="cozum" rows="2" class="qfield mt-2" placeholder="Çözüm (öğrenci cevapladıktan sonra görür)">${esc(q.cozum)}</textarea>
-        </li>`).join('');
+            <textarea data-field="soru" rows="2" class="qfield" placeholder="Soru metni">${esc(q.soru)}</textarea>
+            <div class="mt-2 space-y-1.5" role="radiogroup" aria-label="${label} ${i + 1} şıkları">
+              ${q.secenekler.map((s, j) => `
+                <label class="flex items-center gap-2">
+                  <input type="radio" name="${listId}-dogru-${i}" value="${j}" ${q.dogru === j ? 'checked' : ''} class="w-4 h-4 accent-[#6b46ff] shrink-0" aria-label="${LETTERS[j]} şıkkı doğru">
+                  <span class="w-6 text-sm font-black ${q.dogru === j ? 'text-emerald-600' : 'text-slate-500'}">${LETTERS[j]}</span>
+                  <input type="text" data-opt="${j}" value="${esc(s)}" class="qfield ${q.dogru === j ? 'ring-2 ring-emerald-400' : ''}" placeholder="${LETTERS[j]} şıkkı">
+                </label>`).join('')}
+            </div>
+            <textarea data-field="cozum" rows="2" class="qfield mt-2" placeholder="Çözüm (öğrenci cevapladıktan sonra görür)">${esc(q.cozum)}</textarea>
+          </li>`).join('');
 
-      qList.querySelectorAll('[data-q]').forEach(li => {
-        const i = Number(li.dataset.q);
-        li.querySelectorAll('[data-field]').forEach(t => t.addEventListener('input', () => { questions[i][t.dataset.field] = t.value; }));
-        li.querySelector('[data-time]').addEventListener('input', e => { questions[i].zamanText = e.target.value; });
-        li.querySelectorAll('[data-opt]').forEach(t => t.addEventListener('input', () => { questions[i].secenekler[Number(t.dataset.opt)] = t.value; }));
-        li.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', () => { questions[i].dogru = Number(r.value); renderQuestions(); }));
-        li.querySelector('[data-remove]').addEventListener('click', () => {
-          if (questions[i].soru && !confirm(`Soru ${i + 1} silinsin mi?`)) return;
-          questions.splice(i, 1); renderQuestions();
+        listEl.querySelectorAll('[data-q]').forEach(li => {
+          const i = Number(li.dataset.q);
+          li.querySelectorAll('[data-field]').forEach(t => t.addEventListener('input', () => { items[i][t.dataset.field] = t.value; }));
+          li.querySelector('[data-time]')?.addEventListener('input', e => { items[i].zamanText = e.target.value; });
+          li.querySelectorAll('[data-opt]').forEach(t => t.addEventListener('input', () => { items[i].secenekler[Number(t.dataset.opt)] = t.value; }));
+          li.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', () => { items[i].dogru = Number(r.value); ed.render(); }));
+          li.querySelector('[data-remove]').addEventListener('click', () => {
+            if (items[i].soru && !confirm(`${label} ${i + 1} silinsin mi?`)) return;
+            items.splice(i, 1); ed.render();
+          });
+          li.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
+            const j = i + Number(b.dataset.move);
+            [items[i], items[j]] = [items[j], items[i]];
+            ed.render();
+          }));
         });
-        li.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
-          const j = i + Number(b.dataset.move);
-          [questions[i], questions[j]] = [questions[j], questions[i]];
-          renderQuestions();
-        }));
-      });
+      };
+      ed.add = () => {
+        ed.items.push({ soru: '', secenekler: Array(optionCount()).fill(''), dogru: 0, cozum: '' });
+        ed.render();
+        listEl.lastElementChild?.querySelector('textarea')?.focus();
+      };
+      // Kaydetmeden önce kontrol + temizle (hata varsa mesaj fırlatır)
+      ed.clean = () => {
+        const out = [];
+        ed.items.forEach((q, i) => {
+          const secenekler = q.secenekler.map(s => String(s).trim());
+          if (!String(q.soru).trim()) throw new Error(`${label} ${i + 1}: soru metni boş.`);
+          if (secenekler.filter(Boolean).length < secenekler.length) throw new Error(`${label} ${i + 1}: boş şık var.`);
+          if (!(q.dogru >= 0 && q.dogru < secenekler.length)) throw new Error(`${label} ${i + 1}: doğru şıkkı seç.`);
+          const item = { soru: String(q.soru).trim(), secenekler, dogru: q.dogru, cozum: String(q.cozum || '').trim() };
+          if (withTime) {
+            const zaman = parseTime(q.zamanText !== undefined ? q.zamanText : q.zaman);
+            if (Number.isNaN(zaman)) throw new Error(`${label} ${i + 1}: zamanı dakika:saniye olarak yaz (ör. 04:30) ya da boş bırak.`);
+            item.zaman = zaman;
+          }
+          out.push(item);
+        });
+        if (withTime && out.length && out.every(q => q.zaman !== null)) out.sort((a, b) => a.zaman - b.zaman);
+        return out;
+      };
+      return ed;
     }
 
-    document.getElementById('q-add').addEventListener('click', () => {
-      questions.push({ soru: '', secenekler: Array(optionCount()).fill(''), dogru: 0, cozum: '' });
-      renderQuestions();
-      qList.lastElementChild?.querySelector('textarea')?.focus();
-    });
+    const qEd = makeQEditor({ listId: 'q-list', emptyId: 'q-empty', countId: 'q-count', withTime: true, label: 'Soru' });
+    const tEd = makeQEditor({ listId: 't-list', emptyId: 't-empty', countId: 't-count', withTime: false, label: 'Test sorusu' });
+    document.getElementById('q-add').addEventListener('click', qEd.add);
+    document.getElementById('t-add').addEventListener('click', tEd.add);
 
-    // Yapay zekâ ile üret
+    // ---------------------------------------------------------------
+    // Bölümler
+    // ---------------------------------------------------------------
+    let chapters = [];
+    const chList = document.getElementById('ch-list');
+    function renderChapters() {
+      document.getElementById('ch-count').textContent = chapters.length ? `(${chapters.length})` : '';
+      chList.innerHTML = chapters.length ? chapters.map((c, i) => `
+        <li class="flex items-center gap-2" data-c="${i}">
+          <input type="text" data-ctime inputmode="numeric" value="${esc(c.zamanText ?? fmtTime(c.zaman))}" placeholder="dk:sn" aria-label="Bölüm ${i + 1} zamanı" class="qfield !w-24 text-center">
+          <input type="text" data-ctitle value="${esc(c.baslik)}" maxlength="80" placeholder="Bölüm adı (ör. Negatif üs)" aria-label="Bölüm ${i + 1} adı" class="qfield flex-1">
+          <button type="button" data-cdel class="shrink-0 px-2.5 h-9 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50">Sil</button>
+        </li>`).join('') : '<li class="text-sm font-semibold text-slate-500 bg-slate-50 rounded-2xl px-4 py-3">Henüz bölüm yok.</li>';
+      chList.querySelectorAll('[data-c]').forEach(li => {
+        const i = Number(li.dataset.c);
+        li.querySelector('[data-ctime]').addEventListener('input', e => { chapters[i].zamanText = e.target.value; });
+        li.querySelector('[data-ctitle]').addEventListener('input', e => { chapters[i].baslik = e.target.value; });
+        li.querySelector('[data-cdel]').addEventListener('click', () => { chapters.splice(i, 1); renderChapters(); });
+      });
+    }
+    document.getElementById('ch-add').addEventListener('click', () => {
+      chapters.push({ zaman: null, baslik: '' });
+      renderChapters();
+      chList.lastElementChild?.querySelector('[data-ctime]')?.focus();
+    });
+    function cleanChapters() {
+      const out = [];
+      chapters.forEach((c, i) => {
+        const zaman = parseTime(c.zamanText !== undefined ? c.zamanText : c.zaman);
+        const baslik = String(c.baslik || '').trim();
+        if (zaman === null && !baslik) return; // boş satırı atla
+        if (zaman === null || Number.isNaN(zaman)) throw new Error(`Bölüm ${i + 1}: zamanı dakika:saniye olarak yaz (ör. 03:15).`);
+        if (!baslik) throw new Error(`Bölüm ${i + 1}: bölüm adını yaz.`);
+        out.push({ zaman, baslik });
+      });
+      return out.sort((a, b) => a.zaman - b.zaman);
+    }
+
+    function renderQuestions() { qEd.render(); tEd.render(); renderChapters(); }
+
+    // Yapay zekâ ile üret (ücretli API, şimdilik gizli)
     const aiBtn = document.getElementById('ai-generate');
     const aiStatus = document.getElementById('ai-status');
     function setAiStatus(kind, html) {
@@ -381,25 +498,20 @@
       const konu = document.getElementById('v-konu').value.trim();
       if (!title && !konu) { setAiStatus('error', 'Önce videonun başlığını ya da konusunu yaz.'); return; }
       aiBtn.disabled = true;
-      setAiStatus('wait', '<span class="inline-flex items-center gap-2"><svg class="w-4 h-4 spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Sorular hazırlanıyor... Bu 30-60 saniye sürebilir.</span>');
+      setAiStatus('wait', 'Sorular hazırlanıyor... Bu 30-60 saniye sürebilir.');
       try {
         const token = await auth.currentUser.getIdToken();
         const res = await fetch('/api/soru-uret', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-          body: JSON.stringify({
-            title, konu,
-            grade: document.getElementById('v-grade').value,
-            description: document.getElementById('v-desc').value.trim(),
-            count: document.getElementById('ai-count').value,
-          }),
+          body: JSON.stringify({ title, konu, grade: document.getElementById('v-grade').value, description: document.getElementById('v-desc').value.trim(), count: document.getElementById('ai-count').value }),
         });
         let data = {};
         try { data = await res.json(); } catch {}
         if (!res.ok) throw new Error(data.message || `Sunucu hatası (${res.status})`);
-        data.sorular.forEach(q => questions.push({ ...q, ai: true }));
-        renderQuestions();
-        setAiStatus('ok', `${data.sorular.length} soru eklendi. Lütfen her soruyu, doğru şıkkı ve çözümü kontrol et; gerekirse düzelt.`);
+        data.sorular.forEach(q => qEd.items.push({ ...q, ai: true }));
+        qEd.render();
+        setAiStatus('ok', `${data.sorular.length} soru eklendi. Lütfen kontrol et.`);
       } catch (err) {
         setAiStatus('error', esc(err.message));
       } finally {
@@ -420,9 +532,11 @@
       const konu = document.getElementById('v-konu').value.trim();
       const grade = document.getElementById('v-grade').value;
       const count = document.getElementById('imp-count').value;
+      const tcount = document.getElementById('imp-tcount').value;
       const target = document.getElementById('imp-target').value;
       const k = optionCount();
       const letters = LETTERS.slice(0, k).join(', ');
+      const opts = LETTERS.slice(0, k).map(l => `"${l} şıkkı"`).join(', ');
       const level = grade === 'Tümü' ? 'ortaokul / lise' : grade;
       const source = target === 'gemini'
         ? `Bu YouTube videosunu baştan sona izle: ${url || '(VİDEO BAĞLANTISINI BURAYA YAZ)'}`
@@ -434,23 +548,29 @@ Video başlığı: ${title || '-'}
 Konu: ${konu || '-'}
 Sınıf düzeyi: ${level}
 
-Bu videoda anlatılanları pekiştiren ${count} adet çoktan seçmeli soru hazırla. Sorular öğrenci videoyu izlerken, video durdurularak sorulacak.
+Bu video için üç şey hazırla:
 
-Kurallar:
-- Her soruyu, videoda o bilgi anlatıldıktan hemen SONRAKİ ana yerleştir. "zaman" alanına o anı dakika:saniye olarak yaz (ör. "04:30"). Sorular videoya yayılsın ve zamana göre sıralı olsun.
-- Sorular sadece videoda anlatılanlarla çözülebilsin; kolaydan zora gitsin.
+1) "bolumler": Videonun bölümleri. Konu her değiştiğinde yeni bir bölüm başlasın (genelde 5-10 bölüm). Her bölüm için başladığı anı ("zaman", dakika:saniye) ve 2-5 kelimelik kısa bir başlık yaz. İlk bölüm "00:00" olsun.
+
+2) "video_arasi": Video izlenirken, video durdurularak sorulacak ${count} çoktan seçmeli soru. Her soruyu, videoda o bilgi anlatıldıktan hemen SONRAKİ ana yerleştir ("zaman", dakika:saniye). Zamana göre sıralı olsun ve videoya yayılsın.
+
+3) "test": Video bittikten sonra çözülecek ${tcount} soruluk bir konu testi. Videodaki konuların tamamını kapsasın, kolaydan zora gitsin, LGS/YKS tarzında olsun.
+
+Sorular için kurallar:
 - Her soruda tam ${k} şık olsun (${letters}) ve tek bir doğru cevap olsun. Cevabı kendin baştan çözerek doğrula.
-- Yanlış şıklar öğrencilerin sık yaptığı hatalardan gelsin.
+- Sorular videoda anlatılanlarla çözülebilsin; yanlış şıklar öğrencilerin sık yaptığı hatalardan gelsin.
 - Şekil, grafik ya da tablo gerektiren soru yazma.
 - Matematiği düz metin ve Unicode ile yaz (ör. 2³, √12, ½, ×, ÷, ≤). LaTeX kullanma.
-- Şıkların başına "A)" gibi harf koyma.
+- Şıkların başına "A)" gibi harf koyma. "dogru" alanına doğru şıkkın harfini yaz.
 - Çözüm kısa, adım adım ve sade Türkçe olsun.
 
 Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; önüne ya da arkasına açıklama yazma:
 \`\`\`json
-[
-  {"zaman": "02:15", "soru": "Soru metni", "secenekler": [${LETTERS.slice(0, k).map(l => `"${l} şıkkı"`).join(', ')}], "dogru": "B", "cozum": "Kısa çözüm"}
-]
+{
+  "bolumler": [{"zaman": "00:00", "baslik": "Giriş"}],
+  "video_arasi": [{"zaman": "02:15", "soru": "Soru metni", "secenekler": [${opts}], "dogru": "B", "cozum": "Kısa çözüm"}],
+  "test": [{"soru": "Soru metni", "secenekler": [${opts}], "dogru": "C", "cozum": "Kısa çözüm"}]
+}
 \`\`\`${target === 'claude' ? '\n\nVİDEO DÖKÜMÜ:\n(YouTube\'da video açıklamasının altındaki "Transkripti göster" ile açılan metni buraya yapıştır)' : ''}`;
     }
 
@@ -463,13 +583,15 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         : 'claude.ai\'da komutu yapıştır, en alttaki yere videonun dökümünü ekle, sonra gönder.';
     }
 
-    document.getElementById('open-import').addEventListener('click', () => {
+    const openImport = () => {
       refreshPrompt();
       impResult.classList.add('hidden');
       document.getElementById('imp-answer').value = '';
       impDialog.showModal();
-    });
-    ['imp-count', 'imp-target'].forEach(id => document.getElementById(id).addEventListener('change', refreshPrompt));
+    };
+    document.getElementById('open-import').addEventListener('click', openImport);
+    document.getElementById('open-import-top').addEventListener('click', openImport);
+    ['imp-count', 'imp-tcount', 'imp-target'].forEach(id => document.getElementById(id).addEventListener('change', refreshPrompt));
     impDialog.querySelectorAll('[data-close-import]').forEach(b => b.addEventListener('click', () => impDialog.close()));
     impDialog.addEventListener('click', e => { if (e.target === impDialog) impDialog.close(); });
 
@@ -480,14 +602,35 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       setTimeout(() => { e.target.textContent = 'Komutu kopyala'; }, 1800);
     });
 
-    // Yapıştırılan cevaptan soru listesini çıkar
+    function parseQuestionList(list, withTime) {
+      const out = [];
+      const problems = [];
+      (Array.isArray(list) ? list : []).forEach((q, n) => {
+        const soru = String(q?.soru ?? q?.question ?? '').trim();
+        const secenekler = (q?.secenekler ?? q?.siklar ?? q?.options ?? []).map(s => String(s).replace(/^\s*[A-Ea-e][\)\.\-:]\s+/, '').trim());
+        let dogru = q?.dogru ?? q?.cevap ?? q?.answer;
+        if (typeof dogru === 'string') {
+          const m = dogru.trim().match(/^([A-Ea-e])\b/);
+          dogru = m ? LETTERS.indexOf(m[1].toUpperCase()) : (/^\d+$/.test(dogru.trim()) ? Number(dogru) : -1);
+        }
+        if (typeof dogru === 'number' && !(dogru >= 0 && dogru < secenekler.length) && dogru >= 1 && dogru <= secenekler.length) dogru -= 1;
+        if (!soru || secenekler.length < 2 || secenekler.length > 5 || !(dogru >= 0 && dogru < secenekler.length)) { problems.push(n + 1); return; }
+        const item = { soru, secenekler, dogru, cozum: String(q.cozum ?? q.solution ?? '').trim(), ai: true };
+        if (withTime) { const z = parseTime(q.zaman ?? q.time ?? q.dakika); item.zaman = Number.isNaN(z) ? null : z; }
+        out.push(item);
+      });
+      if (withTime) out.sort((a, b) => (a.zaman ?? Infinity) - (b.zaman ?? Infinity));
+      return { out, problems };
+    }
+
+    // Yapıştırılan cevaptan bölümleri, video arası soruları ve testi çıkar
     function parseImport(text) {
       let t = String(text || '').trim();
       const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
       if (fence) t = fence[1].trim();
       const start = t.search(/[\[{]/);
       const end = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
-      if (start === -1 || end <= start) throw new Error('Cevapta soru listesi bulunamadı. Yapay zekânın cevabının tamamını yapıştırdığından emin ol.');
+      if (start === -1 || end <= start) throw new Error('Cevapta json bulunamadı. Yapay zekânın cevabının tamamını yapıştırdığından emin ol.');
       t = t.slice(start, end + 1);
       let data;
       try { data = JSON.parse(t); }
@@ -495,28 +638,14 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         try { data = JSON.parse(t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([\]}])/g, '$1')); }
         catch { throw new Error('Cevap okunamadı. Yapay zekâdan cevabı sadece json kod bloğu olarak tekrar vermesini iste.'); }
       }
-      const list = Array.isArray(data) ? data : (data.sorular || data.questions || []);
-      if (!Array.isArray(list) || !list.length) throw new Error('Cevapta soru yok.');
-
-      const out = [];
-      const problems = [];
-      list.forEach((q, n) => {
-        const soru = String(q.soru ?? q.question ?? '').trim();
-        const secenekler = (q.secenekler ?? q.siklar ?? q.options ?? []).map(s => String(s).replace(/^\s*[A-Ea-e][\)\.\-:]\s+/, '').trim());
-        let dogru = q.dogru ?? q.cevap ?? q.answer;
-        if (typeof dogru === 'string') {
-          const m = dogru.trim().match(/^([A-Ea-e])\b/);
-          dogru = m ? LETTERS.indexOf(m[1].toUpperCase()) : (/^\d+$/.test(dogru.trim()) ? Number(dogru) : -1);
-        }
-        if (typeof dogru === 'number' && !(dogru >= 0 && dogru < secenekler.length) && dogru >= 1 && dogru <= secenekler.length) dogru -= 1;
-        const zaman = parseTime(q.zaman ?? q.time ?? q.dakika);
-        if (!soru || secenekler.length < 2 || secenekler.length > 5 || !(dogru >= 0 && dogru < secenekler.length)) {
-          problems.push(n + 1);
-          return;
-        }
-        out.push({ soru, secenekler, dogru, cozum: String(q.cozum ?? q.solution ?? '').trim(), zaman: Number.isNaN(zaman) ? null : zaman, ai: true });
-      });
-      return { out, problems };
+      if (Array.isArray(data)) data = { video_arasi: data };
+      const q = parseQuestionList(data.video_arasi ?? data.sorular ?? data.questions, true);
+      const ts = parseQuestionList(data.test ?? data.konu_testi, false);
+      const ch = (Array.isArray(data.bolumler ?? data.chapters) ? (data.bolumler ?? data.chapters) : [])
+        .map(c => ({ zaman: parseTime(c?.zaman ?? c?.time), baslik: String(c?.baslik ?? c?.title ?? '').trim() }))
+        .filter(c => c.baslik && typeof c.zaman === 'number' && !Number.isNaN(c.zaman))
+        .sort((a, b) => a.zaman - b.zaman);
+      return { q, ts, ch };
     }
 
     document.getElementById('imp-run').addEventListener('click', () => {
@@ -525,14 +654,18 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         impResult.textContent = msg;
       };
       try {
-        const { out, problems } = parseImport(document.getElementById('imp-answer').value);
-        if (!out.length) return show('error', 'Hiçbir soru okunamadı. Cevabın biçimini kontrol et.');
-        out.sort((a, b) => (a.zaman ?? Infinity) - (b.zaman ?? Infinity));
-        questions.push(...out);
+        const { q, ts, ch } = parseImport(document.getElementById('imp-answer').value);
+        if (!q.out.length && !ts.out.length && !ch.length) return show('error', 'Hiçbir şey okunamadı. Cevabın biçimini kontrol et.');
+        if (ch.length) { chapters = ch; }
+        qEd.items.push(...q.out);
+        tEd.items.push(...ts.out);
         renderQuestions();
         impDialog.close();
-        setAiStatus('ok', `${out.length} soru eklendi${problems.length ? ` (${problems.join(', ')}. soru eksik olduğu için atlandı)` : ''}. Kaydetmeden önce her soruyu, doğru şıkkı, zamanı ve çözümü kontrol et.`);
-        document.getElementById('q-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const skipped = [];
+        if (q.problems.length) skipped.push(`video arası ${q.problems.join(', ')}. soru`);
+        if (ts.problems.length) skipped.push(`test ${ts.problems.join(', ')}. soru`);
+        setAiStatus('ok', `Eklendi: ${ch.length} bölüm, ${q.out.length} video arası soru, ${ts.out.length} test sorusu${skipped.length ? ` (eksik olduğu için atlandı: ${skipped.join('; ')})` : ''}. Kaydetmeden önce kontrol et.`);
+        document.getElementById('ch-list').scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (err) {
         show('error', err.message);
       }
@@ -544,7 +677,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     function resetForm() {
       form.reset();
       editingId = null;
-      questions = [];
+      qEd.items = []; tEd.items = []; chapters = [];
       renderQuestions();
       renderPreview();
       errBox.classList.add('hidden');
@@ -553,7 +686,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       submitBtn.textContent = 'Videoyu Ekle';
     }
     document.getElementById('reset-form').addEventListener('click', () => {
-      if (questions.length && !confirm('Form ve sorular temizlensin mi?')) return;
+      if ((qEd.items.length || tEd.items.length || chapters.length) && !confirm('Form, bölümler ve sorular temizlensin mi?')) return;
       resetForm();
     });
     document.getElementById('cancel-edit').addEventListener('click', resetForm);
@@ -564,9 +697,13 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       document.getElementById('v-title').value = v.title || '';
       document.getElementById('v-konu').value = v.konu || '';
       document.getElementById('v-grade').value = v.grade || 'Tümü';
+      document.getElementById('v-tarih').value = v.tarih || '';
+      document.getElementById('v-kod').value = v.kod || '';
       document.getElementById('v-desc').value = v.description || '';
       document.getElementById('v-siklik').value = v.siklik || 'orta';
-      questions = (v.sorular || []).map(q => ({ ...q, secenekler: [...q.secenekler], zamanText: undefined }));
+      qEd.items = (v.sorular || []).map(q => ({ ...q, secenekler: [...q.secenekler], zamanText: undefined }));
+      tEd.items = (v.test || []).map(q => ({ ...q, secenekler: [...q.secenekler] }));
+      chapters = (v.bolumler || []).map(c => ({ ...c }));
       renderQuestions();
       renderPreview();
       errBox.classList.add('hidden');
@@ -586,28 +723,23 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       if (!p) return showErr('Geçerli bir YouTube ya da Google Drive video bağlantısı yapıştır.');
       if (!title) return showErr('Videoya bir başlık yaz.');
 
-      const cleaned = [];
-      for (let i = 0; i < questions.length; i++) {
-        const q = questions[i];
-        const secenekler = q.secenekler.map(s => String(s).trim());
-        if (!String(q.soru).trim()) return showErr(`Soru ${i + 1}: soru metni boş.`);
-        if (secenekler.filter(Boolean).length < secenekler.length) return showErr(`Soru ${i + 1}: boş şık var.`);
-        if (!(q.dogru >= 0 && q.dogru < secenekler.length)) return showErr(`Soru ${i + 1}: doğru şıkkı seç.`);
-        const zaman = parseTime(q.zamanText !== undefined ? q.zamanText : q.zaman);
-        if (Number.isNaN(zaman)) return showErr(`Soru ${i + 1}: zamanı dakika:saniye olarak yaz (ör. 04:30) ya da boş bırak.`);
-        cleaned.push({ soru: String(q.soru).trim(), secenekler, dogru: q.dogru, cozum: String(q.cozum || '').trim(), zaman });
-      }
-      // Zamanı olan sorular videodaki sıraya göre dizilsin
-      if (cleaned.every(q => q.zaman !== null)) cleaned.sort((a, b) => a.zaman - b.zaman);
-      if (cleaned.length && p.kind !== 'youtube' && !confirm('Video arası sorular sadece YouTube videolarında çalışır. Bu bir Google Drive videosu; sorular kaydedilir ama öğrenciye sorulmaz. Devam edilsin mi?')) return;
+      let sorular, test, bolumler;
+      try {
+        bolumler = cleanChapters();
+        sorular = qEd.clean();
+        test = tEd.clean();
+      } catch (err) { return showErr(err.message); }
+      if ((sorular.length || bolumler.length) && p.kind !== 'youtube' && !confirm('Video arası sorular ve bölüme atlama sadece YouTube videolarında çalışır. Bu bir Google Drive videosu; kaydedilir ama öğrenciye o özellikler çalışmaz. Devam edilsin mi?')) return;
 
       const data = {
         title, url,
         konu: document.getElementById('v-konu').value.trim(),
         grade: document.getElementById('v-grade').value,
+        tarih: document.getElementById('v-tarih').value || null,
+        kod: document.getElementById('v-kod').value.trim().toUpperCase(),
         description: document.getElementById('v-desc').value.trim(),
         siklik: document.getElementById('v-siklik').value,
-        sorular: cleaned,
+        sorular, test, bolumler,
         kind: p.kind, video_id: p.id,
       };
 
@@ -672,7 +804,9 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(!v.grade || v.grade === 'Tümü' ? 'Tüm öğrenciler' : v.grade)}</span>
                 ${date ? `<span class="px-2 py-0.5 text-slate-500 text-[11px] font-bold">${esc(date)}</span>` : ''}
               </div>
+              ${(v.tarih || (v.bolumler || []).length || (v.test || []).length) ? `<p class="text-[11px] font-bold text-slate-500 mt-2">${[v.tarih ? '📅 ' + new Date(v.tarih + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '', (v.bolumler || []).length ? `${v.bolumler.length} bölüm` : '', (v.test || []).length ? `${v.test.length} test sorusu` : ''].filter(Boolean).join(' · ')}</p>` : ''}
               <div class="flex gap-2 mt-auto pt-3">
+                <a href="/ders?v=${encodeURIComponent(v.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-extrabold" title="Ders sayfasını öğrencinin gördüğü gibi aç; yorumları ve 'anlamadım' işaretlerini gör">Aç</a>
                 <button type="button" data-edit="${esc(v.id)}" class="flex-1 px-3 py-2 rounded-xl bg-[#6b46ff]/10 text-[#5835ea] hover:bg-[#6b46ff]/20 text-sm font-extrabold">Düzenle${qn ? '' : ' / Soru ekle'}</button>
                 <button type="button" data-del="${esc(v.id)}" class="px-3 py-2 rounded-xl text-red-600 hover:bg-red-50 text-sm font-extrabold" aria-label="${esc(v.title)} videosunu sil">Sil</button>
               </div>

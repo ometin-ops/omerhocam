@@ -117,11 +117,19 @@
 
     <!-- BÖLÜM KISAYOLLARI -->
     <nav class="sticky top-0 z-20 -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-[#d4ff00]/85 backdrop-blur-md flex gap-2 overflow-x-auto no-scrollbar" aria-label="Bölümler">
+      <a href="#plan" class="sec-link">📚 Ders Planı</a>
       <a href="#takvim" class="sec-link">📅 Takvim</a>
       <a href="#odevler" class="sec-link">✏️ Ödevler</a>
       <a href="#denemeler" class="sec-link">📈 Denemeler</a>
       <a href="#videolar" class="sec-link">▶️ Ders Videoları <span id="video-new-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#6b46ff] text-[#d4ff00] text-[10px] font-black"></span></a>
     </nav>
+
+    <!-- AYLIK DERS PLANI -->
+    <section id="plan" class="scroll-mt-20" aria-labelledby="plan-baslik">
+      <h2 id="plan-baslik" class="text-2xl font-black text-slate-900 tracking-tight mb-1">Ders Planım</h2>
+      <p class="text-slate-700 font-semibold text-sm mb-4">Her güne ait dersi aç; videoyu izle, soruları çöz, konu testini bitir.</p>
+      <div id="plan-root"></div>
+    </section>
 
     <!-- TAKVİM + ÖDEVLER -->
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
@@ -214,26 +222,6 @@
     </div>
   </dialog>
 
-  <!-- VİDEO OYNATICI -->
-  <dialog id="video-dialog" aria-labelledby="video-dialog-title" class="w-[min(960px,96vw)] p-0 rounded-[1.75rem] bg-[#1b004e] text-white shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm overflow-hidden">
-    <div class="flex items-center justify-between gap-3 px-5 py-3.5">
-      <div class="min-w-0">
-        <h3 id="video-dialog-title" class="font-extrabold truncate"></h3>
-        <p id="video-dialog-topic" class="text-xs font-bold text-[#d4ff00]"></p>
-      </div>
-      <button type="button" id="video-dialog-close" class="shrink-0 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center" aria-label="Videoyu kapat">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-      </button>
-    </div>
-    <div id="video-stage" class="relative w-full bg-black transition-all" style="aspect-ratio:16/9">
-      <div id="video-player-host" class="absolute inset-0"></div>
-      <!-- Soru sıklığı seçimi -->
-      <div id="freq-overlay" class="hidden absolute inset-0 overflow-y-auto bg-[#1b004e]/90 backdrop-blur-sm"></div>
-      <!-- Video arası soru -->
-      <div id="quiz-overlay" class="hidden absolute inset-0 overflow-y-auto bg-[#1b004e]"></div>
-    </div>
-    <p id="video-dialog-desc" class="hidden px-5 py-4 text-sm text-white/80 font-medium whitespace-pre-wrap"></p>
-  </dialog>
 
   <!-- Firebase: oturum, izin kontrolü, veriler -->
   <script type="module">
@@ -243,6 +231,7 @@
     import { createCalendar } from './takvim.js';
     import { parseVideoUrl } from './video.js';
     import { AVATARS, avatarHtml, avatarName } from './avatar.js';
+    import { createLessonPlan } from './dersplani.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 
@@ -507,266 +496,6 @@
     // ------------------------------------------------------------------
     // DERS VİDEOLARI
     // ------------------------------------------------------------------
-    const WATCHED_KEY = 'omerhocam_izlenen_videolar';
-    const watched = new Set(JSON.parse(localStorage.getItem(WATCHED_KEY) || '[]'));
-    const markWatched = id => { watched.add(id); localStorage.setItem(WATCHED_KEY, JSON.stringify([...watched])); };
-
-    const SCORE_KEY = 'omerhocam_video_skor';
-    const FREQ_KEY = 'omerhocam_soru_siklik';
-    const scores = JSON.parse(localStorage.getItem(SCORE_KEY) || '{}');
-    const saveScore = (id, s) => { scores[id] = s; localStorage.setItem(SCORE_KEY, JSON.stringify(scores)); };
-
-    const videoDialog = document.getElementById('video-dialog');
-    const stage = document.getElementById('video-stage');
-    const host = document.getElementById('video-player-host');
-    const freqOverlay = document.getElementById('freq-overlay');
-    const quizOverlay = document.getElementById('quiz-overlay');
-    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-    const FREQ = {
-      az: { label: 'Az', count: 2, desc: 'Video boyunca 2 soru' },
-      orta: { label: 'Orta', count: 4, desc: 'Video boyunca 4 soru' },
-      cok: { label: 'Çok', count: Infinity, desc: 'Hazırlanan tüm sorular' },
-    };
-
-    // Oynatıcı durumu
-    let player = null;
-    let pollTimer = null;
-    let session = null; // { video, picks: [soru], stops: [saniye], asked: Set, correct, answered }
-
-    function loadYouTubeApi() {
-      if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-      return new Promise((resolve, reject) => {
-        const prev = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(window.YT); };
-        if (!document.getElementById('yt-iframe-api')) {
-          const s = document.createElement('script');
-          s.id = 'yt-iframe-api';
-          s.src = 'https://www.youtube.com/iframe_api';
-          s.onerror = () => reject(new Error('YouTube oynatıcısı yüklenemedi.'));
-          document.head.appendChild(s);
-        }
-      });
-    }
-
-    function stopPlayer() {
-      clearInterval(pollTimer);
-      pollTimer = null;
-      try { player?.destroy(); } catch {}
-      player = null;
-      session = null;
-      host.innerHTML = '';
-      freqOverlay.classList.add('hidden');
-      quizOverlay.classList.add('hidden');
-      stage.classList.remove('panel-open');
-    }
-
-    function closeVideo() { if (videoDialog.open) videoDialog.close(); }
-    let rerenderVideos = () => {};
-    videoDialog.addEventListener('close', () => { stopPlayer(); rerenderVideos(); });
-    videoDialog.addEventListener('click', e => { if (e.target === videoDialog) closeVideo(); });
-    document.getElementById('video-dialog-close').addEventListener('click', closeVideo);
-
-    function showPanel(el, html) {
-      el.innerHTML = html;
-      el.classList.remove('hidden');
-      stage.classList.add('panel-open');
-      el.scrollTop = 0;
-    }
-    function hidePanels() {
-      freqOverlay.classList.add('hidden');
-      quizOverlay.classList.add('hidden');
-      stage.classList.remove('panel-open');
-    }
-
-    // Sorusuz oynatma (Drive ya da sorusu olmayan video)
-    function playPlain(p) {
-      host.innerHTML = `<iframe class="absolute inset-0 w-full h-full" src="${esc(p.embed)}" title="Ders videosu" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    }
-
-    // Sıklık seçimi
-    function askFrequency(v, p) {
-      const qs = v.sorular || [];
-      let choice = localStorage.getItem(FREQ_KEY) || v.siklik || 'orta';
-      if (!FREQ[choice] && choice !== 'yok') choice = 'orta';
-      const btn = (key, title, sub) => `
-        <button type="button" data-freq="${key}" class="freq-btn ${choice === key ? 'is-on' : ''}" aria-pressed="${choice === key}">
-          <span class="block font-black text-lg">${title}</span>
-          <span class="block text-xs font-semibold text-white/70 mt-0.5">${sub}</span>
-        </button>`;
-      showPanel(freqOverlay, `
-        <div class="min-h-full flex items-center justify-center p-5 sm:p-8">
-          <div class="w-full max-w-lg quiz-in">
-            <p class="font-handwriting text-[#d4ff00] text-3xl leading-none">Video arası sorular</p>
-            <p class="text-white/85 font-semibold mt-2 text-sm">Bu videoda ${qs.length} soru var. İzlerken video durur, soruyu cevaplarsın, sonra çözümü görürsün. Ne sıklıkla soru gelsin?</p>
-            <div class="grid grid-cols-3 gap-2.5 mt-5">
-              ${btn('az', FREQ.az.label, `${Math.min(FREQ.az.count, qs.length)} soru`)}
-              ${btn('orta', FREQ.orta.label, `${Math.min(FREQ.orta.count, qs.length)} soru`)}
-              ${btn('cok', FREQ.cok.label, `${qs.length} soru`)}
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2.5 mt-5">
-              <button type="button" data-start class="flex-1 bg-[#d4ff00] text-[#1b004e] py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.6-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
-                Başla
-              </button>
-              <button type="button" data-skip class="px-5 py-3.5 rounded-2xl font-bold text-white/80 hover:bg-white/10">Sorusuz izle</button>
-            </div>
-          </div>
-        </div>`);
-      freqOverlay.querySelectorAll('[data-freq]').forEach(b => b.addEventListener('click', () => {
-        choice = b.dataset.freq;
-        freqOverlay.querySelectorAll('[data-freq]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
-      }));
-      freqOverlay.querySelector('[data-start]').addEventListener('click', () => {
-        localStorage.setItem(FREQ_KEY, choice);
-        hidePanels();
-        startQuizPlayer(v, p, choice);
-      });
-      freqOverlay.querySelector('[data-skip]').addEventListener('click', () => { hidePanels(); playPlain(p); });
-    }
-
-    // Soruları sıklığa göre seç: zorluk sırası korunarak eşit aralıkla
-    function pickQuestions(qs, freqKey) {
-      const n = Math.min(FREQ[freqKey].count, qs.length);
-      if (qs.every(q => typeof q.zaman === 'number')) qs = [...qs].sort((a, b) => a.zaman - b.zaman);
-      if (n >= qs.length) return [...qs];
-      return Array.from({ length: n }, (_, i) => qs[Math.floor(i * qs.length / n)]);
-    }
-
-    async function startQuizPlayer(v, p, freqKey) {
-      session = { video: v, picks: pickQuestions(v.sorular, freqKey), stops: null, asked: new Set(), correct: 0, answered: 0 };
-      host.innerHTML = '<div id="yt-target" class="absolute inset-0"></div><p class="absolute inset-0 flex items-center justify-center text-white/70 font-bold text-sm" id="yt-loading">Video yükleniyor...</p>';
-      let YT;
-      try { YT = await loadYouTubeApi(); }
-      catch { playPlain(p); return; }
-      if (!session || session.video !== v) return; // pencere kapandıysa
-      const mySession = session;
-      player = new YT.Player('yt-target', {
-        host: 'https://www.youtube-nocookie.com',
-        videoId: p.id,
-        width: '100%', height: '100%',
-        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
-        events: {
-          onReady: e => {
-            document.getElementById('yt-loading')?.remove();
-            const iframe = e.target.getIframe();
-            iframe.classList.add('absolute', 'inset-0', 'w-full', 'h-full');
-            e.target.playVideo();
-          },
-          onStateChange: e => {
-            if (e.data === YT.PlayerState.ENDED && session === mySession) showSummary();
-          },
-        },
-      });
-      pollTimer = setInterval(() => {
-        if (!player || session !== mySession || !player.getCurrentTime) return;
-        const d = player.getDuration?.() || 0;
-        if (!session.stops && d > 0) {
-          const n = session.picks.length;
-          // Başta 20 sn ve sonda 10 sn boşluk bırakarak eşit aralıklarla dağıt
-          const start = Math.min(20, d * 0.1), end = Math.max(start + 1, d - 10);
-          // Öğretmen soruya dakika yazdıysa tam o anda, yazmadıysa eşit aralıklarla sor
-          session.stops = session.picks.map((q, i) => (typeof q.zaman === 'number' && q.zaman > 0 && q.zaman < d - 1)
-            ? q.zaman
-            : start + (end - start) * (i + 1) / (n + 1));
-        }
-        if (!session.stops || !quizOverlay.classList.contains('hidden')) return;
-        const t = player.getCurrentTime();
-        const idx = session.stops.findIndex((s, i) => t >= s && !session.asked.has(i));
-        if (idx !== -1) askQuestion(idx);
-      }, 400);
-    }
-
-    function askQuestion(i) {
-      session.asked.add(i);
-      try { player.pauseVideo(); } catch {}
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      const q = session.picks[i];
-      const total = session.picks.length;
-      const dots = session.picks.map((_, k) => `<span class="h-1.5 flex-1 rounded-full ${k < i ? 'bg-[#d4ff00]' : k === i ? 'bg-white' : 'bg-white/20'}"></span>`).join('');
-      showPanel(quizOverlay, `
-        <div class="min-h-full flex items-center justify-center p-5 sm:p-8">
-          <div class="w-full max-w-2xl quiz-in">
-            <div class="flex items-center gap-3 mb-4">
-              <span class="shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#d4ff00]">Soru ${i + 1} / ${total}</span>
-              <div class="flex-1 flex gap-1" aria-hidden="true">${dots}</div>
-            </div>
-            <p class="text-lg sm:text-xl font-extrabold leading-snug whitespace-pre-wrap">${esc(q.soru)}</p>
-            <div class="mt-5 space-y-2.5" data-options>
-              ${q.secenekler.map((s, j) => `
-                <button type="button" class="opt-btn" data-opt="${j}">
-                  <span class="opt-letter">${LETTERS[j]}</span>
-                  <span class="flex-1 min-w-0 whitespace-pre-wrap">${esc(s)}</span>
-                </button>`).join('')}
-            </div>
-            <div data-result class="hidden mt-5"></div>
-          </div>
-        </div>`);
-      quizOverlay.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => answer(i, Number(b.dataset.opt))));
-      quizOverlay.querySelector('[data-opt]')?.focus();
-    }
-
-    function answer(i, chosen) {
-      const q = session.picks[i];
-      const ok = chosen === q.dogru;
-      session.answered++;
-      if (ok) session.correct++;
-      quizOverlay.querySelectorAll('[data-opt]').forEach(b => {
-        const j = Number(b.dataset.opt);
-        b.disabled = true;
-        if (j === q.dogru) b.classList.add('is-correct');
-        else if (j === chosen) b.classList.add('is-wrong');
-        else b.classList.add('opacity-50');
-      });
-      const isLast = session.asked.size === session.picks.length;
-      const result = quizOverlay.querySelector('[data-result]');
-      result.innerHTML = `
-        <div class="pop-in inline-flex items-center gap-2 px-4 py-2 rounded-full font-black ${ok ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}">
-          ${ok ? '✓ Doğru! Harikasın 🎉' : `✗ Yanlış. Doğru cevap: ${LETTERS[q.dogru]}`}
-        </div>
-        ${q.cozum ? `
-          <div class="mt-4 rounded-2xl bg-white/10 border border-white/15 p-4">
-            <p class="text-xs font-extrabold uppercase tracking-wide text-[#d4ff00] mb-1.5">Çözüm</p>
-            <p class="text-white/90 font-medium whitespace-pre-wrap leading-relaxed">${esc(q.cozum)}</p>
-          </div>` : ''}
-        <button type="button" data-continue class="mt-5 w-full sm:w-auto bg-[#d4ff00] text-[#1b004e] px-7 py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.6-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
-          ${isLast ? 'Videoyu bitir' : 'Videoya devam et'}
-        </button>`;
-      result.classList.remove('hidden');
-      const cont = result.querySelector('[data-continue]');
-      cont.addEventListener('click', () => { hidePanels(); try { player.playVideo(); } catch {} });
-      cont.focus({ preventScroll: true });
-      result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      saveScore(session.video.id, `${session.correct}/${session.picks.length}`);
-    }
-
-    function showSummary() {
-      if (!session || !session.answered) return;
-      const { correct, picks } = session;
-      const pct = Math.round(correct / picks.length * 100);
-      const msg = pct === 100 ? 'Mükemmel! Hepsini bildin 🏆' : pct >= 70 ? 'Çok iyi gidiyorsun! 💪' : pct >= 40 ? 'Fena değil, yanlış yaptıklarını tekrar et 📚' : 'Bu konuyu bir kez daha izlemekte fayda var 🔁';
-      showPanel(quizOverlay, `
-        <div class="min-h-full flex items-center justify-center p-6">
-          <div class="text-center quiz-in">
-            <p class="font-handwriting text-[#d4ff00] text-4xl leading-none">Video bitti!</p>
-            <p class="pop-in text-6xl font-black mt-4 tabular-nums">${correct}<span class="text-white/50">/${picks.length}</span></p>
-            <p class="text-white/85 font-bold mt-2">${msg}</p>
-            <div class="flex flex-col sm:flex-row justify-center gap-2.5 mt-6">
-              <button type="button" data-replay class="px-6 py-3 rounded-2xl font-extrabold bg-white/10 hover:bg-white/20">Tekrar izle</button>
-              <button type="button" data-close class="px-6 py-3 rounded-2xl font-black bg-[#d4ff00] text-[#1b004e]">Kapat</button>
-            </div>
-          </div>
-        </div>`);
-      saveScore(session.video.id, `${correct}/${picks.length}`);
-      quizOverlay.querySelector('[data-close]').addEventListener('click', closeVideo);
-      quizOverlay.querySelector('[data-replay]').addEventListener('click', () => {
-        const v = session.video;
-        stopPlayer();
-        openVideoGlobal(v);
-      });
-    }
-
-    let openVideoGlobal = () => {};
 
     function startVideolar(student) {
       const grid = document.getElementById('video-grid');
@@ -774,26 +503,11 @@
       const search = document.getElementById('video-search');
       let videos = [];
       let topic = 'Tümü';
-
-      const openVideo = v => {
-        const p = parseVideoUrl(v.url);
-        if (!p) { if (window.toast) toast.error('Bu videonun bağlantısı açılamadı.'); return; }
-        document.getElementById('video-dialog-title').textContent = v.title || '';
-        document.getElementById('video-dialog-topic').textContent = v.konu || '';
-        const desc = document.getElementById('video-dialog-desc');
-        desc.textContent = v.description || '';
-        desc.classList.toggle('hidden', !v.description);
-        stopPlayer();
-        if (!videoDialog.open) videoDialog.showModal();
-        if (p.kind === 'youtube' && (v.sorular || []).length) askFrequency(v, p);
-        else playPlain(p);
-        markWatched(v.id);
-        render();
-      };
-      openVideoGlobal = openVideo;
-      rerenderVideos = () => render();
+      const prog = {}; // video_id -> izleme kaydı
+      const plan = createLessonPlan(document.getElementById('plan-root'));
 
       function render() {
+        plan.update(videos, prog);
         const topics = ['Tümü', ...[...new Set(videos.map(v => v.konu).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'))];
         if (!topics.includes(topic)) topic = 'Tümü';
         topicsBox.innerHTML = topics.length > 2 ? topics.map(t => `
@@ -805,7 +519,7 @@
           && (!q || `${v.title} ${v.konu || ''}`.toLocaleLowerCase('tr-TR').includes(q)));
 
         const weekAgo = Date.now() - 7 * 86400000;
-        const fresh = videos.filter(v => (v.createdAt?.toMillis?.() || 0) > weekAgo && !watched.has(v.id)).length;
+        const fresh = videos.filter(v => (v.createdAt?.toMillis?.() || 0) > weekAgo && !prog[v.id]).length;
         const badge = document.getElementById('video-new-badge');
         badge.textContent = `${fresh} yeni`;
         badge.classList.toggle('hidden', !fresh);
@@ -826,14 +540,19 @@
 
         grid.innerHTML = list.map(v => {
           const p = parseVideoUrl(v.url);
-          const isNew = (v.createdAt?.toMillis?.() || 0) > weekAgo;
-          const seen = watched.has(v.id);
+          const pr = prog[v.id] || {};
+          const pct = pr.izleme_yuzde || 0;
+          const isNew = (v.createdAt?.toMillis?.() || 0) > weekAgo && !prog[v.id];
+          const done = pct >= 90;
+          const qn = (v.sorular || []).length + (v.test || []).length;
+          const score = pr.test_toplam ? `Test ${pr.test_dogru}/${pr.test_toplam}` : pr.soru_toplam ? `Sorular ${pr.soru_dogru}/${pr.soru_toplam}` : (qn ? `${qn} soru` : '');
+          const chapters = (v.bolumler || []).length;
           const thumb = p?.thumb
             ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
             : `<div class="absolute inset-0 bg-gradient-to-br from-[#6b46ff] to-[#1b004e] flex items-center justify-center"><span class="font-handwriting text-[#d4ff00] text-3xl px-4 text-center leading-none">${esc(v.konu || 'Ders Videosu')}</span></div>`;
           return `
             <article class="video-card group bg-white rounded-[1.75rem] overflow-hidden shadow-lg shadow-purple-950/10 hover:-translate-y-1 hover:shadow-xl transition-all">
-              <button type="button" data-video="${esc(v.id)}" class="block w-full text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6b46ff] rounded-[1.75rem]" aria-label="${esc(v.title)} videosunu izle">
+              <a href="/ders?v=${encodeURIComponent(v.id)}" class="block focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6b46ff] rounded-[1.75rem]" aria-label="${esc(v.title)} dersini aç">
                 <div class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio:16/9">
                   ${thumb}
                   <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
@@ -841,23 +560,23 @@
                     <svg class="w-6 h-6 ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.6-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
                   </span>
                   <span class="absolute top-3 left-3 flex gap-1.5">
-                    ${isNew && !seen ? '<span class="px-2 py-0.5 rounded-full bg-[#d4ff00] text-[#1b004e] text-[10px] font-black uppercase tracking-wide">Yeni</span>' : ''}
-                    ${seen ? '<span class="px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-black uppercase tracking-wide">✓ İzlendi</span>' : ''}
+                    ${isNew ? '<span class="px-2 py-0.5 rounded-full bg-[#d4ff00] text-[#1b004e] text-[10px] font-black uppercase tracking-wide">Yeni</span>' : ''}
+                    ${done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wide">✓ İzlendi</span>' : ''}
                   </span>
-                  ${(v.sorular || []).length && p?.kind === 'youtube' ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-[#6b46ff] text-[#d4ff00] text-[10px] font-black">❓ ${scores[v.id] ? `Skorun ${esc(scores[v.id])}` : `${v.sorular.length} soru`}</span>` : ''}
+                  ${score ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-full bg-[#6b46ff] text-[#d4ff00] text-[10px] font-black">❓ ${esc(score)}</span>` : ''}
+                  ${pct && !done ? `<span class="absolute left-0 right-0 bottom-0 h-1.5 bg-white/30"><span class="block h-full bg-[#d4ff00]" style="width:${pct}%"></span></span>` : ''}
                 </div>
                 <div class="p-4">
-                  ${v.konu ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-[#6b46ff]/10 text-[#5835ea] text-[11px] font-extrabold mb-1.5">${esc(v.konu)}</span>` : ''}
+                  <div class="flex flex-wrap gap-1.5 mb-1.5">
+                    ${v.konu ? `<span class="px-2.5 py-0.5 rounded-full bg-[#6b46ff]/10 text-[#5835ea] text-[11px] font-extrabold">${esc(v.konu)}</span>` : ''}
+                    ${chapters ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-extrabold">${chapters} bölüm</span>` : ''}
+                  </div>
                   <h3 class="font-black text-slate-900 leading-snug line-clamp-2">${esc(v.title)}</h3>
-                  ${v.description ? `<p class="text-sm text-slate-500 font-medium mt-1 line-clamp-2">${esc(v.description)}</p>` : ''}
+                  ${pct && !done ? `<p class="text-xs font-bold text-[#5835ea] mt-1">%${pct} izlendi · Kaldığın yerden devam et</p>` : (v.description ? `<p class="text-sm text-slate-500 font-medium mt-1 line-clamp-2">${esc(v.description)}</p>` : '')}
                 </div>
-              </button>
+              </a>
             </article>`;
         }).join('');
-        grid.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', () => {
-          const v = videos.find(x => x.id === b.dataset.video);
-          if (v) openVideo(v);
-        }));
       }
 
       search.addEventListener('input', render);
@@ -871,6 +590,12 @@
         console.error('Video okuma hatası', err);
         grid.innerHTML = `<div class="col-span-full bg-white/70 rounded-[2rem] p-6 text-center text-red-600 font-bold">Videolar yüklenemedi: ${esc(err.message)}</div>`;
       });
+
+      onSnapshot(query(collection(db, 'izleme'), where('student_email', '==', student.email)), snap => {
+        Object.keys(prog).forEach(k => delete prog[k]);
+        snap.docs.forEach(d => { const x = d.data(); prog[x.video_id] = x; });
+        render();
+      }, err => console.warn('İzleme kayıtları okunamadı', err.message));
     }
   </script>
 </body>

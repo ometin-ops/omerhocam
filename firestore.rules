@@ -45,6 +45,36 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Ders sayfası: öğrencinin izleme yüzdesi ve skorları (belge adı: e-posta__videoId)
+    match /izleme/{id} {
+      allow get: if isAdmin() || (isStudent() && id.split('__')[0] == myEmail());
+      allow list: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow create, update: if isStudent()
+        && request.resource.data.student_email == myEmail()
+        && id == myEmail() + '__' + request.resource.data.video_id;
+      allow delete: if isAdmin();
+    }
+
+    // "Burayı anlamadım" işaretleri: öğrenci kendininkini görür, öğretmen hepsini
+    match /anlamadim/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow create: if isStudent()
+        && request.resource.data.student_email == myEmail()
+        && request.resource.data.not is string && request.resource.data.not.size() <= 300;
+      allow delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+    }
+
+    // Ders yorumları: tüm öğrenciler okur; herkes kendi adına yazar, öğretmen yorumu sadece admin'den
+    match /yorumlar/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create: if (isStudent()
+          && request.resource.data.author_email == myEmail()
+          && request.resource.data.is_teacher == false
+          && request.resource.data.text is string && request.resource.data.text.size() <= 800)
+        || (isAdmin() && request.resource.data.is_teacher == true);
+      allow delete: if isAdmin() || (isStudent() && resource.data.author_email == myEmail());
+    }
+
     // Öğrenciye atanan PDF'ler
     match /pdfs/{id} {
       allow read: if isAdmin() || (isStudent() && resource.data.assigned_to == myEmail());

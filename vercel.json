@@ -65,6 +65,10 @@
     {
       "source": "/admin-videolar",
       "destination": "/admin-videolar.html"
+    },
+    {
+      "source": "/ders",
+      "destination": "/ders.html"
     }
   ],
   "redirects": [

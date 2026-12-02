@@ -1,0 +1,177 @@
+// Aylık ders planı: tarih verilmiş ders videolarını ay ve haftalara göre "bilet" kartları olarak gösterir.
+// const plan = createLessonPlan(root); plan.update(videos, progressByVideoId)
+
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const DAYS = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
+const COLORS = ['#6b46ff', '#db2777', '#ea580c', '#0891b2', '#16a34a', '#2563eb', '#ca8a04', '#dc2626', '#7c3aed', '#0d9488'];
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function colorFor(key) {
+  let h = 0;
+  for (const ch of String(key || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return COLORS[h % COLORS.length];
+}
+function parseIso(iso) {
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  return y ? new Date(y, m - 1, d) : null;
+}
+function mondayOf(d) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+
+function injectStyles() {
+  if (document.getElementById('dersplani-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'dersplani-styles';
+  st.textContent = `
+    .tk { position: relative; display: flex; min-height: 15.5rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 10px 25px -12px rgba(46,16,101,.25); transition: transform .2s, box-shadow .2s; }
+    .tk:hover { transform: translateY(-3px); box-shadow: 0 18px 35px -14px rgba(46,16,101,.35); }
+    .tk-strip { width: 3.1rem; flex-shrink: 0; border-radius: 1.4rem 0 0 1.4rem; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .tk-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 900; font-size: .72rem; letter-spacing: .14em; white-space: nowrap; }
+    .tk-body { position: relative; flex: 1; min-width: 0; padding: 1rem 1rem 1rem 1.15rem; display: flex; flex-direction: column; border-left: 2px dashed #e2e8f0; }
+    .tk-notch { position: absolute; left: 2.6rem; width: 1rem; height: 1rem; border-radius: 9999px; background: #d4ff00; }
+    .tk-notch.top { top: -.5rem; } .tk-notch.bot { bottom: -.5rem; }
+    .tk.is-today { outline: 3px solid #6b46ff; outline-offset: 3px; }
+    .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #f0fdf4); border-radius: 0 1.4rem 1.4rem 0; }
+    .tk-btn { margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .6rem; border-radius: 9999px; border: 2px solid #6b46ff; color: #6b46ff; font-weight: 900; font-size: .85rem; transition: all .15s; }
+    .tk:hover .tk-btn { background: #6b46ff; color: #fff; }
+    .tk.is-done .tk-btn { border-color: #10b981; color: #047857; background: #ecfdf5; }
+    .mp { padding: .55rem 1.1rem; border-radius: 9999px; font-weight: 900; font-size: .9rem; color: #475569; transition: all .2s; white-space: nowrap; }
+    .mp:hover { color: #0f172a; }
+    .mp.is-on { background: #1b004e; color: #d4ff00; }
+  `;
+  document.head.appendChild(st);
+}
+
+export function createLessonPlan(root) {
+  injectStyles();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  let videos = [];
+  let prog = {};
+
+  root.innerHTML = `
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-5">
+      <button type="button" data-nav="-1" class="w-11 h-11 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Önceki ay">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+      </button>
+      <div data-months class="flex items-center gap-1 bg-white/80 rounded-full p-1 shadow-sm overflow-x-auto"></div>
+      <button type="button" data-nav="1" class="w-11 h-11 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Sonraki ay">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <div data-total class="ml-auto inline-flex items-center gap-2 bg-[#1b004e] text-white rounded-full px-4 py-2.5 font-black text-sm"></div>
+    </div>
+    <div data-weeks class="space-y-7"></div>`;
+
+  const $ = s => root.querySelector(s);
+  root.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+    view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.nav), 1);
+    render();
+  }));
+
+  function stepsOf(v) {
+    const p = prog[v.id] || {};
+    const steps = [(p.izleme_yuzde || 0) >= 90];
+    if ((v.sorular || []).length) steps.push(!!p.soru_toplam);
+    if ((v.test || []).length) steps.push(!!p.test_toplam);
+    return { done: steps.filter(Boolean).length, total: steps.length, started: !!prog[v.id] };
+  }
+
+  function render() {
+    // Ay sekmeleri: önceki, bu, sonraki
+    const months = [-1, 0, 1].map(o => new Date(view.getFullYear(), view.getMonth() + o, 1));
+    $('[data-months]').innerHTML = months.map((m, i) => `
+      <button type="button" class="mp ${i === 1 ? 'is-on' : ''}" data-m="${i - 1}" ${i === 1 ? 'aria-current="true"' : ''}>${MONTHS[m.getMonth()]}${m.getFullYear() !== today.getFullYear() ? ` ${m.getFullYear()}` : ''}</button>`).join('');
+    root.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+      const o = Number(b.dataset.m);
+      if (o) { view = new Date(view.getFullYear(), view.getMonth() + o, 1); render(); }
+    }));
+
+    const inMonth = videos
+      .map(v => ({ v, d: parseIso(v.tarih) }))
+      .filter(x => x.d && x.d.getFullYear() === view.getFullYear() && x.d.getMonth() === view.getMonth())
+      .sort((a, b) => a.d - b.d || (a.v.title || '').localeCompare(b.v.title || '', 'tr'));
+
+    const doneLessons = inMonth.filter(x => { const s = stepsOf(x.v); return s.done === s.total; }).length;
+    $('[data-total]').innerHTML = `
+      <svg class="w-4 h-4 text-[#d4ff00]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+      <span class="text-[#d4ff00] tabular-nums">${doneLessons}/${inMonth.length}</span> ders`;
+
+    const weeksBox = $('[data-weeks]');
+    if (!inMonth.length) {
+      weeksBox.innerHTML = `
+        <div class="bg-white/70 rounded-[2rem] p-8 text-center">
+          <p class="text-4xl mb-2" aria-hidden="true">🗓️</p>
+          <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
+          <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
+        </div>`;
+      return;
+    }
+
+    // Haftalara grupla (Pazartesi başlangıçlı)
+    const firstMonday = mondayOf(new Date(view.getFullYear(), view.getMonth(), 1));
+    const groups = new Map();
+    inMonth.forEach(x => {
+      const wk = Math.round((mondayOf(x.d) - firstMonday) / (7 * 86400000));
+      if (!groups.has(wk)) groups.set(wk, []);
+      groups.get(wk).push(x);
+    });
+
+    weeksBox.innerHTML = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([wk, items]) => {
+      const days = items.map(x => x.d.getDate());
+      const range = Math.min(...days) === Math.max(...days) ? `${days[0]}` : `${Math.min(...days)}–${Math.max(...days)}`;
+      const wDone = items.filter(x => { const s = stepsOf(x.v); return s.done === s.total; }).length;
+      return `
+        <section>
+          <div class="flex items-center gap-3 mb-3">
+            <h3 class="shrink-0 text-xs sm:text-sm font-black tracking-[.18em] text-slate-700">${wk + 1}. HAFTA · ${range} ${MONTHS[view.getMonth()].toLocaleUpperCase('tr-TR')}</h3>
+            <span class="flex-1 border-t-2 border-dashed border-slate-900/15" aria-hidden="true"></span>
+            <span class="shrink-0 text-xs font-black text-slate-600 tabular-nums">${wDone}/${items.length} ders</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            ${items.map(({ v, d }) => ticket(v, d)).join('')}
+          </div>
+        </section>`;
+    }).join('');
+  }
+
+  function ticket(v, d) {
+    const color = colorFor(v.konu || v.title);
+    const s = stepsOf(v);
+    const complete = s.done === s.total;
+    const isToday = d.getTime() === today.getTime();
+    const label = `${d.getDate()} ${MONTHS[d.getMonth()].toLocaleUpperCase('tr-TR')} · ${DAYS[d.getDay()]}`;
+    const cta = complete ? '✓ Tamamlandı' : s.started ? 'Devam et →' : 'Başla →';
+    const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[#6b46ff]' : 'bg-slate-200'}"></span>`).join('');
+    return `
+      <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}">
+        <div class="tk-strip" style="background:${color}"><span>${esc(label)}</span></div>
+        <span class="tk-notch top" aria-hidden="true"></span><span class="tk-notch bot" aria-hidden="true"></span>
+        <div class="tk-body">
+          <p class="flex items-center gap-1.5 text-[11px] font-black tracking-wider text-slate-500 uppercase">
+            <span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(v.kod || v.konu || 'Ders')}
+            ${isToday ? '<span class="ml-auto px-1.5 py-0.5 rounded-md bg-[#6b46ff] text-[#d4ff00] text-[9px]">BUGÜN</span>' : ''}
+          </p>
+          <h4 class="mt-1.5 font-black text-slate-900 leading-snug line-clamp-3">${esc(v.title)}</h4>
+          <div class="mt-auto pt-4 flex items-center gap-2">
+            <div class="flex-1 flex gap-1" aria-hidden="true">${segs}</div>
+            <span class="text-xs font-black text-slate-500 tabular-nums">${s.done}/${s.total}</span>
+          </div>
+          <span class="tk-btn">${cta}</span>
+        </div>
+      </a>`;
+  }
+
+  render();
+  return {
+    update(nextVideos, nextProg) {
+      videos = nextVideos || [];
+      prog = nextProg || {};
+      render();
+    },
+  };
+}
