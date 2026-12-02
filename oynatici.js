@@ -48,6 +48,9 @@ function injectStyles() {
 }
 
 let apiPromise = null;
+const CC_KEY = 'omerhocam-altyazi-kapali';
+const ccKapali = () => localStorage.getItem(CC_KEY) === '1';
+
 function loadYouTubeApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
   if (apiPromise) return apiPromise;
@@ -159,6 +162,22 @@ export function createLessonPlayer(stage, video, cb = {}) {
     freqEl.querySelector('[data-skip]').addEventListener('click', () => { hidePanels(); start(null); });
   }
 
+  // Altyazı tercihi: öğrenci kapattıysa, video soru sonrası devam ettiğinde YouTube'un kendiliğinden açmasına izin verme.
+  // YouTube'da altyazı olayı yok; durumu her tick'te okuyup değişimi izliyoruz.
+  let ccSon = null, ccKoruma = 0;
+  function ccIz() { try { const t = player.getOption?.('captions', 'track'); return !!(t && (t.languageCode || t.displayName)); } catch { return null; } }
+  function ccKapat() { try { player.setOption?.('captions', 'track', {}); player.unloadModule?.('captions'); player.unloadModule?.('cc'); } catch {} }
+  function ccResume() { ccKoruma = Date.now() + 4000; if (ccKapali()) setTimeout(ccKapat, 300); }
+  function ccKontrol() {
+    const acik = ccIz();
+    if (acik === null) return;
+    if (ccSon !== null && acik !== ccSon) {
+      if (acik && ccKapali() && Date.now() < ccKoruma) { ccKapat(); return; } // otomatik açıldı: geri kapat
+      localStorage.setItem(CC_KEY, acik ? '0' : '1');                        // öğrencinin kendi seçimi
+    } else if (acik && ccKapali() && Date.now() < ccKoruma) { ccKapat(); return; }
+    ccSon = acik;
+  }
+
   function startWithoutQuestions(atSec) { if (!player) { hidePanels(); start(null, atSec); } else seek(atSec); }
 
   async function start(freqKey, atSec) {
@@ -176,12 +195,13 @@ export function createLessonPlayer(stage, video, cb = {}) {
       host: 'https://www.youtube-nocookie.com',
       videoId: p.id,
       width: '100%', height: '100%',
-      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, start: Math.floor(atSec ?? pendingStart ?? 0) },
+      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: ccKapali() ? 0 : undefined, start: Math.floor(atSec ?? pendingStart ?? 0) },
       events: {
         onReady: e => {
           host.querySelector('[data-loading]')?.remove();
           e.target.getIframe().classList.add('absolute', 'inset-0', 'w-full', 'h-full');
           e.target.playVideo();
+          ccResume();
           cb.onReady?.();
         },
         onStateChange: e => {
@@ -199,6 +219,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
 
   function tick() {
     if (!player?.getCurrentTime || destroyed) return;
+    ccKontrol();
     const t = player.getCurrentTime();
     const d = player.getDuration?.() || 0;
     cb.onTime?.(t, d);
@@ -275,7 +296,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
       <button type="button" data-cont class="mt-5 w-full sm:w-auto bg-[#FFC94D] text-[#2D2A4A] px-7 py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} ${last ? 'Videoyu bitir' : 'Videoya devam et'}</button>`;
     res.classList.remove('hidden');
     const cont = res.querySelector('[data-cont]');
-    cont.addEventListener('click', () => { hidePanels(); try { player.playVideo(); } catch {} });
+    cont.addEventListener('click', () => { hidePanels(); try { player.playVideo(); ccResume(); } catch {} });
     cont.focus({ preventScroll: true });
     res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     cb.onQuiz?.({ correct: session.correct, answered: session.answered, total: session.picks.length });
@@ -305,7 +326,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
       else if (!questions.length) start(null, sec);
       return;
     }
-    try { player.seekTo(sec, true); player.playVideo(); } catch {}
+    try { player.seekTo(sec, true); player.playVideo(); ccResume(); } catch {}
   }
   function time() { try { return player?.getCurrentTime?.() || 0; } catch { return 0; } }
   function pause() { try { player?.pauseVideo?.(); } catch {} }
