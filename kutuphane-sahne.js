@@ -29,9 +29,9 @@ export const SKINS = {
 // Açık hava sahnelerinde masa yok: avatarlar çatılarda, çimende, iskelede yuvarlak rozetler olarak durur.
 // İlk iki nokta Raku'nun yanı (ilki her zaman "sen").
 export const SPOTS = {
-  koy: { // rozetler evlerin çatısında; Raku ve sen nehrin üstündeki kameriyede
-    raku: [600, 446], me: [530, 458],
-    others: [[670, 458], [325, 390], [875, 390], [329, 179], [779, 185], [119, 382], [1081, 382], [129, 188], [975, 188], [325, 610], [875, 610], [135, 602], [1065, 602]],
+  koy: { // her rozet bir evin çatısında (ortadaki kameriye boş kalır); Raku ve sen orta sıradaki iki evde
+    raku: [325, 390], me: [875, 390],
+    others: [[329, 179], [779, 185], [119, 382], [1081, 382], [129, 188], [975, 188], [325, 610], [875, 610], [135, 602], [1065, 602]],
   },
   sehir: { // her rozet bir rezidansın çatısında; Raku ve sen en büyük kulenin terasında
     raku: [600, 268], me: [514, 268],

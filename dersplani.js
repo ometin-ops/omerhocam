@@ -5,6 +5,7 @@
 import { icon } from './ikon.js';
 import { roadHtml, ROAD_CSS, ROAD_SEASONS } from './yol.js';
 import { getTheme } from './tema.js';
+import { ozelGun, ozelSvgHtml } from './ozelgun.js';
 
 const MODE_KEY = 'omerhocam-plan-gorunum';
 const SEASON_KEY = 'omerhocam-yol-mevsim';
@@ -62,6 +63,17 @@ function injectStyles() {
     .vw button { display: inline-flex; align-items: center; gap: .35rem; height: 2.5rem; padding: 0 .95rem; border-radius: 9999px; font-weight: 900; font-size: .88rem; color: #64607F; transition: all .15s; }
     .vw button:hover { color: #2D2A4A; }
     .vw button.is-on { background: #2D2A4A; color: #fff; }
+    .dp-day { position: relative; }
+    .dp-day.is-oz { border-color: #FFC2C6; background: #FFF6F6; }
+    .dp-oz { position: absolute; top: -1.15rem; right: -.55rem; z-index: 2; filter: drop-shadow(0 3px 4px rgba(45,42,74,.18)); pointer-events: none; }
+    .dp-ozcard { display: flex; align-items: center; gap: .9rem; padding: .75rem 1rem; border-radius: 1.25rem; background: linear-gradient(90deg, #FFF1F1, #fff 70%); border: 2px solid #FFD5D8; }
+    .dp-ozban { position: relative; overflow: hidden; display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: 1.6rem; background: #fff; border: 2px solid #FFD5D8; box-shadow: 0 14px 30px -22px rgba(228,10,23,.5); color: #2D2A4A; }
+    .dp-ozban.is-now { background: linear-gradient(120deg, #E30A17, #FF5A4E); border-color: transparent; color: #fff; }
+    .dp-ozban.is-now::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.22) 45%, transparent 60%); animation: dpOzShine 3.2s ease-in-out infinite; }
+    @keyframes dpOzShine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    .dp-ozban-art { flex-shrink: 0; display: grid; place-items: center; border-radius: 1.25rem; padding: .35rem; background: #FFF4F4; }
+    .dp-ozban.is-now .dp-ozban-art { background: rgba(255,255,255,.95); }
+    @media (prefers-reduced-motion: reduce) { .dp-ozban.is-now::after { animation: none; } }
     .dp-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; }
     .dp-day { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .5rem .2rem .45rem; border-radius: 1rem; background: #fff; box-shadow: 0 1px 2px rgba(45,42,74,.05); border: 2px solid transparent; }
     .dp-day .dn { font-size: .66rem; font-weight: 900; letter-spacing: .06em; color: #8B88A6; text-transform: uppercase; }
@@ -107,6 +119,7 @@ export function createLessonPlan(root, opts = {}) {
       </div>
       <div data-total class="inline-flex items-center gap-2 bg-[var(--coral,#FF8A6B)] text-white rounded-full px-4 py-2.5 font-black text-sm shadow-md"></div>
     </div>
+    <div data-ozbanner></div>
     <div data-weeks class="space-y-7"></div>`;
 
   const $ = s => root.querySelector(s);
@@ -160,6 +173,26 @@ export function createLessonPlan(root, opts = {}) {
 
     const weeksBox = $('[data-weeks]');
 
+    // Özel gün afişi: bugün ya da önümüzdeki 7 gün içinde bir özel gün varsa (bu ay görüntülenirken)
+    let ozHtml = '';
+    if (view.getFullYear() === today.getFullYear() && view.getMonth() === today.getMonth()) {
+      for (let k = 0; k <= 7; k++) {
+        const d = new Date(today); d.setDate(today.getDate() + k);
+        const oz = ozelGun(d);
+        if (!oz) continue;
+        ozHtml = `<div class="dp-ozban ${k === 0 ? 'is-now' : ''} mb-5">
+          <span class="dp-ozban-art">${ozelSvgHtml(oz.key, k === 0 ? 92 : 68)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-black tracking-[.16em] ${k === 0 ? 'text-white/85' : 'text-[#C00812]'}">${k === 0 ? 'BUGÜN' : k === 1 ? 'YARIN' : `${k} GÜN SONRA`} · ${d.getDate()} ${MONTHS[d.getMonth()].toLocaleUpperCase('tr-TR')}</p>
+            <p class="font-display text-xl sm:text-2xl font-semibold leading-tight mt-0.5">${esc(oz.ad)}</p>
+            <p class="text-sm font-semibold mt-1 ${k === 0 ? 'text-white/90' : 'text-muted'}">${esc(oz.mesaj)}</p>
+          </div>
+        </div>`;
+        break;
+      }
+    }
+    $('[data-ozbanner]').innerHTML = ozHtml;
+
     // Ayın tüm günleri (dersi olmayan günler de görünsün)
     const daysIn = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
     const allDays = Array.from({ length: daysIn }, (_, i) => {
@@ -205,7 +238,8 @@ export function createLessonPlan(root, opts = {}) {
         const isT = d.getTime() === today.getTime();
         const cls = ['dp-day', out ? 'is-out' : '', ls.length ? 'has' : '', done ? 'is-done' : '', isT ? 'is-today' : '', i > 4 ? 'is-we' : ''].join(' ');
         const dots = ls.slice(0, 3).map(v => `<i style="background:${colorFor(v.konu || v.title)}"></i>`).join('');
-        return `<div class="${cls}" ${isT ? 'aria-current="date"' : ''}><span class="dn">${SHORT[i]}</span><b>${d.getDate()}</b><span class="dd">${done ? icon('check', 'w-3 h-3', 3.4) : dots || (out ? '' : '<em></em>')}</span></div>`;
+        const oz = out ? null : ozelGun(d);
+        return `<div class="${cls} ${oz ? 'is-oz' : ''}" ${isT ? 'aria-current="date"' : ''} ${oz ? `title="${esc(oz.ad)}"` : ''}>${oz ? `<span class="dp-oz">${ozelSvgHtml(oz.key, 34)}</span>` : ''}<span class="dn">${SHORT[i]}</span><b>${d.getDate()}</b><span class="dd">${done ? icon('check', 'w-3 h-3', 3.4) : dots || (out ? '' : '<em></em>')}</span></div>`;
       }).join('');
       return `
         <section>
@@ -215,6 +249,7 @@ export function createLessonPlan(root, opts = {}) {
             <span class="shrink-0 text-xs font-black text-slate-600 tabular-nums">${wDone}/${items.length} ders</span>
           </div>
           <div class="dp-strip mb-3">${strip}</div>
+          ${cells.filter(d => d.getMonth() === view.getMonth() && ozelGun(d)).map(d => { const oz = ozelGun(d); return `<div class="dp-ozcard mb-3"><span class="shrink-0">${ozelSvgHtml(oz.key, 52)}</span><div class="min-w-0"><p class="text-xs font-black tracking-wider text-[#C00812]">${d.getDate()} ${MONTHS[d.getMonth()].toLocaleUpperCase('tr-TR')}</p><p class="font-extrabold text-ink leading-snug">${esc(oz.ad)}</p><p class="text-sm font-semibold text-muted leading-snug">${esc(oz.mesaj)}</p></div></div>`; }).join('')}
           ${items.length ? `<div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">${items.map(({ v, d }) => ticket(v, d)).join('')}</div>`
             : `<p class="flex items-center gap-2 text-sm font-bold text-[var(--muted,#8B88A6)] px-1">${icon('sun', 'w-4 h-4', 2.2)} Bu hafta planlanmış ders yok.</p>`}
         </section>`;

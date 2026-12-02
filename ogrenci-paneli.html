@@ -205,6 +205,7 @@
       setActive(name);
       if (name === 'kutuphane') kutuphane?.play();
       if (name !== 'oyunlar') oyunlar?.leave();
+      else oyunlar?.refresh();
       syncRight();
       if (h === 'plan-root') document.getElementById('plan-root').scrollIntoView({ behavior: 'smooth' });
       else window.scrollTo({ top: 0 });
@@ -260,7 +261,7 @@
       sohbet.el.style.height = '100%';
       syncRight();
       if (location.hash === '#kutuphane') kutuphane.play();
-      oyunlar = mountOyunlar({ root: document.getElementById('view-oyunlar'), db, me: { uid: user.uid, name: me.name, avatar: me.avatar } });
+      oyunlar = mountOyunlar({ root: document.getElementById('view-oyunlar'), db, me: { uid: user.uid, name: me.name, grade: me.grade }, dersler: () => videos });
     });
 
     // ------------------------------------------------------------------
@@ -319,7 +320,6 @@
           paintAvatars();
           kutuphane?.update({ avatar: pick });
           sohbet?.update({ avatar: pick });
-          oyunlar?.update({ avatar: pick });
           close();
           if (window.toast) toast.success(`Yeni avatarın: ${avatarName(pick)}`);
         } catch (err) {
