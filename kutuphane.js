@@ -1,4 +1,5 @@
 // Öğrenci paneli > Kütüphane: sinematik, ortak bir çalışma salonu.
+// Mekân seçilebilir: kütüphane salonu, nehirli köy ya da metropol (köy ve şehirde mevsim + gündüz/gece).
 // Masaya oturan öğrencilerin avatarları sandalyelerde görünür; Raku her zaman orada ders çalışır.
 // Firestore: kutuphane/{auth uid} = { ad, avatar, grade, ders, basladi, hedefDk, sonGorulme }
 // (Belge kimliği e-posta değil uid: öğrencilerin telefon numaraları başkalarına görünmesin.)
@@ -6,11 +7,14 @@ import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from 
 import { icon } from './ikon.js';
 import { avatarUrl, avatarHtml } from './avatar.js';
 import { derslerOf } from './yazili-ortak.js';
+import { THEMES, getTheme } from './tema.js';
+import { PLACES, SKINS, SPOTS, PLACE_TEXT, SCENE_CSS, villageBack, villageFx, cityBack, cityFx, seasonFx, outdoorGrade } from './kutuphane-sahne.js';
 
 const W = 1200, H = 760;
 const STALE_MS = 3 * 60 * 1000;
 const HEARTBEAT_MS = 60 * 1000;
-const SURELER = [25, 40, 60];
+const MIN_DK = 5, MAX_DK = 300;          // öğrenci süreyi kendi belirler (hedefDk 0 = süresiz)
+const SURESIZ_TAVAN = 6 * 60 * 60000;     // süresiz oturum en fazla 6 saat açık kalır
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,7 +49,7 @@ function injectStyles() {
   const st = document.createElement('style');
   st.id = 'kt-styles';
   st.textContent = `
-  .kt-frame { position: relative; border-radius: 1.75rem; overflow: hidden; background: #140B10; box-shadow: 0 30px 60px -30px rgba(30,16,40,.75); }
+  .kt-frame { position: relative; border-radius: 1.75rem; overflow: hidden; background: var(--kt-bg, #140B10); transition: background .4s; box-shadow: 0 30px 60px -30px rgba(30,16,40,.75); }
   .kt-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .kt-scroll::-webkit-scrollbar { display: none; }
   .kt-cam { position: relative; min-width: 720px; aspect-ratio: ${W} / ${H}; }
@@ -84,7 +88,16 @@ function injectStyles() {
   .kt-frame:fullscreen, .kt-frame.kt-full { border-radius: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
   .kt-frame.kt-full { position: fixed; inset: 0; z-index: 80; height: 100dvh; }
   .kt-frame:fullscreen .kt-scroll, .kt-frame.kt-full .kt-scroll { width: 100%; height: 100%; overflow: auto; }
-  .kt-frame:fullscreen .kt-cam, .kt-frame.kt-full .kt-cam { min-width: max(720px, 100%); width: 100%; height: 100%; aspect-ratio: auto; }
+  .kt-frame:fullscreen .kt-scroll, .kt-frame.kt-full .kt-scroll { display: flex; align-items: center; justify-content: safe center; }
+  .kt-frame:fullscreen .kt-cam, .kt-frame.kt-full .kt-cam { flex-shrink: 0; min-width: 720px; width: min(100vw, calc(100vh * ${W} / ${H})); height: auto; }
+  .kt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+  .kt-tg { display: inline-flex; gap: .2rem; padding: .25rem; border-radius: 9999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .kt-tg button { display: inline-flex; align-items: center; gap: .35rem; height: 2.3rem; padding: 0 .85rem; border-radius: 9999px; font-weight: 800; font-size: .84rem; color: #64607F; transition: all .15s; }
+  .kt-tg button:hover { color: var(--c, #2D2A4A); }
+  .kt-tg button[aria-pressed="true"] { background: var(--c, #2D2A4A); color: #fff; }
+  .kt-tg.sm button:not([aria-pressed="true"]) span { display: none; }
+  @media (min-width: 1280px) { .kt-tg.sm button span { display: inline !important; } }
+  ${SCENE_CSS}
   .kt-frame:fullscreen .kt-watch, .kt-frame.kt-full .kt-watch { bottom: calc(3.5% + 1.4rem); transform: translateX(-50%) scale(1.2); transform-origin: center bottom; }
   .kt-tok { transform-box: fill-box; transform-origin: 50% 100%; animation: ktBob 6s ease-in-out infinite; }
   @keyframes ktBob { 0%,100% { transform: translateY(0); } 40% { transform: translateY(2.5px); } 70% { transform: translateY(-1px); } }
@@ -104,6 +117,13 @@ function injectStyles() {
   .kt-arrive { animation: ktArrive .8s cubic-bezier(.3,1.5,.5,1) both; transform-box: fill-box; transform-origin: 50% 50%; }
   @keyframes ktArrive { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
   .kt-seg { padding: .55rem 1rem; border-radius: 9999px; font-weight: 800; font-size: .85rem; color: var(--ink); background: #fff; transition: all .15s; }
+  .kt-dur { display: inline-flex; align-items: center; gap: .15rem; padding: .25rem; border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(45,42,74,.08); transition: opacity .15s; }
+  .kt-dur.is-off { opacity: .45; }
+  .kt-dur button { width: 2.2rem; height: 2.2rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: var(--primary); background: var(--primary-50, #EFECFF); }
+  .kt-dur label { display: flex; align-items: baseline; gap: .2rem; padding: 0 .4rem; }
+  .kt-dur input { width: 3.2rem; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--ink); background: transparent; outline: none; -moz-appearance: textfield; }
+  .kt-dur input::-webkit-outer-spin-button, .kt-dur input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .kt-dur span { font-size: .8rem; font-weight: 800; color: var(--muted); }
   .kt-seg[aria-pressed="true"] { background: var(--primary); color: #fff; box-shadow: 0 8px 16px -10px rgba(108,92,231,.9); }
   @media (max-width: 767px) { .kt-wide { display: none !important; } .kt-watch { padding: .4rem .7rem .4rem .45rem; gap: .5rem; } .kt-watch b { font-size: 1.15rem; } .kt-watch-ic { width: 2rem; height: 2rem; } }
   @media (prefers-reduced-motion: reduce) {
@@ -182,17 +202,19 @@ function sceneBack() {
 }
 
 // ---- Masalar, sandalyeler ve öğrenciler (dinamik, ressam sırasıyla) ----
+let SKIN = SKINS.kutuphane; // seçili mekânın masa/sandalye kaplaması
 function chairBack(x, y) { // masanın üst kenarındaki sandalye (üstten)
-  return `<rect x="${x - 38}" y="${y - 92}" width="76" height="70" rx="16" fill="#3E2416"/><rect x="${x - 38}" y="${y - 92}" width="76" height="14" rx="7" fill="#6E3F27"/>`;
+  return `<rect x="${x - 38}" y="${y - 92}" width="76" height="70" rx="16" fill="${SKIN.chair}"/><rect x="${x - 38}" y="${y - 92}" width="76" height="14" rx="7" fill="${SKIN.chairTop}"/>`;
 }
 function chairFront(x, y) { // masanın altına itilmiş sandalye
-  return `<rect x="${x - 28}" y="${y - 10}" width="56" height="44" rx="11" fill="#3E2416"/><rect x="${x - 28}" y="${y + 24}" width="56" height="10" rx="5" fill="#6E3F27"/>`;
+  return `<rect x="${x - 28}" y="${y - 10}" width="56" height="44" rx="11" fill="${SKIN.chair}"/><rect x="${x - 28}" y="${y + 24}" width="56" height="10" rx="5" fill="${SKIN.chairTop}"/>`;
 }
 function table(t) {
-  return `<rect x="${t.x + 10}" y="${t.y + 14}" width="${t.w}" height="${t.h}" rx="10" fill="#000" opacity=".32"/>
-    <rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="10" fill="url(#ktWood)"/>
-    <rect x="${t.x}" y="${t.y + t.h - 8}" width="${t.w}" height="8" rx="4" fill="#5E3A25"/>
-    <rect x="${t.x + 6}" y="${t.y + 4}" width="${t.w - 12}" height="2" rx="1" fill="#E2B184" opacity=".5"/>`;
+  const planks = SKIN.planks ? [1, 2, 3].map(i => `<line x1="${t.x + 4}" y1="${t.y + (t.h - 8) * i / 4}" x2="${t.x + t.w - 4}" y2="${t.y + (t.h - 8) * i / 4}" stroke="${SKIN.edge}" stroke-width="2" opacity=".45"/>`).join('') : '';
+  return `<rect x="${t.x + 10}" y="${t.y + 14}" width="${t.w}" height="${t.h}" rx="10" fill="#000" opacity="${SKIN.shadow}"/>
+    <rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="10" fill="url(#ktWood)"/>${planks}
+    <rect x="${t.x}" y="${t.y + t.h - 8}" width="${t.w}" height="8" rx="4" fill="${SKIN.edge}"/>
+    <rect x="${t.x + 6}" y="${t.y + 4}" width="${t.w - 12}" height="2" rx="1" fill="${SKIN.shine}" opacity=".5"/>`;
 }
 // Sade karakter: her avatar aynı boyda yuvarlak bir rozette durur (yüz ya da tam boy emoji fark etmez),
 // altında düz renkli omuzlar. Raku'nun rozetiyle aynı dil.
@@ -227,6 +249,37 @@ function rakuToken(x, y) {
     </g>
   </g>`;
 }
+// Açık hava rozeti: masa/sandalye yok; ortası (x, y) olan yuvarlak avatar, altında isim kartı
+function pin(x, y, p, i, isMe, fresh) {
+  const url = avatarUrl(p.avatar);
+  const col = SWEATERS[hash(p.id) % SWEATERS.length];
+  const inner = url
+    ? `<image href="${esc(url)}" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`
+    : `<text x="0" y="11" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="700" font-size="30" fill="#6C5CE7">${esc((p.ad || '?')[0])}</text>`;
+  return `<g transform="translate(${x} ${y})"><title>${esc(p.ad)} · ${esc(p.ders || 'Çalışıyor')}</title>
+    <ellipse cx="7" cy="30" rx="30" ry="10" fill="#000" opacity=".22"/>
+    <g class="${fresh ? 'kt-arrive' : ''}">
+      ${isMe ? `<circle class="kt-me-ring" r="42" fill="none" stroke="#fff" stroke-width="4"/>` : ''}
+      <g class="kt-tok" style="animation-delay:-${(i * 1.3) % 6}s">
+        <circle r="34" fill="${TINTS[col] || '#F4F1FF'}" stroke="#fff" stroke-width="6"/>
+        ${inner}
+        <circle r="34" fill="none" stroke="${col}" stroke-width="3.5"/>
+      </g>
+    </g>
+  </g>`;
+}
+function rakuPin(x, y) {
+  return `<g transform="translate(${x} ${y})"><title>Raku · her zaman burada</title>
+    <defs><clipPath id="ktRakuPin"><circle r="37"/></clipPath></defs>
+    <ellipse cx="7" cy="34" rx="34" ry="11" fill="#000" opacity=".22"/>
+    <g class="kt-tok">
+      <circle r="40" fill="#FFE9C7" stroke="#fff" stroke-width="6"/>
+      <g clip-path="url(#ktRakuPin)"><image href="/img/raku.webp" x="-64" y="-46" width="128" height="186" preserveAspectRatio="xMidYMid meet"/></g>
+      <circle r="40" fill="none" stroke="#FFC94D" stroke-width="3.5"/>
+    </g>
+  </g>`;
+}
+
 function openBook(x, y, me, flip = false) {
   const c = me ? '#EEEAFF' : '#F6EBD6';
   return `<g transform="translate(${x} ${y + 8})">
@@ -305,15 +358,24 @@ export function mountKutuphane({ root, db, me, onCount }) {
   let others = [];           // Firestore'dan gelen (ben hariç) aktif öğrenciler
   let oturum = null;         // { basladi, hedefDk, ders }
   try { oturum = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch { oturum = null; }
-  if (oturum && Date.now() > oturum.basladi + oturum.hedefDk * 60000) {
+  if (oturum && oturum.hedefDk > 0 && Date.now() > oturum.basladi + oturum.hedefDk * 60000) {
     addToday(oturum.hedefDk); localStorage.removeItem(SKEY); oturum = null;
+  } else if (oturum && !oturum.hedefDk && Date.now() - oturum.basladi > SURESIZ_TAVAN) {
+    addToday(SURESIZ_TAVAN / 60000); localStorage.removeItem(SKEY); oturum = null;
   }
   let secDers = dersler.includes('Matematik') ? 'Matematik' : dersler[0];
-  let secDk = 25;
+  let secDk = Number(localStorage.getItem('kt-sure')) || 30;
+  let suresiz = localStorage.getItem('kt-suresiz') === '1';
   let sonBitis = null;       // yeni biten tur (tebrik kartı)
   let lastSig = '';
   const seen = new Set();
   let heartbeat = null, ticker = null, rulesWarned = false;
+  const pref = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli sekme */ } };
+  let place = PLACES.some(p => p.key === pref('kt-mekan')) ? pref('kt-mekan') : 'kutuphane';
+  let season = THEMES.some(t => t.key === pref('kt-mevsim')) ? pref('kt-mevsim') : getTheme();
+  const hourNight = () => { const h = new Date().getHours(); return h < 7 || h >= 19; };
+  let night = pref('kt-gece') === '1' ? true : pref('kt-gece') === '0' ? false : hourNight();
 
   root.innerHTML = `
     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
@@ -324,21 +386,23 @@ export function mountKutuphane({ root, db, me, onCount }) {
       <span class="pill t-sun">${icon('flame', 'w-3.5 h-3.5', 2.5)} Bugün <span data-today>0</span> dk</span>
     </div>
 
+    <div class="kt-tools" data-tools></div>
+
     <div class="kt-frame mb-5" data-frame>
       <div class="kt-scroll" data-scroll>
         <div class="kt-cam">
           <div class="kt-drift">
-            ${sceneBack()}
+            <div class="kt-layer" data-bg></div>
             ${SVG_OPEN} data-scene><defs><linearGradient id="ktWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B07448"/><stop offset="1" stop-color="#8A5636"/></linearGradient></defs><g data-g></g></svg>
-            ${fxPools()}${fxRays()}${fxDust()}${fxGrade()}
+            <div class="kt-layer" data-fx style="pointer-events:none"></div>
           </div>
         </div>
       </div>
       <div class="kt-shade"></div>
       <div class="kt-bar top"></div><div class="kt-bar bot"></div>
-      <div class="kt-title" aria-hidden="true"><b>KÜTÜPHANE</b><span>Raku seni bekliyordu</span></div>
+      <div class="kt-title" aria-hidden="true"><b data-title>KÜTÜPHANE</b><span data-title-sub>Raku seni bekliyordu</span></div>
       <span class="kt-hud" style="left:1rem; top:calc(5% + .6rem)"><span class="kt-live"></span><span data-hud>Raku çalışıyor</span></span>
-      <span class="kt-hud kt-wide" style="right:3.9rem; top:calc(5% + .6rem)">${icon('library', 'w-3.5 h-3.5', 2.4)} Sessiz çalışma salonu</span>
+      <span class="kt-hud kt-wide" style="right:3.9rem; top:calc(5% + .6rem)"><span data-place-ic>${icon('library', 'w-3.5 h-3.5', 2.4)}</span> <span data-place-hud>Sessiz çalışma salonu</span></span>
       <button type="button" class="kt-hud !p-2" data-full style="right:1rem; top:calc(5% + .45rem)" aria-label="Tam ekran"></button>
       <span class="kt-hud hidden" data-more style="right:1rem; bottom:calc(5% + .7rem)"></span>
       <div class="kt-watch" data-watch role="group" aria-label="Kronometre">
@@ -360,6 +424,44 @@ export function mountKutuphane({ root, db, me, onCount }) {
       </div>
     </div>`;
   const $ = s => root.querySelector(s) || document.querySelector(`.kt-frame ${s}`) || document.querySelector(s);
+
+  // ---- Mekân, mevsim, gündüz/gece ----
+  function paintTools() {
+    const outdoor = place !== 'kutuphane';
+    const btn = (attr, val, on, ic, label, color) => `<button type="button" ${attr}="${val}" aria-pressed="${on}" style="--c:${color}" title="${label}">${icon(ic, 'w-4 h-4', 2.4)}<span>${label}</span></button>`;
+    $('[data-tools]').innerHTML = `
+      <div class="kt-tg" role="group" aria-label="Mekân">${PLACES.map(p => btn('data-place', p.key, p.key === place, p.icon, p.label, '#2D2A4A')).join('')}</div>
+      ${outdoor ? `
+        <div class="kt-tg sm" role="group" aria-label="Mevsim">${THEMES.map(t => btn('data-season', t.key, t.key === season, t.icon, t.label, t.color)).join('')}</div>
+        <div class="kt-tg" role="group" aria-label="Gündüz ya da gece">${btn('data-night', '0', !night, 'sun', 'Gündüz', '#F5A524')}${btn('data-night', '1', night, 'moon', 'Gece', '#4C4FA8')}</div>` : ''}`;
+  }
+  function paintPlace() {
+    SKIN = SKINS[place];
+    const fr = $('[data-frame]');
+    fr.style.setProperty('--kt-bg', night && place !== 'kutuphane' ? '#0B1030' : SKIN.frame);
+    const stops = fr.querySelectorAll('#ktWood stop');
+    stops[0]?.setAttribute('stop-color', SKIN.wood[0]); stops[1]?.setAttribute('stop-color', SKIN.wood[1]);
+    let bg, fx;
+    if (place === 'koy') {
+      bg = villageBack(season, night) + villageFx(season, night);
+      fx = seasonFx(season, night, place) + outdoorGrade(night);
+    } else if (place === 'sehir') {
+      bg = cityBack(season, night) + cityFx(season, night);
+      fx = seasonFx(season, night, place) + outdoorGrade(night);
+    } else {
+      bg = sceneBack();
+      fx = fxPools() + fxRays() + fxDust() + fxGrade();
+    }
+    fr.querySelector('[data-bg]').innerHTML = bg;
+    fr.querySelector('[data-fx]').innerHTML = fx;
+    const tx = PLACE_TEXT[place];
+    fr.querySelector('[data-title]').textContent = tx.title;
+    fr.querySelector('[data-title-sub]').textContent = tx.sub;
+    fr.querySelector('[data-place-hud]').textContent = tx.hud;
+    fr.querySelector('[data-place-ic]').innerHTML = icon(PLACES.find(p => p.key === place).icon, 'w-3.5 h-3.5', 2.4);
+    lastSig = '';
+    paintTools();
+  }
 
   // ---- Firestore ----
   const myRef = () => doc(db, 'kutuphane', me.uid);
@@ -383,7 +485,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
       .filter(p => p.id !== me.uid)
       .filter(p => {
         const seenAt = p.sonGorulme?.toMillis?.() ?? p.basladi ?? 0;
-        const bitis = (p.basladi || 0) + (p.hedefDk || 0) * 60000;
+        const bitis = p.hedefDk ? p.basladi + p.hedefDk * 60000 : (p.basladi || 0) + SURESIZ_TAVAN;
         return now - seenAt < STALE_MS && now < bitis + 60000;
       })
       .sort((a, b) => (a.basladi || 0) - (b.basladi || 0));
@@ -392,13 +494,14 @@ export function mountKutuphane({ root, db, me, onCount }) {
 
   // ---- Oturum ----
   function start() {
-    oturum = { basladi: Date.now(), hedefDk: secDk, ders: secDers };
+    const inp = root.querySelector('[data-dk-in]'); if (inp && !suresiz) setDk(inp.value);
+    oturum = { basladi: Date.now(), hedefDk: suresiz ? 0 : secDk, ders: secDers };
     sonBitis = null;
     localStorage.setItem(SKEY, JSON.stringify(oturum));
     writeMe();
     startTimers();
     render();
-    if (window.toast) toast.success(`Masaya oturdun. ${secDk} dakika boyunca odak zamanı!`);
+    if (window.toast) toast.success(suresiz ? 'Çalışmaya başladın. Süre sınırı yok, istediğinde kalk.' : `Çalışmaya başladın. ${secDk} dakika boyunca odak zamanı!`);
   }
   function stop(completed) {
     if (!oturum) return;
@@ -431,11 +534,20 @@ export function mountKutuphane({ root, db, me, onCount }) {
   function tick() {
     paintWatch();
     if (!oturum) return;
-    const kalan = oturum.basladi + oturum.hedefDk * 60000 - Date.now();
-    if (kalan <= 0) { stop(true); if (window.toast) toast.success('Tur tamamlandı! Harika odaklandın.'); return; }
-    const t = $('[data-time]'); if (t) t.textContent = mmss(kalan);
+    const gecen = Date.now() - oturum.basladi;
+    const t = $('[data-time]');
     const ring = $('[data-ring]');
-    if (ring) { const C = 2 * Math.PI * 52; ring.style.strokeDashoffset = String(C * (kalan / (oturum.hedefDk * 60000))); }
+    const C = 2 * Math.PI * 52;
+    if (!oturum.hedefDk) { // süresiz: ileri sayar, halka her saat başı dolar
+      if (gecen > SURESIZ_TAVAN) { stop(false); return; }
+      if (t) t.textContent = gecen >= 3600000 ? hhmmss(gecen) : mmss(gecen);
+      if (ring) ring.style.strokeDashoffset = String(C * (1 - (gecen % 3600000) / 3600000));
+    } else {
+      const kalan = oturum.basladi + oturum.hedefDk * 60000 - Date.now();
+      if (kalan <= 0) { stop(true); if (window.toast) toast.success('Tur tamamlandı! Harika odaklandın.'); return; }
+      if (t) t.textContent = kalan >= 3600000 ? hhmmss(kalan) : mmss(kalan);
+      if (ring) ring.style.strokeDashoffset = String(C * (kalan / (oturum.hedefDk * 60000)));
+    }
     if (Date.now() % 20000 < 1000) updateMins();
   }
   window.addEventListener('pagehide', () => { if (oturum) removeMe(); });
@@ -466,6 +578,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     onCount?.(n);
   }
   function paintScene(sat) {
+    if (place !== 'kutuphane') return paintOutdoor(sat);
     const at = new Map(sat.map(x => [x.seat.key, x]));
     const fresh = id => { const f = !seen.has(id); seen.add(id); return f; };
     let i = 0;
@@ -484,6 +597,15 @@ export function mountKutuphane({ root, db, me, onCount }) {
       return front + backs + table(t) + props;
     }).join('');
     $('[data-scene] [data-g]').innerHTML = out;
+  }
+  function paintOutdoor(sat) {
+    const sp = SPOTS[place];
+    const fresh = id => { const f = !seen.has(id); seen.add(id); return f; };
+    const placed = sat.map((x, i) => ({ ...x, at: x.me ? sp.me : sp.others[sat.filter(y => !y.me).indexOf(x)] })).filter(x => x.at);
+    // yukarıdakiler önce çizilsin (aşağıdakinin kartı üstte kalsın)
+    const items = [...placed.map((x, i) => ({ y: x.at[1], svg: pin(x.at[0], x.at[1], x.p, i, x.me, fresh(x.p.id)) + card(x.at[0], x.at[1] + 5, x.me ? 'Sen' : x.p.ad, x.p.ders || '', x.me, `data-mins="${x.p.basladi || 0}" data-ders="${esc(x.p.ders || '')}"`) })),
+      { y: sp.raku[1], svg: rakuPin(sp.raku[0], sp.raku[1]) + card(sp.raku[0], sp.raku[1] + 5, 'Raku', 'Hep burada', false) }];
+    $('[data-scene] [data-g]').innerHTML = items.sort((a, b) => a.y - b.y).map(x => x.svg).join('');
   }
   function updateMins() {
     const now = Date.now();
@@ -525,13 +647,13 @@ export function mountKutuphane({ root, db, me, onCount }) {
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
               <span data-time class="font-display text-3xl font-semibold text-ink tabular-nums" role="timer" aria-live="off">--:--</span>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">kalan</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-muted">${oturum.hedefDk ? 'kalan' : 'geçen'}</span>
             </div>
           </div>
           <div class="flex-1 text-center sm:text-left">
             <p class="text-xs font-extrabold uppercase tracking-wider text-muted">Masadasın</p>
             <p class="font-display text-2xl font-semibold text-ink leading-tight mt-1">${esc(oturum.ders)}</p>
-            <p class="text-sm font-semibold text-muted mt-1">${oturum.hedefDk} dakikalık odak turu. Telefonu bırak, Raku da seninle çalışıyor.</p>
+            <p class="text-sm font-semibold text-muted mt-1">${oturum.hedefDk ? `${oturum.hedefDk} dakikalık odak turu.` : 'Süresiz çalışma: istediğin zaman kalkabilirsin.'} Telefonu bırak, Raku da seninle çalışıyor.</p>
             <button type="button" data-stop class="btn btn-ghost mt-4">${icon('log-out', 'w-4 h-4', 2.5)} Masadan kalk</button>
           </div>
         </div>`;
@@ -547,15 +669,29 @@ export function mountKutuphane({ root, db, me, onCount }) {
       <p class="font-display text-xl font-semibold text-ink mb-4">Masaya otur</p>
       <label class="block text-sm font-bold text-slate-700 mb-1.5" for="kt-ders">Ne çalışacaksın?</label>
       <select id="kt-ders" class="field mb-4">${dersler.map(d => `<option ${d === secDers ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
-      <p class="block text-sm font-bold text-slate-700 mb-1.5">Süre</p>
-      <div class="flex flex-wrap gap-2 mb-5" role="group" aria-label="Süre">
-        ${SURELER.map(d => `<button type="button" class="kt-seg shadow-sm" data-dk="${d}" aria-pressed="${d === secDk}">${d} dk</button>`).join('')}
+      <p class="block text-sm font-bold text-slate-700 mb-1.5">Ne kadar çalışacaksın?</p>
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <div class="kt-dur ${suresiz ? 'is-off' : ''}" role="group" aria-label="Süre (dakika)">
+          <button type="button" data-step="-5" aria-label="5 dakika azalt">${icon('chevron-left', 'w-4 h-4', 2.6)}</button>
+          <label><input type="number" inputmode="numeric" min="${MIN_DK}" max="${MAX_DK}" step="5" value="${secDk}" data-dk-in aria-label="Dakika"><span>dk</span></label>
+          <button type="button" data-step="5" aria-label="5 dakika artır">${icon('chevron-right', 'w-4 h-4', 2.6)}</button>
+        </div>
+        <button type="button" class="kt-seg shadow-sm inline-flex items-center gap-1.5" data-suresiz aria-pressed="${suresiz}">${icon('infinity', 'w-4 h-4', 2.4)} Süresiz</button>
       </div>
       <button type="button" data-start class="btn btn-primary w-full sm:w-auto !px-8">${icon('book-open', 'w-5 h-5', 2.4)} Masaya otur</button>`;
   }
 
   const onClick = e => {
-    const d = e.target.closest('[data-dk]'); if (d) { secDk = Number(d.dataset.dk); root.querySelectorAll('[data-dk]').forEach(b => b.setAttribute('aria-pressed', b === d)); return; }
+    const pl = e.target.closest('[data-place]');
+    if (pl) { if (pl.dataset.place !== place) { place = pl.dataset.place; setPref('kt-mekan', place); paintPlace(); render(); replay(); } return; }
+    const se = e.target.closest('[data-season]');
+    if (se) { season = se.dataset.season; setPref('kt-mevsim', season); paintPlace(); render(); return; }
+    const ni = e.target.closest('[data-night]');
+    if (ni) { night = ni.dataset.night === '1'; setPref('kt-gece', night ? '1' : '0'); paintPlace(); render(); return; }
+    const st = e.target.closest('[data-step]');
+    if (st) { setDk(secDk + Number(st.dataset.step)); suresiz = false; syncDur(); return; }
+    if (e.target.closest('[data-suresiz]')) { suresiz = !suresiz; syncDur(); return; }
+    if (e.target.closest('[data-dk-in]') && suresiz) { suresiz = false; syncDur(); }
     if (e.target.closest('[data-start]')) { start(); return; }
     if (e.target.closest('[data-sw-btn]')) { oturum ? stop(false) : start(); return; }
     if (e.target.closest('[data-full]')) { toggleFull(); return; }
@@ -563,7 +699,20 @@ export function mountKutuphane({ root, db, me, onCount }) {
   };
   root.addEventListener('click', e => { if (!e.target.closest('.kt-frame')) onClick(e); });
   $('[data-frame]').addEventListener('click', onClick);
-  root.addEventListener('change', e => { if (e.target.id === 'kt-ders') secDers = e.target.value; });
+  root.addEventListener('change', e => {
+    if (e.target.id === 'kt-ders') secDers = e.target.value;
+    if (e.target.matches('[data-dk-in]')) { setDk(Number(e.target.value)); }
+  });
+  function setDk(v) {
+    secDk = Math.min(MAX_DK, Math.max(MIN_DK, Math.round(Number(v) || 30)));
+    localStorage.setItem('kt-sure', String(secDk));
+    const inp = root.querySelector('[data-dk-in]'); if (inp) inp.value = secDk;
+  }
+  function syncDur() {
+    localStorage.setItem('kt-suresiz', suresiz ? '1' : '0');
+    root.querySelector('.kt-dur')?.classList.toggle('is-off', suresiz);
+    root.querySelector('[data-suresiz]')?.setAttribute('aria-pressed', suresiz);
+  }
 
   // ---- Tam ekran (iPhone'da Fullscreen API yok: sabit katmanla taklit edilir) ----
   const frame = $('[data-frame]');
@@ -575,8 +724,6 @@ export function mountKutuphane({ root, db, me, onCount }) {
     const b = $('[data-full]');
     b.innerHTML = on ? MIN : MAX;
     b.setAttribute('aria-label', on ? 'Tam ekrandan çık' : 'Tam ekran');
-    // Tam ekranda sahnenin tamamı görünsün (kenarlar kesilmesin)
-    frame.querySelectorAll('.kt-layer').forEach(l => l.setAttribute('preserveAspectRatio', on ? 'xMidYMid meet' : 'xMidYMid slice'));
     document.body.style.overflow = frame.classList.contains('kt-full') ? 'hidden' : '';
   }
   // Yedek mod: sahne geçici olarak <body>'ye taşınır (üst öğelerdeki transform "fixed"i bozmasın)
@@ -601,13 +748,17 @@ export function mountKutuphane({ root, db, me, onCount }) {
   syncFull();
 
   if (oturum) { writeMe(); startTimers(); }
+  paintPlace();
   render();
+  function replay() {
+    const f = $('[data-frame]');
+    f.classList.remove('kt-intro'); void f.offsetWidth; f.classList.add('kt-intro');
+  }
 
   return {
     // Görünüm açıldığında sinematik giriş + sahneyi ortala
     play() {
-      const f = $('[data-frame]');
-      f.classList.remove('kt-intro'); void f.offsetWidth; f.classList.add('kt-intro');
+      replay();
       const sc = $('[data-scroll]');
       const center = () => { sc.scrollLeft = sc.scrollWidth * (610 / W) - sc.clientWidth / 2; };
       requestAnimationFrame(center); setTimeout(center, 400);

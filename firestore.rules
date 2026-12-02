@@ -130,9 +130,20 @@ service cloud.firestore {
       allow read: if isAdmin() || isStudent();
       allow create, update: if isStudent() && id == request.auth.uid
         && request.resource.data.keys().hasOnly(['ad', 'avatar', 'grade', 'ders', 'basladi', 'hedefDk', 'sonGorulme'])
-        && request.resource.data.hedefDk is number && request.resource.data.hedefDk <= 120;
+        && request.resource.data.hedefDk is number && request.resource.data.hedefDk >= 0 && request.resource.data.hedefDk <= 300;
       allow delete: if isAdmin() || (isStudent() && id == request.auth.uid);
     }
+    // Kütüphane sohbeti: öğrenciler okur ve kendi adına yazar; sadece kendi mesajını (yönetici hepsini) silebilir
+    match /kutuphane_sohbet/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create: if isStudent() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'ad', 'avatar', 'text', 'createdAt'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 40
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
+    }
+
     match /notlar/{id} {
       allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
       allow create, update: if isStudent()

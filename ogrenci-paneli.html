@@ -113,7 +113,7 @@
         <section id="view-kutuphane" data-view="kutuphane" class="hidden" aria-label="Kütüphane"></section>
       </main>
 
-      <aside class="app-right"><div class="app-right-inner" data-right></div></aside>
+      <aside class="app-right"><div class="app-right-inner" data-right></div><div class="app-right-inner hidden" data-chat-side style="height: calc(100vh - 8rem)"></div></aside>
     </div>
   </div>
 
@@ -149,7 +149,7 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, query, where, getDocs, onSnapshot, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { parseVideoUrl } from './video.js';
-    import { AVATARS, avatarHtml, avatarName } from './avatar.js';
+    import { AVATARS, avatarHtml, avatarName, avatarUrl } from './avatar.js';
     import { createLessonPlan } from './dersplani.js';
     import { icon } from './ikon.js';
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
@@ -157,10 +157,12 @@
     import { rakuKankaHtml } from './raku.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker } from './tema.js';
+    import { mountSohbet } from './sohbet.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane'];
     let kutuphane = null;
+    let sohbet = null;
     const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
     function esc(s) {
@@ -197,9 +199,22 @@
       });
       setActive(name);
       if (name === 'kutuphane') kutuphane?.play();
+      syncRight();
       if (h === 'plan-root') document.getElementById('plan-root').scrollIntoView({ behavior: 'smooth' });
       else window.scrollTo({ top: 0 });
     }
+    // Kütüphanedeyken sağ panelde ders listesi yerine salon sohbeti
+    const wideMq = window.matchMedia('(min-width: 1280px)');
+    function syncRight() {
+      const lib = (location.hash.slice(1) || 'plan') === 'kutuphane';
+      const side = document.querySelector('[data-chat-side]');
+      document.querySelector('.app-right [data-right]').classList.toggle('hidden', lib);
+      side.classList.toggle('hidden', !lib);
+      if (!sohbet) return;
+      const target = wideMq.matches ? side : document.querySelector('[data-chat-inline]');
+      if (target && sohbet.el.parentElement !== target) target.appendChild(sohbet.el);
+    }
+    wideMq.addEventListener('change', syncRight);
     mountThemePicker(document.querySelector('[data-theme-picker]'));
     window.addEventListener('hashchange', showView);
     showView();
@@ -234,6 +249,10 @@
         me: { uid: user.uid, name: me.name, grade: me.grade, avatar: me.avatar },
         onCount: n => setBadge('kutuphane', n || ''),
       });
+      document.getElementById('view-kutuphane').insertAdjacentHTML('beforeend', '<div class="right-inline soft p-4 mt-5" data-chat-inline style="height: 32rem"></div>');
+      sohbet = mountSohbet({ db, me: { uid: user.uid, name: me.name, avatar: me.avatar } });
+      sohbet.el.style.height = '100%';
+      syncRight();
       if (location.hash === '#kutuphane') kutuphane.play();
     });
 
@@ -292,6 +311,7 @@
           me.avatar = pick;
           paintAvatars();
           kutuphane?.update({ avatar: pick });
+          sohbet?.update({ avatar: pick });
           close();
           if (window.toast) toast.success(`Yeni avatarın: ${avatarName(pick)}`);
         } catch (err) {
@@ -508,7 +528,7 @@
     });
 
     function startLessons(student) {
-      plan = createLessonPlan(document.getElementById('plan-root'));
+      plan = createLessonPlan(document.getElementById('plan-root'), { me: () => ({ name: me.name, avatarUrl: avatarUrl(me.avatar) }) });
       onSnapshot(collection(db, 'videolar'), snap => {
         videos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .filter(v => !v.grade || v.grade === 'Tümü' || v.grade === student.grade)

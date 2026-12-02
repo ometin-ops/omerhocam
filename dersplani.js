@@ -1,7 +1,15 @@
-// Aylık ders planı: tarih verilmiş ders videolarını ay ve haftalara göre "bilet" kartları olarak gösterir.
-// const plan = createLessonPlan(root); plan.update(videos, progressByVideoId)
+// Aylık ders planı: tarih verilmiş ders videolarını iki görünümle gösterir:
+//  Bilet: haftalara göre bilet kartları · Yol: kıvrılan, mevsimli bir yol üstünde duraklar
+// const plan = createLessonPlan(root, { me: () => ({ name, avatarUrl }) }); plan.update(videos, progressByVideoId)
 
 import { icon } from './ikon.js';
+import { roadHtml, ROAD_CSS, ROAD_SEASONS } from './yol.js';
+import { getTheme } from './tema.js';
+
+const MODE_KEY = 'omerhocam-plan-gorunum';
+const SEASON_KEY = 'omerhocam-yol-mevsim';
+const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli sekme */ } };
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const DAYS = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
@@ -50,16 +58,24 @@ function injectStyles() {
     .mp.is-on { background: var(--primary, #6C5CE7); color: #fff; }
     @media (min-width: 640px) { .mp { padding: .55rem 1.1rem; } }
     @media (max-width: 380px) { .mp:not(.is-on) { display: none; } }
+    .vw { display: inline-flex; gap: .2rem; padding: .25rem; border-radius: 9999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .vw button { display: inline-flex; align-items: center; gap: .35rem; height: 2.5rem; padding: 0 .95rem; border-radius: 9999px; font-weight: 900; font-size: .88rem; color: #64607F; transition: all .15s; }
+    .vw button:hover { color: #2D2A4A; }
+    .vw button.is-on { background: #2D2A4A; color: #fff; }
+    ${ROAD_CSS}
   `;
   document.head.appendChild(st);
 }
 
-export function createLessonPlan(root) {
+export function createLessonPlan(root, opts = {}) {
   injectStyles();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let view = new Date(today.getFullYear(), today.getMonth(), 1);
   let videos = [];
   let prog = {};
+  let mode = load(MODE_KEY) === 'yol' ? 'yol' : 'bilet';
+  let season = load(SEASON_KEY);
+  let lastW = 0;
 
   root.innerHTML = `
     <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-5">
@@ -72,11 +88,26 @@ export function createLessonPlan(root) {
         ${icon('chevron-right', 'w-5 h-5', 2.5)}
       </button>
       </div>
-      <div data-total class="ml-auto inline-flex items-center gap-2 bg-[var(--coral,#FF8A6B)] text-white rounded-full px-4 py-2.5 font-black text-sm shadow-md"></div>
+      <div class="vw ml-auto" role="tablist" aria-label="Plan görünümü">
+        <button type="button" data-mode="bilet" role="tab">${icon('ticket', 'w-4 h-4', 2.4)}Bilet</button>
+        <button type="button" data-mode="yol" role="tab">${icon('route', 'w-4 h-4', 2.4)}Yol</button>
+      </div>
+      <div data-total class="inline-flex items-center gap-2 bg-[var(--coral,#FF8A6B)] text-white rounded-full px-4 py-2.5 font-black text-sm shadow-md"></div>
     </div>
     <div data-weeks class="space-y-7"></div>`;
 
   const $ = s => root.querySelector(s);
+  root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode; save(MODE_KEY, mode); render();
+  }));
+  const seasonNow = () => (ROAD_SEASONS.some(x => x.key === season) ? season : getTheme());
+  window.addEventListener('tema-degisti', () => { if (mode === 'yol' && !load(SEASON_KEY)) render(); });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      const w = $('[data-weeks]').clientWidth;
+      if (mode === 'yol' && w && Math.abs(w - lastW) > 24) render();
+    }).observe(root);
+  }
   root.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
     view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.nav), 1);
     render();
@@ -91,6 +122,10 @@ export function createLessonPlan(root) {
   }
 
   function render() {
+    root.querySelectorAll('[data-mode]').forEach(b => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on);
+    });
     // Ay sekmeleri: önceki, bu, sonraki
     const months = [-1, 0, 1].map(o => new Date(view.getFullYear(), view.getMonth() + o, 1));
     $('[data-months]').innerHTML = months.map((m, i) => `
@@ -118,6 +153,23 @@ export function createLessonPlan(root) {
           <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
           <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
         </div>`;
+      return;
+    }
+
+    if (mode === 'yol') {
+      const w = weeksBox.clientWidth || root.clientWidth || 800;
+      lastW = w;
+      const cur = seasonNow();
+      weeksBox.innerHTML = `
+        <div class="yl-wrap">
+          ${roadHtml({ items: inMonth, width: w, season: cur, today, stepsOf, colorFor, me: opts.me?.() })}
+          <div class="yl-seasons" role="radiogroup" aria-label="Yol mevsimi">${ROAD_SEASONS.map(t => `
+            <button type="button" role="radio" aria-checked="${t.key === cur}" class="${t.key === cur ? 'is-on' : ''}" style="--c:${t.color}" data-season="${t.key}" title="${t.label}">${icon(t.icon, 'w-4 h-4', 2.4)}<span>${t.label}</span></button>`).join('')}
+          </div>
+        </div>`;
+      weeksBox.querySelectorAll('[data-season]').forEach(b => b.addEventListener('click', () => {
+        season = b.dataset.season; save(SEASON_KEY, season); render();
+      }));
       return;
     }
 
