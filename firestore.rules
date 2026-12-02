@@ -126,6 +126,13 @@ service cloud.firestore {
     }
 
     // Yazılı notları: öğrenci kendi notunu girer/görür, öğretmen hepsini görür
+    match /kutuphane/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create, update: if isStudent() && id == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ad', 'avatar', 'grade', 'ders', 'basladi', 'hedefDk', 'sonGorulme'])
+        && request.resource.data.hedefDk is number && request.resource.data.hedefDk <= 120;
+      allow delete: if isAdmin() || (isStudent() && id == request.auth.uid);
+    }
     match /notlar/{id} {
       allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
       allow create, update: if isStudent()

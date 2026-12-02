@@ -53,9 +53,9 @@
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-4 mb-8">
             <!-- Karşılama -->
             <div class="card overflow-hidden">
-              <div class="hero-sky relative h-44 sm:h-52 flex items-end justify-center">
-                <span id="hero-avatar" class="floaty absolute left-1/2 -translate-x-1/2 bottom-3 sm:bottom-4"></span>
-                <span class="absolute top-4 right-4 pill bg-white/80 text-ink" id="today-date"></span>
+              <div class="hero-sky relative h-52 sm:h-60 overflow-hidden">
+                <div id="hero-avatar" class="absolute inset-0"></div>
+                <span class="absolute top-4 right-4 z-10 pill bg-white/80 text-ink pointer-events-none" id="today-date"></span>
               </div>
               <div class="bg-[var(--coral)] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
                 <div class="flex-1 min-w-0">
@@ -107,6 +107,9 @@
 
         <!-- ============ YAZILILAR ============ -->
         <section id="view-yazililar" data-view="yazililar" class="hidden" aria-label="Yazılılar"></section>
+
+        <!-- ============ KÜTÜPHANE ============ -->
+        <section id="view-kutuphane" data-view="kutuphane" class="hidden" aria-label="Kütüphane"></section>
       </main>
 
       <aside class="app-right"><div class="app-right-inner" data-right></div></aside>
@@ -151,9 +154,11 @@
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
     import { rakuKankaHtml } from './raku.js';
+    import { mountKutuphane } from './kutuphane.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const VIEWS = ['plan', 'videolar', 'yazililar'];
+    const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane'];
+    let kutuphane = null;
     const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
     function esc(s) {
@@ -189,6 +194,7 @@
         if (on) { el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); }
       });
       setActive(name);
+      if (name === 'kutuphane') kutuphane?.play();
       if (h === 'plan-root') document.getElementById('plan-root').scrollIntoView({ behavior: 'smooth' });
       else window.scrollTo({ top: 0 });
     }
@@ -220,6 +226,12 @@
         me: { email: student.email, name: me.name, grade: me.grade },
         onCount: n => { document.getElementById('sc-yazili-sub').textContent = n ? `${n} yazılı kâğıdı` : 'Notlarını gir'; },
       });
+      kutuphane = mountKutuphane({
+        root: document.getElementById('view-kutuphane'), db,
+        me: { uid: user.uid, name: me.name, grade: me.grade, avatar: me.avatar },
+        onCount: n => setBadge('kutuphane', n || ''),
+      });
+      if (location.hash === '#kutuphane') kutuphane.play();
     });
 
     // ------------------------------------------------------------------
@@ -227,7 +239,7 @@
     // ------------------------------------------------------------------
     function paintAvatars() {
       document.getElementById('top-avatar').innerHTML = avatarHtml(me.avatar, me.name, 'w-12 h-12 text-base', '!rounded-none');
-      document.getElementById('hero-avatar').innerHTML = avatarHtml(me.avatar, me.name, 'w-28 h-28 sm:w-32 sm:h-32 text-5xl', 'rounded-[2rem] ring-8 ring-white/70 shadow-xl');
+      document.getElementById('hero-avatar').innerHTML = rakuKankaHtml({ avatarKey: me.avatar, name: me.name, hero: true });
       renderRight();
     }
 
@@ -276,6 +288,7 @@
           await updateDoc(doc(db, 'approved_students', student._docId), { avatar: pick });
           me.avatar = pick;
           paintAvatars();
+          kutuphane?.update({ avatar: pick });
           close();
           if (window.toast) toast.success(`Yeni avatarın: ${avatarName(pick)}`);
         } catch (err) {
@@ -375,13 +388,13 @@
       const cont = inProgress().slice(0, 6);
       const html = `
         <div class="mb-7">
-          ${rakuKankaHtml({ avatarKey: me.avatar, name: me.name })}
-          <div class="flex items-center gap-3 mt-3 px-1">
+          <div class="flex items-center gap-3">
+            <button type="button" data-open-avatar class="shrink-0 rounded-[1.4rem] transition-transform hover:-rotate-3" aria-label="Avatarını değiştir">${avatarHtml(me.avatar, me.name, 'w-16 h-16 text-2xl', 'rounded-[1.4rem] ring-4 ring-white shadow-lg')}</button>
             <div class="min-w-0 flex-1">
               <p class="font-display text-xl font-semibold text-ink leading-tight truncate">${esc(me.name || 'Öğrenci')}</p>
               <p class="text-sm font-semibold text-muted">${esc(me.grade || '')}</p>
             </div>
-            <button type="button" data-open-avatar class="pill bg-[var(--coral)] text-white shrink-0">${icon('smile', 'w-3.5 h-3.5', 2.5)}${me.avatar ? 'Kankanı değiştir' : 'Kanka seç'}</button>
+            <button type="button" data-open-avatar class="pill bg-[var(--coral)] text-white shrink-0">${icon('smile', 'w-3.5 h-3.5', 2.5)}${me.avatar ? 'Değiştir' : 'Avatar seç'}</button>
           </div>
         </div>
 

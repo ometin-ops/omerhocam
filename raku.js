@@ -34,11 +34,25 @@ function injectStyles() {
   @keyframes rkHeart { 0%,100% { transform: translateY(0) scale(.9); opacity: .0; } 30% { opacity: 1; } 60% { transform: translateY(-16px) scale(1.1); opacity: 1; } 90% { opacity: 0; } }
   .rk-tag { position: absolute; left: 50%; bottom: .5rem; transform: translateX(-35%); padding: .22rem .6rem; border-radius: 9999px; background: rgba(255,255,255,.85);
     font-size: .66rem; font-weight: 900; color: var(--ink, #2D2A4A); white-space: nowrap; }
+  /* Karşılama kartının üst kısmı için geniş sahne */
+  .rk.rk-hero { position: absolute; inset: 0; height: auto; border-radius: 0; background: transparent; }
+  .rk-hero .rk-sun, .rk-hero .rk-ground { display: none; }
+  .rk-hero .rk-floor { position: absolute; left: -5%; right: -5%; bottom: -3.2rem; height: 5rem; border-radius: 50%; background: rgba(191,240,226,.9); }
+  .rk-hero .rk-raku { left: calc(50% - 9.2rem); bottom: -2.6rem; height: 14.5rem; }
+  .rk-hero .rk-buddy { left: calc(50% + .4rem); right: auto; bottom: .9rem; width: 6.6rem; height: 6.6rem; }
+  .rk-hero .rk-shadow { left: calc(50% + 1.5rem); right: auto; bottom: .55rem; }
+  .rk-hero .rk-empty { left: calc(50% + .8rem); right: auto; bottom: 1.2rem; }
+  .rk-hero .rk-heart { left: calc(50% - 1.6rem); bottom: 5.4rem; }
+  .rk-hero .rk-bubble { right: auto; left: calc(50% + 5.4rem); top: 3.4rem; max-width: 10.5rem; }
+  .rk-hero .rk-tag { display: none; }
+  @media (max-width: 480px) { .rk-hero .rk-bubble { left: auto; right: .8rem; top: 3.2rem; max-width: 8.6rem; font-size: .7rem; }
+    .rk-hero .rk-raku { left: calc(50% - 8.6rem); height: 13.5rem; } .rk-hero .rk-buddy { left: calc(50% - .4rem); width: 5.8rem; height: 5.8rem; } .rk-hero .rk-shadow { left: calc(50% + .4rem); } }
+  @media (min-width: 640px) { .rk-hero .rk-raku { height: 16.5rem; left: calc(50% - 11rem); } .rk-hero .rk-buddy { width: 7.6rem; height: 7.6rem; } .rk-hero .rk-bubble { left: calc(50% + 6.6rem); top: 4rem; } }
   @media (prefers-reduced-motion: reduce) { .rk-raku, .rk-buddy, .rk-shadow, .rk-heart, .rk-bubble { animation: none; } .rk-heart { opacity: 1; } }`;
   document.head.appendChild(st);
 }
 
-export function rakuKankaHtml({ avatarKey, name }) {
+export function rakuKankaHtml({ avatarKey, name, hero = false }) {
   injectStyles();
   const first = String(name || '').trim().split(/\s+/)[0] || '';
   const url = avatarUrl(avatarKey);
@@ -47,9 +61,10 @@ export function rakuKankaHtml({ avatarKey, name }) {
     ? `Selam ${esc(first)}! Ben <b>Raku</b>. ${esc(buddy)} artık kankam!`
     : `Selam ${esc(first)}! Ben <b>Raku</b>. Bana bir kanka seçer misin?`;
   return `
-    <button type="button" data-open-avatar class="rk" aria-label="Raku ve kankan${url ? ' ' + esc(buddy) : ''}. Avatarını değiştir">
+    <button type="button" data-open-avatar class="rk${hero ? ' rk-hero' : ''}" aria-label="Raku ve kankan${url ? ' ' + esc(buddy) : ''}. Avatarını değiştir">
       <span class="rk-sun" aria-hidden="true"></span>
       <span class="rk-ground" aria-hidden="true"></span>
+      ${hero ? '<span class="rk-floor" aria-hidden="true"></span>' : ''}
       <img class="rk-raku" src="/img/raku.webp" alt="" aria-hidden="true">
       ${url
         ? `<span class="rk-shadow" aria-hidden="true"></span><span class="rk-buddy"><img src="${esc(url)}" alt=""></span>
