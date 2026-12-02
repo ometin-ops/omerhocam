@@ -61,6 +61,10 @@
     {
       "source": "/iptal-iade-kosullari",
       "destination": "/iptal-iade-kosullari.html"
+    },
+    {
+      "source": "/admin-videolar",
+      "destination": "/admin-videolar.html"
     }
   ],
   "redirects": [
@@ -94,5 +98,10 @@
       "destination": "/admin-ogrenciler",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/soru-uret.js": {
+      "maxDuration": 120
+    }
+  }
 }

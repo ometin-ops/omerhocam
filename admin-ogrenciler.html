@@ -40,6 +40,7 @@
     <span class="hidden md:inline font-handwriting text-[#6b46ff] text-3xl leading-none shrink-0">Yönetici</span>
     <nav class="order-last w-full md:order-none md:w-auto md:flex-1 min-w-0 flex gap-1.5 overflow-x-auto no-scrollbar md:justify-center" aria-label="Yönetici menüsü">
       <a href="/admin-ogrenciler" aria-current="page" class="px-4 py-2 rounded-full bg-[#6b46ff] text-[#d4ff00] text-sm font-extrabold whitespace-nowrap shadow-md">Öğrenciler</a>
+      <a href="/admin-videolar" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Videolar</a>
       <a href="/kutuphane-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Kütüphane</a>
       <a href="/oyun-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Oyunlar</a>
     </nav>
@@ -82,7 +83,7 @@
       </button>
 
       <div class="bg-[#6b46ff] text-white rounded-[2rem] p-5 sm:p-6 shadow-xl shadow-purple-950/20 mb-5 flex flex-col sm:flex-row sm:items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-[#d4ff00] text-[#1b004e] flex items-center justify-center font-black text-2xl shrink-0" id="detail-avatar">A</div>
+        <div class="shrink-0" id="detail-avatar"></div>
         <div class="flex-1 min-w-0">
           <h1 id="detail-student-name" class="text-2xl sm:text-3xl font-black tracking-tight truncate">Öğrenci</h1>
           <p class="text-white/85 font-semibold mt-0.5"><span id="detail-student-phone"></span> · <span id="detail-student-grade"></span></p>
@@ -171,6 +172,7 @@
     import { collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, where, updateDoc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { createDenemeDashboard } from "./deneme.js";
     import { attachPhoneMask } from "./telefon.js";
+    import { avatarHtml } from "./avatar.js";
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
 
@@ -357,7 +359,7 @@
         card.className = 'bg-white rounded-[1.75rem] p-5 shadow-lg shadow-purple-950/10 hover:-translate-y-0.5 hover:shadow-xl transition-all cursor-pointer focus-within:ring-2 focus-within:ring-[#6b46ff]';
         card.innerHTML = `
           <div class="flex items-start gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-[#6b46ff] text-[#d4ff00] flex items-center justify-center font-black text-lg shrink-0">${esc((student.name || '?').charAt(0).toLocaleUpperCase('tr-TR'))}</div>
+            ${avatarHtml(student.avatar, student.name, 'w-12 h-12 text-lg')}
             <div class="flex-1 min-w-0">
               <button type="button" class="open-btn text-left font-black text-slate-900 leading-tight truncate block w-full focus:outline-none">${esc(student.name || 'İsim yok')}</button>
               <p class="text-sm font-semibold text-slate-500 truncate">${student.phone ? esc(formatPhone(student.phone)) : esc(student.email || '')} · ${esc(student.grade || '')}</p>
@@ -468,7 +470,7 @@
       current = student;
       const name = student.name || 'İsim yok';
       document.getElementById('detail-student-name').textContent = name;
-      document.getElementById('detail-avatar').textContent = name.charAt(0).toLocaleUpperCase('tr-TR');
+      document.getElementById('detail-avatar').innerHTML = avatarHtml(student.avatar, name, 'w-16 h-16 text-2xl', 'ring-4 ring-white/25');
       document.getElementById('detail-student-phone').textContent = student.phone ? formatPhone(student.phone) : (student.email || '');
       document.getElementById('detail-student-grade').textContent = student.grade || '';
       document.getElementById('detail-reset-password').classList.toggle('hidden', !student.phone);

@@ -30,6 +30,18 @@ service cloud.firestore {
     // İzin listesi: öğrenci sadece kendi kaydını okuyabilir, yazma sadece admin (ve sunucu fonksiyonu)
     match /approved_students/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.email == myEmail());
+      // Öğrenci kendi kaydında sadece avatarını değiştirebilir
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.email == myEmail()
+            && onlyChanges(['avatar'])
+            && request.resource.data.avatar is string
+            && request.resource.data.avatar.size() <= 40);
+      allow create, delete: if isAdmin();
+    }
+
+    // Ders videoları (video arası sorular dahil): öğrenciler okur, sadece admin yazar
+    match /videolar/{id} {
+      allow read: if isAdmin() || isStudent();
       allow write: if isAdmin();
     }
 
