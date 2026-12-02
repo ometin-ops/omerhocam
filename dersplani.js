@@ -30,16 +30,17 @@ function injectStyles() {
   const st = document.createElement('style');
   st.id = 'dersplani-styles';
   st.textContent = `
-    .tk { position: relative; display: flex; min-height: 15rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 25px -12px rgba(46,16,101,.25); transition: transform .2s, box-shadow .2s; }
+    .tk { position: relative; display: flex; min-height: 8.5rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 25px -12px rgba(46,16,101,.25); transition: transform .2s, box-shadow .2s; }
     .tk:hover { transform: translateY(-3px); box-shadow: 0 18px 35px -14px rgba(46,16,101,.35); }
-    .tk-strip { width: 3.1rem; flex-shrink: 0; border-radius: 1.4rem 0 0 1.4rem; display: flex; align-items: center; justify-content: center; color: #fff; }
-    .tk-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 900; font-size: .72rem; letter-spacing: .14em; white-space: nowrap; }
-    .tk-body { position: relative; flex: 1; min-width: 0; padding: 1rem 1rem 1rem 1.15rem; display: flex; flex-direction: column; border-left: 2px dashed #ECE8F5; }
-    .tk-notch { position: absolute; left: 2.6rem; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--shell, #FFFBF4); }
+    .tk-strip { width: 4.6rem; flex-shrink: 0; border-radius: 1.4rem 0 0 1.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; color: #fff; text-align: center; line-height: 1; }
+    .tk-strip .d { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 2rem; }
+    .tk-strip .m { font-weight: 900; font-size: .68rem; letter-spacing: .12em; opacity: .95; }
+    .tk-body { position: relative; flex: 1; min-width: 0; padding: .85rem 1rem .85rem 1.15rem; display: flex; flex-direction: column; border-left: 2px dashed #ECE8F5; }
+    .tk-notch { position: absolute; left: 4.1rem; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--shell, #FFFBF4); }
     .tk-notch.top { top: -.5rem; } .tk-notch.bot { bottom: -.5rem; }
     .tk.is-today { outline: 3px solid var(--coral, #FF8A6B); outline-offset: 3px; }
     .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #EEFBF6); border-radius: 0 1.4rem 1.4rem 0; }
-    .tk-btn { margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .6rem; border-radius: 9999px; border: 2px solid var(--primary, #6C5CE7); color: var(--primary, #6C5CE7); font-weight: 900; font-size: .85rem; transition: all .15s; }
+    .tk-btn { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .45rem .9rem; white-space: nowrap; border-radius: 9999px; border: 2px solid var(--primary, #6C5CE7); color: var(--primary, #6C5CE7); font-weight: 900; font-size: .85rem; transition: all .15s; }
     .tk:hover .tk-btn { background: var(--primary, #6C5CE7); color: #fff; }
     .tk.is-done .tk-btn { border-color: #3CC9A6; color: #138A6C; background: #DDF7EF; }
     .mp { padding: .55rem .8rem; border-radius: 9999px; font-weight: 900; font-size: .9rem; color: #475569; transition: all .2s; white-space: nowrap; }
@@ -138,7 +139,7 @@ export function createLessonPlan(root) {
             <span class="flex-1 border-t-2 border-dashed border-slate-900/15" aria-hidden="true"></span>
             <span class="shrink-0 text-xs font-black text-slate-600 tabular-nums">${wDone}/${items.length} ders</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
             ${items.map(({ v, d }) => ticket(v, d)).join('')}
           </div>
         </section>`;
@@ -155,19 +156,19 @@ export function createLessonPlan(root) {
     const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[var(--primary,#6C5CE7)]' : 'bg-slate-200'}"></span>`).join('');
     return `
       <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}">
-        <div class="tk-strip" style="background:${color}"><span>${esc(label)}</span></div>
+        <div class="tk-strip" style="background:${color}" aria-hidden="true"><span class="d">${d.getDate()}</span><span class="m">${MONTHS[d.getMonth()].slice(0, 3).toLocaleUpperCase('tr-TR')}</span><span class="m">${DAYS[d.getDay()]}</span></div>
         <span class="tk-notch top" aria-hidden="true"></span><span class="tk-notch bot" aria-hidden="true"></span>
         <div class="tk-body">
           <p class="flex items-center gap-1.5 text-[11px] font-black tracking-wider text-slate-500 uppercase">
             <span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(v.kod || v.konu || 'Ders')}
             ${isToday ? '<span class="ml-auto px-1.5 py-0.5 rounded-md bg-[var(--primary,#6C5CE7)] text-white text-[9px]">BUGÜN</span>' : ''}
           </p>
-          <h4 class="mt-1.5 font-black text-slate-900 leading-snug line-clamp-3">${esc(v.title)}</h4>
-          <div class="mt-auto pt-4 flex items-center gap-2">
-            <div class="flex-1 flex gap-1" aria-hidden="true">${segs}</div>
+          <h4 class="mt-1 font-black text-slate-900 leading-snug line-clamp-2">${esc(v.title)}</h4>
+          <div class="mt-auto pt-3 flex items-center gap-2">
+            <div class="flex-1 flex gap-1 max-w-[7rem]" aria-hidden="true">${segs}</div>
             <span class="text-xs font-black text-slate-500 tabular-nums">${s.done}/${s.total}</span>
+            <span class="tk-btn ml-auto">${cta}</span>
           </div>
-          <span class="tk-btn">${cta}</span>
         </div>
       </a>`;
   }

@@ -86,7 +86,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
   let timer = null;
   let destroyed = false;
   let session = null;
-  const watched = new Set();
+  let furthest = 0;   // videoda ulaşılan en ileri an (ileri sarınca da sayılır)
   let lastPct = -1;
   let pendingStart = 0;
   const api = { canControl: p?.kind === 'youtube', seek, time, pause, destroy, startWithoutQuestions };
@@ -204,7 +204,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
     cb.onTime?.(t, d);
     const playing = player.getPlayerState?.() === 1;
     if (playing && d > 0) {
-      watched.add(Math.floor(t / 10));
+      if (t > furthest) furthest = t;
       reportProgress(false);
     }
     if (!session) return;
@@ -221,7 +221,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
   function reportProgress(ended) {
     const d = player?.getDuration?.() || 0;
     if (!d) return;
-    const pct = ended ? 100 : Math.min(100, Math.round(watched.size / Math.ceil(d / 10) * 100));
+    const pct = ended ? 100 : Math.min(100, Math.round(furthest / d * 100));
     if (pct !== lastPct && (pct - lastPct >= 5 || pct === 100 || lastPct < 0)) {
       lastPct = pct;
       cb.onProgress?.(pct);
