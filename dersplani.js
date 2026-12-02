@@ -30,16 +30,18 @@ function injectStyles() {
   const st = document.createElement('style');
   st.id = 'dersplani-styles';
   st.textContent = `
-    .tk { position: relative; display: flex; min-height: 8.5rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 25px -12px rgba(46,16,101,.25); transition: transform .2s, box-shadow .2s; }
-    .tk:hover { transform: translateY(-3px); box-shadow: 0 18px 35px -14px rgba(46,16,101,.35); }
-    .tk-strip { width: 4.6rem; flex-shrink: 0; border-radius: 1.4rem 0 0 1.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; color: #fff; text-align: center; line-height: 1; }
+    .tk { display: block; filter: drop-shadow(0 8px 14px rgba(45,42,74,.12)); transition: transform .2s, filter .2s; }
+    .tk:hover { transform: translateY(-3px); filter: drop-shadow(0 14px 20px rgba(45,42,74,.18)); }
+    .tk-card { position: relative; display: flex; min-height: 8.5rem; border-radius: 1.4rem; overflow: hidden; background: #fff;
+      -webkit-mask: radial-gradient(circle at 4.6rem 0, transparent .62rem, #000 .66rem) top / 100% 51% no-repeat, radial-gradient(circle at 4.6rem 100%, transparent .62rem, #000 .66rem) bottom / 100% 51% no-repeat;
+              mask: radial-gradient(circle at 4.6rem 0, transparent .62rem, #000 .66rem) top / 100% 51% no-repeat, radial-gradient(circle at 4.6rem 100%, transparent .62rem, #000 .66rem) bottom / 100% 51% no-repeat; }
+    .tk-strip { width: 4.6rem; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: #fff; text-align: center; line-height: 1; }
     .tk-strip .d { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 2rem; }
-    .tk-strip .m { font-weight: 900; font-size: .68rem; letter-spacing: .12em; opacity: .95; }
-    .tk-body { position: relative; flex: 1; min-width: 0; padding: .85rem 1rem .85rem 1.15rem; display: flex; flex-direction: column; border-left: 2px dashed #ECE8F5; }
-    .tk-notch { position: absolute; left: 4.1rem; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--shell, #FFFBF4); }
-    .tk-notch.top { top: -.5rem; } .tk-notch.bot { bottom: -.5rem; }
-    .tk.is-today { outline: 3px solid var(--coral, #FF8A6B); outline-offset: 3px; }
-    .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #EEFBF6); border-radius: 0 1.4rem 1.4rem 0; }
+    .tk-strip .m { font-weight: 900; font-size: .66rem; letter-spacing: .12em; opacity: .95; }
+    .tk-strip .today { margin-top: .3rem; padding: .15rem .4rem; border-radius: .45rem; background: #fff; font-size: .56rem; font-weight: 900; letter-spacing: .06em; }
+    .tk-body { position: relative; flex: 1; min-width: 0; padding: .85rem 1rem .85rem 1.2rem; display: flex; flex-direction: column; }
+    .tk.is-today .tk-body { background: linear-gradient(180deg, #fff, #FFF4EF); }
+    .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #EEFBF6); }
     .tk-btn { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .45rem .9rem; white-space: nowrap; border-radius: 9999px; border: 2px solid var(--primary, #6C5CE7); color: var(--primary, #6C5CE7); font-weight: 900; font-size: .85rem; transition: all .15s; }
     .tk:hover .tk-btn { background: var(--primary, #6C5CE7); color: #fff; }
     .tk.is-done .tk-btn { border-color: #3CC9A6; color: #138A6C; background: #DDF7EF; }
@@ -155,19 +157,22 @@ export function createLessonPlan(root) {
     const cta = complete ? `${icon('check', 'w-4 h-4', 3)} Tamamlandı` : s.started ? `Devam et ${icon('arrow-right', 'w-4 h-4', 2.5)}` : `Başla ${icon('arrow-right', 'w-4 h-4', 2.5)}`;
     const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[var(--primary,#6C5CE7)]' : 'bg-slate-200'}"></span>`).join('');
     return `
-      <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}">
-        <div class="tk-strip" style="background:${color}" aria-hidden="true"><span class="d">${d.getDate()}</span><span class="m">${MONTHS[d.getMonth()].slice(0, 3).toLocaleUpperCase('tr-TR')}</span><span class="m">${DAYS[d.getDay()]}</span></div>
-        <span class="tk-notch top" aria-hidden="true"></span><span class="tk-notch bot" aria-hidden="true"></span>
-        <div class="tk-body">
-          <p class="flex items-center gap-1.5 text-[11px] font-black tracking-wider text-slate-500 uppercase">
-            <span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(v.kod || v.konu || 'Ders')}
-            ${isToday ? '<span class="ml-auto px-1.5 py-0.5 rounded-md bg-[var(--primary,#6C5CE7)] text-white text-[9px]">BUGÜN</span>' : ''}
-          </p>
-          <h4 class="mt-1 font-black text-slate-900 leading-snug line-clamp-2">${esc(v.title)}</h4>
-          <div class="mt-auto pt-3 flex items-center gap-2">
-            <div class="flex-1 flex gap-1 max-w-[7rem]" aria-hidden="true">${segs}</div>
-            <span class="text-xs font-black text-slate-500 tabular-nums">${s.done}/${s.total}</span>
-            <span class="tk-btn ml-auto">${cta}</span>
+      <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}${isToday ? ', bugün' : ''}">
+        <div class="tk-card">
+          <div class="tk-strip" style="background:${color}" aria-hidden="true">
+            <span class="d">${d.getDate()}</span><span class="m">${MONTHS[d.getMonth()].slice(0, 3).toLocaleUpperCase('tr-TR')} · ${DAYS[d.getDay()]}</span>
+            ${isToday ? `<span class="today" style="color:${color}">BUGÜN</span>` : ''}
+          </div>
+          <div class="tk-body">
+            <p class="flex items-center gap-1.5 text-[11px] font-black tracking-wider text-slate-500 uppercase">
+              <span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(v.kod || v.konu || 'Ders')}
+            </p>
+            <h4 class="mt-1 font-black text-slate-900 leading-snug line-clamp-2">${esc(v.title)}</h4>
+            <div class="mt-auto pt-3 flex items-center gap-2">
+              <div class="flex-1 flex gap-1 max-w-[7rem]" aria-hidden="true">${segs}</div>
+              <span class="text-xs font-black text-slate-500 tabular-nums">${s.done}/${s.total}</span>
+              <span class="tk-btn ml-auto">${cta}</span>
+            </div>
           </div>
         </div>
       </a>`;

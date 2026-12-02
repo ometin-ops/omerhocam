@@ -116,3 +116,6 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ message: 'Sunucu hatası: ' + err.message });
   }
 };
+
+// Diğer sunucu fonksiyonları yönetici kontrolü için kullanır
+module.exports.ADMIN_EMAIL = ADMIN_EMAIL;

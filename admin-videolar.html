@@ -63,18 +63,13 @@
           <div>
             <label for="v-url" class="block text-sm font-bold text-slate-700 mb-1.5">Video bağlantısı</label>
             <input id="v-url" type="url" class="field" placeholder="https://youtu.be/... ya da https://drive.google.com/file/d/..." autocomplete="off">
-            <p class="text-xs font-semibold text-slate-500 mt-1.5">YouTube'da "Liste dışı" yüklediğin videolar da olur. Drive'da paylaşım "Bağlantıya sahip olan herkes" olmalı.</p>
+            <p id="v-auto" class="text-xs font-semibold text-slate-500 mt-1.5">YouTube bağlantısını yapıştır; başlık, ders tarihi, açıklama ve bölümler videodan otomatik gelir. "Liste dışı" videolar da olur.</p>
           </div>
           <div>
             <label for="v-title" class="block text-sm font-bold text-slate-700 mb-1.5">Başlık</label>
             <input id="v-title" type="text" maxlength="120" class="field" placeholder="Örn: Üslü Sayılar — Konu Anlatımı 1">
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="v-konu" class="block text-sm font-bold text-slate-700 mb-1.5">Konu</label>
-              <input id="v-konu" type="text" maxlength="60" list="konu-list" class="field" placeholder="Örn: Üslü Sayılar">
-              <datalist id="konu-list"></datalist>
-            </div>
             <div>
               <label for="v-grade" class="block text-sm font-bold text-slate-700 mb-1.5">Kimler görsün?</label>
               <select id="v-grade" class="field">
@@ -89,15 +84,9 @@
                 <option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option>
               </select>
             </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="v-tarih" class="block text-sm font-bold text-slate-700 mb-1.5">Ders tarihi <span class="font-semibold text-slate-400">(ders planında bu güne yerleşir)</span></label>
+              <label for="v-tarih" class="block text-sm font-bold text-slate-700 mb-1.5">Ders tarihi <span class="font-semibold text-slate-400">(planda bu güne yerleşir)</span></label>
               <input id="v-tarih" type="date" class="field">
-            </div>
-            <div>
-              <label for="v-kod" class="block text-sm font-bold text-slate-700 mb-1.5">Ders kodu <span class="font-semibold text-slate-400">(isteğe bağlı)</span></label>
-              <input id="v-kod" type="text" maxlength="16" class="field uppercase" placeholder="Örn: 8MAT3">
             </div>
           </div>
           <div>
@@ -332,7 +321,62 @@
       preview.innerHTML = `<iframe class="absolute inset-0 w-full h-full" src="${esc(p.embed.replace('autoplay=1', 'autoplay=0'))}" title="Önizleme" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     }
     let previewTimer = null;
-    urlInput.addEventListener('input', () => { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 350); });
+    urlInput.addEventListener('input', () => { clearTimeout(previewTimer); previewTimer = setTimeout(() => { renderPreview(); autoFill(); }, 350); });
+
+    // ---------------------------------------------------------------
+    // YouTube'dan otomatik doldurma (başlık, tarih, açıklama, bölümler)
+    // Boş alanları ya da daha önce otomatik doldurulup değiştirilmemiş alanları doldurur.
+    // ---------------------------------------------------------------
+    const autoNote = document.getElementById('v-auto');
+    const AUTO_HINT = autoNote.textContent;
+    let lastFetchedId = null;
+    const autoVals = {};
+    let autoChapters = null;
+    function setAuto(kind, msg) {
+      autoNote.className = `text-xs font-bold mt-1.5 flex items-center gap-1.5 ${kind === 'error' ? 'text-red-600' : kind === 'ok' ? 'text-emerald-700' : 'text-[#6C5CE7]'}`;
+      autoNote.innerHTML = (kind === 'ok' ? icon('check-circle', 'w-4 h-4', 2.5) : kind === 'load' ? icon('clock', 'w-4 h-4', 2.5) : '') + esc(msg);
+    }
+    function fillField(id, val) {
+      const el = document.getElementById(id);
+      if (!val) return false;
+      if (el.value.trim() && el.value !== autoVals[id]) return false;   // elle yazılmışsa dokunma
+      el.value = val; autoVals[id] = val; return true;
+    }
+    async function autoFill() {
+      const p = parseVideoUrl(urlInput.value.trim());
+      if (!p || p.kind !== 'youtube') { if (!urlInput.value.trim()) { autoNote.className = 'text-xs font-semibold text-slate-500 mt-1.5'; autoNote.textContent = AUTO_HINT; } return; }
+      if (p.id === lastFetchedId) return;
+      lastFetchedId = p.id;
+      // Önceki videodan otomatik gelen (elle değiştirilmemiş) bilgileri temizle
+      Object.keys(autoVals).forEach(id => { const el = document.getElementById(id); if (el.value === autoVals[id]) el.value = ''; delete autoVals[id]; });
+      if (autoChapters && JSON.stringify(chapters) === autoChapters) { chapters = []; renderChapters(); }
+      autoChapters = null;
+      setAuto('load', 'Video bilgileri YouTube\'dan alınıyor...');
+      let info = null, errMsg = '';
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const r = await fetch('/api/video-bilgi', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: p.id }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) info = j; else errMsg = j.message || '';
+      } catch { /* aşağıda yedek yol */ }
+      if (!info) {
+        // Yedek: sadece başlık (YouTube oEmbed)
+        try {
+          const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + p.id)}`);
+          if (r.ok) info = { title: (await r.json()).title, partial: true };
+        } catch { /* yok */ }
+      }
+      if (p.id !== lastFetchedId) return;   // bu arada bağlantı değişti
+      if (!info) { setAuto('error', errMsg || 'Video bilgileri alınamadı; alanları elle doldurabilirsin.'); return; }
+      const got = [];
+      if (fillField('v-title', (info.title || '').slice(0, 120))) got.push('başlık');
+      if (fillField('v-tarih', info.tarih)) got.push('ders tarihi');
+      if (fillField('v-desc', (info.description || '').slice(0, 1500))) got.push('açıklama');
+      if (info.bolumler?.length && !chapters.length) { chapters = info.bolumler.map(c => ({ ...c })); autoChapters = JSON.stringify(chapters); renderChapters(); got.push(`${chapters.length} bölüm`); }
+      setAuto('ok', got.length
+        ? `YouTube'dan alındı: ${got.join(', ')}.${info.partial ? ' (Tarih alınamadı, elle seç.)' : ''} İstersen değiştirebilirsin.`
+        : 'Video bulundu. Alanlar zaten dolu olduğu için değiştirilmedi.');
+    }
 
     // "4:05", "04:05", "1:02:30" ya da saniye -> saniye (geçersizse NaN, boşsa null)
     function parseTime(v) {
@@ -495,8 +539,8 @@
 
     aiBtn.addEventListener('click', async () => {
       const title = document.getElementById('v-title').value.trim();
-      const konu = document.getElementById('v-konu').value.trim();
-      if (!title && !konu) { setAiStatus('error', 'Önce videonun başlığını ya da konusunu yaz.'); return; }
+      const konu = '';
+      if (!title) { setAiStatus('error', 'Önce videonun başlığını yaz.'); return; }
       aiBtn.disabled = true;
       setAiStatus('wait', 'Sorular hazırlanıyor... Bu 30-60 saniye sürebilir.');
       try {
@@ -529,7 +573,6 @@
     function buildPrompt() {
       const url = urlInput.value.trim();
       const title = document.getElementById('v-title').value.trim();
-      const konu = document.getElementById('v-konu').value.trim();
       const grade = document.getElementById('v-grade').value;
       const count = document.getElementById('imp-count').value;
       const tcount = document.getElementById('imp-tcount').value;
@@ -545,7 +588,6 @@
 ${source}
 
 Video başlığı: ${title || '-'}
-Konu: ${konu || '-'}
 Sınıf düzeyi: ${level}
 
 Bu video için üç şey hazırla:
@@ -676,6 +718,9 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     // ---------------------------------------------------------------
     function resetForm() {
       form.reset();
+      lastFetchedId = null; autoChapters = null;
+      Object.keys(autoVals).forEach(k => delete autoVals[k]);
+      autoNote.className = 'text-xs font-semibold text-slate-500 mt-1.5'; autoNote.textContent = AUTO_HINT;
       editingId = null;
       qEd.items = []; tEd.items = []; chapters = [];
       renderQuestions();
@@ -694,11 +739,10 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     function startEdit(v) {
       editingId = v.id;
       urlInput.value = v.url || '';
+      lastFetchedId = parseVideoUrl(v.url || '')?.id || null;   // düzenlerken otomatik doldurma yapma
       document.getElementById('v-title').value = v.title || '';
-      document.getElementById('v-konu').value = v.konu || '';
       document.getElementById('v-grade').value = v.grade || 'Tümü';
       document.getElementById('v-tarih').value = v.tarih || '';
-      document.getElementById('v-kod').value = v.kod || '';
       document.getElementById('v-desc').value = v.description || '';
       document.getElementById('v-siklik').value = v.siklik || 'orta';
       qEd.items = (v.sorular || []).map(q => ({ ...q, secenekler: [...q.secenekler], zamanText: undefined }));
@@ -733,10 +777,8 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
 
       const data = {
         title, url,
-        konu: document.getElementById('v-konu').value.trim(),
         grade: document.getElementById('v-grade').value,
         tarih: document.getElementById('v-tarih').value || null,
-        kod: document.getElementById('v-kod').value.trim().toUpperCase(),
         description: document.getElementById('v-desc').value.trim(),
         siklik: document.getElementById('v-siklik').value,
         sorular, test, bolumler,
@@ -773,8 +815,6 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
 
     function renderList() {
       document.getElementById('video-count').textContent = videos.length ? `(${videos.length})` : '';
-      const konular = [...new Set(videos.map(v => v.konu).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
-      document.getElementById('konu-list').innerHTML = konular.map(k => `<option value="${esc(k)}"></option>`).join('');
 
       const f = filterSel.value;
       const list = videos.filter(v => !f || (v.grade || 'Tümü') === f);
