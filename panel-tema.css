@@ -1,0 +1,119 @@
+/* Öğrenci ve yönetici panelleri için ortak tema
+   Palet: mor (ana), mercan, güneş sarısı, nane, gök mavisi — pastel kutucuklar, krem ana alan. */
+
+:root {
+  --bg: #ECE8FF;          /* sayfa zemini (açık lavanta) */
+  --shell: #FFFBF4;       /* ana alan (krem) */
+  --panel: #FFFFFF;       /* sağ panel / kartlar */
+  --primary: #6C5CE7;     /* mor */
+  --primary-600: #5A4BD6;
+  --primary-50: #EFECFF;
+  --ink: #2D2A4A;         /* koyu metin */
+  --muted: #8B88A6;       /* soluk metin */
+  --line: #EEEAF5;
+  --coral: #FF8A6B;  --coral-50: #FFEDE6;
+  --sun: #FFC94D;    --sun-50: #FFF5DA;
+  --mint: #3CC9A6;   --mint-50: #DDF7EF;
+  --sky: #4DB5F0;    --sky-50: #E2F3FD;
+  --pink: #FF7EB3;   --pink-50: #FFE6F1;
+}
+
+html, body { background: var(--bg); }
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink); }
+.font-display { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; }
+.text-ink { color: var(--ink); }
+.text-muted { color: var(--muted); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+::selection { background: var(--primary); color: #fff; }
+
+/* ---------- Kabuk ---------- */
+.app { max-width: 1440px; margin: 0 auto; padding: 0; }
+@media (min-width: 768px) { .app { padding: 1.25rem 1.25rem 1.25rem 1.25rem; } }
+.app-inner { display: flex; min-height: 100vh; }
+@media (min-width: 768px) {
+  .app-inner { min-height: calc(100vh - 2.5rem); background: var(--shell); border-radius: 2.5rem; box-shadow: 0 30px 60px -30px rgba(45,42,74,.35); }
+}
+.app-main { flex: 1; min-width: 0; padding: 1.1rem 1rem 6.5rem; background: var(--shell); }
+@media (min-width: 768px) { .app-main { padding: 1.75rem 2rem 2rem; background: transparent; } }
+.app-right { display: none; }
+@media (min-width: 1280px) {
+  .app-right { display: block; width: 340px; flex-shrink: 0; background: var(--panel); border-radius: 0 2.5rem 2.5rem 0; padding: 1.75rem 1.5rem; }
+  .app-right-inner { position: sticky; top: 1.75rem; }
+}
+/* Sağ panel içeriği küçük ekranlarda ana alanın altına iner */
+.right-inline { display: block; }
+@media (min-width: 1280px) { .right-inline { display: none; } }
+
+/* ---------- Sol menü ---------- */
+.side { display: none; }
+@media (min-width: 768px) {
+  .side { display: flex; flex-direction: column; align-items: center; gap: .5rem; width: 96px; flex-shrink: 0; background: var(--primary);
+    border-radius: 2.5rem; padding: 1.5rem 0; position: sticky; top: 1.25rem; height: calc(100vh - 2.5rem); align-self: flex-start; z-index: 20;
+    box-shadow: 12px 0 30px -18px rgba(108,92,231,.8); }
+}
+.side-logo { width: 56px; height: 56px; border-radius: 1.1rem; background: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+.side-logo img { width: 40px; height: auto; }
+.side-link { position: relative; width: 64px; padding: .65rem 0 .5rem; border-radius: 1.2rem; color: rgba(255,255,255,.78); display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  font-size: .66rem; font-weight: 800; text-align: center; line-height: 1.1; transition: background .2s, color .2s; }
+.side-link:hover { background: rgba(255,255,255,.12); color: #fff; }
+.side-link.is-on { background: #fff; color: var(--primary); box-shadow: 0 10px 20px -10px rgba(0,0,0,.35); }
+.side-link .side-badge { position: absolute; top: .3rem; right: .55rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .25rem; border-radius: 9999px; background: var(--coral);
+  color: #fff; font-size: .62rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary); }
+.side-link.is-on .side-badge { border-color: #fff; }
+.side-spacer { flex: 1; }
+
+/* ---------- Alt menü (telefon) ---------- */
+.bottom { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; background: var(--primary); border-radius: 1.6rem;
+  box-shadow: 0 18px 40px -16px rgba(108,92,231,.9); display: flex; padding: .35rem; padding-bottom: calc(.35rem + env(safe-area-inset-bottom) * .5); }
+@media (min-width: 768px) { .bottom { display: none; } }
+.bottom a, .bottom button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .55rem .2rem .45rem; border-radius: 1.2rem;
+  color: rgba(255,255,255,.8); font-weight: 800; font-size: .68rem; position: relative; }
+.bottom .is-on { background: #fff; color: var(--primary); }
+.bottom .side-badge { position: absolute; top: .25rem; right: calc(50% - 1.35rem); min-width: 1.05rem; height: 1.05rem; padding: 0 .2rem; border-radius: 9999px;
+  background: var(--coral); color: #fff; font-size: .6rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- Üst çubuk ---------- */
+.topbar { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.4rem; }
+.icon-btn { width: 48px; height: 48px; border-radius: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .15s, background .2s; }
+.icon-btn:active { transform: scale(.95); }
+.search { flex: 1; min-width: 0; position: relative; }
+.search input { width: 100%; height: 48px; border-radius: 1rem; background: #fff; border: 0; padding: 0 1rem 0 2.8rem; font-weight: 600; color: var(--ink);
+  box-shadow: 0 6px 18px -12px rgba(45,42,74,.35); }
+.search input::placeholder { color: #B3B0C8; }
+.search input:focus { outline: 2px solid var(--primary); outline-offset: 0; }
+.search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+/* ---------- Kartlar ---------- */
+.card { background: #fff; border-radius: 1.75rem; box-shadow: 0 14px 34px -22px rgba(45,42,74,.45); }
+.soft { background: #fff; border-radius: 1.4rem; box-shadow: 0 8px 22px -16px rgba(45,42,74,.4); }
+.sec-title { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; font-size: 1.35rem; color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
+.sec-title b { font-weight: 700; }
+.sec-title span { font-weight: 400; color: var(--muted); }
+.tile { border-radius: 1.25rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.t-violet { background: var(--primary-50); color: var(--primary); }
+.t-coral { background: var(--coral-50); color: #E8603F; }
+.t-sun { background: var(--sun-50); color: #C98F00; }
+.t-mint { background: var(--mint-50); color: #159A7A; }
+.t-sky { background: var(--sky-50); color: #1B88C7; }
+.t-pink { background: var(--pink-50); color: #E0478A; }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .75rem; border-radius: 9999px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .8rem 1.3rem; border-radius: 1.1rem; font-weight: 800; transition: transform .12s, background .2s, box-shadow .2s; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 12px 22px -12px rgba(108,92,231,.9); }
+.btn-primary:hover { background: var(--primary-600); }
+.btn-coral { background: var(--coral); color: #fff; box-shadow: 0 12px 22px -12px rgba(255,138,107,.95); }
+.btn-coral:hover { filter: brightness(.96); }
+.btn-ghost { background: var(--primary-50); color: var(--primary); }
+.btn-ghost:hover { background: #E3DEFF; }
+.field { width: 100%; padding: .8rem 1rem; border-radius: 1rem; border: 1.5px solid var(--line); background: #FBFAFF; font-weight: 600; color: var(--ink); }
+.field:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(108,92,231,.12); }
+
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.view-in { animation: viewIn .35s cubic-bezier(.16,1,.3,1) both; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.floaty { animation: floaty 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .view-in, .floaty { animation: none; } }
+
+/* gizli rozetler (Tailwind "hidden" sınıfından daha özgül) */
+.side-link .side-badge.hidden, .bottom .side-badge.hidden { display: none; }

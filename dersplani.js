@@ -5,7 +5,7 @@ import { icon } from './ikon.js';
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const DAYS = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
-const COLORS = ['#6b46ff', '#db2777', '#ea580c', '#0891b2', '#16a34a', '#2563eb', '#ca8a04', '#dc2626', '#7c3aed', '#0d9488'];
+const COLORS = ['#6C5CE7', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#F5A524', '#8E7CFF', '#2BB3C0', '#F2706B', '#59B85C'];
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,21 +30,21 @@ function injectStyles() {
   const st = document.createElement('style');
   st.id = 'dersplani-styles';
   st.textContent = `
-    .tk { position: relative; display: flex; min-height: 15.5rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 10px 25px -12px rgba(46,16,101,.25); transition: transform .2s, box-shadow .2s; }
+    .tk { position: relative; display: flex; min-height: 15rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 25px -12px rgba(46,16,101,.25); transition: transform .2s, box-shadow .2s; }
     .tk:hover { transform: translateY(-3px); box-shadow: 0 18px 35px -14px rgba(46,16,101,.35); }
     .tk-strip { width: 3.1rem; flex-shrink: 0; border-radius: 1.4rem 0 0 1.4rem; display: flex; align-items: center; justify-content: center; color: #fff; }
     .tk-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 900; font-size: .72rem; letter-spacing: .14em; white-space: nowrap; }
-    .tk-body { position: relative; flex: 1; min-width: 0; padding: 1rem 1rem 1rem 1.15rem; display: flex; flex-direction: column; border-left: 2px dashed #e2e8f0; }
-    .tk-notch { position: absolute; left: 2.6rem; width: 1rem; height: 1rem; border-radius: 9999px; background: #d4ff00; }
+    .tk-body { position: relative; flex: 1; min-width: 0; padding: 1rem 1rem 1rem 1.15rem; display: flex; flex-direction: column; border-left: 2px dashed #ECE8F5; }
+    .tk-notch { position: absolute; left: 2.6rem; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--shell, #FFFBF4); }
     .tk-notch.top { top: -.5rem; } .tk-notch.bot { bottom: -.5rem; }
-    .tk.is-today { outline: 3px solid #6b46ff; outline-offset: 3px; }
-    .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #f0fdf4); border-radius: 0 1.4rem 1.4rem 0; }
-    .tk-btn { margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .6rem; border-radius: 9999px; border: 2px solid #6b46ff; color: #6b46ff; font-weight: 900; font-size: .85rem; transition: all .15s; }
-    .tk:hover .tk-btn { background: #6b46ff; color: #fff; }
-    .tk.is-done .tk-btn { border-color: #10b981; color: #047857; background: #ecfdf5; }
+    .tk.is-today { outline: 3px solid var(--coral, #FF8A6B); outline-offset: 3px; }
+    .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #EEFBF6); border-radius: 0 1.4rem 1.4rem 0; }
+    .tk-btn { margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .6rem; border-radius: 9999px; border: 2px solid var(--primary, #6C5CE7); color: var(--primary, #6C5CE7); font-weight: 900; font-size: .85rem; transition: all .15s; }
+    .tk:hover .tk-btn { background: var(--primary, #6C5CE7); color: #fff; }
+    .tk.is-done .tk-btn { border-color: #3CC9A6; color: #138A6C; background: #DDF7EF; }
     .mp { padding: .55rem .8rem; border-radius: 9999px; font-weight: 900; font-size: .9rem; color: #475569; transition: all .2s; white-space: nowrap; }
     .mp:hover { color: #0f172a; }
-    .mp.is-on { background: #1b004e; color: #d4ff00; }
+    .mp.is-on { background: var(--primary, #6C5CE7); color: #fff; }
     @media (min-width: 640px) { .mp { padding: .55rem 1.1rem; } }
     @media (max-width: 380px) { .mp:not(.is-on) { display: none; } }
   `;
@@ -64,12 +64,12 @@ export function createLessonPlan(root) {
       <button type="button" data-nav="-1" class="w-11 h-11 shrink-0 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Önceki ay">
         ${icon('chevron-left', 'w-5 h-5', 2.5)}
       </button>
-      <div data-months class="flex-1 sm:flex-none min-w-0 flex items-center justify-center gap-1 bg-white/80 rounded-full p-1 shadow-sm overflow-hidden"></div>
+      <div data-months class="flex-1 sm:flex-none min-w-0 flex items-center justify-center gap-1 bg-white rounded-full p-1 shadow-sm overflow-hidden"></div>
       <button type="button" data-nav="1" class="w-11 h-11 shrink-0 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Sonraki ay">
         ${icon('chevron-right', 'w-5 h-5', 2.5)}
       </button>
       </div>
-      <div data-total class="ml-auto inline-flex items-center gap-2 bg-[#1b004e] text-white rounded-full px-4 py-2.5 font-black text-sm"></div>
+      <div data-total class="ml-auto inline-flex items-center gap-2 bg-[var(--coral,#FF8A6B)] text-white rounded-full px-4 py-2.5 font-black text-sm shadow-md"></div>
     </div>
     <div data-weeks class="space-y-7"></div>`;
 
@@ -104,14 +104,14 @@ export function createLessonPlan(root) {
 
     const doneLessons = inMonth.filter(x => { const s = stepsOf(x.v); return s.done === s.total; }).length;
     $('[data-total]').innerHTML = `
-      <span class="text-[#d4ff00]">${icon('flag', 'w-4 h-4', 2.5)}</span>
-      <span class="text-[#d4ff00] tabular-nums">${doneLessons}/${inMonth.length}</span> ders`;
+      ${icon('flag', 'w-4 h-4', 2.5)}
+      <span class="tabular-nums">${doneLessons}/${inMonth.length}</span> ders`;
 
     const weeksBox = $('[data-weeks]');
     if (!inMonth.length) {
       weeksBox.innerHTML = `
         <div class="bg-white/70 rounded-[2rem] p-8 text-center">
-          <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[#6b46ff]/10 text-[#6b46ff] flex items-center justify-center">${icon('calendar-days', 'w-6 h-6')}</span>
+          <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[var(--primary-50,#EFECFF)] text-[var(--primary,#6C5CE7)] flex items-center justify-center">${icon('calendar-days', 'w-6 h-6')}</span>
           <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
           <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
         </div>`;
@@ -134,7 +134,7 @@ export function createLessonPlan(root) {
       return `
         <section>
           <div class="flex items-center gap-3 mb-3">
-            <h3 class="shrink-0 text-xs sm:text-sm font-black tracking-[.18em] text-slate-700">${wk + 1}. HAFTA · ${range} ${MONTHS[view.getMonth()].toLocaleUpperCase('tr-TR')}</h3>
+            <h3 class="shrink-0 text-xs sm:text-sm font-black tracking-[.18em] text-[var(--muted,#8B88A6)]">${wk + 1}. HAFTA · ${range} ${MONTHS[view.getMonth()].toLocaleUpperCase('tr-TR')}</h3>
             <span class="flex-1 border-t-2 border-dashed border-slate-900/15" aria-hidden="true"></span>
             <span class="shrink-0 text-xs font-black text-slate-600 tabular-nums">${wDone}/${items.length} ders</span>
           </div>
@@ -152,7 +152,7 @@ export function createLessonPlan(root) {
     const isToday = d.getTime() === today.getTime();
     const label = `${d.getDate()} ${MONTHS[d.getMonth()].toLocaleUpperCase('tr-TR')} · ${DAYS[d.getDay()]}`;
     const cta = complete ? `${icon('check', 'w-4 h-4', 3)} Tamamlandı` : s.started ? `Devam et ${icon('arrow-right', 'w-4 h-4', 2.5)}` : `Başla ${icon('arrow-right', 'w-4 h-4', 2.5)}`;
-    const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[#6b46ff]' : 'bg-slate-200'}"></span>`).join('');
+    const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[var(--primary,#6C5CE7)]' : 'bg-slate-200'}"></span>`).join('');
     return `
       <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}">
         <div class="tk-strip" style="background:${color}"><span>${esc(label)}</span></div>
@@ -160,7 +160,7 @@ export function createLessonPlan(root) {
         <div class="tk-body">
           <p class="flex items-center gap-1.5 text-[11px] font-black tracking-wider text-slate-500 uppercase">
             <span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(v.kod || v.konu || 'Ders')}
-            ${isToday ? '<span class="ml-auto px-1.5 py-0.5 rounded-md bg-[#6b46ff] text-[#d4ff00] text-[9px]">BUGÜN</span>' : ''}
+            ${isToday ? '<span class="ml-auto px-1.5 py-0.5 rounded-md bg-[var(--primary,#6C5CE7)] text-white text-[9px]">BUGÜN</span>' : ''}
           </p>
           <h4 class="mt-1.5 font-black text-slate-900 leading-snug line-clamp-3">${esc(v.title)}</h4>
           <div class="mt-auto pt-4 flex items-center gap-2">

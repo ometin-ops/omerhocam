@@ -19,46 +19,38 @@
   <script src="toast.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .font-handwriting { font-family: 'Caveat', cursive; }
+    .font-handwriting { font-family: 'Fredoka', sans-serif; font-weight: 600; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .field { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
-    .field:focus { outline: none; box-shadow: 0 0 0 2px #6b46ff; border-color: transparent; }
+    .field:focus { outline: none; box-shadow: 0 0 0 2px #6C5CE7; border-color: transparent; }
   </style>
 </head>
-<body class="bg-[#d4ff00] min-h-screen text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00]">
+<body class="min-h-screen">
 
-  <!-- ÜST MENÜ -->
-  <header class="w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center gap-3">
-    <a href="/" class="shrink-0" aria-label="Siteye dön">
-      <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-10 w-auto object-contain hover:scale-105 transition-transform" />
-    </a>
-    <span class="hidden md:inline font-handwriting text-[#6b46ff] text-3xl leading-none shrink-0">Yönetici</span>
-    <nav class="order-last w-full md:order-none md:w-auto md:flex-1 min-w-0 flex gap-1.5 overflow-x-auto no-scrollbar md:justify-center" aria-label="Yönetici menüsü">
-      <a href="/admin-ogrenciler" aria-current="page" class="px-4 py-2 rounded-full bg-[#6b46ff] text-[#d4ff00] text-sm font-extrabold whitespace-nowrap shadow-md">Öğrenciler</a>
-      <a href="/admin-videolar" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Videolar</a>
-      <a href="/kutuphane-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Kütüphane</a>
-      <a href="/oyun-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Oyunlar</a>
-    </nav>
-    <a href="#" class="logout-btn ml-auto md:ml-0 shrink-0 bg-white/70 hover:bg-white text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full transition-all active:scale-95 flex items-center gap-2">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-      <span class="hidden sm:inline">Çıkış</span>
-    </a>
-  </header>
-
-  <main class="w-full max-w-6xl mx-auto px-4 sm:px-8 pb-16">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
+          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="graduation-cap" class="w-4 h-4"></i>Yönetici</span>
+          <div class="flex-1"></div>
+          <span class="hidden sm:inline text-sm font-bold text-[#8B88A6]" id="today-date"></span>
+          <a href="#" class="logout-btn md:hidden icon-btn bg-white text-[#2D2A4A] shadow-sm" aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></a>
+        </div>
 
     <!-- ================= ÖĞRENCİ LİSTESİ ================= -->
     <div id="master-view">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
-          <h1 class="text-3xl font-black text-slate-900 tracking-tight">Öğrencilerim <span id="student-count" class="text-[#6b46ff]"></span></h1>
+          <h1 class="font-display text-3xl font-semibold text-[#2D2A4A] tracking-tight">Öğrencilerim <span id="student-count" class="text-[#6C5CE7]"></span></h1>
           <p class="text-slate-700 font-semibold mt-1">Bir öğrenciye tıklayarak ders ilerlemesini gör.</p>
         </div>
-        <button type="button" id="open-add-student" class="self-start sm:self-auto bg-[#6b46ff] hover:bg-[#5835ea] text-white px-5 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
+        <button type="button" id="open-add-student" class="self-start sm:self-auto bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white px-5 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
           Öğrenci Ekle
         </button>
@@ -66,22 +58,23 @@
 
       <div class="relative mb-5">
         <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg>
-        <input type="search" id="student-search" placeholder="İsim veya telefonla ara..." aria-label="Öğrenci ara" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white shadow-lg shadow-purple-950/10 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
+        <input type="search" id="student-search" placeholder="İsim veya telefonla ara..." aria-label="Öğrenci ara" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white shadow-lg shadow-[#2D2A4A]/10 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">
       </div>
 
-      <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Öğrenciler yükleniyor...</div>
+      <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+        <div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Öğrenciler yükleniyor...</div>
       </div>
+      <div class="right-inline mt-8" data-right></div>
     </div>
 
     <!-- ================= ÖĞRENCİ DETAYI ================= -->
     <div id="detail-view" class="hidden">
-      <button type="button" onclick="closeDetailView()" class="mb-4 inline-flex items-center gap-2 bg-white/70 hover:bg-white px-4 py-2 rounded-full text-sm font-extrabold text-slate-900 transition-colors">
+      <button type="button" onclick="closeDetailView()" class="mb-4 inline-flex items-center gap-2 bg-white hover:bg-white px-4 py-2 rounded-full text-sm font-extrabold text-slate-900 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
         Öğrenciler
       </button>
 
-      <div class="bg-[#6b46ff] text-white rounded-[2rem] p-5 sm:p-6 shadow-xl shadow-purple-950/20 mb-5 flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="bg-[#6C5CE7] text-white rounded-[2rem] p-5 sm:p-6 shadow-xl shadow-[#6C5CE7]/30 mb-5 flex flex-col sm:flex-row sm:items-center gap-4">
         <div class="shrink-0" id="detail-avatar"></div>
         <div class="flex-1 min-w-0">
           <h1 id="detail-student-name" class="text-2xl sm:text-3xl font-black tracking-tight truncate">Öğrenci</h1>
@@ -93,7 +86,7 @@
       <!-- Ders ilerlemesi -->
       <section aria-labelledby="prog-title">
         <div class="flex items-center gap-3 mb-4">
-          <span class="w-11 h-11 rounded-2xl bg-white text-[#6b46ff] shadow-sm flex items-center justify-center"><i data-icon="trending-up" class="w-6 h-6"></i></span>
+          <span class="w-11 h-11 rounded-2xl bg-white text-[#6C5CE7] shadow-sm flex items-center justify-center"><i data-icon="trending-up" class="w-6 h-6"></i></span>
           <div>
             <h2 id="prog-title" class="text-2xl font-black text-slate-900 tracking-tight leading-tight">Ders ilerlemesi</h2>
             <p class="text-slate-700 font-semibold text-sm">İzlediği dersler, video arası soru ve konu testi sonuçları.</p>
@@ -101,14 +94,18 @@
         </div>
         <div id="prog-summary" class="grid grid-cols-3 gap-3 mb-5"></div>
         <ul id="prog-list" class="space-y-2.5">
-          <li class="bg-white/70 rounded-2xl p-5 text-center text-slate-700 font-bold">Yükleniyor...</li>
+          <li class="bg-white rounded-2xl p-5 text-center text-slate-700 font-bold">Yükleniyor...</li>
         </ul>
       </section>
     </div>
-  </main>
+      </main>
+      <aside class="app-right"><div class="app-right-inner" data-right></div></aside>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Yönetici menüsü"></nav>
 
   <!-- ================= ÖĞRENCİ EKLE PENCERESİ ================= -->
-  <dialog id="add-student-dialog" aria-label="Öğrenci ekle" class="w-[min(560px,94vw)] p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#1b004e]/50 backdrop:backdrop-blur-sm">
+  <dialog id="add-student-dialog" aria-label="Öğrenci ekle" class="w-[min(560px,94vw)] p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#2D2A4A]/50 backdrop:backdrop-blur-sm">
     <form id="student-form" class="bg-white p-6 sm:p-7 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -150,14 +147,15 @@
         </div>
       </div>
       <p id="add-student-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
-      <button id="submit-student-btn" type="submit" class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white py-3.5 rounded-2xl font-extrabold shadow-md active:scale-[0.98] transition-all">Ekle ve Giriş İzni Ver</button>
+      <button id="submit-student-btn" type="submit" class="w-full bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white py-3.5 rounded-2xl font-extrabold shadow-md active:scale-[0.98] transition-all">Ekle ve Giriş İzni Ver</button>
     </form>
   </dialog>
 
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
-    import { collection, onSnapshot, query, orderBy, deleteDoc, doc, where, getDoc, getDocs, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { collection, onSnapshot, query, orderBy, limit, deleteDoc, doc, where, getDoc, getDocs, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { icon } from "./ikon.js";
+    import { mountShell, ADMIN_NAV } from "./kabuk.js";
     import { parseVideoUrl } from "./video.js";
     import { attachPhoneMask } from "./telefon.js";
     import { avatarHtml } from "./avatar.js";
@@ -231,6 +229,9 @@
     // ---------------------------------------------------------------
     // Oturum
     // ---------------------------------------------------------------
+    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: async () => { await signOut(auth); window.location.href = '/giris'; } }], active: 'ogrenciler' });
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+
     document.querySelectorAll('.logout-btn').forEach(btn => btn.addEventListener('click', async (e) => {
       e.preventDefault();
       await signOut(auth);
@@ -330,11 +331,11 @@
         || (qDigits && (s.phone || '').includes(qDigits.replace(/^0/, ''))));
 
       if (!students.length) {
-        studentsGrid.innerHTML = '<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Henüz öğrenci yok. "Öğrenci Ekle" ile başla.</div>';
+        studentsGrid.innerHTML = '<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Henüz öğrenci yok. "Öğrenci Ekle" ile başla.</div>';
         return;
       }
       if (!list.length) {
-        studentsGrid.innerHTML = '<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Aramaya uyan öğrenci bulunamadı.</div>';
+        studentsGrid.innerHTML = '<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Aramaya uyan öğrenci bulunamadı.</div>';
         return;
       }
 
@@ -343,7 +344,7 @@
         const pr = progBy[student.email] || { watched: 0, testSum: 0, testCount: 0 };
         const testAvg = pr.testCount ? Math.round(pr.testSum / pr.testCount) : null;
         const card = document.createElement('article');
-        card.className = 'bg-white rounded-[1.75rem] p-5 shadow-lg shadow-purple-950/10 hover:-translate-y-0.5 hover:shadow-xl transition-all cursor-pointer focus-within:ring-2 focus-within:ring-[#6b46ff]';
+        card.className = 'bg-white rounded-[1.75rem] p-5 shadow-lg shadow-[#2D2A4A]/10 hover:-translate-y-0.5 hover:shadow-xl transition-all cursor-pointer focus-within:ring-2 focus-within:ring-[#6C5CE7]';
         card.innerHTML = `
           <div class="flex items-start gap-3">
             ${avatarHtml(student.avatar, student.name, 'w-12 h-12 text-lg')}
@@ -386,14 +387,70 @@
 
     searchInput.addEventListener('input', renderStudents);
 
+    // ---------------------------------------------------------------
+    // SAĞ PANEL
+    // ---------------------------------------------------------------
+    let recentMarks = [];
+    const TILE = ['t-violet', 't-coral', 't-mint', 't-sky', 't-sun', 't-pink'];
+    function renderRight() {
+      const grades = {};
+      students.forEach(s => { const g = s.grade || 'Sınıf yok'; grades[g] = (grades[g] || 0) + 1; });
+      const gradeRows = Object.entries(grades).sort((a, b) => a[0].localeCompare(b[0], 'tr', { numeric: true }));
+      const watchedTotal = Object.values(progBy).reduce((n, p) => n + p.watched, 0);
+      const active = Object.values(progBy).filter(p => p.watched || p.testCount).length;
+      const ts = m => m.createdAt?.toDate ? m.createdAt.toDate().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : 'şimdi';
+      const html = `
+        <div class="text-center">
+          <span class="mx-auto w-20 h-20 rounded-[1.6rem] bg-[var(--primary-50)] text-[var(--primary)] flex items-center justify-center">${icon('graduation-cap', 'w-10 h-10', 1.8)}</span>
+          <p class="font-display text-xl font-semibold mt-3">Ömer Hoca</p>
+          <p class="text-sm font-semibold text-muted">Yönetici</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-5">
+          <div class="rounded-2xl t-violet p-3 text-center"><p class="font-display text-2xl font-semibold">${students.length}</p><p class="text-[11px] font-extrabold">Öğrenci</p></div>
+          <div class="rounded-2xl t-mint p-3 text-center"><p class="font-display text-2xl font-semibold">${active}</p><p class="text-[11px] font-extrabold">Aktif</p></div>
+          <div class="rounded-2xl t-coral p-3 text-center"><p class="font-display text-2xl font-semibold">${watchedTotal}</p><p class="text-[11px] font-extrabold">Biten ders</p></div>
+        </div>
+        <h3 class="sec-title !text-lg mt-7 mb-3"><b>Sınıflar</b></h3>
+        <ul class="space-y-2">
+          ${gradeRows.length ? gradeRows.map(([g, n], i) => `
+            <li class="flex items-center gap-3">
+              <span class="tile ${TILE[i % TILE.length]} w-10 h-10 !rounded-xl">${icon('users', 'w-5 h-5', 2.2)}</span>
+              <span class="flex-1 font-bold text-sm">${esc(g)}</span>
+              <span class="pill bg-[#F4F2FA] text-[var(--ink)]">${n} öğrenci</span>
+            </li>`).join('') : '<li class="text-sm text-muted font-semibold">Henüz öğrenci yok.</li>'}
+        </ul>
+        <h3 class="sec-title !text-lg mt-7 mb-3"><b>Son</b> <span>anlamadım işaretleri</span></h3>
+        <ul class="space-y-2">
+          ${recentMarks.length ? recentMarks.map(m => `
+            <li><a href="/ders?v=${encodeURIComponent(m.video_id || '')}" class="flex items-start gap-3 rounded-2xl p-2.5 -mx-1 hover:bg-[#F7F5FF] transition-colors">
+              <span class="tile t-sun w-10 h-10 !rounded-xl">${icon('flag', 'w-5 h-5', 2.2)}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-extrabold truncate">${esc(m.student_name || m.student_email || '')}</span>
+                <span class="block text-xs font-semibold text-muted truncate">${esc(m.video_title || '')} · ${fmtT(m.zaman)}</span>
+                ${m.not ? `<span class="block text-xs text-[var(--ink)] mt-0.5 line-clamp-2">“${esc(m.not)}”</span>` : ''}
+              </span>
+              <span class="text-[11px] font-bold text-muted shrink-0">${ts(m)}</span>
+            </a></li>`).join('') : '<li class="text-sm text-muted font-semibold">Henüz işaret yok.</li>'}
+        </ul>`;
+      document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = html; });
+    }
+    function fmtT(t) { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
+
     function startMaster() {
       onSnapshot(query(collection(db, "approved_students"), orderBy("createdAt", "desc")), snap => {
         students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderStudents();
+        renderRight();
       }, err => {
         console.error("Öğrenci okuma hatası:", err);
-        studentsGrid.innerHTML = `<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Öğrenciler yüklenemedi: ${esc(err.message)}</div>`;
+        studentsGrid.innerHTML = `<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-red-600 font-bold">Öğrenciler yüklenemedi: ${esc(err.message)}</div>`;
       });
+
+      // Sağ panel: son "anlamadım" işaretleri
+      onSnapshot(query(collection(db, "anlamadim"), orderBy("createdAt", "desc"), limit(6)), snap => {
+        recentMarks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderRight();
+      }, err => console.warn("İşaretler okunamadı:", err.message));
 
       // Kartlardaki ilerleme özeti için tüm izleme kayıtları
       onSnapshot(collection(db, "izleme"), snap => {
@@ -405,6 +462,7 @@
           if (x.test_toplam) { p.testSum += Math.round(x.test_dogru / x.test_toplam * 100); p.testCount++; }
         });
         renderStudents();
+        renderRight();
       }, err => console.warn("İlerleme özetleri okunamadı:", err.message));
     }
 
@@ -451,7 +509,7 @@
     async function loadProgress(student) {
       const list = document.getElementById('prog-list');
       const sum = document.getElementById('prog-summary');
-      list.innerHTML = '<li class="bg-white/70 rounded-2xl p-5 text-center text-slate-700 font-bold">Yükleniyor...</li>';
+      list.innerHTML = '<li class="bg-white rounded-2xl p-5 text-center text-slate-700 font-bold">Yükleniyor...</li>';
       sum.innerHTML = '';
       try {
         if (!allVideos) {
@@ -459,7 +517,7 @@
           allVideos = vs.docs.map(d => ({ id: d.id, ...d.data() }));
         }
       } catch (err) {
-        list.innerHTML = `<li class="bg-white/70 rounded-2xl p-5 text-center text-red-600 font-bold">Videolar yüklenemedi: ${esc(err.message)}</li>`;
+        list.innerHTML = `<li class="bg-white rounded-2xl p-5 text-center text-red-600 font-bold">Videolar yüklenemedi: ${esc(err.message)}</li>`;
         return;
       }
       const videos = allVideos.filter(v => !v.grade || v.grade === 'Tümü' || v.grade === student.grade);
@@ -476,14 +534,14 @@
         const testAvg = tests.length ? Math.round(tests.reduce((a, r) => a + r.p.test_dogru / r.p.test_toplam * 100, 0) / tests.length) : null;
         const markTotal = Object.values(marks).reduce((a, n) => a + n, 0);
         const tile = (label, value, ico) => `
-          <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-lg shadow-purple-950/10 min-w-0">
+          <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-lg shadow-[#2D2A4A]/10 min-w-0">
             <p class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-slate-500">${icon(ico, 'w-3.5 h-3.5', 2.5)}<span class="truncate">${label}</span></p>
             <p class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums mt-1">${value}</p>
           </div>`;
         sum.innerHTML = tile('İzlediği ders', `${watched}/${videos.length}`, 'play-circle') + tile('Test ortalaması', testAvg === null ? '–' : '%' + testAvg, 'file-pen-line') + tile('Takıldığı yer', markTotal, 'flag');
 
         if (!rows.length) {
-          list.innerHTML = '<li class="bg-white/70 rounded-2xl p-5 text-center text-slate-700 font-bold">Bu öğrencinin sınıfı için henüz video yok.</li>';
+          list.innerHTML = '<li class="bg-white rounded-2xl p-5 text-center text-slate-700 font-bold">Bu öğrencinin sınıfı için henüz video yok.</li>';
           return;
         }
         list.innerHTML = rows.map(({ v, p }) => {
@@ -499,12 +557,12 @@
           if (marks[v.id]) chips.push(chip('flag', `${marks[v.id]} takıldığı yer`, 'bg-amber-100 text-amber-800'));
           return `
             <li>
-              <a href="/ders?v=${encodeURIComponent(v.id)}" class="flex items-center gap-3 bg-white rounded-2xl p-3 shadow-lg shadow-purple-950/10 hover:-translate-y-0.5 transition-all">
-                <span class="relative w-24 shrink-0 rounded-xl overflow-hidden bg-[#6b46ff]" style="aspect-ratio:16/9">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : ''}</span>
+              <a href="/ders?v=${encodeURIComponent(v.id)}" class="flex items-center gap-3 bg-white rounded-2xl p-3 shadow-lg shadow-[#2D2A4A]/10 hover:-translate-y-0.5 transition-all">
+                <span class="relative w-24 shrink-0 rounded-xl overflow-hidden bg-[#6C5CE7]" style="aspect-ratio:16/9">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : ''}</span>
                 <span class="flex-1 min-w-0">
                   <span class="block font-extrabold text-slate-900 leading-snug truncate">${esc(v.title)}</span>
                   <span class="flex items-center gap-2 mt-1.5">
-                    <span class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full rounded-full ${pct >= 90 ? 'bg-emerald-500' : 'bg-[#6b46ff]'}" style="width:${pct}%"></span></span>
+                    <span class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full rounded-full ${pct >= 90 ? 'bg-emerald-500' : 'bg-[#6C5CE7]'}" style="width:${pct}%"></span></span>
                     <span class="shrink-0 text-xs font-black tabular-nums ${p ? 'text-slate-700' : 'text-slate-400'}">${p ? '%' + pct : 'Açmadı'}</span>
                   </span>
                   ${chips.length ? `<span class="flex flex-wrap gap-1.5 mt-2">${chips.join('')}</span>` : ''}
@@ -520,7 +578,7 @@
         progLoaded = true;
         render();
       }, err => {
-        list.innerHTML = `<li class="bg-white/70 rounded-2xl p-5 text-center text-red-600 font-bold">İlerleme yüklenemedi: ${esc(err.message)}</li>`;
+        list.innerHTML = `<li class="bg-white rounded-2xl p-5 text-center text-red-600 font-bold">İlerleme yüklenemedi: ${esc(err.message)}</li>`;
       }));
       unsubs.push(onSnapshot(query(collection(db, "anlamadim"), where("student_email", "==", student.email)), snap => {
         Object.keys(marks).forEach(k => delete marks[k]);

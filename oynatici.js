@@ -33,7 +33,7 @@ function injectStyles() {
     .lp-pop { animation: lpPop .4s cubic-bezier(.34,1.56,.64,1) both; }
     .lp-opt { width: 100%; text-align: left; display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 1rem;
       background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); color: #fff; font-weight: 700; transition: all .15s; }
-    .lp-opt:not(:disabled):hover { background: rgba(255,255,255,.14); border-color: #d4ff00; }
+    .lp-opt:not(:disabled):hover { background: rgba(255,255,255,.14); border-color: #FFC94D; }
     .lp-opt .lp-letter { width: 2rem; height: 2rem; flex-shrink: 0; border-radius: .7rem; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.12); font-weight: 900; }
     .lp-opt.is-correct { background: rgba(16,185,129,.22); border-color: #34d399; }
     .lp-opt.is-correct .lp-letter { background: #10b981; color: #fff; }
@@ -41,8 +41,8 @@ function injectStyles() {
     .lp-opt.is-wrong .lp-letter { background: #ef4444; color: #fff; }
     .lp-opt:disabled { cursor: default; }
     .lp-freq { padding: .9rem 1rem; border-radius: 1.1rem; border: 2px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; text-align: left; transition: all .15s; }
-    .lp-freq:hover { border-color: rgba(212,255,0,.6); }
-    .lp-freq.is-on { border-color: #d4ff00; background: rgba(212,255,0,.12); }
+    .lp-freq:hover { border-color: rgba(255,201,77,.7); }
+    .lp-freq.is-on { border-color: #FFC94D; background: rgba(255,201,77,.14); }
   `;
   document.head.appendChild(st);
 }
@@ -74,8 +74,8 @@ export function createLessonPlayer(stage, video, cb = {}) {
   stage.classList.add('lp-stage');
   stage.innerHTML = `
     <div data-host class="absolute inset-0"></div>
-    <div data-freq class="hidden absolute inset-0 overflow-y-auto bg-[#1b004e]/92 backdrop-blur-sm text-white z-10"></div>
-    <div data-quiz class="hidden absolute inset-0 overflow-y-auto bg-[#1b004e] text-white z-10"></div>`;
+    <div data-freq class="hidden absolute inset-0 overflow-y-auto bg-[#2D2A4A]/92 backdrop-blur-sm text-white z-10"></div>
+    <div data-quiz class="hidden absolute inset-0 overflow-y-auto bg-[#2D2A4A] text-white z-10"></div>`;
   const host = stage.querySelector('[data-host]');
   const freqEl = stage.querySelector('[data-freq]');
   const quizEl = stage.querySelector('[data-quiz]');
@@ -117,7 +117,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
     <button type="button" data-start-cover class="group absolute inset-0 w-full h-full">
       <img src="${esc(p.thumb)}" alt="" class="absolute inset-0 w-full h-full object-cover">
       <span class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></span>
-      <span class="absolute inset-0 m-auto w-20 h-20 rounded-full bg-[#d4ff00] text-[#1b004e] flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110" aria-hidden="true">
+      <span class="absolute inset-0 m-auto w-20 h-20 rounded-full bg-[#FFC94D] text-[#2D2A4A] flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110" aria-hidden="true">
         ${icon('play', 'w-9 h-9 ml-1', 2.5)}
       </span>
       <span class="sr-only">Videoyu başlat</span>
@@ -138,7 +138,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
     showPanel(freqEl, `
       <div class="min-h-full flex items-center justify-center p-5 sm:p-8">
         <div class="w-full max-w-lg lp-in">
-          <p style="font-family:Caveat,cursive" class="text-[#d4ff00] text-3xl leading-none">Video arası sorular</p>
+          <p style="font-family:Caveat,cursive" class="text-[#FFC94D] text-3xl leading-none">Video arası sorular</p>
           <p class="text-white/85 font-semibold mt-2 text-sm">Bu videoda ${questions.length} soru var. İzlerken video durur, soruyu cevaplarsın, sonra çözümü görürsün. Ne sıklıkla soru gelsin?</p>
           <div class="grid grid-cols-3 gap-2.5 mt-5">
             ${btn('az', `${Math.min(2, questions.length)} soru`)}
@@ -146,7 +146,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
             ${btn('cok', `${questions.length} soru`)}
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5 mt-5">
-            <button type="button" data-go class="flex-1 bg-[#d4ff00] text-[#1b004e] py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} Başla</button>
+            <button type="button" data-go class="flex-1 bg-[#FFC94D] text-[#2D2A4A] py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} Başla</button>
             <button type="button" data-skip class="px-5 py-3.5 rounded-2xl font-bold text-white/80 hover:bg-white/10">Sorusuz izle</button>
           </div>
         </div>
@@ -234,12 +234,12 @@ export function createLessonPlayer(stage, video, cb = {}) {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     const q = session.picks[i];
     const total = session.picks.length;
-    const dots = session.picks.map((_, k) => `<span class="h-1.5 flex-1 rounded-full ${k < i ? 'bg-[#d4ff00]' : k === i ? 'bg-white' : 'bg-white/20'}"></span>`).join('');
+    const dots = session.picks.map((_, k) => `<span class="h-1.5 flex-1 rounded-full ${k < i ? 'bg-[#FFC94D]' : k === i ? 'bg-white' : 'bg-white/20'}"></span>`).join('');
     showPanel(quizEl, `
       <div class="min-h-full flex items-center justify-center p-5 sm:p-8">
         <div class="w-full max-w-2xl lp-in">
           <div class="flex items-center gap-3 mb-4">
-            <span class="shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#d4ff00]">Soru ${i + 1} / ${total}</span>
+            <span class="shrink-0 text-xs font-extrabold uppercase tracking-wide text-[#FFC94D]">Soru ${i + 1} / ${total}</span>
             <div class="flex-1 flex gap-1" aria-hidden="true">${dots}</div>
           </div>
           <p class="text-lg sm:text-xl font-extrabold leading-snug whitespace-pre-wrap" data-qtext>${esc(q.soru)}</p>
@@ -271,8 +271,8 @@ export function createLessonPlayer(stage, video, cb = {}) {
       <div class="lp-pop inline-flex items-center gap-2 px-4 py-2 rounded-full font-black ${ok ? 'bg-emerald-500' : 'bg-red-500'} text-white">
         ${ok ? `${icon('check-circle', 'w-5 h-5', 2.5)} Doğru! Harikasın` : `${icon('circle-alert', 'w-5 h-5', 2.5)} Yanlış. Doğru cevap: ${LETTERS[q.dogru]}`}
       </div>
-      ${q.cozum ? `<div class="mt-4 rounded-2xl bg-white/10 border border-white/15 p-4"><p class="text-xs font-extrabold uppercase tracking-wide text-[#d4ff00] mb-1.5">Çözüm</p><p class="text-white/90 font-medium whitespace-pre-wrap leading-relaxed">${esc(q.cozum)}</p></div>` : ''}
-      <button type="button" data-cont class="mt-5 w-full sm:w-auto bg-[#d4ff00] text-[#1b004e] px-7 py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} ${last ? 'Videoyu bitir' : 'Videoya devam et'}</button>`;
+      ${q.cozum ? `<div class="mt-4 rounded-2xl bg-white/10 border border-white/15 p-4"><p class="text-xs font-extrabold uppercase tracking-wide text-[#FFC94D] mb-1.5">Çözüm</p><p class="text-white/90 font-medium whitespace-pre-wrap leading-relaxed">${esc(q.cozum)}</p></div>` : ''}
+      <button type="button" data-cont class="mt-5 w-full sm:w-auto bg-[#FFC94D] text-[#2D2A4A] px-7 py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} ${last ? 'Videoyu bitir' : 'Videoya devam et'}</button>`;
     res.classList.remove('hidden');
     const cont = res.querySelector('[data-cont]');
     cont.addEventListener('click', () => { hidePanels(); try { player.playVideo(); } catch {} });
@@ -288,11 +288,11 @@ export function createLessonPlayer(stage, video, cb = {}) {
     showPanel(quizEl, `
       <div class="min-h-full flex items-center justify-center p-6">
         <div class="text-center lp-in">
-          <span class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-[#d4ff00] text-[#1b004e] flex items-center justify-center">${icon('trophy', 'w-7 h-7')}</span>
-          <p style="font-family:Caveat,cursive" class="text-[#d4ff00] text-4xl leading-none">Video bitti!</p>
+          <span class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-[#FFC94D] text-[#2D2A4A] flex items-center justify-center">${icon('trophy', 'w-7 h-7')}</span>
+          <p style="font-family:Caveat,cursive" class="text-[#FFC94D] text-4xl leading-none">Video bitti!</p>
           <p class="lp-pop text-6xl font-black mt-4 tabular-nums">${correct}<span class="text-white/50">/${picks.length}</span></p>
           <p class="text-white/85 font-bold mt-2">${msg}</p>
-          <button type="button" data-ok class="mt-6 px-6 py-3 rounded-2xl font-black bg-[#d4ff00] text-[#1b004e]">Tamam</button>
+          <button type="button" data-ok class="mt-6 px-6 py-3 rounded-2xl font-black bg-[#FFC94D] text-[#2D2A4A]">Tamam</button>
         </div>
       </div>`);
     quizEl.querySelector('[data-ok]').addEventListener('click', hidePanels);

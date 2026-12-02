@@ -19,48 +19,40 @@
   <script src="toast.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .font-handwriting { font-family: 'Caveat', cursive; }
+    .font-handwriting { font-family: 'Fredoka', sans-serif; font-weight: 600; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .field { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
-    .field:focus { outline: none; box-shadow: 0 0 0 2px #6b46ff; border-color: transparent; background: #fff; }
+    .field:focus { outline: none; box-shadow: 0 0 0 2px #6C5CE7; border-color: transparent; background: #fff; }
     .qfield { width: 100%; padding: .55rem .8rem; border-radius: .8rem; border: 1px solid #e2e8f0; background: #fff; font-weight: 600; font-size: .9rem; }
-    .qfield:focus { outline: none; box-shadow: 0 0 0 2px #6b46ff; border-color: transparent; }
+    .qfield:focus { outline: none; box-shadow: 0 0 0 2px #6C5CE7; border-color: transparent; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin 1s linear infinite; }
   </style>
 </head>
-<body class="bg-[#d4ff00] min-h-screen text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00]">
+<body class="min-h-screen">
 
-  <!-- ÜST MENÜ -->
-  <header class="w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center gap-3">
-    <a href="/" class="shrink-0" aria-label="Siteye dön">
-      <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-10 w-auto object-contain hover:scale-105 transition-transform" />
-    </a>
-    <span class="hidden md:inline font-handwriting text-[#6b46ff] text-3xl leading-none shrink-0">Yönetici</span>
-    <nav class="order-last w-full md:order-none md:w-auto md:flex-1 min-w-0 flex gap-1.5 overflow-x-auto no-scrollbar md:justify-center" aria-label="Yönetici menüsü">
-      <a href="/admin-ogrenciler" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Öğrenciler</a>
-      <a href="/admin-videolar" aria-current="page" class="px-4 py-2 rounded-full bg-[#6b46ff] text-[#d4ff00] text-sm font-extrabold whitespace-nowrap shadow-md">Videolar</a>
-      <a href="/kutuphane-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Kütüphane</a>
-      <a href="/oyun-admin" class="px-4 py-2 rounded-full bg-white/70 hover:bg-white text-slate-900 text-sm font-bold whitespace-nowrap">Oyunlar</a>
-    </nav>
-    <a href="#" class="logout-btn ml-auto md:ml-0 shrink-0 bg-white/70 hover:bg-white text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full transition-all active:scale-95 flex items-center gap-2">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-      <span class="hidden sm:inline">Çıkış</span>
-    </a>
-  </header>
-
-  <main class="w-full max-w-6xl mx-auto px-4 sm:px-8 pb-16">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
+          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="graduation-cap" class="w-4 h-4"></i>Yönetici</span>
+          <div class="flex-1"></div>
+          <span class="hidden sm:inline text-sm font-bold text-[#8B88A6]" id="today-date"></span>
+          <a href="#" class="logout-btn md:hidden icon-btn bg-white text-[#2D2A4A] shadow-sm" aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></a>
+        </div>
     <div class="mb-5">
-      <h1 class="text-3xl font-black text-slate-900 tracking-tight">Ders Videoları <span id="video-count" class="text-[#6b46ff]"></span></h1>
+      <h1 class="font-display text-3xl font-semibold text-[#2D2A4A] tracking-tight">Ders Videoları <span id="video-count" class="text-[#6C5CE7]"></span></h1>
       <p class="text-slate-700 font-semibold mt-1">YouTube ya da Google Drive bağlantısını yapıştır, istersen video arasına sorular ekle.</p>
     </div>
 
     <!-- VİDEO EKLE / DÜZENLE -->
-    <form id="video-form" class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-purple-950/10 mb-8 scroll-mt-4" novalidate>
+    <form id="video-form" class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10 mb-8 scroll-mt-4" novalidate>
       <div id="edit-banner" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-bold text-amber-800 flex items-center justify-between gap-3">
         <span>Düzenleniyor: <span id="edit-title"></span></span>
         <button type="button" id="cancel-edit" class="text-amber-900 underline">Vazgeç</button>
@@ -124,19 +116,19 @@
       </div>
 
       <!-- İÇE AKTAR -->
-      <div class="mt-6 rounded-2xl bg-[#1b004e] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <div class="mt-6 rounded-2xl bg-[#2D2A4A] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div>
-          <p class="font-extrabold flex items-center gap-2"><i data-icon="wand" class="w-5 h-5 text-[#d4ff00]"></i>Bölümler, video arası sorular ve konu testi</p>
+          <p class="font-extrabold flex items-center gap-2"><i data-icon="wand" class="w-5 h-5 text-[#FFC94D]"></i>Bölümler, video arası sorular ve konu testi</p>
           <p class="text-xs font-semibold text-white/70 mt-0.5">Gemini ya da Claude'a tek komut ver, cevabı yapıştır; üçü birden dolsun. Sonra aşağıdan kontrol et.</p>
         </div>
-        <button type="button" id="open-import-top" class="shrink-0 bg-[#d4ff00] text-[#1b004e] px-5 py-3 rounded-xl text-sm font-black shadow-md active:scale-95 transition-all">Yapay zekâdan içe aktar</button>
+        <button type="button" id="open-import-top" class="shrink-0 bg-[#FFC94D] text-[#2D2A4A] px-5 py-3 rounded-xl text-sm font-black shadow-md active:scale-95 transition-all">Yapay zekâdan içe aktar</button>
       </div>
 
       <!-- BÖLÜMLER -->
       <div class="mt-6 pt-6 border-t border-slate-100">
         <div class="flex items-start justify-between gap-3 mb-3">
           <div>
-            <h2 class="text-lg font-black text-slate-900">Bölümler <span id="ch-count" class="text-[#6b46ff]"></span></h2>
+            <h2 class="text-lg font-black text-slate-900">Bölümler <span id="ch-count" class="text-[#6C5CE7]"></span></h2>
             <p class="text-xs font-semibold text-slate-500 mt-0.5">Videonun altında dakikalı kartlar olarak görünür; öğrenci tıklayınca video oraya atlar.</p>
           </div>
           <button type="button" id="ch-add" class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Bölüm ekle</button>
@@ -148,7 +140,7 @@
       <div class="mt-6 pt-6 border-t border-slate-100">
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-black text-slate-900">Video arası sorular <span id="q-count" class="text-[#6b46ff]"></span></h2>
+            <h2 class="text-lg font-black text-slate-900">Video arası sorular <span id="q-count" class="text-[#6C5CE7]"></span></h2>
             <p class="text-xs font-semibold text-slate-500 mt-0.5 max-w-xl">Video izlenirken durur, soru sorulur; öğrenci cevaplayınca çözümü görür. Soruya saat simgesinin yanındaki kutuya dakika yazarsan video tam o anda durur, boş bırakırsan sorular eşit aralıklarla dağıtılır. Öğrenci az / orta / çok seçer. Sadece YouTube videolarında çalışır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -158,10 +150,10 @@
               <option value="6" selected>6 soru</option>
               <option value="8">8 soru</option>
             </select>
-            <button type="button" id="ai-generate" class="hidden bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all items-center gap-2 disabled:opacity-60">
+            <button type="button" id="ai-generate" class="hidden bg-[#2D2A4A] hover:bg-[#433C6B] text-[#FFC94D] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all items-center gap-2 disabled:opacity-60">
               <i data-icon="sparkles" class="w-4 h-4"></i> Yapay zekâ ile üret
             </button>
-            <button type="button" id="open-import" class="bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
+            <button type="button" id="open-import" class="bg-[#2D2A4A] hover:bg-[#433C6B] text-[#FFC94D] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
               <i data-icon="wand" class="w-4 h-4"></i> Yapay zekâdan içe aktar
             </button>
             <button type="button" id="q-add" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Soru ekle</button>
@@ -188,7 +180,7 @@
       <div class="mt-6 pt-6 border-t border-slate-100">
         <div class="flex items-start justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-black text-slate-900">Konu testi <span id="t-count" class="text-[#6b46ff]"></span></h2>
+            <h2 class="text-lg font-black text-slate-900">Konu testi <span id="t-count" class="text-[#6C5CE7]"></span></h2>
             <p class="text-xs font-semibold text-slate-500 mt-0.5">Öğrenci videodan sonra sağ paneldeki "Konu testi" adımından çözer; her sorudan sonra çözümü görür.</p>
           </div>
           <button type="button" id="t-add" class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Test sorusu ekle</button>
@@ -200,14 +192,14 @@
       <p id="v-error" class="hidden mt-5 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
       <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         <button type="button" id="reset-form" class="px-5 py-3 rounded-2xl font-bold text-slate-600 hover:bg-slate-100">Formu temizle</button>
-        <button type="submit" id="v-submit" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-8 py-3.5 rounded-2xl font-extrabold shadow-md active:scale-[0.98] transition-all disabled:opacity-60">Videoyu Ekle</button>
+        <button type="submit" id="v-submit" class="bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white px-8 py-3.5 rounded-2xl font-extrabold shadow-md active:scale-[0.98] transition-all disabled:opacity-60">Videoyu Ekle</button>
       </div>
     </form>
 
     <!-- LİSTE -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <h2 class="text-xl font-black text-slate-900">Eklenen videolar</h2>
-      <select id="filter-grade" aria-label="Sınıfa göre süz" class="px-4 py-2.5 rounded-2xl bg-white shadow-sm font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
+      <select id="filter-grade" aria-label="Sınıfa göre süz" class="px-4 py-2.5 rounded-2xl bg-white shadow-sm font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">
         <option value="">Tüm videolar</option>
         <option value="Tümü">Tüm öğrencilere açık olanlar</option>
         <option value="5. Sınıf">5. Sınıf</option>
@@ -221,12 +213,15 @@
       </select>
     </div>
     <div id="video-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Videolar yükleniyor...</div>
+      <div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Videolar yükleniyor...</div>
     </div>
-  </main>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Yönetici menüsü"></nav>
 
   <!-- YAPAY ZEKÂDAN İÇE AKTAR -->
-  <dialog id="import-dialog" aria-labelledby="import-title" class="w-[min(760px,95vw)] max-h-[94vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#1b004e]/50 backdrop:backdrop-blur-sm">
+  <dialog id="import-dialog" aria-labelledby="import-title" class="w-[min(760px,95vw)] max-h-[94vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#2D2A4A]/50 backdrop:backdrop-blur-sm">
     <div class="bg-white p-5 sm:p-7">
       <div class="flex items-start justify-between gap-3 mb-5">
         <div>
@@ -240,7 +235,7 @@
 
       <!-- 1 -->
       <div class="flex items-center gap-2.5 mb-2">
-        <span class="w-7 h-7 rounded-full bg-[#6b46ff] text-white font-black text-sm flex items-center justify-center">1</span>
+        <span class="w-7 h-7 rounded-full bg-[#6C5CE7] text-white font-black text-sm flex items-center justify-center">1</span>
         <h3 class="font-extrabold text-slate-900">Komutu kopyala</h3>
       </div>
       <div class="flex flex-wrap items-center gap-3 mb-2 text-sm font-bold text-slate-700">
@@ -263,20 +258,20 @@
       </div>
       <textarea id="imp-prompt" readonly rows="8" class="field text-xs font-mono leading-relaxed"></textarea>
       <div class="flex flex-wrap items-center gap-3 mt-2">
-        <button type="button" id="imp-copy" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-5 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all">Komutu kopyala</button>
+        <button type="button" id="imp-copy" class="bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white px-5 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all">Komutu kopyala</button>
         <p id="imp-tip" class="text-xs font-semibold text-slate-500 flex-1 min-w-[220px]"></p>
       </div>
 
       <!-- 2 -->
       <div class="flex items-center gap-2.5 mt-6 mb-2">
-        <span class="w-7 h-7 rounded-full bg-[#6b46ff] text-white font-black text-sm flex items-center justify-center">2</span>
+        <span class="w-7 h-7 rounded-full bg-[#6C5CE7] text-white font-black text-sm flex items-center justify-center">2</span>
         <h3 class="font-extrabold text-slate-900">Yapay zekânın cevabını buraya yapıştır</h3>
       </div>
       <textarea id="imp-answer" rows="7" class="field text-xs font-mono" placeholder="Cevabın tamamını kopyalayıp buraya yapıştır (```json ... ``` kısmı dahil)"></textarea>
       <p id="imp-result" class="hidden mt-3 rounded-xl px-4 py-3 text-sm font-bold" role="status" aria-live="polite"></p>
       <div class="flex justify-end gap-3 mt-5">
         <button type="button" data-close-import class="px-5 py-3 rounded-2xl font-bold text-slate-600 hover:bg-slate-100">Vazgeç</button>
-        <button type="button" id="imp-run" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-7 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all">Soruları ekle</button>
+        <button type="button" id="imp-run" class="bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white px-7 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all">Soruları ekle</button>
       </div>
     </div>
   </dialog>
@@ -286,6 +281,7 @@
     import { collection, addDoc, updateDoc, onSnapshot, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { parseVideoUrl } from './video.js';
     import { icon } from './ikon.js';
+    import { mountShell, ADMIN_NAV } from './kabuk.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -293,6 +289,9 @@
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+
+    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: async () => { await signOut(auth); window.location.href = '/giris'; } }], active: 'videolar' });
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
 
     document.querySelectorAll('.logout-btn').forEach(btn => btn.addEventListener('click', async (e) => {
       e.preventDefault();
@@ -373,11 +372,11 @@
         listEl.innerHTML = items.map((q, i) => `
           <li class="rounded-2xl bg-slate-50 p-4" data-q="${i}">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">${label} ${i + 1}${q.ai ? ' · yapay zekâ' : ''}</span>
+              <span class="text-xs font-extrabold uppercase tracking-wide text-[#6C5CE7]">${label} ${i + 1}${q.ai ? ' · yapay zekâ' : ''}</span>
               ${withTime ? `
               <label class="ml-auto mr-1 flex items-center gap-1.5 text-xs font-bold text-slate-500" title="Sorunun videoda soracağı an. Boş bırakırsan sorular videoya eşit aralıklarla dağıtılır.">
                 ${icon('timer', 'w-4 h-4')}
-                <input type="text" data-time inputmode="numeric" value="${esc(q.zamanText ?? fmtTime(q.zaman))}" placeholder="dk:sn" aria-label="${label} ${i + 1} videodaki zamanı" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
+                <input type="text" data-time inputmode="numeric" value="${esc(q.zamanText ?? fmtTime(q.zaman))}" placeholder="dk:sn" aria-label="${label} ${i + 1} videodaki zamanı" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">
               </label>` : ''}
               <div class="flex items-center gap-1 ${withTime ? '' : 'ml-auto'}">
                 <button type="button" data-move="-1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
@@ -389,7 +388,7 @@
             <div class="mt-2 space-y-1.5" role="radiogroup" aria-label="${label} ${i + 1} şıkları">
               ${q.secenekler.map((s, j) => `
                 <label class="flex items-center gap-2">
-                  <input type="radio" name="${listId}-dogru-${i}" value="${j}" ${q.dogru === j ? 'checked' : ''} class="w-4 h-4 accent-[#6b46ff] shrink-0" aria-label="${LETTERS[j]} şıkkı doğru">
+                  <input type="radio" name="${listId}-dogru-${i}" value="${j}" ${q.dogru === j ? 'checked' : ''} class="w-4 h-4 accent-[#6C5CE7] shrink-0" aria-label="${LETTERS[j]} şıkkı doğru">
                   <span class="w-6 text-sm font-black ${q.dogru === j ? 'text-emerald-600' : 'text-slate-500'}">${LETTERS[j]}</span>
                   <input type="text" data-opt="${j}" value="${esc(s)}" class="qfield ${q.dogru === j ? 'ring-2 ring-emerald-400' : ''}" placeholder="${LETTERS[j]} şıkkı">
                 </label>`).join('')}
@@ -490,7 +489,7 @@
     const aiBtn = document.getElementById('ai-generate');
     const aiStatus = document.getElementById('ai-status');
     function setAiStatus(kind, html) {
-      aiStatus.className = `mb-4 rounded-2xl px-4 py-3 text-sm font-bold ${kind === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : kind === 'ok' ? 'bg-emerald-50 text-emerald-800 border border-emerald-100' : 'bg-[#6b46ff]/10 text-[#1b004e]'}`;
+      aiStatus.className = `mb-4 rounded-2xl px-4 py-3 text-sm font-bold ${kind === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : kind === 'ok' ? 'bg-emerald-50 text-emerald-800 border border-emerald-100' : 'bg-[#6C5CE7]/10 text-[#2D2A4A]'}`;
       aiStatus.innerHTML = html;
     }
 
@@ -780,11 +779,11 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       const f = filterSel.value;
       const list = videos.filter(v => !f || (v.grade || 'Tümü') === f);
       if (!videos.length) {
-        listBox.innerHTML = '<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Henüz video eklemedin. İlk videonu yukarıdan ekle.</div>';
+        listBox.innerHTML = '<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Henüz video eklemedin. İlk videonu yukarıdan ekle.</div>';
         return;
       }
       if (!list.length) {
-        listBox.innerHTML = '<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Bu sınıf için video yok.</div>';
+        listBox.innerHTML = '<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Bu sınıf için video yok.</div>';
         return;
       }
       listBox.innerHTML = list.map(v => {
@@ -792,23 +791,23 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         const date = v.createdAt?.toDate ? v.createdAt.toDate().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '';
         const qn = (v.sorular || []).length;
         return `
-          <article class="bg-white rounded-[1.5rem] overflow-hidden shadow-lg shadow-purple-950/10 flex flex-col">
+          <article class="bg-white rounded-[1.5rem] overflow-hidden shadow-lg shadow-[#2D2A4A]/10 flex flex-col">
             <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="block relative bg-slate-200" style="aspect-ratio:16/9" aria-label="${esc(v.title)} videosunu yeni sekmede aç">
               ${p?.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">`
-                : `<div class="absolute inset-0 bg-gradient-to-br from-[#6b46ff] to-[#1b004e] flex items-center justify-center"><span class="font-handwriting text-[#d4ff00] text-2xl">${p ? 'Google Drive' : 'Bağlantı hatalı'}</span></div>`}
-              ${qn ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#d4ff00] text-[#1b004e] text-[11px] font-black">${qn} soru</span>` : ''}
+                : `<div class="absolute inset-0 bg-gradient-to-br from-[#6C5CE7] to-[#2D2A4A] flex items-center justify-center"><span class="font-handwriting text-[#FFC94D] text-2xl">${p ? 'Google Drive' : 'Bağlantı hatalı'}</span></div>`}
+              ${qn ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FFC94D] text-[#2D2A4A] text-[11px] font-black">${qn} soru</span>` : ''}
             </a>
             <div class="p-4 flex-1 flex flex-col">
               <h3 class="font-black text-slate-900 leading-snug">${esc(v.title)}</h3>
               <div class="flex flex-wrap gap-1.5 mt-2">
-                ${v.konu ? `<span class="px-2 py-0.5 rounded-full bg-[#6b46ff]/10 text-[#5835ea] text-[11px] font-extrabold">${esc(v.konu)}</span>` : ''}
+                ${v.konu ? `<span class="px-2 py-0.5 rounded-full bg-[#6C5CE7]/10 text-[#5A4BD6] text-[11px] font-extrabold">${esc(v.konu)}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(!v.grade || v.grade === 'Tümü' ? 'Tüm öğrenciler' : v.grade)}</span>
                 ${date ? `<span class="px-2 py-0.5 text-slate-500 text-[11px] font-bold">${esc(date)}</span>` : ''}
               </div>
               ${(v.tarih || (v.bolumler || []).length || (v.test || []).length) ? `<p class="text-[11px] font-bold text-slate-500 mt-2">${[v.tarih ? new Date(v.tarih + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '', (v.bolumler || []).length ? `${v.bolumler.length} bölüm` : '', (v.test || []).length ? `${v.test.length} test sorusu` : ''].filter(Boolean).join(' · ')}</p>` : ''}
               <div class="flex gap-2 mt-auto pt-3">
                 <a href="/ders?v=${encodeURIComponent(v.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-extrabold" title="Ders sayfasını öğrencinin gördüğü gibi aç; yorumları ve 'anlamadım' işaretlerini gör">Aç</a>
-                <button type="button" data-edit="${esc(v.id)}" class="flex-1 px-3 py-2 rounded-xl bg-[#6b46ff]/10 text-[#5835ea] hover:bg-[#6b46ff]/20 text-sm font-extrabold">Düzenle${qn ? '' : ' / Soru ekle'}</button>
+                <button type="button" data-edit="${esc(v.id)}" class="flex-1 px-3 py-2 rounded-xl bg-[#6C5CE7]/10 text-[#5A4BD6] hover:bg-[#6C5CE7]/20 text-sm font-extrabold">Düzenle${qn ? '' : ' / Soru ekle'}</button>
                 <button type="button" data-del="${esc(v.id)}" class="px-3 py-2 rounded-xl text-red-600 hover:bg-red-50 text-sm font-extrabold" aria-label="${esc(v.title)} videosunu sil">Sil</button>
               </div>
             </div>
@@ -837,7 +836,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         renderList();
       }, err => {
         console.error('Video okuma hatası', err);
-        listBox.innerHTML = `<div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-red-600 font-bold">Videolar yüklenemedi: ${esc(err.message)}</div>`;
+        listBox.innerHTML = `<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-red-600 font-bold">Videolar yüklenemedi: ${esc(err.message)}</div>`;
       });
     }
 

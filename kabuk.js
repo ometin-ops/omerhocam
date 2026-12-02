@@ -1,0 +1,54 @@
+// Panel kabuğu: sol menü (tablet/bilgisayar) ve alt menü (telefon) tek yerden çizilir.
+// mountShell({ items: [{ key, label, icon, href }], footer: [{ key, label, icon, href?, onClick? }], active })
+// setBadge(key, sayı)  ·  setActive(key)
+import { icon } from './ikon.js';
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export function mountShell({ items, footer = [], active, logoHref = '/' }) {
+  const side = document.querySelector('[data-shell-side]');
+  const bottom = document.querySelector('[data-shell-bottom]');
+  const link = (it, cls) => it.href
+    ? `<a href="${esc(it.href)}" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span><span class="side-badge hidden" data-badge="${esc(it.key)}"></span></a>`
+    : `<button type="button" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span></button>`;
+  if (side) {
+    side.innerHTML = `
+      <a href="${esc(logoHref)}" class="side-logo" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo"></a>
+      <nav class="flex flex-col items-center gap-1.5" aria-label="Menü">${items.map(it => link(it, 'side-link')).join('')}</nav>
+      <div class="side-spacer"></div>
+      <div class="flex flex-col items-center gap-1.5">${footer.map(it => link(it, 'side-link')).join('')}</div>`;
+  }
+  if (bottom) {
+    bottom.innerHTML = [...items, ...footer.filter(f => f.mobile)].map(it => link(it, '')).join('');
+  }
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    const it = [...items, ...footer].find(x => x.key === el.dataset.nav);
+    if (it?.onClick) el.addEventListener('click', e => { e.preventDefault(); it.onClick(); });
+  });
+  setActive(active);
+}
+
+export function setActive(key) {
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    const on = el.dataset.nav === key;
+    el.classList.toggle('is-on', on);
+    if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  });
+}
+
+export function setBadge(key, n) {
+  document.querySelectorAll(`[data-badge="${key}"]`).forEach(b => {
+    b.textContent = n > 9 ? '9+' : n;
+    b.classList.toggle('hidden', !n);
+  });
+}
+
+// Yönetici menüsü (tüm yönetici sayfalarında aynı)
+export const ADMIN_NAV = [
+  { key: 'ogrenciler', label: 'Öğrenciler', icon: 'users', href: '/admin-ogrenciler' },
+  { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: '/admin-videolar' },
+  { key: 'kutuphane', label: 'Kütüphane', icon: 'library', href: '/kutuphane-admin' },
+  { key: 'oyunlar', label: 'Oyunlar', icon: 'gamepad', href: '/oyun-admin' },
+];
