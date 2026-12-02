@@ -627,6 +627,7 @@
     // Soruları sıklığa göre seç: zorluk sırası korunarak eşit aralıkla
     function pickQuestions(qs, freqKey) {
       const n = Math.min(FREQ[freqKey].count, qs.length);
+      if (qs.every(q => typeof q.zaman === 'number')) qs = [...qs].sort((a, b) => a.zaman - b.zaman);
       if (n >= qs.length) return [...qs];
       return Array.from({ length: n }, (_, i) => qs[Math.floor(i * qs.length / n)]);
     }
@@ -663,7 +664,10 @@
           const n = session.picks.length;
           // Başta 20 sn ve sonda 10 sn boşluk bırakarak eşit aralıklarla dağıt
           const start = Math.min(20, d * 0.1), end = Math.max(start + 1, d - 10);
-          session.stops = session.picks.map((_, i) => start + (end - start) * (i + 1) / (n + 1));
+          // Öğretmen soruya dakika yazdıysa tam o anda, yazmadıysa eşit aralıklarla sor
+          session.stops = session.picks.map((q, i) => (typeof q.zaman === 'number' && q.zaman > 0 && q.zaman < d - 1)
+            ? q.zaman
+            : start + (end - start) * (i + 1) / (n + 1));
         }
         if (!session.stops || !quizOverlay.classList.contains('hidden')) return;
         const t = player.getCurrentTime();

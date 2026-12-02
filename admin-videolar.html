@@ -118,16 +118,20 @@
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4">
           <div>
             <h2 class="text-lg font-black text-slate-900">Video arası sorular <span id="q-count" class="text-[#6b46ff]"></span></h2>
-            <p class="text-xs font-semibold text-slate-500 mt-0.5 max-w-xl">Video izlenirken durur ve bu sorular sırayla sorulur; öğrenci cevaplayınca çözümü görür. Öğrenci az / orta / çok seçer. Sadece YouTube videolarında çalışır.</p>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5 max-w-xl">Video izlenirken durur, soru sorulur; öğrenci cevaplayınca çözümü görür. Soruya ⏱ dakika yazarsan video tam o anda durur, boş bırakırsan sorular eşit aralıklarla dağıtılır. Öğrenci az / orta / çok seçer. Sadece YouTube videolarında çalışır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <select id="ai-count" aria-label="Üretilecek soru sayısı" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold">
+            <!-- Ücretli API ile üretim şimdilik kapalı (api/soru-uret.js hazır; ANTHROPIC_API_KEY eklenince "hidden" kaldırılabilir) -->
+            <select id="ai-count" aria-label="Üretilecek soru sayısı" class="hidden px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold">
               <option value="4">4 soru</option>
               <option value="6" selected>6 soru</option>
               <option value="8">8 soru</option>
             </select>
-            <button type="button" id="ai-generate" class="bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2 disabled:opacity-60">
+            <button type="button" id="ai-generate" class="hidden bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all items-center gap-2 disabled:opacity-60">
               <span aria-hidden="true">✨</span> Yapay zekâ ile üret
+            </button>
+            <button type="button" id="open-import" class="bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
+              <span aria-hidden="true">📋</span> Yapay zekâdan içe aktar
             </button>
             <button type="button" id="q-add" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Soru ekle</button>
           </div>
@@ -176,6 +180,57 @@
       <div class="col-span-full bg-white/70 rounded-[2rem] p-8 text-center text-slate-700 font-bold">Videolar yükleniyor...</div>
     </div>
   </main>
+
+  <!-- YAPAY ZEKÂDAN İÇE AKTAR -->
+  <dialog id="import-dialog" aria-labelledby="import-title" class="w-[min(760px,95vw)] max-h-[94vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#1b004e]/50 backdrop:backdrop-blur-sm">
+    <div class="bg-white p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <h2 id="import-title" class="text-xl sm:text-2xl font-black text-slate-900">Yapay zekâdan soru içe aktar</h2>
+          <p class="text-sm font-semibold text-slate-500 mt-0.5">Gemini ya da Claude üyeliğinle ücretsiz: komutu kopyala, cevabı geri yapıştır.</p>
+        </div>
+        <button type="button" data-close-import class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- 1 -->
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="w-7 h-7 rounded-full bg-[#6b46ff] text-white font-black text-sm flex items-center justify-center">1</span>
+        <h3 class="font-extrabold text-slate-900">Komutu kopyala</h3>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 mb-2 text-sm font-bold text-slate-700">
+        <label class="flex items-center gap-2">Soru sayısı
+          <select id="imp-count" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold">
+            <option>4</option><option selected>6</option><option>8</option><option>10</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2">Kullanacağın yapay zekâ
+          <select id="imp-target" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold">
+            <option value="gemini" selected>Gemini (videoyu izler)</option>
+            <option value="claude">Claude (döküm gerekir)</option>
+          </select>
+        </label>
+      </div>
+      <textarea id="imp-prompt" readonly rows="8" class="field text-xs font-mono leading-relaxed"></textarea>
+      <div class="flex flex-wrap items-center gap-3 mt-2">
+        <button type="button" id="imp-copy" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-5 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all">Komutu kopyala</button>
+        <p id="imp-tip" class="text-xs font-semibold text-slate-500 flex-1 min-w-[220px]"></p>
+      </div>
+
+      <!-- 2 -->
+      <div class="flex items-center gap-2.5 mt-6 mb-2">
+        <span class="w-7 h-7 rounded-full bg-[#6b46ff] text-white font-black text-sm flex items-center justify-center">2</span>
+        <h3 class="font-extrabold text-slate-900">Yapay zekânın cevabını buraya yapıştır</h3>
+      </div>
+      <textarea id="imp-answer" rows="7" class="field text-xs font-mono" placeholder="Cevabın tamamını kopyalayıp buraya yapıştır (```json ... ``` kısmı dahil)"></textarea>
+      <p id="imp-result" class="hidden mt-3 rounded-xl px-4 py-3 text-sm font-bold" role="status" aria-live="polite"></p>
+      <div class="flex justify-end gap-3 mt-5">
+        <button type="button" data-close-import class="px-5 py-3 rounded-2xl font-bold text-slate-600 hover:bg-slate-100">Vazgeç</button>
+        <button type="button" id="imp-run" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-7 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all">Soruları ekle</button>
+      </div>
+    </div>
+  </dialog>
 
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
@@ -230,6 +285,25 @@
     let previewTimer = null;
     urlInput.addEventListener('input', () => { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 350); });
 
+    // "4:05", "04:05", "1:02:30" ya da saniye -> saniye (geçersizse NaN, boşsa null)
+    function parseTime(v) {
+      if (v === null || v === undefined || v === '') return null;
+      if (typeof v === 'number') return v >= 0 ? Math.round(v) : NaN;
+      const s = String(v).trim().replace(/\s/g, '').replace(/\./g, ':');
+      if (!s) return null;
+      if (/^\d+$/.test(s)) return Number(s);
+      const parts = s.split(':');
+      if (parts.length < 2 || parts.length > 3 || parts.some(p => !/^\d+$/.test(p))) return NaN;
+      const n = parts.map(Number);
+      if (n.slice(1).some(x => x > 59)) return NaN;
+      return n.reduce((a, x) => a * 60 + x, 0);
+    }
+    function fmtTime(sec) {
+      if (sec === null || sec === undefined || Number.isNaN(sec)) return '';
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+      return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
     function optionCount() {
       const g = document.getElementById('v-grade').value;
       const n = parseInt((g.match(/\d+/) || ['0'])[0], 10);
@@ -248,6 +322,10 @@
         <li class="rounded-2xl bg-slate-50 p-4" data-q="${i}">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">Soru ${i + 1}${q.ai ? ' · yapay zekâ' : ''}</span>
+            <label class="ml-auto mr-1 flex items-center gap-1.5 text-xs font-bold text-slate-500" title="Sorunun videoda soracağı an. Boş bırakırsan sorular videoya eşit aralıklarla dağıtılır.">
+              ⏱
+              <input type="text" data-time inputmode="numeric" value="${esc(q.zamanText ?? fmtTime(q.zaman))}" placeholder="dk:sn" aria-label="Soru ${i + 1} videodaki zamanı" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
+            </label>
             <div class="flex items-center gap-1">
               <button type="button" data-move="-1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === 0 ? 'disabled' : ''} aria-label="Yukarı taşı">↑</button>
               <button type="button" data-move="1" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-white disabled:opacity-30" ${i === questions.length - 1 ? 'disabled' : ''} aria-label="Aşağı taşı">↓</button>
@@ -269,6 +347,7 @@
       qList.querySelectorAll('[data-q]').forEach(li => {
         const i = Number(li.dataset.q);
         li.querySelectorAll('[data-field]').forEach(t => t.addEventListener('input', () => { questions[i][t.dataset.field] = t.value; }));
+        li.querySelector('[data-time]').addEventListener('input', e => { questions[i].zamanText = e.target.value; });
         li.querySelectorAll('[data-opt]').forEach(t => t.addEventListener('input', () => { questions[i].secenekler[Number(t.dataset.opt)] = t.value; }));
         li.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', () => { questions[i].dogru = Number(r.value); renderQuestions(); }));
         li.querySelector('[data-remove]').addEventListener('click', () => {
@@ -329,6 +408,137 @@
     });
 
     // ---------------------------------------------------------------
+    // Yapay zekâdan içe aktar (Gemini / Claude üyeliğiyle, ücretsiz)
+    // ---------------------------------------------------------------
+    const impDialog = document.getElementById('import-dialog');
+    const impPrompt = document.getElementById('imp-prompt');
+    const impResult = document.getElementById('imp-result');
+
+    function buildPrompt() {
+      const url = urlInput.value.trim();
+      const title = document.getElementById('v-title').value.trim();
+      const konu = document.getElementById('v-konu').value.trim();
+      const grade = document.getElementById('v-grade').value;
+      const count = document.getElementById('imp-count').value;
+      const target = document.getElementById('imp-target').value;
+      const k = optionCount();
+      const letters = LETTERS.slice(0, k).join(', ');
+      const level = grade === 'Tümü' ? 'ortaokul / lise' : grade;
+      const source = target === 'gemini'
+        ? `Bu YouTube videosunu baştan sona izle: ${url || '(VİDEO BAĞLANTISINI BURAYA YAZ)'}`
+        : 'Aşağıda bir ders videosunun dökümü (konuşma metni, zaman damgalarıyla) var. Dökümü dikkatlice oku.';
+      return `Sen Türkiye'de ${level} öğrencilerine matematik öğreten deneyimli bir öğretmensin.
+${source}
+
+Video başlığı: ${title || '-'}
+Konu: ${konu || '-'}
+Sınıf düzeyi: ${level}
+
+Bu videoda anlatılanları pekiştiren ${count} adet çoktan seçmeli soru hazırla. Sorular öğrenci videoyu izlerken, video durdurularak sorulacak.
+
+Kurallar:
+- Her soruyu, videoda o bilgi anlatıldıktan hemen SONRAKİ ana yerleştir. "zaman" alanına o anı dakika:saniye olarak yaz (ör. "04:30"). Sorular videoya yayılsın ve zamana göre sıralı olsun.
+- Sorular sadece videoda anlatılanlarla çözülebilsin; kolaydan zora gitsin.
+- Her soruda tam ${k} şık olsun (${letters}) ve tek bir doğru cevap olsun. Cevabı kendin baştan çözerek doğrula.
+- Yanlış şıklar öğrencilerin sık yaptığı hatalardan gelsin.
+- Şekil, grafik ya da tablo gerektiren soru yazma.
+- Matematiği düz metin ve Unicode ile yaz (ör. 2³, √12, ½, ×, ÷, ≤). LaTeX kullanma.
+- Şıkların başına "A)" gibi harf koyma.
+- Çözüm kısa, adım adım ve sade Türkçe olsun.
+
+Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; önüne ya da arkasına açıklama yazma:
+\`\`\`json
+[
+  {"zaman": "02:15", "soru": "Soru metni", "secenekler": [${LETTERS.slice(0, k).map(l => `"${l} şıkkı"`).join(', ')}], "dogru": "B", "cozum": "Kısa çözüm"}
+]
+\`\`\`${target === 'claude' ? '\n\nVİDEO DÖKÜMÜ:\n(YouTube\'da video açıklamasının altındaki "Transkripti göster" ile açılan metni buraya yapıştır)' : ''}`;
+    }
+
+    function refreshPrompt() {
+      impPrompt.value = buildPrompt();
+      const target = document.getElementById('imp-target').value;
+      const isDrive = parseVideoUrl(urlInput.value)?.kind === 'drive';
+      document.getElementById('imp-tip').textContent = target === 'gemini'
+        ? (isDrive ? 'Drive videosunu Gemini\'ye dosya olarak yükle. Not: video arası sorular sadece YouTube videolarında çalışır.' : 'gemini.google.com\'da yeni sohbet aç, komutu yapıştır. Video bağlantısı komutun içinde.')
+        : 'claude.ai\'da komutu yapıştır, en alttaki yere videonun dökümünü ekle, sonra gönder.';
+    }
+
+    document.getElementById('open-import').addEventListener('click', () => {
+      refreshPrompt();
+      impResult.classList.add('hidden');
+      document.getElementById('imp-answer').value = '';
+      impDialog.showModal();
+    });
+    ['imp-count', 'imp-target'].forEach(id => document.getElementById(id).addEventListener('change', refreshPrompt));
+    impDialog.querySelectorAll('[data-close-import]').forEach(b => b.addEventListener('click', () => impDialog.close()));
+    impDialog.addEventListener('click', e => { if (e.target === impDialog) impDialog.close(); });
+
+    document.getElementById('imp-copy').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(impPrompt.value); }
+      catch { impPrompt.select(); document.execCommand('copy'); }
+      e.target.textContent = 'Kopyalandı ✓';
+      setTimeout(() => { e.target.textContent = 'Komutu kopyala'; }, 1800);
+    });
+
+    // Yapıştırılan cevaptan soru listesini çıkar
+    function parseImport(text) {
+      let t = String(text || '').trim();
+      const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) t = fence[1].trim();
+      const start = t.search(/[\[{]/);
+      const end = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}'));
+      if (start === -1 || end <= start) throw new Error('Cevapta soru listesi bulunamadı. Yapay zekânın cevabının tamamını yapıştırdığından emin ol.');
+      t = t.slice(start, end + 1);
+      let data;
+      try { data = JSON.parse(t); }
+      catch {
+        try { data = JSON.parse(t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([\]}])/g, '$1')); }
+        catch { throw new Error('Cevap okunamadı. Yapay zekâdan cevabı sadece json kod bloğu olarak tekrar vermesini iste.'); }
+      }
+      const list = Array.isArray(data) ? data : (data.sorular || data.questions || []);
+      if (!Array.isArray(list) || !list.length) throw new Error('Cevapta soru yok.');
+
+      const out = [];
+      const problems = [];
+      list.forEach((q, n) => {
+        const soru = String(q.soru ?? q.question ?? '').trim();
+        const secenekler = (q.secenekler ?? q.siklar ?? q.options ?? []).map(s => String(s).replace(/^\s*[A-Ea-e][\)\.\-:]\s+/, '').trim());
+        let dogru = q.dogru ?? q.cevap ?? q.answer;
+        if (typeof dogru === 'string') {
+          const m = dogru.trim().match(/^([A-Ea-e])\b/);
+          dogru = m ? LETTERS.indexOf(m[1].toUpperCase()) : (/^\d+$/.test(dogru.trim()) ? Number(dogru) : -1);
+        }
+        if (typeof dogru === 'number' && !(dogru >= 0 && dogru < secenekler.length) && dogru >= 1 && dogru <= secenekler.length) dogru -= 1;
+        const zaman = parseTime(q.zaman ?? q.time ?? q.dakika);
+        if (!soru || secenekler.length < 2 || secenekler.length > 5 || !(dogru >= 0 && dogru < secenekler.length)) {
+          problems.push(n + 1);
+          return;
+        }
+        out.push({ soru, secenekler, dogru, cozum: String(q.cozum ?? q.solution ?? '').trim(), zaman: Number.isNaN(zaman) ? null : zaman, ai: true });
+      });
+      return { out, problems };
+    }
+
+    document.getElementById('imp-run').addEventListener('click', () => {
+      const show = (kind, msg) => {
+        impResult.className = `mt-3 rounded-xl px-4 py-3 text-sm font-bold ${kind === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-emerald-50 text-emerald-800 border border-emerald-100'}`;
+        impResult.textContent = msg;
+      };
+      try {
+        const { out, problems } = parseImport(document.getElementById('imp-answer').value);
+        if (!out.length) return show('error', 'Hiçbir soru okunamadı. Cevabın biçimini kontrol et.');
+        out.sort((a, b) => (a.zaman ?? Infinity) - (b.zaman ?? Infinity));
+        questions.push(...out);
+        renderQuestions();
+        impDialog.close();
+        setAiStatus('ok', `${out.length} soru eklendi${problems.length ? ` (${problems.join(', ')}. soru eksik olduğu için atlandı)` : ''}. Kaydetmeden önce her soruyu, doğru şıkkı, zamanı ve çözümü kontrol et.`);
+        document.getElementById('q-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        show('error', err.message);
+      }
+    });
+
+    // ---------------------------------------------------------------
     // Kaydet / düzenle
     // ---------------------------------------------------------------
     function resetForm() {
@@ -356,7 +566,7 @@
       document.getElementById('v-grade').value = v.grade || 'Tümü';
       document.getElementById('v-desc').value = v.description || '';
       document.getElementById('v-siklik').value = v.siklik || 'orta';
-      questions = (v.sorular || []).map(q => ({ ...q, secenekler: [...q.secenekler] }));
+      questions = (v.sorular || []).map(q => ({ ...q, secenekler: [...q.secenekler], zamanText: undefined }));
       renderQuestions();
       renderPreview();
       errBox.classList.add('hidden');
@@ -383,8 +593,12 @@
         if (!String(q.soru).trim()) return showErr(`Soru ${i + 1}: soru metni boş.`);
         if (secenekler.filter(Boolean).length < secenekler.length) return showErr(`Soru ${i + 1}: boş şık var.`);
         if (!(q.dogru >= 0 && q.dogru < secenekler.length)) return showErr(`Soru ${i + 1}: doğru şıkkı seç.`);
-        cleaned.push({ soru: String(q.soru).trim(), secenekler, dogru: q.dogru, cozum: String(q.cozum || '').trim() });
+        const zaman = parseTime(q.zamanText !== undefined ? q.zamanText : q.zaman);
+        if (Number.isNaN(zaman)) return showErr(`Soru ${i + 1}: zamanı dakika:saniye olarak yaz (ör. 04:30) ya da boş bırak.`);
+        cleaned.push({ soru: String(q.soru).trim(), secenekler, dogru: q.dogru, cozum: String(q.cozum || '').trim(), zaman });
       }
+      // Zamanı olan sorular videodaki sıraya göre dizilsin
+      if (cleaned.every(q => q.zaman !== null)) cleaned.sort((a, b) => a.zaman - b.zaman);
       if (cleaned.length && p.kind !== 'youtube' && !confirm('Video arası sorular sadece YouTube videolarında çalışır. Bu bir Google Drive videosu; sorular kaydedilir ama öğrenciye sorulmaz. Devam edilsin mi?')) return;
 
       const data = {
