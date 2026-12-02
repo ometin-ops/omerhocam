@@ -554,10 +554,11 @@ export function mountKutuphane({ root, db, me, onCount }) {
   window.addEventListener('pageshow', e => { if (e.persisted && oturum) writeMe(); });
 
   // ---- Çizim ----
+  const capacity = () => (place === 'kutuphane' ? SEAT_ORDER.length : Math.min(SEAT_ORDER.length, SPOTS[place].others.length));
   function seating() {
     const list = [];
     if (oturum) list.push({ seat: ME_SEAT, p: { id: me.uid, ad: kisaAd(me.name), avatar: me.avatar, ders: oturum.ders, basladi: oturum.basladi }, me: true });
-    others.slice(0, SEAT_ORDER.length).forEach((p, i) => list.push({ seat: SEAT_ORDER[i], p, me: false }));
+    others.slice(0, capacity()).forEach((p, i) => list.push({ seat: SEAT_ORDER[i], p, me: false }));
     return list;
   }
   function render() {
@@ -568,7 +569,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     const n = sat.length;
     $('[data-hud]').textContent = n ? `${n} kişi + Raku çalışıyor` : 'Raku çalışıyor · masalar boş';
     $('[data-count]').textContent = `${n + 1} kişi`;
-    const more = others.length - SEAT_ORDER.length;
+    const more = others.length - capacity();
     $('[data-more]').classList.toggle('hidden', more <= 0);
     if (more > 0) $('[data-more]').textContent = `+${more} kişi daha çalışıyor`;
     $('[data-today]').textContent = todayMin() + (oturum ? dkOf(Date.now() - oturum.basladi) : 0);

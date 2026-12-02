@@ -73,7 +73,7 @@ export function createLessonPlan(root, opts = {}) {
   let view = new Date(today.getFullYear(), today.getMonth(), 1);
   let videos = [];
   let prog = {};
-  let mode = load(MODE_KEY) === 'yol' ? 'yol' : 'bilet';
+  let mode = load(MODE_KEY) === 'bilet' ? 'bilet' : 'yol';
   let season = load(SEASON_KEY);
   let lastW = 0;
 
@@ -89,8 +89,8 @@ export function createLessonPlan(root, opts = {}) {
       </button>
       </div>
       <div class="vw ml-auto" role="tablist" aria-label="Plan görünümü">
-        <button type="button" data-mode="bilet" role="tab">${icon('ticket', 'w-4 h-4', 2.4)}Bilet</button>
         <button type="button" data-mode="yol" role="tab">${icon('route', 'w-4 h-4', 2.4)}Yol</button>
+        <button type="button" data-mode="bilet" role="tab">${icon('ticket', 'w-4 h-4', 2.4)}Bilet</button>
       </div>
       <div data-total class="inline-flex items-center gap-2 bg-[var(--coral,#FF8A6B)] text-white rounded-full px-4 py-2.5 font-black text-sm shadow-md"></div>
     </div>
@@ -146,15 +146,6 @@ export function createLessonPlan(root, opts = {}) {
       <span class="tabular-nums">${doneLessons}/${inMonth.length}</span> ders`;
 
     const weeksBox = $('[data-weeks]');
-    if (!inMonth.length) {
-      weeksBox.innerHTML = `
-        <div class="bg-white/70 rounded-[2rem] p-8 text-center">
-          <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[var(--primary-50,#EFECFF)] text-[var(--primary,#6C5CE7)] flex items-center justify-center">${icon('calendar-days', 'w-6 h-6')}</span>
-          <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
-          <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
-        </div>`;
-      return;
-    }
 
     if (mode === 'yol') {
       const w = weeksBox.clientWidth || root.clientWidth || 800;
@@ -170,6 +161,16 @@ export function createLessonPlan(root, opts = {}) {
       weeksBox.querySelectorAll('[data-season]').forEach(b => b.addEventListener('click', () => {
         season = b.dataset.season; save(SEASON_KEY, season); render();
       }));
+      return;
+    }
+
+    if (!inMonth.length) {
+      weeksBox.innerHTML = `
+        <div class="bg-white/70 rounded-[2rem] p-8 text-center">
+          <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[var(--primary-50,#EFECFF)] text-[var(--primary,#6C5CE7)] flex items-center justify-center">${icon('calendar-days', 'w-6 h-6')}</span>
+          <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
+          <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
+        </div>`;
       return;
     }
 

@@ -185,7 +185,7 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
   const TOP = 130;
   const y0 = TOP + 70;
   const n = items.length;
-  const rows = Math.ceil(n / cols);
+  const rows = Math.max(1, Math.ceil(n / cols));
   const H = y0 + (rows - 1) * RH + 130;
   const LEAD = 44;
   const R = rng(W * 13 + n * 101 + season.length);
@@ -207,7 +207,7 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
     if (i === 0) d += `M${sx - LEAD} ${y} L${sx} ${y}`;
     if (i === rows - 1) {
       const last = pos[n - 1];
-      d += ` L${last.x + (ltr ? LEAD : -LEAD)} ${y}`;
+      d += ` L${last ? last.x + (ltr ? LEAD : -LEAD) : xb + LEAD} ${y}`;
     } else {
       const s = ltr ? 1 : 0, o = ltr ? rt : -rt;
       d += ` L${ex} ${y} A${rt} ${rt} 0 0 ${s} ${ex + o} ${y + rt} L${ex + o} ${y + RH - rt} A${rt} ${rt} 0 0 ${s} ${ex} ${y + RH}`;
@@ -341,15 +341,19 @@ export function roadHtml({ items, width, season, today, stepsOf, colorFor, me })
     <rect width="${W}" height="${H}" fill="${P.ground}"/>
     ${sky(W, TOP, P, season, R)}
     ${tufts.join('')}
-    ${n ? `
+    ${`
     <path d="${roadD}" fill="none" stroke="#2D2A4A" stroke-opacity=".08" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"/>
     <path d="${roadD}" fill="none" stroke="${P.edge}" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="${roadD}" fill="none" stroke="${P.road}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
     ${season === 'kis' ? `<path d="${roadD}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="38" stroke-dasharray="3 26" stroke-linecap="round"/>` : ''}
     <path d="${roadD}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-dasharray="14 12"/>
     ${traveled > 0 ? `<path d="${roadD}" fill="none" stroke="#6C5CE7" stroke-width="6" stroke-linecap="round" stroke-dasharray="${traveled.toFixed(1)} ${(total + 999).toFixed(0)}"/>` : ''}
-    ${sign}${endX ? finish(endX + (last.ltr ? 10 : -10), last.y - 24) : ''}` : ''}
+    ${sign}${endX ? finish(endX + (last.ltr ? 10 : -10), last.y - 24) : ''}`}
     ${decor.join('')}
+    ${n ? '' : `<g transform="translate(${W / 2} ${y0 + 78})">
+      <rect x="-150" y="-26" width="300" height="52" rx="18" fill="#fff" opacity=".92"/>
+      <text y="-4" text-anchor="middle" font-size="14" font-weight="800" fill="#2D2A4A">Bu ay için planlanmış ders yok</text>
+      <text y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8B88A6">Ömer Hoca tarih verdikçe duraklar yola eklenecek</text></g>`}
     ${nodes}
     ${here}
     ${particles(W, H, P)}

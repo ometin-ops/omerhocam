@@ -33,16 +33,16 @@ export const SPOTS = {
     raku: [600, 452], me: [482, 462],
     others: [[718, 462], [232, 112], [382, 116], [775, 114], [240, 292], [960, 292], [59, 350], [1141, 350], [252, 604], [948, 604], [390, 650], [820, 650], [130, 200], [1070, 200]],
   },
-  sehir: {
-    raku: [600, 452], me: [482, 462],
-    others: [[718, 462], [300, 280], [900, 280], [420, 70], [600, 70], [780, 70], [300, 590], [900, 590], [200, 360], [1000, 360], [380, 690], [820, 690], [200, 220], [1000, 220]],
+  sehir: { // her rozet bir rezidansın çatısında; Raku ve sen en büyük kulenin terasında
+    raku: [600, 268], me: [514, 268],
+    others: [[686, 268], [176, 238], [318, 238], [882, 238], [1024, 238], [174, 655], [314, 655], [886, 655], [1026, 655], [430, 66], [600, 66], [770, 66]],
   },
 };
 
 export const PLACE_TEXT = {
   kutuphane: { title: 'KÜTÜPHANE', sub: 'Raku seni bekliyordu', hud: 'Sessiz çalışma salonu' },
   koy: { title: 'NEHİR KÖYÜ', sub: 'Su sesi eşliğinde çalış', hud: 'Nehir köyünde' },
-  sehir: { title: 'METROPOL', sub: 'Şehrin ortasında odaklan', hud: 'Şehir meydanında' },
+  sehir: { title: 'METROPOL', sub: 'Şehrin ortasında odaklan', hud: 'Şehrin kalbinde' },
 };
 
 const LEAF = {
@@ -226,106 +226,199 @@ export function villageFx(season, night) {
 }
 
 // ------------------------------------------------------------------
-// ŞEHİR
+// ŞEHİR: sokak ağıyla bölünmüş adalarda rezidans kuleleri (3/4 kuşbakışı: çatı + ön cephe)
 // ------------------------------------------------------------------
-const CGROUND = { ilkbahar: '#E9E6DC', yaz: '#EFE8D8', sonbahar: '#E6DED0', kis: '#F2F5FA' };
-const ROAD_TOP = [112, 154]; // yatay cadde
+const PAVE = { ilkbahar: '#E6E2D9', yaz: '#EBE5D7', sonbahar: '#E3DCCF', kis: '#EEF2F8' };
+const ROAD_TOP = [112, 154];               // üstteki ana cadde
+const ROAD_MID = [572, 604];               // ortadaki cadde
 const ROAD_L = [26, 86], ROAD_R = [1114, 1174];
+const STREET_1 = [392, 424], STREET_2 = [776, 808]; // adaları ayıran ara sokaklar
 
-function skyline(night, season, R) {
+// Rezidanslar: x, y (çatı üstü), w, d (çatı derinliği), h (cephe yüksekliği)
+const TOWERS = [
+  { x: 112, y: 190, w: 128, d: 104, h: 160, fac: '#F1E4D3', acc: '#C98A5E', feats: 'ac solar', blink: false },
+  { x: 256, y: 190, w: 124, d: 104, h: 200, fac: '#DCE4EF', acc: '#6F86B8', feats: 'tank planter', blink: true },
+  { x: 450, y: 190, w: 300, d: 150, h: 170, fac: '#EDE6F4', acc: '#8E7CC3', terrace: true, blink: true },
+  { x: 820, y: 190, w: 124, d: 104, h: 200, fac: '#D8E7DF', acc: '#5FA38A', feats: 'solar tank', blink: true },
+  { x: 960, y: 190, w: 128, d: 104, h: 160, fac: '#F2DDD3', acc: '#D27D6A', feats: 'ac planter', blink: false },
+  { x: 112, y: 626, w: 124, d: 70, h: 46, fac: '#E9E0F0', acc: '#8E7CC3', feats: 'ac', low: true },
+  { x: 252, y: 626, w: 124, d: 70, h: 46, fac: '#F3E7D2', acc: '#E0A045', feats: 'solar', low: true },
+  { x: 824, y: 626, w: 124, d: 70, h: 46, fac: '#DDEAF2', acc: '#4D9CC9', feats: 'planter', low: true },
+  { x: 964, y: 626, w: 124, d: 70, h: 46, fac: '#EFDCD6', acc: '#C9715E', feats: 'ac', low: true },
+];
+
+function skyline(night, season, R, lit) {
   let o = '';
   let x = -10;
-  const FAC = ['#5D6B8F', '#7A86A8', '#4E5A7A', '#8C7BA8', '#6B8BA4', '#A27E86', '#56708C'];
+  const FAC = ['#6E7FA6', '#8592B3', '#5C6A8E', '#9686B3', '#7495AE', '#A98C93', '#64809C'];
   while (x < W) {
     const bw = 70 + Math.round(R() * 80);
     const roofH = 14 + Math.round(R() * 42);
     const col = FAC[Math.floor(R() * FAC.length)];
-    // çatı (üstten görünen kısım)
-    o += `<rect x="${x}" y="0" width="${bw}" height="${roofH}" fill="${season === 'kis' ? '#F4F8FF' : shade(col, 46)}"/>
-      <rect x="${x + 4}" y="${roofH - 3}" width="${bw - 8}" height="3" fill="${shade(col, 20)}"/>`;
-    if (R() < .45) o += `<rect x="${x + 10}" y="${Math.max(2, roofH - 16)}" width="16" height="10" rx="2" fill="#A5ADBE"/>`;
-    if (R() < .35 && roofH > 30) o += `<circle cx="${x + bw / 2}" cy="${roofH / 2}" r="${Math.min(13, roofH / 2 - 2)}" fill="none" stroke="#FFC94D" stroke-width="2"/><text x="${x + bw / 2}" y="${roofH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#FFC94D">H</text>`;
-    if (R() < .4) o += `<line x1="${x + bw - 14}" y1="${roofH - 2}" x2="${x + bw - 14}" y2="2" stroke="#8A93A8" stroke-width="2"/><circle class="${night ? 'ks-blink' : ''}" cx="${x + bw - 14}" cy="3" r="3" fill="${night ? '#FF5E5E' : '#C9CED9'}" style="animation-delay:-${(R() * 2).toFixed(1)}s"/>`;
-    // cephe ve pencereler
+    o += `<rect x="${x}" y="0" width="${bw}" height="${roofH}" fill="${season === 'kis' ? '#F4F8FF' : shade(col, 52)}"/>
+      <rect x="${x}" y="${roofH - 3}" width="${bw}" height="3" fill="${shade(col, 22)}"/>`;
+    if (R() < .45) o += `<rect x="${x + 10}" y="${Math.max(3, roofH - 16)}" width="16" height="10" rx="2" fill="#A5ADBE"/>`;
+    if (R() < .4) o += `<line x1="${x + bw - 14}" y1="${roofH - 2}" x2="${x + bw - 14}" y2="3" stroke="#8A93A8" stroke-width="2"/><circle class="${night ? 'ks-blink' : ''}" cx="${x + bw - 14}" cy="4" r="3" fill="${night ? '#FF5E5E' : '#C9CED9'}" style="animation-delay:-${(R() * 2).toFixed(1)}s"/>`;
     const fy = roofH, fh = ROAD_TOP[0] - 8 - fy;
-    o += `<rect x="${x}" y="${fy}" width="${bw}" height="${fh}" fill="${col}"/><rect x="${x}" y="${fy}" width="5" height="${fh}" fill="#000" opacity=".12"/>`;
+    o += `<rect x="${x}" y="${fy}" width="${bw}" height="${fh}" fill="${col}"/><rect x="${x}" y="${fy}" width="${bw}" height="${fh}" fill="url(#ksFacShade)"/>`;
     const cols = Math.floor((bw - 10) / 13), rows = Math.floor((fh - 6) / 13);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const lit = night ? R() < .55 : R() < .25;
-      o += `<rect x="${x + 7 + c * 13}" y="${fy + 5 + r * 13}" width="8" height="9" rx="1" fill="${night ? (lit ? '#FFD877' : '#2E3656') : (lit ? '#E4F1FF' : '#A9CBEB')}"/>`;
+      const wx = x + 7 + c * 13, wy = fy + 5 + r * 13;
+      if (night && R() < .5) lit.push([wx, wy, 8, 9, R() < .7 ? '#FFD877' : '#FFF0C2']);
+      else o += `<rect x="${wx}" y="${wy}" width="8" height="9" rx="1" fill="${night ? '#29324F' : (R() < .25 ? '#E4F1FF' : '#A9CBEB')}"/>`;
     }
     x += bw + 2;
   }
   return o;
 }
 
-function road(x, y, w, h, vertical, season) {
+function road(x, y, w, h, vertical, season, lanes = true) {
   let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#4A4F63"/>`;
-  if (vertical) o += `<line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#FFD25E" stroke-width="2.5" stroke-dasharray="16 12"/>`;
-  else o += `<line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="#FFD25E" stroke-width="2.5" stroke-dasharray="16 12"/>`;
+  if (lanes) o += vertical
+    ? `<line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#FFD25E" stroke-width="2.5" stroke-dasharray="16 12"/>`
+    : `<line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="#FFD25E" stroke-width="2.5" stroke-dasharray="16 12"/>`;
   if (season === 'kis') o += vertical
-    ? `<rect x="${x}" y="${y}" width="5" height="${h}" fill="#fff" opacity=".85"/><rect x="${x + w - 5}" y="${y}" width="5" height="${h}" fill="#fff" opacity=".85"/>`
+    ? `<rect x="${x}" y="${y}" width="4" height="${h}" fill="#fff" opacity=".85"/><rect x="${x + w - 4}" y="${y}" width="4" height="${h}" fill="#fff" opacity=".85"/>`
     : `<rect x="${x}" y="${y}" width="${w}" height="4" fill="#fff" opacity=".85"/><rect x="${x}" y="${y + h - 4}" width="${w}" height="4" fill="#fff" opacity=".85"/>`;
   return o;
+}
+function zebra(x, y, w, h, vertical) {
+  let o = '';
+  if (vertical) for (let i = 0; i * 10 < w - 4; i++) o += `<rect x="${x + 3 + i * 10}" y="${y}" width="6" height="${h}" fill="#fff" opacity=".9"/>`;
+  else for (let i = 0; i * 10 < h - 4; i++) o += `<rect x="${x}" y="${y + 3 + i * 10}" width="${w}" height="6" fill="#fff" opacity=".9"/>`;
+  return o;
+}
+
+// Tek rezidans: gölge, balkonlu cam cephe, renkli çekirdek kolon, lobi ve detaylı çatı
+function tower(t, season, night, R, lit, glows) {
+  const { x, y, w, d, h, fac, acc } = t;
+  const snow = season === 'kis';
+  const fy = y + d, fb = fy + h;
+  let o = `<path d="M${x + w} ${y + 8} L${x + w + 26} ${y + 30} L${x + w + 26} ${fb + 16} L${x + 18} ${fb + 16} L${x} ${fb} L${x + w} ${fb} Z" fill="#17233F" opacity=".2"/>`;
+  // cephe
+  o += `<rect x="${x}" y="${fy}" width="${w}" height="${h}" fill="${fac}"/>`;
+  const FH = t.low ? 15 : 19;
+  const floors = Math.max(1, Math.floor((h - (t.low ? 16 : 26)) / FH));
+  const coreX = t.x + (R() < .5 ? 0 : w - 12);
+  for (let i = 0; i < floors; i++) {
+    const ry = fy + 5 + i * FH;
+    const gx = x + 6, gw = w - 12;
+    o += `<rect x="${gx}" y="${ry}" width="${gw}" height="${FH - 7}" fill="${night ? '#232C48' : 'url(#ksGlass)'}"/>`;
+    const units = Math.max(1, Math.round(gw / 22));
+    const uw = gw / units;
+    for (let u = 0; u < units; u++) {
+      const ux = gx + u * uw;
+      if (u) o += `<rect x="${f1(ux - 1)}" y="${ry}" width="2" height="${FH - 7}" fill="${shade(fac, -18)}"/>`;
+      if (night && R() < .55) lit.push([ux + 2, ry + 1, uw - 4, FH - 9, R() < .75 ? '#FFD68A' : '#FFF1C9']);
+    }
+    o += `<rect x="${x + 2}" y="${ry + FH - 7}" width="${w - 4}" height="3.5" rx="1" fill="${shade(fac, 22)}"/>
+      <rect x="${x + 2}" y="${ry + FH - 10}" width="${w - 4}" height="3" fill="#fff" opacity=".38"/>`;
+  }
+  o += `<rect x="${coreX}" y="${fy}" width="12" height="${h}" fill="${acc}"/><rect x="${coreX + 3}" y="${fy}" width="2" height="${h}" fill="#fff" opacity=".25"/>`;
+  // lobi ve saçak
+  const lw = Math.min(70, w - 40);
+  o += `<rect x="${x + w / 2 - lw / 2}" y="${fb - 12}" width="${lw}" height="12" fill="${night ? '#FFE3A6' : '#3B4762'}"/>
+    <rect x="${x + w / 2 - lw / 2 - 6}" y="${fb - 15}" width="${lw + 12}" height="5" rx="2" fill="${acc}"/>
+    <rect x="${x}" y="${fy}" width="${w}" height="${h}" fill="url(#ksFacShade)"/>`;
+  if (night) glows.push([x + w / 2, fb + 6, 40]);
+  if (snow) o += `<rect x="${x - 2}" y="${fy}" width="${w + 4}" height="4" rx="2" fill="#fff"/>`;
+  // çatı: parapet + zemin
+  const roof = snow ? '#F8FBFF' : '#E7E9EF';
+  o += `<rect x="${x - 4}" y="${y}" width="${w + 8}" height="${d}" rx="5" fill="${snow ? '#DDE6F3' : '#C7CCD7'}"/>
+    <rect x="${x + 2}" y="${y + 5}" width="${w - 4}" height="${d - 10}" rx="3" fill="${roof}"/>
+    <rect x="${x - 4}" y="${y}" width="${w + 8}" height="3" rx="1.5" fill="#fff" opacity=".7"/>`;
+  if (t.terrace) {
+    // teras: ahşap güverte, üstte havuz (kışın buz), pergola ve saksılar
+    const dx = x + 12, dy = y + 12, dw = w - 24, dh = d - 24;
+    o += `<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="6" fill="${snow ? '#E9DCCB' : '#D6B48A'}"/>`;
+    for (let px = dx + 10; px < dx + dw; px += 10) o += `<line x1="${px}" y1="${dy}" x2="${px}" y2="${dy + dh}" stroke="${snow ? '#D8C8B3' : '#C29C70'}" stroke-width="1.5"/>`;
+    o += `<rect x="${dx + 30}" y="${dy + 4}" width="${dw - 60}" height="18" rx="5" fill="${snow ? '#E4F1FB' : night ? '#2F6FB0' : '#6FC6F2'}" stroke="#fff" stroke-width="2.5"/>`;
+    if (!snow) o += `<path d="M${dx + 44} ${dy + 13} q8 -4 16 0 t16 0 M${dx + dw - 120} ${dy + 13} q8 -4 16 0 t16 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/>`;
+    if (night) glows.push([x + w / 2, dy + 13, 70]);
+    for (const [px, py] of [[dx + 10, dy + 10], [dx + dw - 10, dy + 10], [dx + 10, dy + dh - 10], [dx + dw - 10, dy + dh - 10]]) o += treeTop(px, py, 11, season, R);
+    // şezlonglar
+    for (const lx of [dx + 34, dx + dw - 52]) o += `<rect x="${lx}" y="${dy + dh - 22}" width="18" height="10" rx="2" fill="#fff"/><rect x="${lx}" y="${dy + dh - 22}" width="6" height="10" rx="2" fill="${acc}"/>`;
+  } else {
+    const f = t.feats || '';
+    if (f.includes('ac')) for (let i = 0; i < 2; i++) o += `<g transform="translate(${x + 8 + i * 18} ${y + 10})"><rect width="15" height="13" rx="2" fill="#C3C8D3"/><circle cx="7.5" cy="6.5" r="4.5" fill="#9CA3B3"/><path d="M7.5 3 v7 M4 6.5 h7" stroke="#C3C8D3" stroke-width="1.2"/></g>`;
+    if (f.includes('solar')) {
+      const sx = x + w - 42, sy = y + 9;
+      o += `<rect x="${sx}" y="${sy}" width="34" height="18" rx="2" fill="${snow ? '#E9EFF8' : '#3E5C9A'}"/><path d="M${sx + 11.3} ${sy} v18 M${sx + 22.6} ${sy} v18 M${sx} ${sy + 9} h34" stroke="${snow ? '#fff' : '#7E9BD0'}" stroke-width="1"/>`;
+    }
+    if (f.includes('tank')) o += `<circle cx="${x + 16}" cy="${y + d - 16}" r="9" fill="#B9BFCB"/><circle cx="${x + 16}" cy="${y + d - 16}" r="5" fill="#D4D8E0"/>`;
+    if (f.includes('planter')) o += `<rect x="${x + w - 50}" y="${y + d - 20}" width="40" height="11" rx="5" fill="${snow ? '#fff' : '#7DB365'}"/>${[0, 1, 2, 3].map(i => `<circle cx="${x + w - 44 + i * 10}" cy="${y + d - 15}" r="3" fill="${snow ? '#E6EEF8' : season === 'sonbahar' ? '#E9853C' : ['#FF7EB3', '#FFC94D', '#fff', '#B9A8FF'][i]}"/>`).join('')}`;
+  }
+  if (t.blink) o += `<circle class="${night ? 'ks-blink' : ''}" cx="${x + w - 6}" cy="${y + 6}" r="3.2" fill="${night ? '#FF5E5E' : '#D4D8E0'}"/>`;
+  return o;
+}
+
+function courtyard(x, y, w, h, season) {
+  const g = VGROUND[season];
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${g[0]}"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="8" fill="${g[1]}" opacity=".6"/>`;
 }
 
 export function cityBack(season, night) {
   const R = rng(311);
-  const glows = [];
+  const glows = [], lit = [];
+  const snow = season === 'kis';
   let o = `${SVG}><defs>${GLOW_DEFS}
-      <pattern id="ksTile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${CGROUND[season]}"/><path d="M40 0 H0 V40" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="2"/></pattern>
+      <linearGradient id="ksGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE8FA"/><stop offset=".55" stop-color="#9DC3E6"/><stop offset="1" stop-color="#7FA5D2"/></linearGradient>
+      <linearGradient id="ksFacShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#1B2440" stop-opacity=".18"/></linearGradient>
       <radialGradient id="ksPool"><stop offset="0" stop-color="#8FD3F5"/><stop offset="1" stop-color="#4DA8DE"/></radialGradient>
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#ksTile)"/>`;
-  // meydanın ortasında desenli taş halka
-  o += `<rect x="360" y="340" width="480" height="236" rx="30" fill="#000" opacity=".04"/><rect x="368" y="348" width="464" height="220" rx="24" fill="none" stroke="#C9B99A" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>`;
-  o += groundTexture(season === 'yaz' ? 'none' : season === 'ilkbahar' ? 'none' : season, R, 100, 170, W - 100, H, season === 'kis' ? 160 : season === 'sonbahar' ? 90 : 0);
-  // kaldırımlar ve caddeler
-  o += `<rect x="0" y="${ROAD_TOP[0] - 8}" width="${W}" height="${ROAD_TOP[1] - ROAD_TOP[0] + 16}" fill="#CFCBC3"/>
-    <rect x="${ROAD_L[0] - 8}" y="${ROAD_TOP[0]}" width="${ROAD_L[1] - ROAD_L[0] + 16}" height="${H}" fill="#CFCBC3"/>
-    <rect x="${ROAD_R[0] - 8}" y="${ROAD_TOP[0]}" width="${ROAD_R[1] - ROAD_R[0] + 16}" height="${H}" fill="#CFCBC3"/>
-    ${road(ROAD_L[0], ROAD_TOP[1], ROAD_L[1] - ROAD_L[0], H - ROAD_TOP[1], true, season)}
-    ${road(ROAD_R[0], ROAD_TOP[1], ROAD_R[1] - ROAD_R[0], H - ROAD_TOP[1], true, season)}
-    ${road(0, ROAD_TOP[0], W, ROAD_TOP[1] - ROAD_TOP[0], false, season)}`;
-  // yaya geçitleri
-  for (let i = 0; i < 6; i++) o += `<rect x="${566 + i * 12}" y="${ROAD_TOP[0] + 3}" width="7" height="${ROAD_TOP[1] - ROAD_TOP[0] - 6}" fill="#fff" opacity=".9"/>`;
-  for (let i = 0; i < 5; i++) {
-    o += `<rect x="${ROAD_L[0] + 3}" y="${640 + i * 12}" width="${ROAD_L[1] - ROAD_L[0] - 6}" height="7" fill="#fff" opacity=".9"/>`;
-    o += `<rect x="${ROAD_R[0] + 3}" y="${640 + i * 12}" width="${ROAD_R[1] - ROAD_R[0] - 6}" height="7" fill="#fff" opacity=".9"/>`;
-  }
-  // kenarlardaki binaların çatıları
-  o += `<rect x="0" y="${ROAD_TOP[1] + 8}" width="${ROAD_L[0] - 8}" height="${H}" fill="${season === 'kis' ? '#F4F8FF' : '#9C8FB5'}"/>
-    <rect x="${ROAD_R[1] + 8}" y="${ROAD_TOP[1] + 8}" width="${W - ROAD_R[1] - 8}" height="${H}" fill="${season === 'kis' ? '#F4F8FF' : '#8FA9BF'}"/>`;
-  o += skyline(night, season, R);
-  // havuz
-  const ice = season === 'kis';
-  o += `<g transform="translate(600 688)"><ellipse cx="8" cy="10" rx="62" ry="58" fill="#000" opacity=".14"/>
-      <circle r="60" fill="#D6CFC2"/><circle r="52" fill="${ice ? '#E4F1FB' : night ? '#24477A' : 'url(#ksPool)'}"/>
-      ${ice ? '<path d="M-30 -10 l18 8 l14 -6 M10 20 l16 -8 l12 6" stroke="#fff" stroke-width="2" fill="none"/>' : '<circle class="ks-ripple" r="20" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle class="ks-ripple" r="20" fill="none" stroke="#fff" stroke-width="2" opacity=".7" style="animation-delay:-1.5s"/>'}
-      <circle r="12" fill="#BDB3A3"/><circle r="6" fill="${ice ? '#fff' : '#9ED8F7'}"/></g>`;
-  // ağaçlar (saksılarda), banklar, fenerler
-  const planters = [[600, 230, 34], [150, 444, 30], [1050, 444, 30], [490, 704, 22], [710, 704, 22]];
-  planters.forEach(([x, y, r]) => { o += `<circle cx="${x}" cy="${y}" r="${r + 10}" fill="#B7A68C"/><circle cx="${x}" cy="${y}" r="${r + 5}" fill="${season === 'kis' ? '#fff' : '#7E5C40'}"/>${treeTop(x, y, r, season, R)}`; });
-  if (season === 'ilkbahar' || season === 'yaz') {
-    for (const [x, y] of [[300, 186], [900, 186]]) {
-      o += `<rect x="${x - 50}" y="${y - 12}" width="100" height="24" rx="12" fill="#B7A68C"/><rect x="${x - 45}" y="${y - 8}" width="90" height="16" rx="8" fill="#6FA94A"/>`;
-      for (let i = 0; i < 9; i++) o += `<circle cx="${x - 40 + i * 10}" cy="${y + (i % 2 ? 3 : -3)}" r="3.4" fill="${['#FF7EB3', '#FFC94D', '#fff', '#B9A8FF'][i % 4]}"/>`;
+    <rect width="${W}" height="${H}" fill="${PAVE[season]}"/>`;
+  // avlu yeşillikleri (kulelerin önü)
+  o += courtyard(100, 166, 284, 394, season) + courtyard(816, 166, 284, 394, season) + courtyard(436, 166, 328, 394, season)
+    + courtyard(100, 616, 284, 150, season) + courtyard(816, 616, 284, 150, season) + courtyard(436, 616, 328, 150, season);
+  o += groundTexture(season, R, 104, 470, 380, 556, 40) + groundTexture(season, R, 820, 470, 1096, 556, 40) + groundTexture(season, R, 440, 520, 760, 556, 24) + groundTexture(season, R, 440, 620, 760, 760, 30);
+  // kaldırımlar
+  const side = '#D3CFC6';
+  o += `<rect x="0" y="${ROAD_TOP[0] - 8}" width="${W}" height="${ROAD_TOP[1] - ROAD_TOP[0] + 16}" fill="${side}"/>
+    <rect x="0" y="${ROAD_MID[0] - 8}" width="${W}" height="${ROAD_MID[1] - ROAD_MID[0] + 16}" fill="${side}"/>
+    ${[ROAD_L, ROAD_R, STREET_1, STREET_2].map(([a, b]) => `<rect x="${a - 8}" y="${ROAD_TOP[0]}" width="${b - a + 16}" height="${H}" fill="${side}"/>`).join('')}`;
+  // yollar
+  o += road(ROAD_L[0], ROAD_TOP[1], ROAD_L[1] - ROAD_L[0], H, true, season)
+    + road(ROAD_R[0], ROAD_TOP[1], ROAD_R[1] - ROAD_R[0], H, true, season)
+    + road(STREET_1[0], ROAD_TOP[1], STREET_1[1] - STREET_1[0], H, true, season, false)
+    + road(STREET_2[0], ROAD_TOP[1], STREET_2[1] - STREET_2[0], H, true, season, false)
+    + road(0, ROAD_TOP[0], W, ROAD_TOP[1] - ROAD_TOP[0], false, season)
+    + road(0, ROAD_MID[0], W, ROAD_MID[1] - ROAD_MID[0], false, season);
+  // kavşaklar düz asfalt + yaya geçitleri
+  for (const [a, b] of [ROAD_L, ROAD_R, STREET_1, STREET_2]) {
+    for (const [c, e] of [ROAD_TOP, ROAD_MID]) {
+      o += `<rect x="${a}" y="${c}" width="${b - a}" height="${e - c}" fill="#4A4F63"/>`;
+      o += zebra(a, e + 2, b - a, 12, false) + zebra(a, c - 14, b - a, 12, false);
     }
   }
-  const lamps = [[500, 186], [700, 186], [150, 330], [1050, 330], [466, 600], [734, 600]];
-  lamps.forEach(([x, y]) => { o += lamp(x, y, night); if (night) glows.push([x, y, 74]); });
+  // kenardaki komşu binaların çatıları
+  o += `<rect x="0" y="${ROAD_TOP[1] + 8}" width="${ROAD_L[0] - 8}" height="${H}" fill="${snow ? '#F4F8FF' : '#A79CC0'}"/>
+    <rect x="${ROAD_R[1] + 8}" y="${ROAD_TOP[1] + 8}" width="${W - ROAD_R[1] - 8}" height="${H}" fill="${snow ? '#F4F8FF' : '#97B0C6'}"/>`;
+  o += skyline(night, season, R, lit);
+  // avlu detayları: A1'de havuz (kışın buz pisti), A3'te tenis kortu
+  o += `<rect x="124" y="474" width="104" height="58" rx="10" fill="#fff"/><rect x="129" y="479" width="94" height="48" rx="8" fill="${snow ? '#E4F1FB' : night ? '#2F6FB0' : 'url(#ksPool)'}"/>`;
+  if (snow) o += `<path d="M140 492 q20 18 40 0 q18 -14 36 6" stroke="#B9D6EE" stroke-width="2" fill="none"/>`;
+  else o += `<path d="M138 494 q8 -4 16 0 t16 0 M176 510 q8 -4 16 0 t16 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>`;
+  if (night) glows.push([176, 503, 60]);
+  o += `<rect x="972" y="476" width="112" height="64" rx="4" fill="${snow ? '#F4F8FF' : '#5FA36E'}"/><rect x="980" y="482" width="96" height="52" fill="none" stroke="#fff" stroke-width="2"/><line x1="1028" y1="482" x2="1028" y2="534" stroke="#fff" stroke-width="2"/><line x1="980" y1="508" x2="1076" y2="508" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+  // B2: küçük park ve havuz
+  o += `<g transform="translate(600 690)"><ellipse cx="8" cy="10" rx="60" ry="56" fill="#000" opacity=".12"/>
+      <circle r="58" fill="#D6CFC2"/><circle r="50" fill="${snow ? '#E4F1FB' : night ? '#24477A' : 'url(#ksPool)'}"/>
+      ${snow ? '<path d="M-30 -10 l18 8 l14 -6 M10 20 l16 -8 l12 6" stroke="#fff" stroke-width="2" fill="none"/>' : '<circle class="ks-ripple" r="20" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle class="ks-ripple" r="20" fill="none" stroke="#fff" stroke-width="2" opacity=".7" style="animation-delay:-1.5s"/>'}
+      <circle r="12" fill="#BDB3A3"/><circle r="6" fill="${snow ? '#fff' : '#9ED8F7'}"/></g>`;
+  // kuleler
+  TOWERS.forEach(t => { o += tower(t, season, night, R, lit, glows); });
+  // ağaçlar: kaldırım ağaçları ve avlular
+  const trees = [[300, 528, 20], [348, 534, 16], [118, 548, 14], [470, 536, 14], [730, 536, 14], [860, 528, 20], [910, 540, 14], [480, 640, 18], [720, 640, 18], [500, 738, 16], [700, 738, 16], [114, 178, 11], [1086, 178, 11], [460, 178, 11], [740, 178, 11]];
+  trees.forEach(([x, y, r]) => { o += treeTop(x, y, r, season, R); });
+  // sokak lambaları
+  const lamps = [[200, 160], [560, 160], [640, 160], [1000, 160], [240, 568], [960, 568], [520, 608], [680, 608], [388, 360], [812, 360]];
+  lamps.forEach(([x, y]) => { o += lamp(x, y, night); if (night) glows.push([x, y, 66]); });
   if (night) {
-    o += `<rect width="${W}" height="${H}" fill="#0A1030" opacity=".52"/>`;
+    o += `<rect width="${W}" height="${H}" fill="#0A1030" opacity=".5"/>`;
+    o += lit.map(([x, y, w, h, c]) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="1" fill="${c}"/>`).join('');
     o += glows.map(([x, y, r]) => glow(x, y, r)).join('');
-    // gece ışıklı pencereler katmanın üstünde parlasın
-    o += skyGlow(R);
   }
   o += '</svg>';
-  return o;
-}
-function skyGlow(R) {
-  let o = '';
-  for (let i = 0; i < 24; i++) o += `<rect x="${f1(R() * W)}" y="${f1(10 + R() * 80)}" width="8" height="9" rx="1" fill="#FFE08A" opacity=".85"/>`;
   return o;
 }
 
@@ -347,19 +440,19 @@ export function cityFx(season, night) {
   const COL = ['#FF6B6B', '#4DB5F0', '#FFC94D', '#3CC9A6', '#8E7CFF', '#FFFFFF', '#FF8A4C', '#2D3550'];
   const pct = (v, of) => `${(v / of * 100).toFixed(3)}%`;
   let o = '<div class="ks-cars" aria-hidden="true">';
-  // yatay şeritler: üst şerit sağa, alt şerit sola (taşıyıcı 30 birim yüksek, araba gövdesi 28×12)
-  [[ROAD_TOP[0] + 11, 1], [ROAD_TOP[1] - 11, -1]].forEach(([cy, dir]) => {
-    for (let i = 0; i < 3; i++) {
+  // yatay şeritler (taşıyıcı 30 birim yüksek, araba gövdesi 28×12)
+  [[ROAD_TOP[0] + 11, 1, 3], [ROAD_TOP[1] - 11, -1, 3], [ROAD_MID[0] + 8, 1, 2], [ROAD_MID[1] - 8, -1, 2]].forEach(([cy, dir, n]) => {
+    for (let i = 0; i < n; i++) {
       const dur = 12 + R() * 6;
-      o += `<span class="ks-lane-h${dir < 0 ? ' rev' : ''}" style="top:${pct(cy - 15, H)};height:${pct(30, H)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(i * dur / 3 + R() * 2).toFixed(1)}s">
+      o += `<span class="ks-lane-h${dir < 0 ? ' rev' : ''}" style="top:${pct(cy - 15, H)};height:${pct(30, H)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(i * dur / n + R() * 2).toFixed(1)}s">
         <i style="width:${pct(62, W)}">${carSvg(COL[Math.floor(R() * COL.length)], night, false)}</i></span>`;
     }
   });
-  // dikey şeritler
-  [[ROAD_L[0] + 15, 1], [ROAD_L[1] - 15, -1], [ROAD_R[0] + 15, -1], [ROAD_R[1] - 15, 1]].forEach(([cx, dir]) => {
-    for (let i = 0; i < 2; i++) {
+  // dikey şeritler: yan caddeler çift şerit, ara sokaklar tek araba
+  [[ROAD_L[0] + 15, 1, 2], [ROAD_L[1] - 15, -1, 2], [ROAD_R[0] + 15, -1, 2], [ROAD_R[1] - 15, 1, 2], [STREET_1[0] + 9, 1, 1], [STREET_2[1] - 9, -1, 1]].forEach(([cx, dir, n]) => {
+    for (let i = 0; i < n; i++) {
       const dur = 9 + R() * 5;
-      o += `<span class="ks-lane-v${dir < 0 ? ' rev' : ''}" style="left:${pct(cx - 15, W)};width:${pct(30, W)};top:${pct(ROAD_TOP[1], H)};height:${pct(H - ROAD_TOP[1], H)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(i * dur / 2 + R() * 2).toFixed(1)}s">
+      o += `<span class="ks-lane-v${dir < 0 ? ' rev' : ''}" style="left:${pct(cx - 15, W)};width:${pct(30, W)};top:${pct(ROAD_TOP[1], H)};height:${pct(H - ROAD_TOP[1], H)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(i * dur / n + R() * 2).toFixed(1)}s">
         <i style="height:${pct(62, H - ROAD_TOP[1])}">${carSvg(COL[Math.floor(R() * COL.length)], night, true)}</i></span>`;
     }
   });
