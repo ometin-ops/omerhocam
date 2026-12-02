@@ -1,6 +1,8 @@
 // Aylık ders planı: tarih verilmiş ders videolarını ay ve haftalara göre "bilet" kartları olarak gösterir.
 // const plan = createLessonPlan(root); plan.update(videos, progressByVideoId)
 
+import { icon } from './ikon.js';
+
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const DAYS = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
 const COLORS = ['#6b46ff', '#db2777', '#ea580c', '#0891b2', '#16a34a', '#2563eb', '#ca8a04', '#dc2626', '#7c3aed', '#0d9488'];
@@ -40,9 +42,11 @@ function injectStyles() {
     .tk-btn { margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .6rem; border-radius: 9999px; border: 2px solid #6b46ff; color: #6b46ff; font-weight: 900; font-size: .85rem; transition: all .15s; }
     .tk:hover .tk-btn { background: #6b46ff; color: #fff; }
     .tk.is-done .tk-btn { border-color: #10b981; color: #047857; background: #ecfdf5; }
-    .mp { padding: .55rem 1.1rem; border-radius: 9999px; font-weight: 900; font-size: .9rem; color: #475569; transition: all .2s; white-space: nowrap; }
+    .mp { padding: .55rem .8rem; border-radius: 9999px; font-weight: 900; font-size: .9rem; color: #475569; transition: all .2s; white-space: nowrap; }
     .mp:hover { color: #0f172a; }
     .mp.is-on { background: #1b004e; color: #d4ff00; }
+    @media (min-width: 640px) { .mp { padding: .55rem 1.1rem; } }
+    @media (max-width: 380px) { .mp:not(.is-on) { display: none; } }
   `;
   document.head.appendChild(st);
 }
@@ -56,13 +60,15 @@ export function createLessonPlan(root) {
 
   root.innerHTML = `
     <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-5">
-      <button type="button" data-nav="-1" class="w-11 h-11 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Önceki ay">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+      <div class="flex items-center gap-2 flex-1 sm:flex-none min-w-0">
+      <button type="button" data-nav="-1" class="w-11 h-11 shrink-0 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Önceki ay">
+        ${icon('chevron-left', 'w-5 h-5', 2.5)}
       </button>
-      <div data-months class="flex items-center gap-1 bg-white/80 rounded-full p-1 shadow-sm overflow-x-auto"></div>
-      <button type="button" data-nav="1" class="w-11 h-11 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Sonraki ay">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+      <div data-months class="flex-1 sm:flex-none min-w-0 flex items-center justify-center gap-1 bg-white/80 rounded-full p-1 shadow-sm overflow-hidden"></div>
+      <button type="button" data-nav="1" class="w-11 h-11 shrink-0 rounded-full bg-white hover:bg-white/80 shadow-sm flex items-center justify-center" aria-label="Sonraki ay">
+        ${icon('chevron-right', 'w-5 h-5', 2.5)}
       </button>
+      </div>
       <div data-total class="ml-auto inline-flex items-center gap-2 bg-[#1b004e] text-white rounded-full px-4 py-2.5 font-black text-sm"></div>
     </div>
     <div data-weeks class="space-y-7"></div>`;
@@ -98,14 +104,14 @@ export function createLessonPlan(root) {
 
     const doneLessons = inMonth.filter(x => { const s = stepsOf(x.v); return s.done === s.total; }).length;
     $('[data-total]').innerHTML = `
-      <svg class="w-4 h-4 text-[#d4ff00]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+      <span class="text-[#d4ff00]">${icon('flag', 'w-4 h-4', 2.5)}</span>
       <span class="text-[#d4ff00] tabular-nums">${doneLessons}/${inMonth.length}</span> ders`;
 
     const weeksBox = $('[data-weeks]');
     if (!inMonth.length) {
       weeksBox.innerHTML = `
         <div class="bg-white/70 rounded-[2rem] p-8 text-center">
-          <p class="text-4xl mb-2" aria-hidden="true">🗓️</p>
+          <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[#6b46ff]/10 text-[#6b46ff] flex items-center justify-center">${icon('calendar-days', 'w-6 h-6')}</span>
           <p class="font-extrabold text-slate-900">${MONTHS[view.getMonth()]} ayı için planlanmış ders yok.</p>
           <p class="text-sm font-semibold text-slate-600 mt-1">Ömer Hoca derslere tarih verdikçe burada haftalara göre görünecek.</p>
         </div>`;
@@ -145,7 +151,7 @@ export function createLessonPlan(root) {
     const complete = s.done === s.total;
     const isToday = d.getTime() === today.getTime();
     const label = `${d.getDate()} ${MONTHS[d.getMonth()].toLocaleUpperCase('tr-TR')} · ${DAYS[d.getDay()]}`;
-    const cta = complete ? '✓ Tamamlandı' : s.started ? 'Devam et →' : 'Başla →';
+    const cta = complete ? `${icon('check', 'w-4 h-4', 3)} Tamamlandı` : s.started ? `Devam et ${icon('arrow-right', 'w-4 h-4', 2.5)}` : `Başla ${icon('arrow-right', 'w-4 h-4', 2.5)}`;
     const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[#6b46ff]' : 'bg-slate-200'}"></span>`).join('');
     return `
       <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}">

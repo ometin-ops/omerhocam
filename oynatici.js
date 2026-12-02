@@ -7,6 +7,7 @@
 // p.seek(sec), p.time(), p.pause(), p.canControl, p.destroy()
 
 import { parseVideoUrl } from './video.js';
+import { icon } from './ikon.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const FREQ = {
@@ -117,7 +118,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
       <img src="${esc(p.thumb)}" alt="" class="absolute inset-0 w-full h-full object-cover">
       <span class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></span>
       <span class="absolute inset-0 m-auto w-20 h-20 rounded-full bg-[#d4ff00] text-[#1b004e] flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110" aria-hidden="true">
-        <svg class="w-9 h-9 ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 001.52.85l10.6-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z"/></svg>
+        ${icon('play', 'w-9 h-9 ml-1', 2.5)}
       </span>
       <span class="sr-only">Videoyu başlat</span>
     </button>`;
@@ -145,7 +146,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
             ${btn('cok', `${questions.length} soru`)}
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5 mt-5">
-            <button type="button" data-go class="flex-1 bg-[#d4ff00] text-[#1b004e] py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all">▶ Başla</button>
+            <button type="button" data-go class="flex-1 bg-[#d4ff00] text-[#1b004e] py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} Başla</button>
             <button type="button" data-skip class="px-5 py-3.5 rounded-2xl font-bold text-white/80 hover:bg-white/10">Sorusuz izle</button>
           </div>
         </div>
@@ -268,10 +269,10 @@ export function createLessonPlayer(stage, video, cb = {}) {
     const res = quizEl.querySelector('[data-res]');
     res.innerHTML = `
       <div class="lp-pop inline-flex items-center gap-2 px-4 py-2 rounded-full font-black ${ok ? 'bg-emerald-500' : 'bg-red-500'} text-white">
-        ${ok ? '✓ Doğru! Harikasın 🎉' : `✗ Yanlış. Doğru cevap: ${LETTERS[q.dogru]}`}
+        ${ok ? `${icon('check-circle', 'w-5 h-5', 2.5)} Doğru! Harikasın` : `${icon('circle-alert', 'w-5 h-5', 2.5)} Yanlış. Doğru cevap: ${LETTERS[q.dogru]}`}
       </div>
       ${q.cozum ? `<div class="mt-4 rounded-2xl bg-white/10 border border-white/15 p-4"><p class="text-xs font-extrabold uppercase tracking-wide text-[#d4ff00] mb-1.5">Çözüm</p><p class="text-white/90 font-medium whitespace-pre-wrap leading-relaxed">${esc(q.cozum)}</p></div>` : ''}
-      <button type="button" data-cont class="mt-5 w-full sm:w-auto bg-[#d4ff00] text-[#1b004e] px-7 py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all">▶ ${last ? 'Videoyu bitir' : 'Videoya devam et'}</button>`;
+      <button type="button" data-cont class="mt-5 w-full sm:w-auto bg-[#d4ff00] text-[#1b004e] px-7 py-3.5 rounded-2xl font-black shadow-md hover:brightness-95 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">${icon('play', 'w-5 h-5', 2.5)} ${last ? 'Videoyu bitir' : 'Videoya devam et'}</button>`;
     res.classList.remove('hidden');
     const cont = res.querySelector('[data-cont]');
     cont.addEventListener('click', () => { hidePanels(); try { player.playVideo(); } catch {} });
@@ -283,10 +284,11 @@ export function createLessonPlayer(stage, video, cb = {}) {
   function showSummary() {
     const { correct, picks } = session;
     const pct = Math.round(correct / picks.length * 100);
-    const msg = pct === 100 ? 'Mükemmel! Hepsini bildin 🏆' : pct >= 70 ? 'Çok iyi gidiyorsun! 💪' : pct >= 40 ? 'Fena değil, yanlış yaptıklarını tekrar et 📚' : 'Bu konuyu bir kez daha izlemekte fayda var 🔁';
+    const msg = pct === 100 ? 'Mükemmel! Hepsini bildin.' : pct >= 70 ? 'Çok iyi gidiyorsun!' : pct >= 40 ? 'Fena değil, yanlış yaptıklarını tekrar et.' : 'Bu konuyu bir kez daha izlemekte fayda var.';
     showPanel(quizEl, `
       <div class="min-h-full flex items-center justify-center p-6">
         <div class="text-center lp-in">
+          <span class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-[#d4ff00] text-[#1b004e] flex items-center justify-center">${icon('trophy', 'w-7 h-7')}</span>
           <p style="font-family:Caveat,cursive" class="text-[#d4ff00] text-4xl leading-none">Video bitti!</p>
           <p class="lp-pop text-6xl font-black mt-4 tabular-nums">${correct}<span class="text-white/50">/${picks.length}</span></p>
           <p class="text-white/85 font-bold mt-2">${msg}</p>

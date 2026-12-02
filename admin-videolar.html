@@ -126,7 +126,7 @@
       <!-- İÇE AKTAR -->
       <div class="mt-6 rounded-2xl bg-[#1b004e] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div>
-          <p class="font-extrabold">📋 Bölümler, video arası sorular ve konu testi</p>
+          <p class="font-extrabold flex items-center gap-2"><i data-icon="wand" class="w-5 h-5 text-[#d4ff00]"></i>Bölümler, video arası sorular ve konu testi</p>
           <p class="text-xs font-semibold text-white/70 mt-0.5">Gemini ya da Claude'a tek komut ver, cevabı yapıştır; üçü birden dolsun. Sonra aşağıdan kontrol et.</p>
         </div>
         <button type="button" id="open-import-top" class="shrink-0 bg-[#d4ff00] text-[#1b004e] px-5 py-3 rounded-xl text-sm font-black shadow-md active:scale-95 transition-all">Yapay zekâdan içe aktar</button>
@@ -149,7 +149,7 @@
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4">
           <div>
             <h2 class="text-lg font-black text-slate-900">Video arası sorular <span id="q-count" class="text-[#6b46ff]"></span></h2>
-            <p class="text-xs font-semibold text-slate-500 mt-0.5 max-w-xl">Video izlenirken durur, soru sorulur; öğrenci cevaplayınca çözümü görür. Soruya ⏱ dakika yazarsan video tam o anda durur, boş bırakırsan sorular eşit aralıklarla dağıtılır. Öğrenci az / orta / çok seçer. Sadece YouTube videolarında çalışır.</p>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5 max-w-xl">Video izlenirken durur, soru sorulur; öğrenci cevaplayınca çözümü görür. Soruya saat simgesinin yanındaki kutuya dakika yazarsan video tam o anda durur, boş bırakırsan sorular eşit aralıklarla dağıtılır. Öğrenci az / orta / çok seçer. Sadece YouTube videolarında çalışır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <!-- Ücretli API ile üretim şimdilik kapalı (api/soru-uret.js hazır; ANTHROPIC_API_KEY eklenince "hidden" kaldırılabilir) -->
@@ -159,10 +159,10 @@
               <option value="8">8 soru</option>
             </select>
             <button type="button" id="ai-generate" class="hidden bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all items-center gap-2 disabled:opacity-60">
-              <span aria-hidden="true">✨</span> Yapay zekâ ile üret
+              <i data-icon="sparkles" class="w-4 h-4"></i> Yapay zekâ ile üret
             </button>
             <button type="button" id="open-import" class="bg-[#1b004e] hover:bg-[#2c0080] text-[#d4ff00] px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all flex items-center gap-2">
-              <span aria-hidden="true">📋</span> Yapay zekâdan içe aktar
+              <i data-icon="wand" class="w-4 h-4"></i> Yapay zekâdan içe aktar
             </button>
             <button type="button" id="q-add" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ Soru ekle</button>
           </div>
@@ -285,6 +285,7 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, addDoc, updateDoc, onSnapshot, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { parseVideoUrl } from './video.js';
+    import { icon } from './ikon.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -375,7 +376,7 @@
               <span class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff]">${label} ${i + 1}${q.ai ? ' · yapay zekâ' : ''}</span>
               ${withTime ? `
               <label class="ml-auto mr-1 flex items-center gap-1.5 text-xs font-bold text-slate-500" title="Sorunun videoda soracağı an. Boş bırakırsan sorular videoya eşit aralıklarla dağıtılır.">
-                ⏱
+                ${icon('timer', 'w-4 h-4')}
                 <input type="text" data-time inputmode="numeric" value="${esc(q.zamanText ?? fmtTime(q.zaman))}" placeholder="dk:sn" aria-label="${label} ${i + 1} videodaki zamanı" class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]">
               </label>` : ''}
               <div class="flex items-center gap-1 ${withTime ? '' : 'ml-auto'}">
@@ -804,7 +805,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(!v.grade || v.grade === 'Tümü' ? 'Tüm öğrenciler' : v.grade)}</span>
                 ${date ? `<span class="px-2 py-0.5 text-slate-500 text-[11px] font-bold">${esc(date)}</span>` : ''}
               </div>
-              ${(v.tarih || (v.bolumler || []).length || (v.test || []).length) ? `<p class="text-[11px] font-bold text-slate-500 mt-2">${[v.tarih ? '📅 ' + new Date(v.tarih + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '', (v.bolumler || []).length ? `${v.bolumler.length} bölüm` : '', (v.test || []).length ? `${v.test.length} test sorusu` : ''].filter(Boolean).join(' · ')}</p>` : ''}
+              ${(v.tarih || (v.bolumler || []).length || (v.test || []).length) ? `<p class="text-[11px] font-bold text-slate-500 mt-2">${[v.tarih ? new Date(v.tarih + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '', (v.bolumler || []).length ? `${v.bolumler.length} bölüm` : '', (v.test || []).length ? `${v.test.length} test sorusu` : ''].filter(Boolean).join(' · ')}</p>` : ''}
               <div class="flex gap-2 mt-auto pt-3">
                 <a href="/ders?v=${encodeURIComponent(v.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-extrabold" title="Ders sayfasını öğrencinin gördüğü gibi aç; yorumları ve 'anlamadım' işaretlerini gör">Aç</a>
                 <button type="button" data-edit="${esc(v.id)}" class="flex-1 px-3 py-2 rounded-xl bg-[#6b46ff]/10 text-[#5835ea] hover:bg-[#6b46ff]/20 text-sm font-extrabold">Düzenle${qn ? '' : ' / Soru ekle'}</button>

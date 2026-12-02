@@ -55,7 +55,7 @@
     <div class="flex items-center gap-3 min-w-0">
       <a href="/" class="shrink-0" aria-label="Ana Sayfa"><img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-10 w-auto object-contain hover:scale-105 transition-transform" /></a>
       <a id="back-link" href="/ogrenci-paneli#videolar" class="inline-flex items-center gap-1.5 bg-white/70 hover:bg-white px-3.5 py-2 rounded-full text-sm font-extrabold text-slate-900 transition-colors">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+        <i data-icon="arrow-left" class="w-4 h-4" data-stroke="2.5"></i>
         <span id="back-label">Panelim</span>
       </a>
     </div>
@@ -67,7 +67,7 @@
 
   <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
     <div id="not-found" class="hidden bg-white/70 rounded-[2rem] p-10 text-center">
-      <p class="text-4xl mb-2" aria-hidden="true">🔎</p>
+      <span class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-[#6b46ff]/10 text-[#6b46ff] flex items-center justify-center"><i data-icon="search" class="w-6 h-6"></i></span>
       <p class="font-extrabold text-slate-900 text-lg">Bu ders bulunamadı.</p>
       <a href="/ogrenci-paneli#videolar" class="inline-block mt-4 bg-[#6b46ff] text-white px-6 py-3 rounded-2xl font-extrabold">Videolara dön</a>
     </div>
@@ -86,11 +86,11 @@
           <div id="stage" class="relative w-full rounded-[1.5rem] overflow-hidden bg-[#1b004e]" style="aspect-ratio:16/9"></div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 pb-1">
-            <p class="text-sm font-bold text-slate-600 min-w-0 truncate">
-              <span class="text-slate-400">Şu an:</span> <span id="now-chapter" class="text-slate-900">—</span>
+            <p class="text-sm font-bold text-slate-600 min-w-0 truncate flex items-center gap-1.5">
+              <i data-icon="list-video" class="w-4 h-4 text-[#6b46ff]"></i><span class="text-slate-400">Şu an:</span> <span id="now-chapter" class="text-slate-900">—</span>
             </p>
             <button type="button" id="mark-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-extrabold transition-colors" title="Videonun bu anını, sonra tekrar bakmak ve Ömer Hoca'ya göstermek için kaydet">
-              🤔 Burayı anlamadım
+              <i data-icon="flag" class="w-4 h-4" data-stroke="2.5"></i> Burayı anlamadım
             </button>
           </div>
 
@@ -99,8 +99,8 @@
             <div class="flex items-center justify-between mb-2">
               <p class="text-sm font-extrabold text-slate-900">Bölümler <span id="chapter-count" class="text-slate-400 font-bold"></span></p>
               <div class="hidden sm:flex gap-1.5">
-                <button type="button" data-scroll="-1" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center" aria-label="Önceki bölümler">‹</button>
-                <button type="button" data-scroll="1" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center" aria-label="Sonraki bölümler">›</button>
+                <button type="button" data-scroll="-1" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center" aria-label="Önceki bölümler"><i data-icon="chevron-left" class="w-4 h-4" data-stroke="2.5"></i></button>
+                <button type="button" data-scroll="1" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center" aria-label="Sonraki bölümler"><i data-icon="chevron-right" class="w-4 h-4" data-stroke="2.5"></i></button>
               </div>
             </div>
             <div id="chapters" class="flex gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1"></div>
@@ -137,20 +137,20 @@
 
         <!-- Burayı anlamadım -->
         <section id="marks-card" class="bg-white rounded-[2rem] p-5 shadow-lg shadow-purple-950/10" aria-labelledby="marks-title">
-          <h2 id="marks-title" class="font-black text-slate-900">🤔 <span id="marks-label">Anlamadığım yerler</span> <span id="marks-count" class="text-slate-400 font-bold"></span></h2>
+          <h2 id="marks-title" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-icon="flag" class="w-4 h-4" data-stroke="2.5"></i></span><span id="marks-label">Anlamadığım yerler</span> <span id="marks-count" class="text-slate-400 font-bold"></span></h2>
           <p id="marks-help" class="text-xs font-semibold text-slate-500 mt-1">Takıldığın anda videonun altındaki butona bas; o an buraya kaydedilir, Ömer Hoca da görür.</p>
           <ul id="marks" class="mt-3 space-y-2"></ul>
         </section>
 
         <!-- Yorumlar -->
         <section class="bg-white rounded-[2rem] p-5 shadow-lg shadow-purple-950/10" aria-labelledby="comments-title">
-          <h2 id="comments-title" class="font-black text-slate-900">💬 Yorumlar <span id="comment-count" class="text-slate-400 font-bold"></span></h2>
+          <h2 id="comments-title" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-[#6b46ff]/10 text-[#6b46ff] flex items-center justify-center"><i data-icon="message-circle" class="w-4 h-4" data-stroke="2.5"></i></span>Yorumlar <span id="comment-count" class="text-slate-400 font-bold"></span></h2>
           <form id="comment-form" class="mt-3">
             <label for="comment-text" class="sr-only">Yorumun</label>
             <textarea id="comment-text" rows="2" maxlength="800" placeholder="Bu ders hakkında yorumunu ya da sorunu yaz..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:bg-white"></textarea>
             <div class="flex items-center justify-between mt-2">
               <span class="text-[11px] font-semibold text-slate-400">Saygılı ol; yorumlar diğer öğrencilere de görünür.</span>
-              <button type="submit" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-4 py-2 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all disabled:opacity-60">Gönder</button>
+              <button type="submit" class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md active:scale-95 transition-all disabled:opacity-60 inline-flex items-center gap-1.5"><i data-icon="send" class="w-4 h-4"></i>Gönder</button>
             </div>
           </form>
           <ul id="comments" class="mt-4 space-y-3 max-h-[28rem] overflow-y-auto pr-1"></ul>
@@ -182,6 +182,7 @@
     import { createLessonPlayer, fmtTime } from './oynatici.js';
     import { parseVideoUrl } from './video.js';
     import { avatarHtml } from './avatar.js';
+    import { icon } from './ikon.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -344,10 +345,10 @@
       const tn = (video.test || []).length;
       const pct = progress.izleme_yuzde || 0;
       const steps = [];
-      steps.push({ key: 'watch', icon: '▶️', title: 'Videoyu izle', done: pct >= 90, right: `%${pct}`, bar: pct });
-      if (qn) steps.push({ key: 'quiz', icon: '❓', title: 'Video arası sorular', done: !!progress.soru_toplam, right: progress.soru_toplam ? `${progress.soru_dogru}/${progress.soru_toplam}` : `${qn} soru` });
-      if (tn) steps.push({ key: 'test', icon: '📝', title: 'Konu testi', done: !!progress.test_toplam, right: progress.test_toplam ? `${progress.test_dogru}/${progress.test_toplam}` : `${tn} soru · Çöz` });
-      steps.push({ key: 'marks', icon: '🤔', title: 'Anlamadığın yer var mı?', done: false, right: myMarkCount ? `${myMarkCount} an` : 'yok', optional: true });
+      steps.push({ key: 'watch', icon: 'play-circle', title: 'Videoyu izle', done: pct >= 90, right: `%${pct}`, bar: pct });
+      if (qn) steps.push({ key: 'quiz', icon: 'circle-help', title: 'Video arası sorular', done: !!progress.soru_toplam, right: progress.soru_toplam ? `${progress.soru_dogru}/${progress.soru_toplam}` : `${qn} soru` });
+      if (tn) steps.push({ key: 'test', icon: 'file-pen-line', title: 'Konu testi', done: !!progress.test_toplam, right: progress.test_toplam ? `${progress.test_dogru}/${progress.test_toplam}` : `${tn} soru · Çöz` });
+      steps.push({ key: 'marks', icon: 'flag', title: 'Anlamadığın yer var mı?', done: false, right: myMarkCount ? `${myMarkCount} an` : 'yok', optional: true });
 
       const counted = steps.filter(s => !s.optional);
       const doneCount = counted.filter(s => s.done).length;
@@ -356,12 +357,12 @@
       document.getElementById('ring-text').textContent = `%${Math.round(ratio * 100)}`;
       document.getElementById('study-sub').textContent = me.isAdmin
         ? 'Öğrencinin göreceği adımlar (önizleme)'
-        : `${doneCount}/${counted.length} adım tamamlandı${ratio === 1 ? ' · Harika! 🎉' : ''}`;
+        : `${doneCount}/${counted.length} adım tamamlandı${ratio === 1 ? ' · Harika!' : ''}`;
 
       document.getElementById('steps').innerHTML = steps.map(s => `
         <button type="button" class="step ${s.done ? 'is-done' : ''}" data-step="${s.key}">
           <span class="step-dot" aria-hidden="true">${s.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' : ''}</span>
-          <span class="text-lg" aria-hidden="true">${s.icon}</span>
+          <span class="w-9 h-9 shrink-0 rounded-xl ${s.done ? 'bg-emerald-100 text-emerald-600' : 'bg-white text-[#6b46ff]'} flex items-center justify-center shadow-sm">${icon(s.icon, 'w-[18px] h-[18px]', 2.25)}</span>
           <span class="flex-1 min-w-0">
             <span class="block font-extrabold text-sm text-slate-900">${s.title}</span>
             ${s.bar !== undefined ? `<span class="block h-1.5 rounded-full bg-slate-200 mt-1.5 overflow-hidden"><span class="block h-full bg-[#6b46ff] rounded-full transition-all" style="width:${s.bar}%"></span></span>` : ''}
@@ -400,7 +401,7 @@
               ${me.isAdmin ? `<p class="font-extrabold text-slate-900">${esc(m.student_name || '')}</p>` : ''}
               <p class="font-semibold text-slate-700 break-words">${m.not ? esc(m.not) : '<span class="text-slate-400">Not yok</span>'}</p>
             </div>
-            <button type="button" data-del-mark="${esc(m.id)}" class="shrink-0 p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" aria-label="Bu kaydı sil">✕</button>
+            <button type="button" data-del-mark="${esc(m.id)}" class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" aria-label="Bu kaydı sil">${icon('trash', 'w-4 h-4')}</button>
           </li>`).join('') : `<li class="text-sm font-semibold text-slate-400">${me.isAdmin ? 'Henüz kimse işaretlemedi.' : 'Henüz kaydın yok.'}</li>`;
         document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => { player.seek(Number(b.dataset.jump)); document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
         document.querySelectorAll('[data-del-mark]').forEach(b => b.addEventListener('click', async () => {
@@ -422,7 +423,7 @@
           video_id: videoId, video_title: video.title, zaman: t, not: note.trim().slice(0, 300),
           student_email: me.email, student_name: me.name, createdAt: serverTimestamp(),
         });
-        toast.success(`${fmtTime(t)} kaydedildi. Ömer Hoca da görecek 👍`);
+        toast.success(`${fmtTime(t)} kaydedildi. Ömer Hoca da görecek.`);
       } catch (err) { toast.error('Kaydedilemedi: ' + err.message); }
     }
 
@@ -446,7 +447,7 @@
                 <span class="text-xs font-semibold text-slate-400 ml-1">${ago(c.createdAt)}</span></p>
               <p class="text-sm text-slate-700 font-medium whitespace-pre-wrap break-words mt-0.5">${esc(c.text)}</p>
             </div>
-            ${(me.isAdmin || c.author_email === me.email) ? `<button type="button" data-del-c="${esc(c.id)}" class="shrink-0 self-start p-1 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50" aria-label="Yorumu sil">✕</button>` : ''}
+            ${(me.isAdmin || c.author_email === me.email) ? `<button type="button" data-del-c="${esc(c.id)}" class="shrink-0 self-start p-1.5 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50" aria-label="Yorumu sil">${icon('trash', 'w-4 h-4')}</button>` : ''}
           </li>`).join('') : '<li class="text-sm font-semibold text-slate-400">İlk yorumu sen yaz!</li>';
         list.querySelectorAll('[data-del-c]').forEach(b => b.addEventListener('click', async () => {
           if (!confirm('Yorum silinsin mi?')) return;
@@ -494,13 +495,13 @@
                 ${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : ''}
               </span>
               <span class="min-w-0">
-                <span class="block text-[11px] font-extrabold uppercase tracking-wide text-[#6b46ff]">${label}</span>
+                <span class="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide text-[#6b46ff] ${dir === 'next' ? 'sm:justify-end' : ''}">${dir === 'prev' ? icon('arrow-left', 'w-3.5 h-3.5', 2.5) : ''}${label}${dir === 'next' ? icon('arrow-right', 'w-3.5 h-3.5', 2.5) : ''}</span>
                 <span class="block font-extrabold text-slate-900 leading-snug line-clamp-2">${esc(v.title)}</span>
                 ${v.konu ? `<span class="block text-xs font-semibold text-slate-500 mt-0.5">${esc(v.konu)}</span>` : ''}
               </span>
             </a>`;
         };
-        document.getElementById('prevnext').innerHTML = card(all[i - 1], '‹ Önceki ders', 'prev') + card(all[i + 1], 'Sonraki ders ›', 'next');
+        document.getElementById('prevnext').innerHTML = card(all[i - 1], 'Önceki ders', 'prev') + card(all[i + 1], 'Sonraki ders', 'next');
       } catch (err) { console.warn('Önceki/sonraki yüklenemedi', err.message); }
     }
 
@@ -548,9 +549,9 @@
         const last = i === qs.length - 1;
         const res = body.querySelector('[data-res]');
         res.innerHTML = `
-          <div class="pop-in inline-flex items-center gap-2 px-4 py-2 rounded-full font-black text-white ${ok ? 'bg-emerald-500' : 'bg-red-500'}">${ok ? '✓ Doğru!' : `✗ Yanlış. Doğru cevap: ${LETTERS[q.dogru]}`}</div>
+          <div class="pop-in inline-flex items-center gap-2 px-4 py-2 rounded-full font-black text-white ${ok ? 'bg-emerald-500' : 'bg-red-500'}">${ok ? `${icon('check-circle', 'w-5 h-5', 2.5)} Doğru!` : `${icon('circle-alert', 'w-5 h-5', 2.5)} Yanlış. Doğru cevap: ${LETTERS[q.dogru]}`}</div>
           ${q.cozum ? `<div class="mt-3 rounded-2xl bg-slate-50 border border-slate-100 p-4"><p class="text-xs font-extrabold uppercase tracking-wide text-[#6b46ff] mb-1">Çözüm</p><p class="text-slate-700 font-medium whitespace-pre-wrap">${esc(q.cozum)}</p></div>` : ''}
-          <div class="flex justify-end mt-4"><button type="button" data-next class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-6 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all">${last ? 'Sonucu gör' : 'Sonraki soru →'}</button></div>`;
+          <div class="flex justify-end mt-4"><button type="button" data-next class="bg-[#6b46ff] hover:bg-[#5835ea] text-white px-6 py-3 rounded-2xl font-extrabold shadow-md active:scale-95 transition-all inline-flex items-center gap-2">${last ? 'Sonucu gör' : `Sonraki soru ${icon('arrow-right', 'w-4 h-4', 2.5)}`}</button></div>`;
         res.classList.remove('hidden');
         res.querySelector('[data-next]').addEventListener('click', () => { if (last) finish(); else { i++; show(); } });
         res.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -561,7 +562,7 @@
         paintBar();
         document.getElementById('test-step').textContent = 'Test bitti';
         const pct = Math.round(correct / qs.length * 100);
-        const msg = pct === 100 ? 'Mükemmel, hepsi doğru! 🏆' : pct >= 70 ? 'Çok iyi! 💪' : pct >= 40 ? 'Fena değil; yanlışlarının çözümlerine tekrar bak 📚' : 'Videoyu bir kez daha izleyip testi tekrar çöz 🔁';
+        const msg = pct === 100 ? 'Mükemmel, hepsi doğru!' : pct >= 70 ? 'Çok iyi!' : pct >= 40 ? 'Fena değil; yanlışlarının çözümlerine tekrar bak.' : 'Videoyu bir kez daha izleyip testi tekrar çöz.';
         body.innerHTML = `
           <div class="text-center py-4">
             <p class="pop-in text-6xl font-black text-slate-900 tabular-nums">${correct}<span class="text-slate-300">/${qs.length}</span></p>
