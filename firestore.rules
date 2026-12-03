@@ -26,16 +26,25 @@ service cloud.firestore {
     function onlyChanges(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
+    function profilGecerli(p) {
+      return p is map
+        && p.keys().hasOnly(['okul', 'hedef', 'ders', 'hakkinda'])
+        && p.get('okul', '') is string && p.get('okul', '').size() <= 60
+        && p.get('hedef', '') is string && p.get('hedef', '').size() <= 60
+        && p.get('ders', '') is string && p.get('ders', '').size() <= 40
+        && p.get('hakkinda', '') is string && p.get('hakkinda', '').size() <= 160;
+    }
 
     // İzin listesi: öğrenci sadece kendi kaydını okuyabilir, yazma sadece admin (ve sunucu fonksiyonu)
     match /approved_students/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.email == myEmail());
-      // Öğrenci kendi kaydında sadece avatarını değiştirebilir
+      // Öğrenci kendi kaydında sadece avatarını ve profil bilgilerini (okul, hedef, sevdiği ders, hakkında) değiştirebilir
       allow update: if isAdmin()
         || (signedIn() && resource.data.email == myEmail()
-            && onlyChanges(['avatar'])
-            && request.resource.data.avatar is string
-            && request.resource.data.avatar.size() <= 40);
+            && onlyChanges(['avatar', 'profil'])
+            && request.resource.data.get('avatar', '') is string
+            && request.resource.data.get('avatar', '').size() <= 40
+            && profilGecerli(request.resource.data.get('profil', {})));
       allow create, delete: if isAdmin();
     }
 
@@ -188,6 +197,25 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (onlyChanges(['views']) && request.resource.data.views == resource.data.get('views', 0) + 1);
       allow create, delete: if isAdmin();
+    }
+
+    // Yıldız puan (YP): puanlar/{e-posta} = { yp, k: { iş anahtarı: kazanılan YP }, guncel }
+    // Öğrenci her yazımda tek bir yeni iş ekleyebilir ve puanı en fazla 50 artabilir; aynı iş iki kez sayılmaz.
+    match /puanlar/{email} {
+      allow read: if isAdmin() || (isStudent() && email == myEmail());
+      allow create: if isStudent() && email == myEmail()
+        && request.resource.data.keys().hasOnly(['yp', 'k', 'guncel'])
+        && request.resource.data.yp is int
+        && request.resource.data.yp > 0 && request.resource.data.yp <= 50
+        && request.resource.data.k is map && request.resource.data.k.size() == 1;
+      allow update: if isStudent() && email == myEmail()
+        && request.resource.data.keys().hasOnly(['yp', 'k', 'guncel'])
+        && request.resource.data.yp is int
+        && request.resource.data.yp > resource.data.yp
+        && request.resource.data.yp <= resource.data.yp + 50
+        && request.resource.data.k is map
+        && request.resource.data.k.size() == resource.data.k.size() + 1;
+      allow delete: if isAdmin();
     }
 
     // Oyun dükkanı: herkes okur, sadece admin yazar

@@ -62,6 +62,10 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink
   color: #fff; font-size: .62rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary); }
 .side-link.is-on .side-badge { border-color: #fff; }
 .side-spacer { flex: 1; }
+.side-av { display: block; width: 2.6rem; height: 2.6rem; border-radius: 1rem; box-shadow: 0 0 0 3px rgba(255,255,255,.55); transition: transform .2s, box-shadow .2s; }
+.side-av > span { width: 100% !important; height: 100% !important; border-radius: 1rem; }
+.side-link:hover .side-av { transform: rotate(-4deg) scale(1.06); box-shadow: 0 0 0 3px #fff; }
+.side-link.is-on .side-av { box-shadow: 0 0 0 3px var(--primary); }
 
 /* ---------- Alt menü (telefon) ---------- */
 .bottom { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; background: var(--primary); border-radius: 1.6rem;

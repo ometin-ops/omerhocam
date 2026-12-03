@@ -3,6 +3,7 @@
 // Masaya oturan öğrencilerin avatarları sandalyelerde görünür; Raku her zaman orada ders çalışır.
 // Firestore: kutuphane/{auth uid} = { ad, avatar, grade, ders, basladi, hedefDk, sonGorulme }
 // (Belge kimliği e-posta değil uid: öğrencilerin telefon numaraları başkalarına görünmesin.)
+import { ypGunluk } from './puan.js';
 import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { icon } from './ikon.js';
 import { avatarUrl, avatarHtml } from './avatar.js';
@@ -507,6 +508,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     if (!oturum) return;
     const dk = completed ? oturum.hedefDk : dkOf(Date.now() - oturum.basladi);
     addToday(dk);
+    if (dk >= 5) ypGunluk('k', 6, Math.min(40, dk), `Kütüphanede ${dk} dk çalıştın`);
     if (completed) sonBitis = { dk, ders: oturum.ders };
     oturum = null;
     localStorage.removeItem(SKEY);

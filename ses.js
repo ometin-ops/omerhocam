@@ -1,5 +1,5 @@
-// Site sesleri: dosya indirmeden, tarayıcıda üretilir (Web Audio, OfflineAudioContext ile önceden hazırlanır).
-//   sayfaSesi(hiz)  — kâğıt sayfa çevirme (kalkış hışırtısı, havada pır pır, yerine oturunca "pat")
+// Site sesleri (Web Audio).
+//   sayfaSesi(hiz)  — kâğıt sayfa çevirme: sesler/kagit.mp3 kaydı; yüklenemezse tarayıcıda üretilen hışırtı
 //   kapiSesi()      — atölye kapısı: kilit dönerken tık tık, kilit açılınca "klank", kanatlar kayarken uğultu, ışıkla birlikte çan sesi
 // Tarayıcı, sayfaya hiç dokunulmadan ses çalmaya izin vermeyebilir; o durumda sessiz kalır.
 
@@ -83,17 +83,41 @@ async function sayfaUret(tohum) {
 }
 let sayfaBuf = null;
 function sayfaHazirla() { sayfaBuf ||= Promise.all([0, .5, 1].map(sayfaUret)).catch(() => null); return sayfaBuf; }
+// Asıl sayfa sesi: kaydedilmiş gerçek kâğıt çevirme sesi (sesler/kagit.mp3). Yüklenemezse üretilen ses çalar.
+const KAGIT = { url: '/sesler/kagit.mp3', bas: .08, sure: .86, sonma: .1 };
+let kagitBuf = null;
+function kagitHazirla() {
+  const o = ctx(); if (!o) return Promise.resolve(null);
+  kagitBuf ||= fetch(KAGIT.url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => new Promise((res, rej) => o.decodeAudioData(b, res, rej))).catch(() => null);
+  return kagitBuf;
+}
 let sonCalinan = -1;
 export async function sayfaSesi(hiz = 1, ses = .55) {
   const o = ctx(); if (!o) return;
-  const list = await sayfaHazirla(); if (!list || o.state !== 'running') return;
+  const kagit = await kagitHazirla();
+  if (o.state !== 'running') return;
+  if (kagit) {
+    const s = o.createBufferSource(); s.buffer = kagit;
+    const oran = hiz * (.95 + Math.random() * .1);           // her çevirişte biraz farklı tını
+    s.playbackRate.value = oran;
+    const g = o.createGain(), t = o.currentTime, son = KAGIT.sure / oran;
+    const v = Math.min(1, ses * 1.6);
+    g.gain.setValueAtTime(v, t);
+    g.gain.setValueAtTime(v, t + son - KAGIT.sonma);
+    g.gain.linearRampToValueAtTime(0, t + son);
+    zincir(s, g, o.destination);
+    s.start(t, KAGIT.bas, KAGIT.sure);
+    return;
+  }
+  const list = await sayfaHazirla(); if (!list) return;
   let k = Math.floor(Math.random() * list.length); if (k === sonCalinan) k = (k + 1) % list.length; sonCalinan = k;
   const s = o.createBufferSource(); s.buffer = list[k];
   s.playbackRate.value = hiz * (.96 + Math.random() * .08);
   const g = kazanc(o, ses);
   zincir(s, g, o.destination); s.start();
 }
-export function sesHazirla() { ctx(); sayfaHazirla(); }
+export function sesHazirla() { ctx(); kagitHazirla(); }
 
 // ---------------- kapı ----------------
 // Zaman çizelgesi kapi.js ile aynı: 0 sn kilit dönmeye başlar (0,6 sn), 0,55 sn kanatlar açılır (1,05 sn), ışık parlar

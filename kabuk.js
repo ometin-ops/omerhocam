@@ -1,5 +1,6 @@
 // Panel kabuğu: sol menü (tablet/bilgisayar) ve alt menü (telefon) tek yerden çizilir.
-// mountShell({ items: [{ key, label, icon, href }], footer: [{ key, label, icon, href?, onClick? }], active })
+// mountShell({ items: [{ key, label, icon, href }], footer: [{ key, label, icon, html?, href?, onClick? }], active })
+// html: ikon yerine gösterilecek resim (örn. öğrencinin avatarı); sonradan [data-side-av] ile güncellenir
 // setBadge(key, sayı)  ·  setActive(key)
 import { icon } from './ikon.js';
 import { startTheme } from './tema.js';
@@ -12,7 +13,7 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
   const side = document.querySelector('[data-shell-side]');
   const bottom = document.querySelector('[data-shell-bottom]');
   const link = (it, cls) => it.href
-    ? `<a href="${esc(it.href)}" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span><span class="side-badge hidden" data-badge="${esc(it.key)}"></span></a>`
+    ? `<a href="${esc(it.href)}" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${it.html ? `<span class="side-av" data-side-av>${it.html}</span>` : icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span><span class="side-badge hidden" data-badge="${esc(it.key)}"></span></a>`
     : `<button type="button" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span></button>`;
   if (side) {
     side.innerHTML = `

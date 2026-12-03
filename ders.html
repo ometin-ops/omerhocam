@@ -196,6 +196,7 @@
     import { avatarHtml } from './avatar.js';
     import { icon } from './ikon.js';
     import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
+    import { ypKazan } from './puan.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -288,8 +289,16 @@
 
       player = createLessonPlayer(document.getElementById('stage'), video, {
         onTime: (t) => updateChapter(t),
-        onProgress: (pct) => saveProgress({ izleme_yuzde: Math.max(pct, progress.izleme_yuzde || 0) }),
-        onQuiz: ({ correct, total }) => saveProgress({ soru_dogru: correct, soru_toplam: total }),
+        onProgress: (pct) => {
+          saveProgress({ izleme_yuzde: Math.max(pct, progress.izleme_yuzde || 0) });
+          if (me.isAdmin) return;
+          if (pct >= 50) ypKazan('vy:' + videoId, 10, 'Dersin yarısını izledin');
+          if (pct >= 90) ypKazan('vt:' + videoId, 20, 'Ders videosunu bitirdin');
+        },
+        onQuiz: ({ correct, answered, total }) => {
+          saveProgress({ soru_dogru: correct, soru_toplam: total });
+          if (!me.isAdmin && total && answered === total && correct === total) ypKazan('vq:' + videoId, 10, 'Video sorularının hepsi doğru');
+        },
       });
 
       renderChapters();
@@ -522,6 +531,7 @@
             is_teacher: me.isAdmin, createdAt: serverTimestamp(),
           });
           ta.value = '';
+          if (!me.isAdmin) ypKazan('y:' + videoId, 3, 'Derse yorum yazdın');
         } catch (err) { toast.error('Gönderilemedi: ' + err.message); }
         finally { btn.disabled = false; }
       });

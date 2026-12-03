@@ -5,6 +5,7 @@
 //  - Optik form sağdan açılır (telefonda alttan); açık uçlu sorularda cevap kutusu
 //  - Her soruda geçen süre tutulur; sonuç ekranında soru soru karşılaştırma ve süre grafiği
 //  - Sonuç cihazda saklanır ve öğretmenin görmesi için Firestore'a (cozumler) yazılır
+import { ypKazan } from './puan.js';
 import { doc, setDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { icon } from './ikon.js';
 import { HARFLER, sikli, dogruMu, sorulariBul } from './cozum-ortak.js';
@@ -751,6 +752,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
         dogru: h.d, yanlis: h.y, bos: h.b, net: Math.round(h.net * 100) / 100, soru: N, sure: Math.round(st.sure),
         cevaplar: Q.map(q => cevabi(q)), sureler: Q.map(q => Math.round(st.qs[q.i] || 0)), tarih: serverTimestamp(),
       }).catch(e => console.warn('Sonuç kaydedilemedi', e.message));
+      if (h.d + h.y > 0) ypKazan('t:' + kaynak.id, Math.min(50, 10 + 2 * (puanli ? h.d : Math.round((h.d + h.y) / 2))), puanli ? `Testi bitirdin · ${h.d} doğru` : 'Testi bitirdin');
     }
   }
 

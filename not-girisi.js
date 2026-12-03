@@ -1,5 +1,6 @@
 // Yazılı notu girme penceresi (öğrenci paneli ve yazılı sayfası ortak kullanır).
 // openNotDialog({ db, me: { email, name, grade }, notlar, preset: { ders, donem, sinav } }) -> Promise<kayıt | null>
+import { ypKazan } from './puan.js';
 import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { derslerOf, egitimYili, aktifDonem, bant, showNotFeedback } from './yazili-ortak.js';
 import { icon } from './ikon.js';
@@ -136,6 +137,7 @@ export function openNotDialog({ db, me, notlar = [], preset = {} }) {
       } catch (err) {
         errEl.textContent = 'Kaydedilemedi: ' + err.message; errEl.classList.remove('hidden'); saveBtn.disabled = false; return;
       }
+      ypKazan('n:' + notId(me.email, yil, rec.ders, rec.donem, rec.sinav).split('__').slice(1).join('_'), 5, 'Yazılı notunu girdin');
       const onceki = oncekiPuan(notlar, rec);
       finish(rec);
       await showNotFeedback({ puan: rec.puan, ders: rec.ders, sinav: `${rec.donem}. Dönem · ${rec.sinav}. Yazılı`, onceki, ad: me.name });
