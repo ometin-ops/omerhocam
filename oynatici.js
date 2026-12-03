@@ -115,7 +115,7 @@ export function createLessonPlayer(stage, video, cb = {}) {
   // Kapak + başlat
   host.innerHTML = `
     <button type="button" data-start-cover class="group absolute inset-0 w-full h-full">
-      <img src="${esc(p.thumb)}" alt="" class="absolute inset-0 w-full h-full object-cover">
+      <img src="${esc(p.thumbHq || p.thumb)}" alt="" class="absolute inset-0 w-full h-full object-cover">
       <span class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></span>
       <span class="absolute inset-0 m-auto w-20 h-20 rounded-full bg-[#FFC94D] text-[#2D2A4A] flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110" aria-hidden="true">
         ${icon('play', 'w-9 h-9 ml-1', 2.5)}

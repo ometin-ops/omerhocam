@@ -26,7 +26,8 @@ export function parseVideoUrl(raw) {
       kind: 'youtube',
       id: yt,
       embed: `https://www.youtube-nocookie.com/embed/${yt}?rel=0&modestbranding=1&autoplay=1`,
-      thumb: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`,
+      thumb: `https://i.ytimg.com/vi/${yt}/mqdefault.jpg`,      // 320×180, tam 16:9 (siyah bant yok)
+      thumbHq: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`,
     };
   }
 

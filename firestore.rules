@@ -218,6 +218,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Yıldız liderleri (ilk 20 listesi): öğrenciler hepsini okur. Belge adı auth uid'dir (e-posta / telefon yok);
+    // sadece kısa ad, avatar, sınıf ve YP tutulur. YP, öğrencinin puanlar belgesindeki gerçek puanla aynı olmak zorunda.
+    match /liderlik/{uid} {
+      allow read: if isAdmin() || isStudent();
+      allow create, update: if isStudent() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ad', 'avatar', 'grade', 'yp'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 40
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 40
+        && request.resource.data.grade is string && request.resource.data.grade.size() <= 40
+        && request.resource.data.yp == getAfter(/databases/$(database)/documents/puanlar/$(myEmail())).data.yp;
+      allow delete: if isAdmin();
+    }
+
     // Oyun dükkanı: herkes okur, sadece admin yazar
     match /games/{id} {
       allow read: if true;

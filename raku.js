@@ -1,6 +1,6 @@
 // Raku: sitenin maskotu. Öğrenci profilinde Raku ile öğrencinin seçtiği avatar "kanka" olarak yan yana durur.
 // rakuKankaHtml({ avatarKey, name }) -> HTML (tıklanınca avatar seçimi açılsın diye data-open-avatar içerir)
-import { avatarUrl, avatarName } from './avatar.js';
+import { avatarUrl, avatarName, ozelMi } from './avatar.js';
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,10 +55,11 @@ function injectStyles() {
 export function rakuKankaHtml({ avatarKey, name, hero = false }) {
   injectStyles();
   const first = String(name || '').trim().split(/\s+/)[0] || '';
-  const url = avatarUrl(avatarKey);
-  const buddy = avatarName(avatarKey);
+  const ozel = ozelMi(avatarKey);
+  const url = avatarUrl(avatarKey, { arkaplan: false });
+  const buddy = ozel ? 'Sen' : avatarName(avatarKey);
   const bubble = url
-    ? `Selam ${esc(first)}! Ben <b>Raku</b>. ${esc(buddy)} artık kankam!`
+    ? (ozel ? `Selam ${esc(first)}! Ben <b>Raku</b>. Seninle kankayız!` : `Selam ${esc(first)}! Ben <b>Raku</b>. ${esc(buddy)} artık kankam!`)
     : `Selam ${esc(first)}! Ben <b>Raku</b>. Bana bir kanka seçer misin?`;
   return `
     <button type="button" data-open-avatar class="rk${hero ? ' rk-hero' : ''}" aria-label="Raku ve kankan${url ? ' ' + esc(buddy) : ''}. Avatarını değiştir">

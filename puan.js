@@ -3,10 +3,13 @@
 //   import { ypKazan, ypDinle, seviye, YP_KURALLAR } from './puan.js';
 //   ypKazan('vt:' + videoId, 20, 'Dersi bitirdin');
 //
-// Firestore: puanlar/{e-posta} = { yp: sayı, k: { anahtar: kazanılan YP }, guncel }
-// Kurallar her yazımda yeni bir anahtar eklenmesini ve en fazla 50 YP artışı ister (bkz. firestore.rules).
+// Firestore: puanlar/{e-posta} = { yp: sayı, k: { anahtar: kazanılan YP }, guncel }   (sadece öğrencinin kendisi okur)
+//            liderlik/{auth uid} = { ad: "Caner Y.", avatar, grade, yp }              (öğrenciler okur; ilk 20 listesi)
+// Kurallar her yazımda yeni bir anahtar eklenmesini, en fazla 50 YP artışı ve liderlik puanının
+// gerçek puanla aynı olmasını ister (bkz. firestore.rules).
+// Gizlilik: liderlikte sadece ad + soyadın baş harfi, avatar ve sınıf durur (e-posta / telefon asla).
 import { auth, db } from './firebase-config.js';
-import { doc, getDoc, setDoc, onSnapshot, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+import { doc, getDoc, setDoc, onSnapshot, runTransaction, collection, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { ADMIN_EMAIL } from './yonetici.js';
 
 export const YP_KURALLAR = [
@@ -83,19 +86,57 @@ export async function ypKazan(key, yp, mesaj = '') {
   if (!v || v.k[key] != null) return 0;
   yolda.add(key);
   const once = seviye(v.yp || 0).sv;
+  let yeniYp = 0;
   try {
-    await setDoc(ref(), { yp: increment(yp), k: { [key]: yp }, guncel: serverTimestamp() }, { merge: true });
+    const kim = await kimlik();
+    await runTransaction(db, async tx => {
+      const sn = await tx.get(ref());
+      const d = sn.exists() ? sn.data() : { yp: 0, k: {} };
+      if (d.k?.[key] != null) throw new Error('zaten sayıldı');
+      yeniYp = (d.yp || 0) + yp;
+      tx.set(ref(), { yp: yeniYp, k: { ...(d.k || {}), [key]: yp }, guncel: serverTimestamp() });
+      if (kim) tx.set(liderRef(), { ...kim, yp: yeniYp });
+    });
   } catch (err) {
     yolda.delete(key);
     console.warn('YP yazılamadı', err.message);
     return 0;
   }
   yolda.delete(key);
-  v.k[key] = yp; v.yp = (v.yp || 0) + yp;
+  v.k[key] = yp; v.yp = Math.max(v.yp || 0, yeniYp);
   yay();
   const s = seviye(v.yp);
   bildir(yp, mesaj, s.sv > once ? s : null);
   return yp;
+}
+
+// ---------- liderlik (ilk 20) ----------
+const kisaAd = name => { const p = String(name || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return 'Öğrenci'; return p.length > 1 ? `${p[0]} ${p[p.length - 1][0].toLocaleUpperCase('tr-TR')}.` : p[0]; };
+const liderRef = () => doc(db, 'liderlik', auth.currentUser.uid);
+let kimlikP = null;
+// Liderlikte görünecek bilgiler; sayfa biliyorsa ypKimlik ile verir, bilmiyorsa öğrenci kaydından okunur
+export function ypKimlik({ name, avatar, grade }) {
+  kimlikP = Promise.resolve({ ad: kisaAd(name).slice(0, 40), avatar: String(avatar || '').slice(0, 40), grade: String(grade || '').slice(0, 40) });
+  return kimlikP;
+}
+function kimlik() {
+  if (!kimlikP) kimlikP = getDoc(doc(db, 'approved_students', email)).then(s => s.exists() ? ypKimlik(s.data()) : null).catch(() => null);
+  return kimlikP;
+}
+// Liderlik kaydını güncel ad / avatar ile yeniler (avatar değişince, panel açılınca)
+export async function liderlikEsitle() {
+  const v = await yukle();
+  if (!v || !(v.yp > 0)) return;
+  const kim = await kimlik();
+  if (kim) await setDoc(liderRef(), { ...kim, yp: v.yp }).catch(err => console.warn('Liderlik yazılamadı', err.message));
+}
+// İlk 20: cb([{ id, ad, avatar, grade, yp, ben }])
+export function liderDinle(cb, n = 20) {
+  return onSnapshot(query(collection(db, 'liderlik'), orderBy('yp', 'desc'), limit(n)), s => {
+    const uid = auth.currentUser?.uid;
+    const list = s.docs.map(d => ({ id: d.id, ...d.data(), ben: d.id === uid })).sort((a, b) => (b.yp || 0) - (a.yp || 0)).slice(0, n);
+    cb(list);
+  }, err => { console.warn('Liderlik okunamadı', err.message); cb(null); });
 }
 
 export const bugun = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };

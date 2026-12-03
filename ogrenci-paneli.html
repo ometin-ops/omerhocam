@@ -79,6 +79,39 @@
     .pf-field input[readonly] { background: #F4F2FA; color: var(--muted); cursor: default; }
     .pf-kural { display: flex; align-items: center; gap: .75rem; padding: .65rem .5rem; border-bottom: 1.5px dashed #EFEBFB; }
     .pf-kural:last-child { border-bottom: 0; }
+    .av-tabs { display: flex; gap: .25rem; padding: .3rem; border-radius: 9999px; background: #F4F2FA; overflow-x: auto; }
+    .av-tabs button { flex: 1; white-space: nowrap; padding: .55rem .9rem; border-radius: 9999px; font-weight: 800; font-size: .88rem; color: var(--ink); transition: background .2s, color .2s; }
+    .av-tabs button[aria-selected="true"] { background: var(--primary); color: #fff; box-shadow: 0 8px 16px -8px rgba(108,92,231,.9); }
+    .av-grup + .av-grup { margin-top: 1.1rem; }
+    .av-grup h4 { font-size: .8rem; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .5rem; }
+    .av-ops { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: .5rem; }
+    .av-op { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .3rem .3rem .45rem; border-radius: 1.1rem; background: #FBFAFF; box-shadow: inset 0 0 0 2px #EFEBFB; transition: box-shadow .15s, transform .15s; font-size: .72rem; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.15; }
+    .av-op:hover { transform: translateY(-2px); }
+    .av-op[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--primary); background: #F4F1FF; }
+    .av-op .av-k { display: block; width: 100%; aspect-ratio: 1; border-radius: .85rem; overflow: hidden; }
+    .av-op .av-k img { width: 100%; height: 100%; display: block; transition: transform .2s; }
+    .av-op[data-z="yuz"] .av-k img { transform: scale(1.9); transform-origin: 50% 50%; }
+    .av-op[data-z="sac"] .av-k img { transform: scale(1.25); transform-origin: 50% 30%; }
+    .av-op[data-z="govde"] .av-k img { transform: scale(1.5); transform-origin: 50% 100%; }
+    .av-renkler { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .av-renk { width: 2.4rem; height: 2.4rem; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px rgba(45,42,74,.12); transition: transform .15s, box-shadow .15s; }
+    .av-renk:hover { transform: scale(1.1); }
+    .av-renk[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--primary); }
+    .av-seg { display: inline-flex; gap: .3rem; padding: .3rem; border-radius: 9999px; background: #F4F2FA; }
+    .av-seg button { padding: .5rem 1.2rem; border-radius: 9999px; font-weight: 800; font-size: .88rem; }
+    .av-seg button[aria-pressed="true"] { background: #fff; color: var(--primary); box-shadow: 0 4px 12px -6px rgba(45,42,74,.5); }
+    .lider-list { display: grid; gap: .35rem 1.25rem; }
+    @media (min-width: 1024px) { .lider-list { grid-template-rows: repeat(10, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+    .lider-row { display: flex; align-items: center; gap: .7rem; padding: .45rem .55rem; border-radius: 1rem; transition: background .15s; }
+    .lider-row:hover { background: #FBFAFF; }
+    .lider-row.is-ben { background: #F4F1FF; box-shadow: inset 0 0 0 2px #DCD5FF; }
+    .lider-no { width: 1.9rem; height: 1.9rem; flex-shrink: 0; border-radius: 9999px; display: grid; place-items: center; font-weight: 900; font-size: .85rem; color: var(--muted); background: #F4F2FA; }
+    .lider-no.m1 { background: linear-gradient(135deg, #FFE27A, #FFB627); color: #fff; box-shadow: 0 6px 12px -6px rgba(229,154,0,.9); }
+    .lider-no.m2 { background: linear-gradient(135deg, #E6E9EF, #AEB6C4); color: #fff; }
+    .lider-no.m3 { background: linear-gradient(135deg, #F6C8A0, #D08A52); color: #fff; }
+    .lider-yp { display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; font-weight: 900; font-size: .9rem; color: #B87500; }
+    .lider-yp svg { color: #FFB627; }
+    .lider-sen { font-style: normal; font-size: .65rem; font-weight: 900; color: #fff; background: var(--primary); border-radius: 9999px; padding: .05rem .4rem; margin-left: .25rem; vertical-align: middle; }
     .topic-chip { flex-shrink: 0; padding: .55rem 1.05rem; border-radius: 9999px; font-weight: 800; font-size: .85rem; white-space: nowrap; transition: all .2s; }
   </style>
 </head>
@@ -185,23 +218,30 @@
   <nav class="bottom" data-shell-bottom aria-label="Menü"></nav>
 
   <!-- AVATAR SEÇİMİ -->
-  <dialog id="avatar-dialog" aria-labelledby="avatar-dialog-title" class="w-[min(640px,94vw)] max-h-[92vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#2D2A4A]/50 backdrop:backdrop-blur-sm">
+  <dialog id="avatar-dialog" aria-labelledby="avatar-dialog-title" class="w-[min(900px,96vw)] max-h-[94vh] overflow-y-auto p-0 rounded-[2rem] shadow-2xl backdrop:bg-[#2D2A4A]/50 backdrop:backdrop-blur-sm">
     <div class="bg-white p-5 sm:p-7">
-      <div class="flex items-start justify-between gap-3 mb-4">
+      <div class="flex items-start justify-between gap-3 mb-5">
         <div>
-          <h2 id="avatar-dialog-title" class="font-display text-2xl font-semibold text-ink">Avatarını seç</h2>
-          <p class="text-sm font-semibold text-muted mt-0.5">Profilinde ve Ömer Hoca'nın listesinde bu görünecek.</p>
+          <h2 id="avatar-dialog-title" class="font-display text-2xl font-semibold text-ink">Avatarını tasarla</h2>
+          <p class="text-sm font-semibold text-muted mt-0.5">Saçını, gözlerini, kıyafetini sen seç. Profilinde ve sohbette bu görünecek.</p>
         </div>
         <button type="button" data-close-avatar class="icon-btn w-10 h-10 text-muted hover:bg-slate-100" aria-label="Kapat"><i data-icon="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="flex items-center gap-4 rounded-2xl bg-[var(--primary)] p-4 mb-5">
-        <span id="avatar-preview"></span>
+      <div class="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-6">
+        <div class="flex md:flex-col items-center gap-4 md:sticky md:top-0 self-start">
+          <span id="avatar-preview" class="block w-28 h-28 md:w-52 md:h-52 shrink-0 rounded-[2rem] overflow-hidden shadow-[0_18px_40px_-22px_rgba(45,42,74,.7)]"></span>
+          <button type="button" id="av-zar" class="btn bg-[var(--primary-50)] text-[var(--primary)] hover:bg-[#E4DEFF]"><i data-icon="sparkles" class="w-4 h-4"></i> Rastgele</button>
+        </div>
         <div class="min-w-0">
-          <p class="text-xs font-extrabold uppercase tracking-wide text-white/70">Seçtiğin</p>
-          <p id="avatar-preview-name" class="font-display text-2xl font-semibold text-white leading-none mt-1">—</p>
+          <div class="av-tabs" role="tablist" aria-label="Avatar bölümleri">
+            <button type="button" role="tab" data-av-tab="yuz">Yüz</button>
+            <button type="button" role="tab" data-av-tab="sac">Saç</button>
+            <button type="button" role="tab" data-av-tab="kiyafet">Kıyafet</button>
+            <button type="button" role="tab" data-av-tab="arka">Arka plan</button>
+          </div>
+          <div id="av-panel" class="mt-4 md:min-h-[27rem]"></div>
         </div>
       </div>
-      <div id="avatar-grid" role="radiogroup" aria-label="Avatarlar" class="grid grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-3"></div>
       <p id="avatar-error" class="hidden mt-4 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
       <div class="flex justify-end gap-3 mt-6">
         <button type="button" data-close-avatar class="btn text-muted hover:bg-slate-100">Vazgeç</button>
@@ -214,7 +254,7 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, query, where, getDocs, onSnapshot, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { parseVideoUrl } from './video.js';
-    import { AVATARS, avatarHtml, avatarName, avatarUrl } from './avatar.js';
+    import { avatarHtml, avatarUrl, SECENEK, cozAvatar, kodlaAvatar, rastgeleAvatar, ozelMi } from './avatar.js';
     import { createLessonPlan } from './dersplani.js';
     import { icon } from './ikon.js';
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
@@ -225,7 +265,7 @@
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
     import { kapiGoster } from './kapi.js';
-    import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun } from './puan.js';
+    import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle } from './puan.js';
     const kapi = kapiGoster();
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
@@ -333,7 +373,8 @@
       startLessons(student);
       ypDinle(v => { ypVeri = v; paintYp(); });
       if (location.hash === '#profil') renderProfil();
-      setTimeout(() => ypKazan('gun:' + bugun(), 5, 'Bugün de geldin, hoş geldin!'), 4200);
+      ypKimlik(me);
+      setTimeout(() => { liderlikEsitle(); ypKazan('gun:' + bugun(), 5, 'Bugün de geldin, hoş geldin!'); }, 4200);
       yazNotlar = mountYazililar({
         root: document.getElementById('view-yazililar'), db,
         me: { email: student.email, name: me.name, grade: me.grade },
@@ -365,33 +406,44 @@
 
     function startAvatar(student) {
       const dialog = document.getElementById('avatar-dialog');
-      const grid = document.getElementById('avatar-grid');
+      const panel = document.getElementById('av-panel');
       const saveBtn = document.getElementById('avatar-save');
       const errBox = document.getElementById('avatar-error');
-      let pick = me.avatar;
-
-      const paintPicker = () => {
-        document.getElementById('avatar-preview').innerHTML = avatarHtml(pick, me.name, 'w-16 h-16 text-2xl', 'ring-4 ring-white/25');
-        document.getElementById('avatar-preview-name').textContent = pick ? avatarName(pick) : 'Henüz seçmedin';
-        grid.querySelectorAll('[data-avatar]').forEach(b => {
-          const on = b.dataset.avatar === pick;
-          b.setAttribute('aria-checked', on);
-          b.style.boxShadow = on ? '0 0 0 4px var(--primary)' : '';
-          b.style.background = on ? 'var(--primary-50)' : '';
-        });
-        saveBtn.disabled = !pick;
+      let cfg = rastgeleAvatar(), sekme = 'yuz', pick = null;
+      const GRUPLAR = {
+        yuz: [['cinsiyet', 'Cinsiyet', 'seg'], ['ten', 'Ten rengi', 'renk'], ['goz', 'Göz rengi', 'renk'], ['ifade', 'İfade', 'yuz'], ['gozluk', 'Gözlük', 'yuz']],
+        sac: [['sacStil', 'Saç stili', 'sac'], ['sacRenk', 'Saç rengi', 'renk']],
+        kiyafet: [['kiyafet', 'Kıyafet', 'govde'], ['kiyafetRenk', 'Kıyafet rengi', 'renk']],
+        arka: [['arka', 'Arka plan rengi', 'renk']],
       };
-      grid.innerHTML = AVATARS.map(a => `
-        <button type="button" role="radio" data-avatar="${a.key}" title="${esc(a.name)}" aria-label="${esc(a.name)}"
-          class="group aspect-square rounded-2xl bg-slate-50 hover:bg-[var(--primary-50)] p-1.5 flex items-center justify-center transition-all">
-          <img src="${esc(a.url)}" alt="" loading="lazy" class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">
-        </button>`).join('');
-      grid.querySelectorAll('[data-avatar]').forEach(b => b.addEventListener('click', () => { pick = b.dataset.avatar; paintPicker(); }));
+      const adlar = a => a === 'sacStil' ? SECENEK.sacStil[cfg.cinsiyet] : SECENEK[a];
+      const paintPicker = () => {
+        pick = kodlaAvatar(cfg);
+        document.getElementById('avatar-preview').innerHTML = `<img src="${avatarUrl(pick)}" alt="Avatarının önizlemesi" class="w-full h-full block">`;
+        dialog.querySelectorAll('[data-av-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.avTab === sekme));
+        panel.innerHTML = GRUPLAR[sekme].map(([a, baslik, tur]) => {
+          const list = adlar(a);
+          let ic;
+          if (tur === 'seg') ic = `<div class="av-seg">${list.map((x, i) => `<button type="button" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}">${esc(x.ad)}</button>`).join('')}</div>`;
+          else if (tur === 'renk') ic = `<div class="av-renkler">${list.map((c, i) => `<button type="button" class="av-renk" style="background:${c}" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}" aria-label="${baslik} ${i + 1}"></button>`).join('')}</div>`;
+          else ic = `<div class="av-ops">${list.map((ad, i) => `<button type="button" class="av-op" data-z="${tur}" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}"><span class="av-k"><img src="${avatarUrl(kodlaAvatar({ ...cfg, [a]: i }))}" alt=""></span>${esc(ad)}</button>`).join('')}</div>`;
+          return `<div class="av-grup"><h4>${baslik}</h4>${ic}</div>`;
+        }).join('');
+        saveBtn.disabled = false;
+      };
+      panel.addEventListener('click', e => {
+        const b = e.target.closest('[data-a]'); if (!b) return;
+        cfg[b.dataset.a] = Number(b.dataset.v);
+        paintPicker();
+      });
+      dialog.querySelectorAll('[data-av-tab]').forEach(b => b.addEventListener('click', () => { sekme = b.dataset.avTab; paintPicker(); }));
+      document.getElementById('av-zar').addEventListener('click', () => { cfg = rastgeleAvatar(); paintPicker(); });
 
       openAvatar = (first = false) => {
-        pick = me.avatar;
+        cfg = ozelMi(me.avatar) ? cozAvatar(me.avatar) : rastgeleAvatar();
+        sekme = 'yuz';
         errBox.classList.add('hidden');
-        document.getElementById('avatar-dialog-title').textContent = first ? 'Hoş geldin! Kendine bir avatar seç' : 'Avatarını seç';
+        document.getElementById('avatar-dialog-title').textContent = first ? 'Hoş geldin! Önce avatarını tasarla' : 'Avatarını tasarla';
         paintPicker();
         dialog.showModal();
       };
@@ -407,12 +459,13 @@
         try {
           await updateDoc(doc(db, 'approved_students', student._docId), { avatar: pick });
           me.avatar = pick;
-          ypKazan('avatar', 10, 'Avatarını seçtin');
+          ypKimlik(me);
+          ypKazan('avatar', 10, 'Avatarını tasarladın').then(n => { if (!n) liderlikEsitle(); });
           paintAvatars();
           kutuphane?.update({ avatar: pick });
           sohbet?.update({ avatar: pick });
           close();
-          if (window.toast) toast.success(`Yeni avatarın: ${avatarName(pick)}`);
+          if (window.toast) toast.success('Yeni avatarın kaydedildi');
         } catch (err) {
           errBox.textContent = 'Kaydedilemedi: ' + err.message;
           errBox.classList.remove('hidden');
@@ -444,6 +497,26 @@
       document.querySelectorAll('[data-yp-kart]').forEach(el => { el.innerHTML = ypKartHtml(); });
       sonYp = yp;
       if (location.hash === '#profil') renderProfil();
+    }
+
+    let liderler = undefined, liderUnsub = null;
+    function paintLider() {
+      if (!liderUnsub) liderUnsub = liderDinle(l => { liderler = l; paintLider(); });
+      const ol = document.querySelector('[data-liderler]'); if (!ol) return;
+      const benBox = document.querySelector('[data-lider-ben]');
+      if (liderler === undefined) return;
+      if (liderler === null) { ol.innerHTML = '<li class="text-sm font-semibold text-muted">Liste şu an yüklenemedi.</li>'; return; }
+      if (!liderler.length) { ol.innerHTML = '<li class="text-sm font-semibold text-muted">Henüz kimse yıldız puan toplamadı. İlk sen ol!</li>'; benBox.innerHTML = ''; return; }
+      const satir = (p, i) => `
+        <li class="lider-row ${p.ben ? 'is-ben' : ''}">
+          <span class="lider-no ${i < 3 ? 'm' + (i + 1) : ''}">${i < 0 ? '–' : i + 1}</span>
+          ${avatarHtml(p.avatar, p.ad, 'w-10 h-10 text-sm', '!rounded-xl')}
+          <span class="min-w-0 flex-1"><b class="block text-sm text-ink truncate">${esc(p.ad || 'Öğrenci')}${p.ben ? ' <em class="lider-sen">Sen</em>' : ''}</b><span class="block text-xs font-bold text-muted truncate">${esc(p.grade || '')}</span></span>
+          <span class="lider-yp">${yildizSvg('w-3.5 h-3.5')}${fmtYp(p.yp)}</span>
+        </li>`;
+      ol.innerHTML = liderler.map(satir).join('');
+      const icinde = liderler.some(p => p.ben);
+      benBox.innerHTML = icinde ? '' : `<p class="text-xs font-extrabold uppercase tracking-wider text-muted mt-4 mb-1.5">Sen</p><ol class="lider-list !grid-rows-none">${satir({ ad: me.name ? me.name.split(/\s+/)[0] : 'Sen', avatar: me.avatar, grade: me.grade, yp: ypVeri?.yp || 0, ben: true }, -1)}</ol><p class="text-xs font-semibold text-muted mt-2">İlk 20'ye girmek için YP toplamaya devam et.</p>`;
     }
 
     const DERS_SEC = ['Matematik', 'Türkçe', 'Fen Bilimleri', 'Sosyal Bilgiler', 'T.C. İnkılap Tarihi', 'İngilizce', 'Din Kültürü', 'Beden Eğitimi', 'Müzik', 'Görsel Sanatlar', 'Bilişim'];
@@ -484,6 +557,15 @@
           </div>
         </div>
 
+        <section class="card p-5 sm:p-6 mb-5" aria-labelledby="lider-t">
+          <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+            <h3 id="lider-t" class="font-display text-2xl font-semibold text-ink">Yıldız liderleri</h3>
+            <span class="text-sm font-bold text-muted">En çok YP toplayan 20 kişi</span>
+          </div>
+          <ol class="lider-list" data-liderler><li class="text-sm font-semibold text-muted">Yükleniyor...</li></ol>
+          <div data-lider-ben></div>
+        </section>
+
         <div class="grid grid-cols-1 2xl:grid-cols-2 gap-5 items-start">
           <form class="card p-5 sm:p-6" data-pf-form>
             <div class="flex items-center justify-between gap-3 mb-4">
@@ -520,6 +602,7 @@
               </div>`).join('')}</div>
           </section>
         </div>`;
+      paintLider();
       const form = root.querySelector('[data-pf-form]');
       root.querySelector('[data-pf-duzen]')?.addEventListener('click', () => { pfDuzen = true; renderProfil(); root.querySelector('#pf-okul')?.focus(); });
       root.querySelector('[data-pf-iptal]')?.addEventListener('click', () => { pfDuzen = false; renderProfil(); });
@@ -687,8 +770,8 @@
         const s = stepsOf(v);
         const isToday = d.getTime() === now.getTime();
         return `
-          <a href="${lessonUrl(v)}" class="group shrink-0 w-40 sm:w-44">
-            <span class="relative block aspect-square rounded-[1.6rem] overflow-hidden bg-[var(--primary-50)] shadow-[0_12px_26px_-18px_rgba(45,42,74,.6)] ${isToday ? 'ring-4 ring-[var(--coral)]' : ''}">
+          <a href="${lessonUrl(v)}" class="group shrink-0 w-52 sm:w-56">
+            <span class="relative block aspect-video rounded-[1.2rem] overflow-hidden bg-[var(--primary-50)] shadow-[0_12px_26px_-18px_rgba(45,42,74,.6)] ${isToday ? 'ring-4 ring-[var(--coral)]' : ''}">
               ${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">` : `<span class="absolute inset-0 flex items-center justify-center text-[var(--primary)]">${icon('play-circle', 'w-10 h-10')}</span>`}
               ${s.complete ? `<span class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[var(--mint)] text-white flex items-center justify-center shadow">${icon('check', 'w-4 h-4', 3)}</span>` : ''}
               ${isToday ? '<span class="absolute top-2.5 left-2.5 pill bg-[var(--coral)] text-white">Bugün</span>' : ''}
@@ -731,7 +814,7 @@
             return `
               <li>
                 <a href="${lessonUrl(v)}" class="flex items-center gap-3 p-2 -mx-2 rounded-2xl hover:bg-[var(--shell)] transition-colors">
-                  <span class="relative w-12 h-12 shrink-0 rounded-2xl overflow-hidden t-violet flex items-center justify-center">${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : icon('play', 'w-5 h-5')}</span>
+                  <span class="relative w-[4.5rem] aspect-video shrink-0 rounded-xl overflow-hidden t-violet flex items-center justify-center">${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : icon('play', 'w-5 h-5')}</span>
                   <span class="flex-1 min-w-0">
                     <span class="block text-xs font-bold text-muted">${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' })}</span>
                     <span class="block text-sm font-extrabold text-ink truncate">${esc(v.title)}</span>
@@ -748,8 +831,8 @@
             const t = thumbOf(v);
             const pct = prog[v.id].izleme_yuzde || 0;
             return `
-              <a href="${lessonUrl(v)}" class="group shrink-0 w-32">
-                <span class="relative block aspect-square rounded-[1.4rem] overflow-hidden t-violet">
+              <a href="${lessonUrl(v)}" class="group shrink-0 w-40">
+                <span class="relative block aspect-video rounded-[1rem] overflow-hidden t-violet">
                   ${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : ''}
                   <span class="absolute left-2 right-2 bottom-2 h-1.5 rounded-full bg-white/60 overflow-hidden"><span class="block h-full bg-[var(--primary)]" style="width:${pct}%"></span></span>
                 </span>
