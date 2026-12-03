@@ -248,7 +248,17 @@
     }
     // Kütüphanedeyken sağ panelde ders listesi yerine salon sohbeti
     const wideMq = window.matchMedia('(min-width: 1280px)');
+    // Yazılılar sekmesinde "Notların" kartı geniş ekranda sağ panelde, Aralık derslerinin üstünde durur
+    let yazNotlar = null;
+    function placeNotlar() {
+      if (!yazNotlar) return;
+      const yz = location.hash.slice(1) === 'yazililar';
+      const slot = document.querySelector('.app-right [data-yz-slot]');
+      const target = yz && wideMq.matches && slot ? slot : yazNotlar.notesHome;
+      if (yazNotlar.notesEl.parentElement !== target) target.appendChild(yazNotlar.notesEl);
+    }
     function syncRight() {
+      placeNotlar();
       const lib = (location.hash.slice(1) || 'plan') === 'kutuphane';
       const side = document.querySelector('[data-chat-side]');
       document.querySelector('.app-right [data-right]').classList.toggle('hidden', lib);
@@ -284,7 +294,7 @@
       kapi.ac(me.name ? me.name.split(/\s+/)[0] : '');
       startAvatar(student);
       startLessons(student);
-      mountYazililar({
+      yazNotlar = mountYazililar({
         root: document.getElementById('view-yazililar'), db,
         me: { email: student.email, name: me.name, grade: me.grade },
         onCount: n => { document.getElementById('sc-yazili-sub').textContent = n ? `${n} yazılı kâğıdı` : 'Notlarını gir'; },
@@ -545,6 +555,7 @@
           </div>
         </div>
 
+        <div data-yz-slot></div>
         <div class="flex items-end justify-between mb-3">
           <h3 class="sec-title !text-lg"><b>${MONTHS[now.getMonth()]}</b> <span>dersleri</span></h3>
           <span class="text-xs font-extrabold text-muted">${doneCount}/${month.length} tamam</span>
@@ -582,6 +593,7 @@
           }).join('')}
         </div>` : '<p class="text-sm font-semibold text-muted">Yarım bıraktığın ders yok. Harika!</p>'}`;
       document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = html; });
+      placeNotlar();
     }
 
     function renderVideos() {

@@ -87,6 +87,12 @@ function injectStyles() {
     .yz-sinav { min-height: 9rem; padding: 1.1rem; }
     .yz-sinav h3 { font-size: 1.4rem; }
   }
+  .app-right .yz-notlar { padding: 1.1rem; margin-bottom: 1.75rem; }
+  .app-right .yz-notlar h3 { font-size: 1.35rem; }
+  .app-right .yz-row { grid-template-columns: minmax(0,1fr) auto; row-gap: .4rem; padding: .6rem .5rem; }
+  .app-right .yz-row .yz-bar, .app-right .yz-row .yz-dash { grid-column: 1 / -1; grid-row: 2; }
+  .app-right .yz-gir { padding: .45rem .8rem; font-size: .82rem; }
+  .app-right .yz-band { display: none; }
   @media (prefers-reduced-motion: reduce) { .yz-bar i, .yz-score path { animation: none; stroke-dashoffset: 0; } }`;
   document.head.appendChild(st);
 }
@@ -107,18 +113,9 @@ export function mountYazililar({ root, db, me, onCount }) {
       <button type="button" class="btn btn-coral" data-add>${icon('plus', 'w-5 h-5', 2.8)} Not gir</button>
     </div>
     <div class="yz-top mb-6" data-top></div>
-    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-5 mb-10 items-start">
-      <section class="card p-5 sm:p-6" aria-labelledby="yz-notlar-t">
-        <div class="flex items-center justify-between gap-3 mb-3 px-1">
-          <h3 id="yz-notlar-t" class="font-display text-2xl font-semibold text-ink">Notların</h3>
-          <span data-bekleyen class="text-sm font-bold text-muted"></span>
-        </div>
-        <div data-rows class="flex flex-col gap-1"></div>
-      </section>
-      <div class="flex flex-col gap-5">
-        <section data-next class="card p-5 sm:p-6"></section>
-        <section data-ozet></section>
-      </div>
+    <div class="flex flex-col gap-5 mb-10">
+      <div data-notes-home></div>
+      <section data-ozet></section>
     </div>
 
     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
@@ -132,7 +129,18 @@ export function mountYazililar({ root, db, me, onCount }) {
     <div data-papers class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4">
       <div class="col-span-full soft p-6 text-center text-muted font-bold">Yükleniyor...</div>
     </div>`;
-  const $ = s => root.querySelector(s);
+  // Notlar kartı ayrı bir öğe: geniş ekranda sağ panele taşınır (bkz. ogrenci-paneli.html)
+  const notesEl = document.createElement('section');
+  notesEl.className = 'card p-5 sm:p-6 yz-notlar';
+  notesEl.setAttribute('aria-labelledby', 'yz-notlar-t');
+  notesEl.innerHTML = `
+    <div class="flex items-center justify-between gap-3 mb-3 px-1">
+      <h3 id="yz-notlar-t" class="font-display text-2xl font-semibold text-ink">Notların</h3>
+      <span data-bekleyen class="text-sm font-bold text-muted"></span>
+    </div>
+    <div data-rows class="flex flex-col gap-1"></div>`;
+  root.querySelector('[data-notes-home]').appendChild(notesEl);
+  const $ = s => root.querySelector(s) || notesEl.querySelector(s);
 
   const openDialog = async preset => {
     const rec = await openNotDialog({ db, me, notlar, preset: { donem, sinav, ...preset } });
@@ -204,35 +212,6 @@ export function mountYazililar({ root, db, me, onCount }) {
         </div>`;
     }).join('');
 
-    // --- Sıradaki adım ---
-    const kagitOf = d => kagitlar.find(k => k.ders === d && k.donem === donem && k.sinav === sinav && (!k.grade || k.grade === me.grade || k.grade === 'Tümü'));
-    let next;
-    if (!girilen.length) {
-      const soon = yakinda(donem, sinav);
-      next = soon
-        ? { baslik: `${sinav}. yazılıya hazırlık`, metin: `${TAKVIM[donem][sinav][0]} ayındaki yazılıya şimdiden hazırlanmak için ders videolarını izle, haftalık plandaki konuları tamamla.`, btn: ['Videolara git', '#videolar'] }
-        : { baslik: 'Notlarını girelim', metin: 'Yazılı notunu aldığında buraya gir; hangi derste ne kadar ilerlediğini birlikte görelim.', btn: ['İlk notumu gireyim', null] };
-    } else if (enDusuk.n.puan < 70) {
-      const k = kagitOf(enDusuk.d);
-      next = {
-        baslik: enDusuk.d, metin: k ? 'Kaçan puanların en çok saklandığı konuyu birlikte bulalım. Yazılı kâğıdını yeniden çöz, yanlışlarını gör.' : 'Kaçan puanların en çok saklandığı konuyu birlikte bulalım. Bu derse her gün kısa bir tekrar ekleyerek başla.',
-        btn: k ? [`${enDusuk.d} kâğıdını çöz`, `/yazili?id=${encodeURIComponent(k.id)}`] : enDusuk.d === 'Matematik' ? ['Matematik videolarına başlayalım', '#videolar'] : [`${enDusuk.d} için plan yap`, '#plan'],
-        alt: k ? 'Sitede kalemle çözebilirsin.' : 'İlk adım 15 dakika sürer.', duzelt: enDusuk.d,
-      };
-    } else if (bekleyen) {
-      next = { baslik: 'Notların güzel gidiyor', metin: `${bekleyen} dersin notu henüz girilmedi. Hepsini girince ortalamanı tam görürsün.`, btn: ['Eksik notu gireyim', null], eksik: rows.find(r => !r.n).d };
-    } else {
-      next = { baslik: 'Harika bir yazılı dönemi', metin: 'Bütün notların 70 ve üstünde. Bir sonraki yazılı için konuları tekrar etmeyi unutma.', btn: ['Videolara göz at', '#videolar'] };
-    }
-    $('[data-next]').innerHTML = `
-      <p class="text-xs font-extrabold uppercase tracking-[.18em] text-muted">Sıradaki adım</p>
-      <h3 class="font-display text-2xl font-semibold text-ink mt-1 leading-tight">${esc(next.baslik)}</h3>
-      <p class="font-semibold text-ink/80 mt-1.5 leading-relaxed">${esc(next.metin)}</p>
-      ${next.btn[1] ? `<a href="${esc(next.btn[1])}" class="btn btn-coral mt-4">${esc(next.btn[0])}</a>`
-        : `<button type="button" class="btn btn-coral mt-4" data-add-ders="${esc(next.eksik || '')}">${esc(next.btn[0])}</button>`}
-      ${next.alt ? `<p class="text-sm font-semibold text-muted mt-3">${esc(next.alt)}</p>` : ''}
-      ${next.duzelt ? `<button type="button" class="block text-sm font-bold text-muted underline underline-offset-4 mt-2 hover:text-ink" data-add-ders="${esc(next.duzelt)}">Notumu düzelt</button>` : ''}`;
-
     // --- Özet halkası ---
     if (girilen.length) {
       const genel = girilen.reduce((a, r) => a + r.n.puan, 0) / girilen.length;
@@ -291,13 +270,15 @@ export function mountYazililar({ root, db, me, onCount }) {
     onCount?.(mine.length);
   }
 
-  root.addEventListener('click', e => {
+  const onClick = e => {
     const d = e.target.closest('[data-d]'); if (d) { donem = Number(d.dataset.d); sinav = varsayilanSinav(donem); render(); return; }
     const s = e.target.closest('[data-s]'); if (s) { sinav = Number(s.dataset.s); render(); return; }
     const a = e.target.closest('[data-add-ders]'); if (a) { openDialog(a.dataset.addDers ? { ders: a.dataset.addDers } : {}); return; }
     const f = e.target.closest('[data-f]'); if (f) { filtre = f.dataset.f; render(); return; }
     if (e.target.closest('[data-tum]')) { tumKagitlar = !tumKagitlar; render(); }
-  });
+  };
+  root.addEventListener('click', onClick);
+  notesEl.addEventListener('click', onClick);
 
   let ilkYukleme = true;
   onSnapshot(query(collection(db, 'notlar'), where('student_email', '==', me.email)), snap => {
@@ -317,4 +298,5 @@ export function mountYazililar({ root, db, me, onCount }) {
     $('[data-papers]').innerHTML = `<div class="col-span-full soft p-6 text-center text-red-600 font-bold">Yazılılar yüklenemedi: ${esc(err.message)}</div>`;
   });
   render();
+  return { notesEl, notesHome: root.querySelector('[data-notes-home]') };
 }
