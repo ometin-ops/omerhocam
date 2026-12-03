@@ -1,4 +1,4 @@
-// Öğrenci paneli > Oyunlar. İlk oyun: Halat Çekme.
+// Öğrenci paneli > Oyunlar: Halat Çekme ve Mendil Kapmaca (mendil.js).
 // İki takım (1'e 1'den 6'ya 6'ya kadar) aynı anda soru çözer; her doğru cevap halatı kendi takımına çeker.
 // Eksik yerler "sanal yarışmacı" ile dolar. Sanal yarışmacıların cevap zamanları odanın tohumundan (seed)
 // üretildiği için her ekranda aynı sonuç görünür; ayrı bir sunucu gerekmez.
@@ -12,6 +12,7 @@ import { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDocs, onSnaps
 import { icon } from './ikon.js';
 import { AW, AH, GROUND, ZONE, SC, HEAD, ROPE_Y, TEAM, posOf, hash, arenaBack, rigSvg, faceBadge, SAHNE_CSS } from './halat-sahne.js';
 import { konuHavuzu, soruUret } from './halat-sorular.js';
+import { mountMendil, mendilKartSvg } from './mendil.js';
 
 const SURE = 90;            // saniye
 const HEDEF = 6;            // takım başına ortalama bu kadar net doğru farkı = kurdele bölgeye girer
@@ -167,6 +168,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
   let rigX = 0, rigV = 0, sonT = 0;
   let teams = { A: [], B: [] }, botPlanlari = [], sonCizim = '', sonSkor = { A: 0, B: 0 };
   const onceki = new Map();
+  let mendilOyun = null;
   const $ = s => root.querySelector(s);
   const odaRef = id => doc(db, 'halat_odalar', id);
   const oyuncuRef = () => doc(db, 'halat_oyuncular', `${odaId}_${me.uid}`);
@@ -174,6 +176,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
   // ---------------- HUB ----------------
   function hub() {
     temizle();
+    mendilOyun?.destroy(); mendilOyun = null;
     ekran = 'hub';
     const konular = [...new Set(konuHavuzu(me.grade, dersler()).map(h => h.key))].length;
     root.innerHTML = `
@@ -183,13 +186,13 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
           <p class="text-sm font-semibold text-muted mt-0.5">Arkadaşlarınla takım kur, soruları çöz, yarışı kazan.</p>
         </div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
-        <article class="og-card lg:col-span-3">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <article class="og-card">
           <div class="relative">
             <svg viewBox="0 0 ${AW} ${AH}" class="hl-svg" aria-hidden="true">${arenaBack()}<g transform="translate(0 0)">${rigSvg(demoTeams(), me.uid, 's')}</g></svg>
             <span class="absolute top-3 left-3 hl-chip bg-white text-[#4433B8] shadow-sm">${icon('users', 'w-3.5 h-3.5', 2.6)} 1'e 1 · 6'ya 6</span>
           </div>
-          <div class="p-5 flex flex-col gap-3">
+          <div class="p-5 flex flex-col gap-3 flex-1">
             <div>
               <h3 class="font-display text-2xl font-semibold text-ink leading-tight">Halat Çekme</h3>
               <p class="text-sm font-semibold text-muted mt-1">İki takım aynı anda soru çözer. Her doğru cevap halatı senin takımına çeker. Kırmızı kurdeleyi kendi bölgene ilk getiren takım kazanır.</p>
@@ -199,26 +202,46 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
                 <span class="hl-chip bg-[#FFF4D6] text-[#9A6B00]">${icon('timer', 'w-3.5 h-3.5', 2.6)} ${SURE} saniye</span>
               </div>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <details class="rounded-2xl bg-[#F8F6FF] px-4 py-3">
+              <summary class="cursor-pointer font-extrabold text-sm text-ink">Nasıl oynanır?</summary>
+              <ol class="space-y-2.5 text-sm font-semibold text-muted mt-3">
+                ${[['users', 'Takımını seç ya da sistem seni az kişili tarafa koysun.'], ['circle-help', 'Ekrana gelen soruyu çöz. 1-4 tuşlarıyla da seçebilirsin.'], ['flame', 'Her doğru cevap halatı çeker. Seri yaptıkça takımın coşar.'], ['trophy', 'Kurdeleyi kendi bölgene getir ya da süre bitince önde ol.']]
+                  .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#EFECFF] text-[#4433B8]', 'bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
+              </ol>
+            </details>
+            <div class="flex flex-wrap gap-2 mt-auto">
               <button type="button" class="btn btn-primary" data-act="katil">${icon('users', 'w-5 h-5', 2.4)} Arkadaşlarla oyna</button>
               <button type="button" class="btn btn-ghost" data-act="solo">${icon('play', 'w-5 h-5', 2.4)} Sanal rakibe karşı</button>
             </div>
           </div>
         </article>
-        <div class="lg:col-span-2 flex flex-col gap-5">
-          <article class="og-card p-5">
-            <p class="font-display text-lg font-semibold text-ink mb-3">Nasıl oynanır?</p>
-            <ol class="space-y-2.5 text-sm font-semibold text-muted">
-              ${[['users', 'Takımını seç ya da sistem seni az kişili tarafa koysun.'], ['circle-help', 'Ekrana gelen soruyu çöz. 1-4 tuşlarıyla da seçebilirsin.'], ['flame', 'Her doğru cevap halatı çeker. Seri yaptıkça takımın coşar.'], ['trophy', 'Kurdeleyi kendi bölgene getir ya da süre bitince önde ol.']]
-                .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#EFECFF] text-[#4433B8]', 'bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
-            </ol>
-          </article>
-          <article class="og-card og-soon p-6 items-center justify-center text-center flex-1 min-h-[10rem]">
-            <span class="w-12 h-12 rounded-2xl bg-white text-[var(--primary)] flex items-center justify-center mb-2 shadow-sm">${icon('gamepad', 'w-6 h-6', 2.2)}</span>
-            <p class="font-display text-lg font-semibold text-ink">Yeni oyunlar yolda</p>
-            <p class="text-sm font-semibold text-muted mt-1 max-w-xs">Ömer Hoca yeni yarışmalar hazırlıyor.</p>
-          </article>
-        </div>
+        <article class="og-card">
+          <div class="relative">
+            ${mendilKartSvg(me.uid)}
+            <span class="absolute top-3 left-3 hl-chip bg-white text-[#D9551F] shadow-sm">${icon('sparkles', 'w-3.5 h-3.5', 2.6)} Yeni oyun</span>
+          </div>
+          <div class="p-5 flex flex-col gap-3 flex-1">
+            <div>
+              <h3 class="font-display text-2xl font-semibold text-ink leading-tight">Mendil Kapmaca</h3>
+              <p class="text-sm font-semibold text-muted mt-1">Ebe mendili havada tutuyor. Soruyu ilk doğru cevaplayan koşar, mendili kapar ve çizgisine döner. Rakibin peşine düşüp yakalarsa puan onun olur!</p>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <span class="hl-chip bg-[#EFECFF] text-[#4433B8]">${icon('graduation-cap', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} konuları</span>
+                <span class="hl-chip bg-[#FFF4D6] text-[#9A6B00]">${icon('trophy', 'w-3.5 h-3.5', 2.6)} İlk 5 puan kazanır</span>
+                <span class="hl-chip bg-[#FFE6E0] text-[#C2412A]">${icon('target', 'w-3.5 h-3.5', 2.6)} Kolay · Orta · Zor</span>
+              </div>
+            </div>
+            <details class="rounded-2xl bg-[#FFF8F2] px-4 py-3">
+              <summary class="cursor-pointer font-extrabold text-sm text-ink">Nasıl oynanır?</summary>
+              <ol class="space-y-2.5 text-sm font-semibold text-muted mt-3">
+                ${[['circle-help', 'Ebe düdüğü çalınca soru gelir. 1-4 tuşlarıyla da cevaplayabilirsin.'], ['play', 'İlk doğru cevaplayan koşar ve mendili kapar.'], ['target', 'Mendili kapan çizgisine döner. Rakip doğru cevaplarsa peşine düşer.'], ['trophy', 'Çizgiye varırsan ya da rakibi yakalarsan 1 puan. İlk 5 puan kazanır.']]
+                  .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#EFECFF] text-[#4433B8]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
+              </ol>
+            </details>
+            <div class="flex flex-wrap gap-2 mt-auto">
+              <button type="button" class="btn btn-coral" data-act="mendil">${icon('play', 'w-5 h-5', 2.4)} Oyna</button>
+            </div>
+          </div>
+        </article>
       </div>`;
   }
   function demoTeams() {
@@ -660,6 +683,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
     odaId = null; oda = null; oyuncular = []; sonCizim = '';
   }
   root.addEventListener('click', e => {
+    if (ekran === 'mendil') return;
     const op = e.target.closest('[data-op]');
     if (op) { cevapla(op); return; }
     const a = e.target.closest('[data-act]')?.dataset.act;
@@ -667,6 +691,12 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
     else if (a === 'solo') katil(true);
     else if (a === 'tekrar') katil(sonSolo);
     else if (a === 'hub') hub();
+    else if (a === 'mendil') {
+      temizle();
+      ekran = 'mendil';
+      root.innerHTML = '';
+      mendilOyun = mountMendil({ root, me, dersler, Ses, onExit: () => { mendilOyun = null; hub(); }, volOn: VOL_ON, volOff: VOL_OFF });
+    }
     else if (a === 'ayril') ayril();
     else if (a === 'degis') degis();
     else if (a === 'basla') baslat();
@@ -686,7 +716,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
 
   hub();
   return {
-    leave() { if (ekran === 'lobi') ayril(); },
+    leave() { if (ekran === 'lobi') ayril(); else if (ekran === 'mendil') mendilOyun?.duraklat(); },
     update(next) { Object.assign(me, next); if (ekran === 'hub') hub(); },
     refresh() { if (ekran === 'hub') hub(); },
   };

@@ -135,7 +135,10 @@
     import { openNotDialog } from './not-girisi.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const id = new URLSearchParams(location.search).get('id');
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const vid = params.get('v'), vpdf = Number(params.get('p') || 0);   // ders videosunun PDF'i
+    const NAV = vid ? 'videolar' : 'yazililar';
     const $ = s => document.getElementById(s);
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -151,14 +154,14 @@
       try {
         if (user.email === ADMIN_EMAIL) {
           me = { email: user.email, name: 'Ömer Hoca', grade: '', isAdmin: true };
-          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: 'yazililar' });
-          $('back-link').href = '/admin-yazililar';
+          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: NAV });
+          $('back-link').href = vid ? `/ders?v=${encodeURIComponent(vid)}` : '/admin-yazililar';
         } else {
           const snap = await getDocs(query(collection(db, 'approved_students'), where('email', '==', user.email.toLowerCase())));
           if (snap.empty) { await signOut(auth); location.href = '/giris'; return; }
           const s = snap.docs[0].data();
           me = { email: user.email, name: (s.name || '').trim(), grade: s.grade || '', isAdmin: false };
-          mountShell({ items: studentNav('/ogrenci-paneli'), footer: [LOGOUT], active: 'yazililar' });
+          mountShell({ items: studentNav('/ogrenci-paneli'), footer: [LOGOUT], active: NAV });
           getDocs(query(collection(db, 'notlar'), where('student_email', '==', me.email)))
             .then(ns => { notlar = ns.docs.map(d => d.data()); }).catch(() => {});
         }
@@ -169,11 +172,32 @@
       }
     });
 
+    async function loadVideoPdf() {
+      const snap = await getDoc(doc(db, 'videolar', vid));
+      const v = snap.exists() ? snap.data() : null;
+      const p = v?.pdfler?.[vpdf];
+      if (!p) return null;
+      $('back-link').href = `/ders?v=${encodeURIComponent(vid)}`;
+      $('back-link').innerHTML = `${icon('arrow-left', 'w-4 h-4', 2.5)} Derse dön`;
+      const TUR = { calisma: 'Çalışma kâğıdı', test: 'Test', foy: 'Konu föyü', odev: 'Ödev' };
+      return { id: `v:${vid}:${vpdf}`, video: true, ders: 'Matematik', grade: v.grade && v.grade !== 'Tümü' ? v.grade : '', title: p.ad,
+        aciklama: `${TUR[p.tur] || 'PDF'} · ${v.title}`, drive_id: p.drive_id, cevap_id: p.cevap_id || null };
+    }
+
     async function load() {
-      if (!id) { $('not-found').classList.remove('hidden'); return; }
-      const snap = await getDoc(doc(db, 'yazililar', id));
-      if (!snap.exists()) { $('not-found').classList.remove('hidden'); return; }
-      yazili = { id: snap.id, ...snap.data() };
+      if (vid) {
+        yazili = await loadVideoPdf();
+        if (!yazili) {
+          $('not-found').querySelector('p').textContent = 'Bu PDF bulunamadı.';
+          const a = $('not-found').querySelector('a'); a.href = `/ders?v=${encodeURIComponent(vid)}`; a.textContent = 'Derse dön';
+          $('not-found').classList.remove('hidden'); return;
+        }
+      } else {
+        if (!id) { $('not-found').classList.remove('hidden'); return; }
+        const snap = await getDoc(doc(db, 'yazililar', id));
+        if (!snap.exists()) { $('not-found').classList.remove('hidden'); return; }
+        yazili = { id: snap.id, ...snap.data() };
+      }
       const [tone, ic] = dersStil(yazili.ders);
       document.title = `${yazili.title || yazili.ders} — Ömer Hoca`;
       $('ders-tile').className = `tile ${tone} w-14 h-14`;
@@ -183,7 +207,7 @@
       if (yazili.aciklama) { $('desc').textContent = yazili.aciklama; $('desc').classList.remove('hidden'); }
       $('download').href = driveDownload(yazili.drive_id);
       if (yazili.cevap_id) $('open-key').classList.remove('hidden');
-      if (!me.isAdmin) $('open-not').classList.remove('hidden');
+      if (!me.isAdmin && !yazili.video) $('open-not').classList.remove('hidden');
       $('sheet').classList.remove('hidden');
       ink.load();
       loadPdf();
@@ -400,7 +424,7 @@
       },
       clear() {
         if (!this.strokes.some(l => l?.length)) return;
-        if (!confirm('Bu yazılıdaki tüm yazdıkların silinsin mi?')) return;
+        if (!confirm(`Bu ${yazili.video ? "PDF'teki" : 'yazılıdaki'} tüm yazdıkların silinsin mi?`)) return;
         this.history.push({ type: 'clear', s: this.strokes });
         this.strokes = [];
         pageBox.forEach(b => this.redraw(b.i));

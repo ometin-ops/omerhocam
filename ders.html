@@ -22,6 +22,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/panel-tema.css">
   <style>
+    .pdf-doc { position: relative; width: 2.9rem; height: 3.5rem; border-radius: .55rem .9rem .55rem .55rem; background: linear-gradient(160deg, #FF8A6B, #E5603F); box-shadow: 0 8px 16px -8px rgba(229,96,63,.7); display: flex; align-items: flex-end; justify-content: center; padding-bottom: .4rem; transition: transform .2s; }
+    .pdf-doc::before { content: ''; position: absolute; top: 0; right: 0; width: .9rem; height: .9rem; background: linear-gradient(225deg, #FBFAFF 50%, #FFC3B3 50%); border-bottom-left-radius: .3rem; }
+    .pdf-doc::after { content: ''; position: absolute; left: .55rem; right: .55rem; top: 1.05rem; height: .9rem; background: repeating-linear-gradient(180deg, rgba(255,255,255,.75) 0 2px, transparent 2px 5px); }
+    .pdf-doc span { font-size: .6rem; font-weight: 900; color: #fff; letter-spacing: .08em; }
+    .pdf-item:hover .pdf-doc { transform: rotate(-5deg) translateY(-2px); }
     .font-handwriting { font-family: 'Baloo 2', sans-serif; font-weight: 600; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -103,6 +108,13 @@
             <div id="chapters" class="flex gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1"></div>
           </div>
         </div>
+
+        <section id="pdf-card" class="hidden bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10 scroll-mt-4" aria-labelledby="pdf-title">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h2 id="pdf-title" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-[#FFE9E2] text-[#E5603F] flex items-center justify-center"><i data-icon="file-text" class="w-4 h-4" data-stroke="2.5"></i></span>Bu dersin PDF'leri <span id="pdf-count" class="text-slate-400 font-bold"></span></h2>
+          </div>
+          <div id="pdfs" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
 
         <section id="desc-card" class="hidden bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10">
           <h2 class="font-black text-slate-900 mb-2">Bu derste</h2>
@@ -263,6 +275,7 @@
         document.getElementById('desc').textContent = video.description;
         document.getElementById('desc-card').classList.remove('hidden');
       }
+      renderPdfs();
       document.getElementById('lesson').classList.remove('hidden');
 
       // İlerleme kaydını oku
@@ -345,6 +358,33 @@
     }
 
     // ------------------------------------------------------------------
+    // DERS PDF'LERİ (indir ya da sitede kalemle çöz)
+    // ------------------------------------------------------------------
+    const PDF_TUR = { calisma: 'Çalışma kâğıdı', test: 'Test', foy: 'Konu föyü', odev: 'Ödev' };
+    const pdfInkKey = i => `yazili-ink:${me.email}:v:${videoId}:${i}`;
+    const pdfStarted = i => { try { return JSON.parse(localStorage.getItem(pdfInkKey(i)) || '[]').some(l => l?.length); } catch { return false; } };
+    function renderPdfs() {
+      const list = video.pdfler || [];
+      if (!list.length) return;
+      document.getElementById('pdf-card').classList.remove('hidden');
+      document.getElementById('pdf-count').textContent = `(${list.length})`;
+      document.getElementById('pdfs').innerHTML = list.map((p, i) => {
+        const bas = !me.isAdmin && pdfStarted(i);
+        return `
+        <div class="pdf-item group relative rounded-[1.4rem] bg-[#FBFAFF] border border-[#EEEAF7] p-3.5 flex items-center gap-3.5 hover:border-[#D9D2FF] transition-colors">
+          <span class="pdf-doc shrink-0" aria-hidden="true"><span>PDF</span></span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#E5603F]">${esc(PDF_TUR[p.tur] || 'PDF')}</span>
+            <span class="block font-extrabold text-slate-900 leading-snug truncate" title="${esc(p.ad)}">${esc(p.ad)}</span>
+            <span class="block text-xs font-bold ${bas ? 'text-emerald-600' : 'text-slate-500'} mt-0.5">${bas ? 'Çözmeye başladın' : p.cevap_id ? 'Cevap anahtarı var' : 'Sitede kalemle çözebilirsin'}</span>
+          </span>
+          <a href="/yazili?v=${encodeURIComponent(videoId)}&p=${i}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 h-10 rounded-xl bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white text-sm font-extrabold shadow-md shadow-[#6C5CE7]/30">${icon('pen', 'w-4 h-4', 2.5)}<span>${bas ? 'Devam' : 'Çöz'}</span></a>
+          <a href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(p.drive_id)}" target="_blank" rel="noopener" class="shrink-0 w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center justify-center" aria-label="${esc(p.ad)} PDF indir" title="PDF indir">${icon('download', 'w-4 h-4', 2.5)}</a>
+        </div>`;
+      }).join('');
+    }
+
+    // ------------------------------------------------------------------
     // ADIMLAR (ilerleme kartı)
     // ------------------------------------------------------------------
     let myMarkCount = 0;
@@ -356,6 +396,8 @@
       steps.push({ key: 'watch', icon: 'play-circle', title: 'Videoyu izle', done: pct >= 90, right: `%${pct}`, bar: pct });
       if (qn) steps.push({ key: 'quiz', icon: 'circle-help', title: 'Video arası sorular', done: !!progress.soru_toplam, right: progress.soru_toplam ? `${progress.soru_dogru}/${progress.soru_toplam}` : `${qn} soru` });
       if (tn) steps.push({ key: 'test', icon: 'file-pen-line', title: 'Konu testi', done: !!progress.test_toplam, right: progress.test_toplam ? `${progress.test_dogru}/${progress.test_toplam}` : `${tn} soru · Çöz` });
+      const pn = (video.pdfler || []).length;
+      if (pn) { const pd = !me.isAdmin && video.pdfler.some((_, i) => pdfStarted(i)); steps.push({ key: 'pdf', icon: 'file-text', title: pn > 1 ? 'Ders PDF\'lerini çöz' : 'Ders PDF\'ini çöz', done: pd, right: pd ? 'Başladın' : `${pn} PDF` }); }
       steps.push({ key: 'marks', icon: 'flag', title: 'Anlamadığın yer var mı?', done: false, right: myMarkCount ? `${myMarkCount} an` : 'yok', optional: true });
 
       const counted = steps.filter(s => !s.optional);
@@ -381,6 +423,7 @@
         const k = b.dataset.step;
         if (k === 'test') openTest();
         else if (k === 'marks') document.getElementById('marks-card').scrollIntoView({ behavior: 'smooth' });
+        else if (k === 'pdf') document.getElementById('pdf-card').scrollIntoView({ behavior: 'smooth' });
         else document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }));
     }

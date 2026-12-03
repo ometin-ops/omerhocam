@@ -125,6 +125,18 @@
         <ol id="ch-list" class="space-y-2"></ol>
       </div>
 
+      <!-- DERS PDF'LERİ -->
+      <div class="mt-6 pt-6 border-t border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">Ders PDF'leri <span id="pdf-count" class="text-[#6C5CE7]"></span></h2>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5 max-w-xl">Videoda kullandığın çalışma kâğıdı, föy ya da test PDF'leri. Google Drive bağlantısını yapıştır (paylaşım: "Bağlantıya sahip olan herkes"). Öğrenci PDF'i indirebilir ya da sitede kalemle çözebilir.</p>
+          </div>
+          <button type="button" id="pdf-add" class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold text-slate-700 hover:bg-slate-50">+ PDF ekle</button>
+        </div>
+        <ol id="pdf-list" class="space-y-2"></ol>
+      </div>
+
       <!-- VİDEO ARASI SORULAR -->
       <div class="mt-6 pt-6 border-t border-slate-100">
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4">
@@ -271,6 +283,7 @@
     import { parseVideoUrl } from './video.js';
     import { icon } from './ikon.js';
     import { mountShell, ADMIN_NAV } from './kabuk.js';
+    import { driveId } from './yazili-ortak.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -527,7 +540,53 @@
       return out.sort((a, b) => a.zaman - b.zaman);
     }
 
-    function renderQuestions() { qEd.render(); tEd.render(); renderChapters(); }
+    // ---------------------------------------------------------------
+    // Ders PDF'leri
+    // ---------------------------------------------------------------
+    let pdfs = [];
+    const pdfList = document.getElementById('pdf-list');
+    const PDF_TUR = [['calisma', 'Çalışma kâğıdı'], ['test', 'Test'], ['foy', 'Konu föyü'], ['odev', 'Ödev']];
+    function renderPdfs() {
+      document.getElementById('pdf-count').textContent = pdfs.length ? `(${pdfs.length})` : '';
+      pdfList.innerHTML = pdfs.length ? pdfs.map((p, i) => `
+        <li class="rounded-2xl bg-slate-50 p-3 grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_9rem_minmax(0,1.4fr)_minmax(0,1.1fr)_auto] gap-2 items-center" data-pi="${i}">
+          <input type="text" data-pad value="${esc(p.ad || '')}" maxlength="80" placeholder="PDF adı (ör. Üslü Sayılar Çalışma Kâğıdı)" aria-label="PDF ${i + 1} adı" class="qfield">
+          <select data-ptur aria-label="PDF ${i + 1} türü" class="qfield">${PDF_TUR.map(([v, l]) => `<option value="${v}" ${p.tur === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <input type="url" data-plink value="${esc(p.linkText ?? (p.drive_id ? `https://drive.google.com/file/d/${p.drive_id}/view` : ''))}" placeholder="Drive bağlantısı" aria-label="PDF ${i + 1} Drive bağlantısı" class="qfield">
+          <input type="url" data-pkey value="${esc(p.keyText ?? (p.cevap_id ? `https://drive.google.com/file/d/${p.cevap_id}/view` : ''))}" placeholder="Cevap anahtarı (isteğe bağlı)" aria-label="PDF ${i + 1} cevap anahtarı" class="qfield">
+          <button type="button" data-pdel class="justify-self-end px-2.5 h-9 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50">Sil</button>
+        </li>`).join('') : '<li class="text-sm font-semibold text-slate-500 bg-slate-50 rounded-2xl px-4 py-3">Henüz PDF yok.</li>';
+      pdfList.querySelectorAll('[data-pi]').forEach(li => {
+        const p = pdfs[Number(li.dataset.pi)];
+        li.querySelector('[data-pad]').addEventListener('input', e => { p.ad = e.target.value; });
+        li.querySelector('[data-ptur]').addEventListener('change', e => { p.tur = e.target.value; });
+        li.querySelector('[data-plink]').addEventListener('input', e => { p.linkText = e.target.value; });
+        li.querySelector('[data-pkey]').addEventListener('input', e => { p.keyText = e.target.value; });
+        li.querySelector('[data-pdel]').addEventListener('click', () => { pdfs.splice(Number(li.dataset.pi), 1); renderPdfs(); });
+      });
+    }
+    document.getElementById('pdf-add').addEventListener('click', () => {
+      pdfs.push({ ad: '', tur: 'calisma' });
+      renderPdfs();
+      pdfList.lastElementChild?.querySelector('[data-pad]')?.focus();
+    });
+    function cleanPdfs() {
+      const out = [];
+      pdfs.forEach((p, i) => {
+        const link = String(p.linkText ?? (p.drive_id || '')).trim();
+        const key = String(p.keyText ?? (p.cevap_id || '')).trim();
+        const ad = String(p.ad || '').trim();
+        if (!link && !ad && !key) return;
+        const id = driveId(link);
+        if (!id) throw new Error(`PDF ${i + 1}: geçerli bir Google Drive bağlantısı yapıştır.`);
+        const kid = key ? driveId(key) : null;
+        if (key && !kid) throw new Error(`PDF ${i + 1}: cevap anahtarı bağlantısı geçersiz.`);
+        out.push({ ad: ad || `PDF ${i + 1}`, tur: p.tur || 'calisma', drive_id: id, ...(kid ? { cevap_id: kid } : {}) });
+      });
+      return out;
+    }
+
+    function renderQuestions() { qEd.render(); tEd.render(); renderChapters(); renderPdfs(); }
 
     // Yapay zekâ ile üret (ücretli API, şimdilik gizli)
     const aiBtn = document.getElementById('ai-generate');
@@ -722,7 +781,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       Object.keys(autoVals).forEach(k => delete autoVals[k]);
       autoNote.className = 'text-xs font-semibold text-slate-500 mt-1.5'; autoNote.textContent = AUTO_HINT;
       editingId = null;
-      qEd.items = []; tEd.items = []; chapters = [];
+      qEd.items = []; tEd.items = []; chapters = []; pdfs = [];
       renderQuestions();
       renderPreview();
       errBox.classList.add('hidden');
@@ -731,7 +790,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       submitBtn.textContent = 'Videoyu Ekle';
     }
     document.getElementById('reset-form').addEventListener('click', () => {
-      if ((qEd.items.length || tEd.items.length || chapters.length) && !confirm('Form, bölümler ve sorular temizlensin mi?')) return;
+      if ((qEd.items.length || tEd.items.length || chapters.length || pdfs.length) && !confirm('Form, bölümler ve sorular temizlensin mi?')) return;
       resetForm();
     });
     document.getElementById('cancel-edit').addEventListener('click', resetForm);
@@ -748,6 +807,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       qEd.items = (v.sorular || []).map(q => ({ ...q, secenekler: [...q.secenekler], zamanText: undefined }));
       tEd.items = (v.test || []).map(q => ({ ...q, secenekler: [...q.secenekler] }));
       chapters = (v.bolumler || []).map(c => ({ ...c }));
+      pdfs = (v.pdfler || []).map(p => ({ ...p }));
       renderQuestions();
       renderPreview();
       errBox.classList.add('hidden');
@@ -767,9 +827,10 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       if (!p) return showErr('Geçerli bir YouTube ya da Google Drive video bağlantısı yapıştır.');
       if (!title) return showErr('Videoya bir başlık yaz.');
 
-      let sorular, test, bolumler;
+      let sorular, test, bolumler, pdfler;
       try {
         bolumler = cleanChapters();
+        pdfler = cleanPdfs();
         sorular = qEd.clean();
         test = tEd.clean();
       } catch (err) { return showErr(err.message); }
@@ -781,7 +842,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         tarih: document.getElementById('v-tarih').value || null,
         description: document.getElementById('v-desc').value.trim(),
         siklik: document.getElementById('v-siklik').value,
-        sorular, test, bolumler,
+        sorular, test, bolumler, pdfler,
         kind: p.kind, video_id: p.id,
       };
 
@@ -844,7 +905,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(!v.grade || v.grade === 'Tümü' ? 'Tüm öğrenciler' : v.grade)}</span>
                 ${date ? `<span class="px-2 py-0.5 text-slate-500 text-[11px] font-bold">${esc(date)}</span>` : ''}
               </div>
-              ${(v.tarih || (v.bolumler || []).length || (v.test || []).length) ? `<p class="text-[11px] font-bold text-slate-500 mt-2">${[v.tarih ? new Date(v.tarih + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '', (v.bolumler || []).length ? `${v.bolumler.length} bölüm` : '', (v.test || []).length ? `${v.test.length} test sorusu` : ''].filter(Boolean).join(' · ')}</p>` : ''}
+              ${(v.tarih || (v.bolumler || []).length || (v.pdfler || []).length || (v.test || []).length) ? `<p class="text-[11px] font-bold text-slate-500 mt-2">${[v.tarih ? new Date(v.tarih + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '', (v.bolumler || []).length ? `${v.bolumler.length} bölüm` : '', (v.pdfler || []).length ? `${v.pdfler.length} PDF` : '', (v.test || []).length ? `${v.test.length} test sorusu` : ''].filter(Boolean).join(' · ')}</p>` : ''}
               <div class="flex gap-2 mt-auto pt-3">
                 <a href="/ders?v=${encodeURIComponent(v.id)}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-extrabold" title="Ders sayfasını öğrencinin gördüğü gibi aç; yorumları ve 'anlamadım' işaretlerini gör">Aç</a>
                 <button type="button" data-edit="${esc(v.id)}" class="flex-1 px-3 py-2 rounded-xl bg-[#6C5CE7]/10 text-[#5A4BD6] hover:bg-[#6C5CE7]/20 text-sm font-extrabold">Düzenle${qn ? '' : ' / Soru ekle'}</button>

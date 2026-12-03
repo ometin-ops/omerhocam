@@ -27,6 +27,34 @@
     .shortcut { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: 1.4rem; background: #fff; box-shadow: 0 8px 22px -16px rgba(45,42,74,.4);
       transition: transform .15s, box-shadow .2s; text-align: left; }
     .shortcut:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -16px rgba(45,42,74,.45); }
+    .vtabs { display: inline-flex; gap: .25rem; padding: .3rem; border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(45,42,74,.08); }
+    .vtab { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1.05rem; border-radius: 9999px; font-weight: 800; font-size: .88rem; color: var(--ink); transition: background .2s, color .2s; }
+    .vtab:hover { background: var(--primary-50); }
+    .vtab.is-on { background: var(--primary); color: #fff; box-shadow: 0 8px 16px -8px rgba(108,92,231,.9); }
+    .vtab em { font-style: normal; font-size: .7rem; padding: .05rem .45rem; border-radius: 9999px; background: rgba(108,92,231,.12); }
+    .vtab.is-on em { background: rgba(255,255,255,.25); }
+    .bk-cover { position: relative; overflow: hidden; border-radius: 2rem; padding: 1.6rem 1.6rem 1.6rem 2.6rem; color: #fff;
+      background: radial-gradient(circle at 88% 20%, rgba(255,201,77,.45) 0 14%, transparent 15%), radial-gradient(circle at 70% 110%, rgba(255,138,107,.5) 0 22%, transparent 23%), linear-gradient(135deg, #7B6CF0, #5A4BD6); box-shadow: 0 24px 50px -28px rgba(90,75,214,.9); }
+    .bk-cover::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1.2rem; background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(0,0,0,.05) 70%, rgba(255,255,255,.18)); }
+    .bk-cover::after { content: ''; position: absolute; left: 1.2rem; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.25); }
+    .bk-sheet { position: absolute; right: 1.6rem; bottom: -1.2rem; width: 7.5rem; height: 9rem; border-radius: .8rem; background: #fff; transform: rotate(8deg); box-shadow: 0 14px 30px -12px rgba(0,0,0,.35); padding: .9rem .8rem; }
+    .bk-sheet i { display: block; height: .4rem; border-radius: 9999px; background: #EEEAF7; margin-bottom: .45rem; }
+    .bk-sheet b { display: inline-block; font: 800 .62rem 'Plus Jakarta Sans', sans-serif; color: #fff; background: #FF7A59; border-radius: .4rem; padding: .15rem .4rem; margin-bottom: .55rem; }
+    .bk-unit { border-radius: 1.75rem; background: #fff; box-shadow: 0 14px 32px -26px rgba(45,42,74,.55); overflow: hidden; }
+    .bk-unit > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.3rem; }
+    .bk-unit > summary::-webkit-details-marker { display: none; }
+    .bk-unit[open] > summary .bk-chev { transform: rotate(90deg); }
+    .bk-chev { transition: transform .2s; color: var(--muted); }
+    .bk-ch { display: grid; grid-template-columns: 5.5rem minmax(0,1fr); gap: 1rem; padding: 1rem 1.3rem; border-top: 1.5px solid #F3F0FA; }
+    .bk-thumb { position: relative; display: block; aspect-ratio: 16/10; border-radius: .9rem; overflow: hidden; background: var(--primary-50); }
+    .bk-row { display: flex; align-items: center; gap: .7rem; padding: .55rem .6rem; border-radius: 1rem; background: #FBFAFF; transition: background .15s; }
+    .bk-row:hover { background: #F4F1FF; }
+    .bk-file { position: relative; width: 2.2rem; height: 2.7rem; flex-shrink: 0; border-radius: .45rem .75rem .45rem .45rem; background: linear-gradient(160deg, #FF8A6B, #E5603F); display: flex; align-items: flex-end; justify-content: center; padding-bottom: .25rem; font: 900 .5rem 'Plus Jakarta Sans', sans-serif; color: #fff; letter-spacing: .06em; }
+    .bk-file::before { content: ''; position: absolute; top: 0; right: 0; width: .7rem; height: .7rem; background: linear-gradient(225deg, #FBFAFF 50%, #FFC3B3 50%); border-bottom-left-radius: .25rem; }
+    .bk-file.t-test { background: linear-gradient(160deg, #8C7DF5, #5A4BD6); } .bk-file.t-test::before { background: linear-gradient(225deg, #FBFAFF 50%, #CFC7FF 50%); }
+    .bk-file.t-foy { background: linear-gradient(160deg, #4FD1AE, #1FA383); } .bk-file.t-foy::before { background: linear-gradient(225deg, #FBFAFF 50%, #B6EEDD 50%); }
+    .bk-file.t-odev { background: linear-gradient(160deg, #FFD266, #F0A81C); } .bk-file.t-odev::before { background: linear-gradient(225deg, #FBFAFF 50%, #FFE7AE 50%); }
+    @media (max-width: 640px) { .bk-ch { grid-template-columns: minmax(0,1fr); } .bk-thumb { display: none; } .bk-sheet { display: none; } }
     .topic-chip { flex-shrink: 0; padding: .55rem 1.05rem; border-radius: 9999px; font-weight: 800; font-size: .85rem; white-space: nowrap; transition: all .2s; }
   </style>
 </head>
@@ -96,9 +124,15 @@
 
         <!-- ============ DERS VİDEOLARI ============ -->
         <section id="view-videolar" data-view="videolar" class="hidden" aria-labelledby="videolar-baslik">
-          <div class="flex items-end justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
             <h2 id="videolar-baslik" class="sec-title"><b>Ders</b> <span>videoları</span></h2>
-            <span id="video-count" class="pill t-violet"></span>
+            <div class="flex items-center gap-2">
+              <div class="vtabs" role="tablist" aria-label="Videolar ve PDF'ler">
+                <button type="button" role="tab" class="vtab is-on" data-vtab="video" aria-selected="true"><i data-icon="clapperboard" class="w-4 h-4"></i>Videolar</button>
+                <button type="button" role="tab" class="vtab" data-vtab="pdf" aria-selected="false"><i data-icon="book-marked" class="w-4 h-4"></i>PDF'lerim <em id="pdf-total">0</em></button>
+              </div>
+              <span id="video-count" class="pill t-violet hidden sm:inline-flex"></span>
+            </div>
           </div>
           <div id="video-topics" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-5"></div>
           <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-5">
@@ -245,6 +279,7 @@
         return;
       }
       me = { name: (student.name || user.displayName || '').trim(), avatar: student.avatar || null, grade: student.grade || '' };
+      meEmail = user.email;
       document.getElementById('greeting').textContent = me.name ? `Merhaba ${me.name.split(/\s+/)[0]}!` : 'Merhaba!';
       kapi.ac(me.name ? me.name.split(/\s+/)[0] : '');
       startAvatar(student);
@@ -345,6 +380,84 @@
     const prog = {};
     let plan = null;
     let topic = 'Tümü';
+    let vtab = 'video', meEmail = '';
+    const PDF_TUR = { calisma: 'Çalışma kâğıdı', test: 'Test', foy: 'Konu föyü', odev: 'Ödev' };
+    const pdfStarted = (vid, i) => { try { return JSON.parse(localStorage.getItem(`yazili-ink:${meEmail}:v:${vid}:${i}`) || '[]').some(l => l?.length); } catch { return false; } };
+    document.querySelectorAll('[data-vtab]').forEach(b => b.addEventListener('click', () => { vtab = b.dataset.vtab; renderVideos(); }));
+    window.addEventListener('pageshow', e => { if (e.persisted && vtab === 'pdf') renderVideos(); });
+
+    // "Kitaplarım" düzeninde: konu = ünite, video = bölüm, altında o dersin PDF'leri
+    function renderPdfBook(grid, q) {
+      const withPdf = videos.filter(v => (v.pdfler || []).length)
+        .filter(v => !q || `${v.title} ${v.konu || ''} ${(v.pdfler || []).map(p => p.ad).join(' ')}`.toLocaleLowerCase('tr-TR').includes(q));
+      const total = withPdf.reduce((a, v) => a + v.pdfler.length, 0);
+      const started = withPdf.reduce((a, v) => a + v.pdfler.filter((_, i) => pdfStarted(v.id, i)).length, 0);
+      if (!withPdf.length) {
+        grid.innerHTML = `<div class="col-span-full soft p-8 text-center"><span class="tile t-coral w-14 h-14 mx-auto mb-3">${icon('file-text', 'w-7 h-7')}</span><p class="font-extrabold text-ink">${q ? 'Aramana uygun PDF bulunamadı.' : 'Henüz ders PDF\'i eklenmedi.'}</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca derslerde kullandığı PDF'leri ekledikçe burada bir kitap gibi toplanacak.</p></div>`;
+        return;
+      }
+      // Üniteler: tarihe göre (en eski önce, kitap sırası)
+      const ord = v => v.tarih || (v.createdAt?.toDate ? v.createdAt.toDate().toISOString().slice(0, 10) : '9999');
+      const units = new Map();
+      [...withPdf].sort((a, b) => ord(a).localeCompare(ord(b))).forEach(v => { const k = v.konu || 'Diğer dersler'; if (!units.has(k)) units.set(k, []); units.get(k).push(v); });
+      const pct = total ? Math.round(started / total * 100) : 0;
+      let u = 0;
+      grid.innerHTML = `
+        <div class="col-span-full bk-cover">
+          <div class="bk-sheet" aria-hidden="true"><b>PDF</b><i style="width:90%"></i><i style="width:70%"></i><i style="width:85%"></i><i style="width:55%"></i><i style="width:78%"></i></div>
+          <p class="text-xs font-extrabold uppercase tracking-[.2em] text-white/75">Ömer Hoca · ${esc(me.grade || 'Matematik')}</p>
+          <h3 class="font-display text-3xl sm:text-4xl font-semibold leading-none mt-2">Ders PDF'lerim</h3>
+          <p class="font-semibold text-white/85 mt-2 max-w-md">Derslerde kullandığımız çalışma kâğıtları ve testler. Sitede kalemle çöz ya da indirip yazdır.</p>
+          <div class="flex flex-wrap items-center gap-3 mt-4 max-w-md">
+            <span class="pill bg-white/20 text-white">${icon('file-text', 'w-3.5 h-3.5', 2.5)}${total} PDF</span>
+            <span class="pill bg-white/20 text-white">${icon('layers', 'w-3.5 h-3.5', 2.5)}${units.size} ünite</span>
+            <span class="flex-1 min-w-[8rem] h-2 rounded-full bg-white/25 overflow-hidden" title="Çözmeye başladıkların"><span class="block h-full rounded-full bg-[#FFC94D]" style="width:${pct}%"></span></span>
+            <span class="text-sm font-extrabold">${started}/${total} başladın</span>
+          </div>
+        </div>
+        ${[...units].map(([konu, vs]) => {
+          const n = vs.reduce((a, v) => a + v.pdfler.length, 0);
+          const done = vs.reduce((a, v) => a + v.pdfler.filter((_, i) => pdfStarted(v.id, i)).length, 0);
+          u++;
+          return `
+          <details class="col-span-full bk-unit" ${u <= 2 || q ? 'open' : ''}>
+            <summary>
+              <span class="tile ${['t-violet', 't-coral', 't-mint', 't-sky', 't-sun', 't-pink'][(u - 1) % 6]} w-12 h-12 !rounded-2xl font-display text-xl font-semibold">${u}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-muted">${u}. Ünite</span>
+                <span class="block font-display text-xl font-semibold text-ink leading-tight truncate">${esc(konu)}</span>
+              </span>
+              <span class="text-sm font-bold text-muted whitespace-nowrap">${done ? `${done}/` : ''}${n} PDF</span>
+              <span class="bk-chev">${icon('chevron-right', 'w-5 h-5', 2.5)}</span>
+            </summary>
+            ${vs.map(v => {
+              const t = thumbOf(v);
+              return `
+              <div class="bk-ch">
+                <a href="${lessonUrl(v)}" class="bk-thumb" aria-label="${esc(v.title)} videosunu aç">${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : ''}<span class="absolute inset-0 m-auto w-7 h-7 rounded-full bg-white/95 text-[var(--primary)] flex items-center justify-center shadow">${icon('play', 'w-3.5 h-3.5 ml-0.5', 2.8)}</span></a>
+                <div class="min-w-0">
+                  <a href="${lessonUrl(v)}" class="block font-extrabold text-ink leading-snug hover:text-[var(--primary)] truncate">${esc(v.title)}</a>
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-2">
+                    ${v.pdfler.map((p, i) => {
+                      const bas = pdfStarted(v.id, i);
+                      return `
+                      <div class="bk-row">
+                        <span class="bk-file t-${esc(p.tur || 'calisma')}" aria-hidden="true">PDF</span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block font-extrabold text-sm text-ink leading-tight truncate" title="${esc(p.ad)}">${esc(p.ad)}</span>
+                          <span class="block text-[11px] font-bold ${bas ? 'text-[#138A6C]' : 'text-muted'}">${bas ? 'Çözmeye başladın' : esc(PDF_TUR[p.tur] || 'PDF')}</span>
+                        </span>
+                        <a href="/yazili?v=${encodeURIComponent(v.id)}&p=${i}" class="shrink-0 inline-flex items-center gap-1 px-3 h-9 rounded-xl bg-[var(--primary)] text-white text-xs font-extrabold shadow-md shadow-[#6C5CE7]/25">${icon('pen', 'w-3.5 h-3.5', 2.6)}${bas ? 'Devam' : 'Çöz'}</a>
+                        <a href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(p.drive_id)}" target="_blank" rel="noopener" class="shrink-0 w-9 h-9 rounded-xl bg-white border border-[#EEEAF7] text-ink flex items-center justify-center hover:bg-[var(--primary-50)]" aria-label="${esc(p.ad)} indir" title="PDF indir">${icon('download', 'w-4 h-4', 2.5)}</a>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
+          </details>`;
+        }).join('')}`;
+    }
 
     function stepsOf(v) {
       const p = prog[v.id] || {};
@@ -481,6 +594,11 @@
         <button type="button" data-topic="${esc(t)}" class="topic-chip ${t === topic ? 'bg-[var(--primary)] text-white shadow-md' : 'bg-white text-ink hover:bg-[var(--primary-50)]'}">${esc(t)}</button>`).join('') : '';
       topicsBox.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { topic = b.dataset.topic; renderVideos(); }));
 
+      document.getElementById('pdf-total').textContent = videos.reduce((a, v) => a + (v.pdfler || []).length, 0);
+      document.querySelectorAll('[data-vtab]').forEach(b => { const on = b.dataset.vtab === vtab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
+      topicsBox.classList.toggle('hidden', vtab === 'pdf');
+      document.getElementById('video-count').classList.toggle('sm:inline-flex', vtab === 'video');
+      if (vtab === 'pdf') { renderPdfBook(grid, q); return; }
       const list = videos.filter(v => (topic === 'Tümü' || v.konu === topic) && (!q || `${v.title} ${v.konu || ''}`.toLocaleLowerCase('tr-TR').includes(q)));
       document.getElementById('video-count').textContent = `${list.length} video`;
       const weekAgo = Date.now() - 7 * 86400000;
@@ -517,6 +635,7 @@
                 ${v.konu ? `<span class="pill t-violet">${esc(v.konu)}</span>` : ''}
                 ${(v.bolumler || []).length ? `<span class="pill t-sky">${icon('list-video', 'w-3.5 h-3.5', 2.5)}${v.bolumler.length} bölüm</span>` : ''}
                 ${qn ? `<span class="pill t-sun">${icon('circle-help', 'w-3.5 h-3.5', 2.5)}${qn} soru</span>` : ''}
+                ${(v.pdfler || []).length ? `<span class="pill t-coral">${icon('file-text', 'w-3.5 h-3.5', 2.5)}${v.pdfler.length} PDF</span>` : ''}
               </span>
               <b class="block font-display text-lg font-semibold text-ink leading-snug line-clamp-2">${esc(v.title)}</b>
               ${pct && !s.complete ? `<span class="block text-xs font-bold text-[var(--coral)] mt-1">%${pct} izlendi · Kaldığın yerden devam et</span>` : ''}
