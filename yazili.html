@@ -196,6 +196,7 @@
     import { ADMIN_EMAIL } from './yonetici.js';
     import { pdfAc } from './cozum-ortak.js';
     import { onay } from './onay.js';
+    import { sayfaSesi as sesCal, sesHazirla } from './ses.js';
     import { mountCozum, ogretmenSonuclari } from './cozum-ekran.js';
 
     const params = new URLSearchParams(location.search);
@@ -329,6 +330,7 @@
           ink.attach(box);
         }
         await layout();
+        sesHazirla();
       } catch (err) {
         console.warn('PDF sitede açılamadı', err);
         showFallback(`${err.message} Aşağıda PDF'i görebilirsin; kalemle yazmak için "PDF indir" ile tabletindeki bir uygulamada açabilirsin.`);
@@ -530,36 +532,8 @@
         },
       };
     }
-    // Kâğıt çevirme sesi: tarayıcıda üretilen hışırtı + yaprak yerine oturunca hafif "pat"
-    let ses = null;
-    function sayfaSesi(sure = .7) {
-      try {
-        ses ||= new (window.AudioContext || window.webkitAudioContext)();
-        if (ses.state === 'suspended') ses.resume();
-        const t = ses.currentTime + .01, sr = ses.sampleRate, n = Math.floor(sr * sure);
-        const buf = ses.createBuffer(1, n, sr), d = buf.getChannelData(0);
-        let lp = 0;
-        for (let i = 0; i < n; i++) {
-          const k = i / n;
-          lp = lp * .55 + (Math.random() * 2 - 1) * .45;
-          const citir = Math.random() < .015 ? (Math.random() * 2 - 1) * .9 : 0;    // kâğıdın çıtırtısı
-          d[i] = (lp + citir) * (.55 + .45 * Math.sin(k * Math.PI * (5 + Math.random() * .3)) ** 2);
-        }
-        const src = ses.createBufferSource(); src.buffer = buf;
-        const bp = ses.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .6;
-        bp.frequency.setValueAtTime(1400, t); bp.frequency.linearRampToValueAtTime(4200, t + sure * .4); bp.frequency.linearRampToValueAtTime(1100, t + sure);
-        const g = ses.createGain();
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + sure * .15);
-        g.gain.linearRampToValueAtTime(.1, t + sure * .65); g.gain.exponentialRampToValueAtTime(.001, t + sure);
-        src.connect(bp).connect(g).connect(ses.destination); src.start(t);
-        const n2 = Math.floor(sr * .1), b2 = ses.createBuffer(1, n2, sr), d2 = b2.getChannelData(0);
-        for (let i = 0; i < n2; i++) d2[i] = (Math.random() * 2 - 1) * (1 - i / n2) ** 3;
-        const s2 = ses.createBufferSource(); s2.buffer = b2;
-        const lp2 = ses.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 650;
-        const g2 = ses.createGain(); g2.gain.value = .4;
-        s2.connect(lp2).connect(g2).connect(ses.destination); s2.start(t + sure * .82);
-      } catch {}
-    }
+    // Kâğıt çevirme sesi (ses.js): kısa çevirmelerde biraz hızlı çalınır
+    const sayfaSesi = (sure = .75) => sesCal(Math.min(1.5, Math.max(.92, .75 / sure)));
     const yumusak = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     // Açıyı a'dan b'ye canlandır
     function oynat(c, a, b, ms) {

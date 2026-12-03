@@ -3,6 +3,8 @@
 // kapiGoster() -> { ac(ad) }  (ac çağrılmazsa 4 sn sonra kendiliğinden açılır)
 
 
+import { kapiHazirla, kapiSesi } from './ses.js';
+
 const SEMBOL = ['+', '−', '×', '÷', '=', 'π', '√', '%', '∞', '²', '∑', '∠'];
 const RENK = ['#FFC94D', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#fff'];
 
@@ -115,6 +117,7 @@ export function kapiGoster() {
     </div>
     <button type="button" class="kp-gec">Geç</button>`;
   document.body.appendChild(el);
+  kapiHazirla();   // ses, kapı açılmadan önce hazır olsun
   const t0 = Date.now();
   let acildi = false;
   function ac(ad) {
@@ -124,6 +127,7 @@ export function kapiGoster() {
     const bekle = Math.max(0, 1300 - (Date.now() - t0));
     setTimeout(() => {
       el.classList.add('kp-cevir');
+      kapiSesi();       // kilit dönmeye başladığı an: tık tık, klank, kanatlar, çan
       setTimeout(() => {
         el.classList.add('kp-acik');
         // aralıktan fışkıran semboller

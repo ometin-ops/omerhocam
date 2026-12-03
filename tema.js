@@ -1,5 +1,5 @@
 // Mevsim temaları: panel kabuğunun üst kenarında canlı bir sahne.
-//  kış: kar yağar, kar küreme aracı yolu temizler, kardan adam el sallar
+//  kış: kar yağar, kar küreme aracı yolu temizler, kardan adam el sallar, solda karlı bir çam ağacı
 //  sonbahar: ağaçlar yaprak döker, yapraklar rüzgârla sayfanın aşağısına savrulur
 //  yaz: deniz, kum, şemsiye ve şezlong, güneş, yelkenli, martılar
 //  ilkbahar: çimenlerin üstünde çiçekler ve çiçek açan ağaçlar büyür, kelebekler uçar
@@ -45,7 +45,8 @@ const OUTLINE = 'rgba(108,92,231,.3)';
 function kis(env) {
   const COL = 2, MAX_H = 16;
   let h = new Float32Array(0), flakes = [], chunks = [], puffs = [];
-  const plow = { x: 70, dir: 1, wait: 0, wheel: 0 };
+  const plow = { x: 110, dir: 1, wait: 0, wheel: 0 };
+  const TREE_X = 30, PLOW_MIN = 104;
   const snowX = () => env.W - 60;
   const plowEnd = () => snowX() - 70;
 
@@ -76,6 +77,57 @@ function kis(env) {
       ctx.strokeStyle = '#C9C5DD'; ctx.lineWidth = 1.2;
       for (let k = 0; k < 3; k++) { const an = plow.wheel + k * 2.09; ctx.beginPath(); ctx.moveTo(wx, -6); ctx.lineTo(wx + Math.cos(an) * 5, -6 + Math.sin(an) * 5); ctx.stroke(); }
     }
+    ctx.restore();
+  }
+
+  // Çam ağacı: üç kat dal, üstlerinde kar, tepede parlayan yıldız; rüzgârda hafifçe sallanır
+  function drawTree(ctx) {
+    const t = env.t, x = TREE_X, y = env.E + 1;
+    ctx.save(); ctx.translate(x, y);
+    // dibindeki kar yığını
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(0, -1, 26, 5.5, 0, Math.PI, 0); ctx.fill();
+    // gövde
+    rr(ctx, -4, -14, 8, 14, 2); ctx.fillStyle = '#8A5A3A'; ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(1, -14, 3, 14);
+    ctx.rotate(Math.sin(t * 1.1) * .018 + Math.sin(t * 2.7) * .006);
+    // katlar (alttan üste): [taban y, yarım genişlik, yükseklik]
+    const katlar = [[-11, 26, 26], [-27, 21, 23], [-42, 15.5, 20]];
+    katlar.forEach(([by, hw, hh], k) => {
+      const g = ctx.createLinearGradient(-hw, 0, hw, 0);
+      g.addColorStop(0, '#2E9C6E'); g.addColorStop(.55, '#3CB680'); g.addColorStop(1, '#25845C');
+      ctx.beginPath();
+      ctx.moveTo(0, by - hh);
+      ctx.quadraticCurveTo(hw * .45, by - hh * .45, hw, by);
+      ctx.quadraticCurveTo(hw * .5, by + 3.5, 0, by + 1.5);
+      ctx.quadraticCurveTo(-hw * .5, by + 3.5, -hw, by);
+      ctx.quadraticCurveTo(-hw * .45, by - hh * .45, 0, by - hh);
+      ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.2; ctx.stroke();
+      // dal uçlarındaki kar: dalgalı beyaz şerit
+      ctx.beginPath();
+      const sy = by - hh * .52, sw = hw * .56;
+      ctx.moveTo(0, by - hh + .5);
+      ctx.quadraticCurveTo(sw * .7, sy - hh * .1, sw, sy);
+      ctx.quadraticCurveTo(sw * .55, sy + 4, sw * .3, sy + 1.5);
+      ctx.quadraticCurveTo(0, sy + 5, -sw * .3, sy + 1.5);
+      ctx.quadraticCurveTo(-sw * .55, sy + 4, -sw, sy);
+      ctx.quadraticCurveTo(-sw * .7, sy - hh * .1, 0, by - hh + .5);
+      ctx.closePath(); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      // kat altındaki kar damlaları
+      for (const dx of [-.62, .1, .7]) circle(ctx, hw * dx, by + .8 - Math.abs(dx) * 1.5, 2.1, '#FFFFFF');
+      // süs topları
+      const top = [['#FF6B5A', -.45, .7], ['#FFC94D', .4, .78], ['#4DB5F0', -.05, .55]][k];
+      circle(ctx, hw * top[1], by - hh * (1 - top[2]) + 2, 2.3, top[0]);
+      circle(ctx, hw * top[1] - .7, by - hh * (1 - top[2]) + 1.3, .7, 'rgba(255,255,255,.8)');
+    });
+    // tepede yıldız (parıldar)
+    const p = .85 + Math.sin(t * 3.2) * .15;
+    ctx.save(); ctx.translate(0, -62); ctx.scale(p, p);
+    circle(ctx, 0, 0, 8, 'rgba(255,201,77,.22)');
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.4 : 5.6, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); }
+    ctx.closePath(); ctx.fillStyle = '#FFC94D'; ctx.fill(); ctx.strokeStyle = '#F0B43A'; ctx.lineWidth = .8; ctx.stroke();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -118,7 +170,7 @@ function kis(env) {
       const old = h;
       h = new Float32Array(Math.ceil(env.W / COL) + 1);
       for (let i = 0; i < h.length; i++) h[i] = old.length ? old[Math.min(old.length - 1, Math.round(i * old.length / h.length))] : 3 + Math.random() * 5;
-      plow.x = Math.min(Math.max(plow.x, 50), Math.max(60, plowEnd()));
+      plow.x = Math.min(Math.max(plow.x, PLOW_MIN), Math.max(PLOW_MIN + 10, plowEnd()));
     },
     update(dt) {
       if (env.static) return;
@@ -148,7 +200,7 @@ function kis(env) {
         const back = plow.x - plow.dir * 30;
         for (let i = Math.max(0, Math.floor(Math.min(back, plow.x) / COL)); i <= Math.min(h.length - 1, Math.ceil(Math.max(back, plow.x) / COL)); i++) h[i] = Math.min(h[i], .6);
         if (Math.random() < dt * 3) puffs.push({ x: plow.x - plow.dir * 24, y: env.E - 36, r: 3, life: 0 });
-        if ((plow.dir > 0 && plow.x > plowEnd()) || (plow.dir < 0 && plow.x < 50)) { plow.dir *= -1; plow.wait = 1.2; }
+        if ((plow.dir > 0 && plow.x > plowEnd()) || (plow.dir < 0 && plow.x < PLOW_MIN)) { plow.dir *= -1; plow.wait = 1.2; }
       }
       for (const c of chunks) { c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= (1 - dt * .8); if (c.y > env.E + 240 || c.x < -20 || c.x > env.W + 20) c.dead = true; }
       chunks = chunks.filter(c => !c.dead);
@@ -167,6 +219,7 @@ function kis(env) {
       ctx.fillStyle = g; ctx.fill();
       ctx.beginPath(); for (let i = 0; i < h.length; i++) { if (i) ctx.lineTo(i * COL, capY(i)); else ctx.moveTo(0, capY(0)); }
       ctx.strokeStyle = 'rgba(108,92,231,.32)'; ctx.lineWidth = 1.3; ctx.stroke();
+      drawTree(ctx);
       drawSnowman(ctx);
       drawPlow(ctx);
       for (const p of puffs) { ctx.globalAlpha = Math.max(0, .5 - p.life * .4); circle(ctx, p.x, p.y, p.r, '#E9E6F5'); }
