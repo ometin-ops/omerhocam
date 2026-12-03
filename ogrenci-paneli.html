@@ -104,6 +104,11 @@
     .av-seg button { padding: .5rem 1.2rem; border-radius: 9999px; font-weight: 800; font-size: .88rem; }
     .av-seg button[aria-pressed="true"] { background: #fff; color: var(--primary); box-shadow: 0 4px 12px -6px rgba(45,42,74,.5); }
     .lider-list { display: grid; gap: .35rem 1.25rem; }
+    .lider-mini { display: grid; gap: .1rem; }
+    .lm-row { display: flex; align-items: center; gap: .55rem; padding: .3rem .4rem; margin: 0 -.4rem; border-radius: .9rem; }
+    .lm-row.is-ben { background: #F4F1FF; box-shadow: inset 0 0 0 2px #DCD5FF; }
+    .lm-row .lider-no { width: 1.5rem; height: 1.5rem; font-size: .72rem; }
+    .lm-row .lider-yp { font-size: .82rem; }
     @media (min-width: 1024px) { .lider-list { grid-template-rows: repeat(10, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
     .lider-row { display: flex; align-items: center; gap: .7rem; padding: .45rem .55rem; border-radius: 1rem; transition: background .15s; }
     .lider-row:hover { background: #FBFAFF; }
@@ -181,7 +186,6 @@
                 </div>
                 <a id="today-cta" href="#videolar" class="btn bg-white text-[var(--coral)] shadow-md shrink-0">Ders videolarına bak</a>
               </div>
-              <div class="px-5 sm:px-7 py-4" id="gorevler" aria-labelledby="gorev-t"></div>
             </div>
             <!-- Kısayollar -->
             <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
@@ -297,7 +301,7 @@
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
     import { kapiGoster } from './kapi.js';
-    import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, GOREVLER, GOREV_BONUS, gunlukDurum } from './puan.js';
+    import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, gunlukDurum } from './puan.js';
     const kapi = kapiGoster();
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
@@ -543,22 +547,23 @@
 
     let liderler = undefined, liderUnsub = null;
     function paintLider() {
-      if (!liderUnsub) liderUnsub = liderDinle(l => { liderler = l; paintLider(); });
-      const ol = document.querySelector('[data-liderler]'); if (!ol) return;
-      const benBox = document.querySelector('[data-lider-ben]');
+      if (!liderUnsub) liderUnsub = liderDinle(l => { liderler = l; paintLider(); }, 10);
       if (liderler === undefined) return;
-      if (liderler === null) { ol.innerHTML = '<li class="text-sm font-semibold text-muted">Liste şu an yüklenemedi.</li>'; return; }
-      if (!liderler.length) { ol.innerHTML = '<li class="text-sm font-semibold text-muted">Henüz kimse yıldız puan toplamadı. İlk sen ol!</li>'; benBox.innerHTML = ''; return; }
       const satir = (p, i) => `
-        <li class="lider-row ${p.ben ? 'is-ben' : ''}">
-          <span class="lider-no ${i < 3 ? 'm' + (i + 1) : ''}">${i < 0 ? '–' : i + 1}</span>
-          ${avatarHtml(p.avatar, p.ad, 'w-10 h-10 text-sm', '!rounded-xl')}
-          <span class="min-w-0 flex-1"><b class="block text-sm text-ink truncate">${esc(p.ad || 'Öğrenci')}${p.ben ? ' <em class="lider-sen">Sen</em>' : ''}</b><span class="block text-xs font-bold text-muted truncate">${esc(p.grade || '')}</span></span>
+        <li class="lm-row ${p.ben ? 'is-ben' : ''}">
+          <span class="lider-no ${i >= 0 && i < 3 ? 'm' + (i + 1) : ''}">${i < 0 ? '–' : i + 1}</span>
+          ${avatarHtml(p.avatar, p.ad, 'w-8 h-8 text-xs', '!rounded-lg')}
+          <b class="min-w-0 flex-1 text-sm text-ink truncate">${esc(p.ad || 'Öğrenci')}${p.ben ? ' <em class="lider-sen">Sen</em>' : ''}</b>
           <span class="lider-yp">${yildizSvg('w-3.5 h-3.5')}${fmtYp(p.yp)}</span>
         </li>`;
-      ol.innerHTML = liderler.map(satir).join('');
-      const icinde = liderler.some(p => p.ben);
-      benBox.innerHTML = icinde ? '' : `<p class="text-xs font-extrabold uppercase tracking-wider text-muted mt-4 mb-1.5">Sen</p><ol class="lider-list !grid-rows-none">${satir({ ad: me.name ? me.name.split(/\s+/)[0] : 'Sen', avatar: me.avatar, grade: me.grade, yp: ypVeri?.yp || 0, ben: true }, -1)}</ol><p class="text-xs font-semibold text-muted mt-2">İlk 20'ye girmek için YP toplamaya devam et.</p>`;
+      document.querySelectorAll('[data-liderler]').forEach(ol => {
+        const benBox = ol.parentElement.querySelector('[data-lider-ben]');
+        if (liderler === null) { ol.innerHTML = '<li class="text-sm font-semibold text-muted">Liste şu an yüklenemedi.</li>'; benBox.innerHTML = ''; return; }
+        if (!liderler.length) { ol.innerHTML = '<li class="text-sm font-semibold text-muted">Henüz kimse yıldız puan toplamadı. İlk sen ol!</li>'; benBox.innerHTML = ''; return; }
+        ol.innerHTML = liderler.map(satir).join('');
+        benBox.innerHTML = liderler.some(p => p.ben) ? ''
+          : `<ol class="lider-mini mt-1.5 pt-1.5 border-t border-dashed border-[var(--line,#ECE8F6)]">${satir({ ad: me.name ? me.name.split(/\s+/)[0] : 'Sen', avatar: me.avatar, grade: me.grade, yp: ypVeri?.yp || 0, ben: true }, -1)}</ol>`;
+      });
     }
 
     const DERS_SEC = ['Matematik', 'Türkçe', 'Fen Bilimleri', 'Sosyal Bilgiler', 'T.C. İnkılap Tarihi', 'İngilizce', 'Din Kültürü', 'Beden Eğitimi', 'Müzik', 'Görsel Sanatlar', 'Bilişim'];
@@ -599,14 +604,6 @@
           </div>
         </div>
 
-        <section class="card p-5 sm:p-6 mb-5" aria-labelledby="lider-t">
-          <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
-            <h3 id="lider-t" class="font-display text-2xl font-semibold text-ink">Yıldız liderleri</h3>
-            <span class="text-sm font-bold text-muted">En çok YP toplayan 20 kişi</span>
-          </div>
-          <ol class="lider-list" data-liderler><li class="text-sm font-semibold text-muted">Yükleniyor...</li></ol>
-          <div data-lider-ben></div>
-        </section>
 
         <div class="grid grid-cols-1 2xl:grid-cols-2 gap-5 items-start">
           <form class="card p-5 sm:p-6" data-pf-form>
@@ -815,22 +812,6 @@
 
     // ---------- Günün görevleri, seri ve Raku'nun sözü ----------
     function paintGorevler() {
-      const kutu = document.getElementById('gorevler'); if (!kutu) return;
-      const { sayac, seri } = gunlukDurum(ypVeri);
-      const bonus = ypVeri?.k?.['gb:' + bugun()] != null;
-      const biten = GOREVLER.filter(g => sayac[g.id] >= g.hedef).length;
-      kutu.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 id="gorev-t" class="font-display text-xl font-semibold text-ink">Günün görevleri <span class="text-sm font-bold text-muted">${biten}/${GOREVLER.length}</span></h2>
-          <span class="pill" style="background:${bonus ? '#DDF7EF' : '#FFF4D6'};color:${bonus ? '#138A6C' : '#B87500'}">${bonus ? `${icon('check', 'w-3.5 h-3.5', 3)} Bonus kazanıldı` : `${yildizSvg('w-3.5 h-3.5')} Üçü de bitince +${GOREV_BONUS} YP`}</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${GOREVLER.map(g => {
-          const n = Math.min(sayac[g.id], g.hedef), ok = n >= g.hedef;
-          return `<a href="${g.link}" class="gorev ${ok ? 'bitti' : ''}">
-            <span class="halka" style="--p:${Math.round(n / g.hedef * 100)}"><span>${icon(ok ? 'check' : g.ikon, 'w-4 h-4', ok ? 3.2 : 2.3)}</span></span>
-            <span class="min-w-0"><b class="block text-sm text-ink leading-tight">${esc(g.ad)}</b><span class="block text-xs font-bold text-muted mt-0.5">${ok ? 'Tamam' : `${n}/${g.hedef}${g.birim ? ' ' + g.birim : ''}`}</span></span>
-          </a>`;
-        }).join('')}</div>`;
       paintDersBasla();
       paintSahne();
     }
@@ -917,6 +898,14 @@
         </div>
 
         <div data-yz-slot></div>
+        <section class="mb-7" aria-labelledby="lider-t">
+          <div class="flex items-end justify-between mb-2.5">
+            <h3 id="lider-t" class="sec-title !text-lg"><b>Yıldız</b> <span>liderleri</span></h3>
+            <span class="text-xs font-extrabold text-muted">İlk 10</span>
+          </div>
+          <ol class="lider-mini" data-liderler><li class="text-sm font-semibold text-muted">Yükleniyor...</li></ol>
+          <div data-lider-ben></div>
+        </section>
         <div data-right-ders>
         <div class="flex items-end justify-between mb-3">
           <h3 class="sec-title !text-lg"><b>${MONTHS[now.getMonth()]}</b> <span>dersleri</span></h3>
@@ -956,6 +945,7 @@
         </div>` : '<p class="text-sm font-semibold text-muted">Yarım bıraktığın ders yok. Harika!</p>'}
         </div>`;
       document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = html; });
+      paintLider();
       syncRightDers();
       placeNotlar();
     }

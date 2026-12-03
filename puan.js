@@ -22,7 +22,6 @@ export const YP_KURALLAR = [
   { tur: 'n', ikon: 'clipboard-list', ad: 'Yazılı notunu gir', yp: '5' },
   { tur: 'y', ikon: 'message-circle', ad: 'Derse yorum yaz', yp: '3' },
   { tur: 'p', ikon: 'smile', ad: 'Avatar seç ve profilini doldur', yp: '10 + 15' },
-  { tur: 'gb', ikon: 'trophy', ad: 'Günün 3 görevini bitir (bonus)', yp: '15' },
 ];
 // Günün görevleri: puanlar belgesindeki "gunluk" sayaçlarından okunur
 export const GOREVLER = [
@@ -133,9 +132,6 @@ export async function ypKazan(key, yp, mesaj = '', ek = {}) {
   yay();
   const s = seviye(v.yp);
   bildir(yp, mesaj, s.sv > once ? s : null);
-  // üç görev de bittiyse günün bonusu
-  const gd = gunlukDurum(v).sayac;
-  if (GOREVLER.every(x => gd[x.id] >= x.hedef) && v.k['gb:' + bugun()] == null) setTimeout(() => ypKazan('gb:' + bugun(), GOREV_BONUS, 'Günün görevlerini bitirdin!'), 300);
   return yp;
 }
 
