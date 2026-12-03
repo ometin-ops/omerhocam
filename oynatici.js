@@ -26,10 +26,6 @@ function injectStyles() {
   const st = document.createElement('style');
   st.id = 'oynatici-styles';
   st.textContent = `
-    .lp-cc { position: absolute; top: .7rem; right: .7rem; z-index: 6; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .7rem; border-radius: 9999px; background: rgba(45,42,74,.78); color: #fff; font: 800 .72rem 'Plus Jakarta Sans', sans-serif; backdrop-filter: blur(4px); transition: background .15s, opacity .2s; opacity: .85; }
-    .lp-cc:hover { opacity: 1; background: rgba(45,42,74,.92); }
-    .lp-cc[aria-pressed="true"] { background: #FFC94D; color: #2D2A4A; }
-    .lp-stage.panel-open .lp-cc { display: none; }
     .lp-stage.panel-open { aspect-ratio: auto !important; min-height: min(78vh, 620px); }
     @keyframes lpIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
     .lp-in { animation: lpIn .35s cubic-bezier(.16,1,.3,1) both; }
@@ -52,9 +48,6 @@ function injectStyles() {
 }
 
 let apiPromise = null;
-const CC_KEY = 'omerhocam-altyazi-kapali';
-const ccKapali = () => localStorage.getItem(CC_KEY) !== '0'; // varsayılan: kapalı
-
 function loadYouTubeApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
   if (apiPromise) return apiPromise;
@@ -166,30 +159,11 @@ export function createLessonPlayer(stage, video, cb = {}) {
     freqEl.querySelector('[data-skip]').addEventListener('click', () => { hidePanels(); start(null); });
   }
 
-  // Altyazı: YouTube'un kendi CC düğmesi video soru sonrası devam edince ya da sarınca altyazıyı geri açabiliyor
-  // ve kapanıp açıldığını bize haber vermiyor. Bu yüzden altyazıyı kendi düğmemizle yönetiyoruz:
-  // kapalıyken her saniye kapalı tutulur (varsayılan kapalı), açıkken Türkçe altyazı yüklenir.
-  let ccSay = 0;
+  // Altyazı hiçbir zaman gösterilmez. YouTube altyazı modülünü yüklediği anda onApiChange olayı gelir;
+  // modül orada hemen kaldırılır. Ek güvenlik için oynatma başlarken/sararken ve her tick'te de kapatılır.
   function ccKapat() { try { player.setOption?.('captions', 'track', {}); player.unloadModule?.('captions'); player.unloadModule?.('cc'); } catch {} }
-  function ccAc() { try { player.loadModule?.('captions'); player.setOption?.('captions', 'track', { languageCode: 'tr' }); } catch {} }
-  function ccResume() { if (ccKapali()) { setTimeout(ccKapat, 250); setTimeout(ccKapat, 1200); } else setTimeout(ccAc, 400); }
-  function ccKontrol() { if (ccKapali() && ++ccSay % 2 === 0) ccKapat(); }
-  function ccDugme() {
-    let b = stage.querySelector('[data-cc]');
-    if (!b) {
-      stage.insertAdjacentHTML('beforeend', `<button type="button" data-cc class="lp-cc"></button>`);
-      b = stage.querySelector('[data-cc]');
-      b.addEventListener('click', () => {
-        localStorage.setItem(CC_KEY, ccKapali() ? '0' : '1');
-        if (ccKapali()) ccKapat(); else ccAc();
-        ccDugme();
-      });
-    }
-    const off = ccKapali();
-    b.setAttribute('aria-pressed', String(!off));
-    b.title = off ? 'Altyazıyı aç' : 'Altyazıyı kapat';
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/>${off ? '<path d="M3 3l18 18"/>' : ''}</svg><span>Altyazı ${off ? 'kapalı' : 'açık'}</span>`;
-  }
+  function ccResume() { ccKapat(); setTimeout(ccKapat, 120); setTimeout(ccKapat, 600); }
+  function ccKontrol() { ccKapat(); }
 
   function startWithoutQuestions(atSec) { if (!player) { hidePanels(); start(null, atSec); } else seek(atSec); }
 
@@ -208,16 +182,16 @@ export function createLessonPlayer(stage, video, cb = {}) {
       host: 'https://www.youtube-nocookie.com',
       videoId: p.id,
       width: '100%', height: '100%',
-      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: ccKapali() ? 0 : 1, cc_lang_pref: 'tr', start: Math.floor(atSec ?? pendingStart ?? 0) },
+      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, start: Math.floor(atSec ?? pendingStart ?? 0) },
       events: {
         onReady: e => {
           host.querySelector('[data-loading]')?.remove();
           e.target.getIframe().classList.add('absolute', 'inset-0', 'w-full', 'h-full');
           e.target.playVideo();
-          ccDugme();
           ccResume();
           cb.onReady?.();
         },
+        onApiChange: () => ccKapat(),
         onStateChange: e => {
           if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING) ccResume();
           if (e.data === YT.PlayerState.ENDED) {

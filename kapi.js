@@ -1,8 +1,7 @@
 // Öğrenci paneline girişte "Matematik Atölyesi" kapısı: ortadan ikiye ayrılarak açılır.
-// Oturum başına bir kez gösterilir. Kapı, panel yüklenirken bekleme ekranı da olur; giriş doğrulanınca açılır.
+// Hesaba her girişte gösterilir. Kapı, panel yüklenirken bekleme ekranı da olur; giriş doğrulanınca açılır.
 // kapiGoster() -> { ac(ad) }  (ac çağrılmazsa 4 sn sonra kendiliğinden açılır)
 
-const KEY = 'omerhocam-kapi-goruldu';
 
 const SEMBOL = ['+', '−', '×', '÷', '=', 'π', '√', '%', '∞', '²', '∑', '∠'];
 const RENK = ['#FFC94D', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#fff'];
@@ -71,7 +70,13 @@ const civiler = side => [[6, 6], [6, 94], [94, 6], [94, 94], [50, 6], [50, 94]].
 
 export function kapiGoster() {
   const noop = { ac() {} };
-  try { if (sessionStorage.getItem(KEY)) return noop; sessionStorage.setItem(KEY, '1'); } catch { return noop; }
+  // Hesaba her girişte gösterilir: giriş sayfasından, ana sayfadan, dışarıdan ya da doğrudan açılınca.
+  // Sadece site içinden (ör. ders sayfasından panele geri dönünce) tekrar oynatılmaz.
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    const ic = ref && ref.origin === location.origin && !/^\/(giris|index)?$/.test(ref.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/');
+    if (ic) return noop;
+  } catch { /* referrer okunamazsa göster */ }
   const st = document.createElement('style');
   st.textContent = css();
   document.head.appendChild(st);
