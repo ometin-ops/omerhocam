@@ -52,13 +52,11 @@
           </div>
           <!-- 1. adım: sadece bağlantı -->
           <div class="rounded-[1.6rem] bg-gradient-to-br from-[#F3F0FF] to-[#FFF3EC] p-4 sm:p-5 mb-5">
-            <label for="f-pdf" class="flex items-center gap-2 text-sm font-extrabold text-[#2D2A4A] mb-2"><span class="tile t-violet w-8 h-8 !rounded-xl"><i data-icon="sparkles" class="w-4 h-4"></i></span>Yazılı PDF'inin Drive bağlantısını yapıştır, gerisini yapay zekâ doldursun</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="f-pdf" type="url" class="field flex-1 !bg-white" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
-              <button type="button" id="ai-btn" class="btn btn-primary shrink-0"><i data-icon="sparkles" class="w-5 h-5"></i> Yapay zekâyla doldur</button>
-            </div>
-            <p id="ai-st" class="text-xs font-bold text-[#5B4BD6] mt-2">Bağlantıyı yapıştırınca otomatik başlar: sınıf, ders, dönem, başlık, soru sayısı ve cevaplar doldurulur. Sen sadece kontrol edip kaydedersin.</p>
+            <label for="f-pdf" class="flex items-center gap-2 text-sm font-extrabold text-[#2D2A4A] mb-2"><span class="tile t-violet w-8 h-8 !rounded-xl"><i data-icon="sparkles" class="w-4 h-4"></i></span>Yazılı PDF'inin Drive bağlantısını yapıştır</label>
+            <input id="f-pdf" type="url" class="field w-full !bg-white" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
+            <p id="ai-st" class="text-xs font-bold text-[#5B4BD6] mt-2">Yapıştırınca PDF taranır: sorular ve PDF'in içindeki cevap anahtarı otomatik bulunur. Anahtar yoksa aşağıdaki adımlarla Claude ya da Gemini'ye (kendi üyeliğinle) doldurtabilirsin.</p>
             <p class="text-[11px] font-semibold text-slate-500 mt-1.5 flex items-start gap-1.5"><i data-icon="info" class="w-3.5 h-3.5 shrink-0 mt-px"></i>Drive'da dosyaya sağ tık → Paylaş → Genel erişim: "Bağlantıya sahip olan herkes" yap, sonra bağlantıyı kopyala.</p>
+            <div id="f-yz" class="mt-3 rounded-2xl bg-white/80 p-3"></div>
           </div>
           <!-- 2. adım: kontrol -->
           <div id="f-detay" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -167,7 +165,7 @@
     const anahtarKur = (v = {}) => {
       sonAnaliz = '';
       anahtarVeri = { cevaplar: v.cevaplar, sik: v.sik, sorular: v.sorular, soru_sayisi: v.soru_sayisi };
-      arac = anahtarAraci($('f-anahtar'), { veri: anahtarVeri, aiDugme: false,
+      arac = anahtarAraci($('f-anahtar'), { veri: anahtarVeri, yzHost: $('f-yz'),
         driveId: () => driveId($('f-pdf').value), keyId: () => v.cevap_id || null,
         token: () => auth.currentUser.getIdToken(), onMeta: yapayZekaBilgi, onDurum: yapayZekaDurum });
     };
@@ -187,17 +185,14 @@
       const el = $('ai-st');
       el.className = `text-xs font-bold mt-2 ${tur === 'err' ? 'text-[#C2412A]' : tur === 'ok' ? 'text-[#138A6C]' : 'text-[#5B4BD6]'}`;
       el.innerHTML = (mesgul ? '<span class="ak-spin"></span>' : '') + esc(t);
-      $('ai-btn').disabled = mesgul;
-      $('ai-btn').innerHTML = mesgul ? `${icon('sparkles', 'w-5 h-5', 2.2)} Okunuyor…` : `${icon('sparkles', 'w-5 h-5', 2.2)} Yapay zekâyla doldur`;
     }
-    $('ai-btn').addEventListener('click', () => { sonAnaliz = driveId($('f-pdf').value) || ''; arac.yapayZeka(); });
     // Bağlantı yapıştırılınca kendiliğinden başlasın
     let aiZaman = null;
     $('f-pdf').addEventListener('input', () => {
       clearTimeout(aiZaman);
       const id = driveId($('f-pdf').value);
       if (!id || id === sonAnaliz || editingId) return;
-      aiZaman = setTimeout(() => { sonAnaliz = id; arac.yapayZeka(); }, 500);
+      aiZaman = setTimeout(() => { sonAnaliz = id; arac.tara(); }, 500);
     });
     anahtarKur();
     function resetForm() {
