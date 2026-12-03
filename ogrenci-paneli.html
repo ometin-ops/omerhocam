@@ -281,7 +281,7 @@
     import { icon } from './ikon.js';
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
-    import { rakuKankaHtml } from './raku.js';
+    import { mevsimSahnesiHtml } from './sahne.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
     import { mountSohbet } from './sohbet.js';
@@ -393,6 +393,7 @@
       stu = student;
       startAvatar(student);
       startLessons(student);
+      paintGorevler();
       ypDinle(v => { ypVeri = v; paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
       ypKimlik(me);
@@ -828,29 +829,16 @@
       sp.title = seri.tehlikede ? 'Bugün bir iş yaparsan serin devam eder' : 'Art arda çalıştığın gün sayısı';
       paintSahne();
     }
-    function rakuSozu() {
-      const ad = esc(me.name ? me.name.split(/\s+/)[0] : '');
-      if (!ypVeri) return '';
-      const { sayac, seri } = gunlukDurum(ypVeri);
-      const s = seviye(ypVeri.yp || 0);
-      const tumu = GOREVLER.every(g => sayac[g.id] >= g.hedef);
-      if (seri.tehlikede) return `${ad}, <b>${seri.n} günlük</b> serin var! Bugün bir iş yaparsan devam eder.`;
-      if (tumu) return `Bugünün görevleri tamam ${ad}, <b>harikasın!</b>`;
-      if (s.kalan <= 25) return `<b>Seviye ${s.sv + 1}</b> için sadece ${fmtYp(s.kalan)} YP kaldı!`;
-      const t = videos.find(v => v.tarih === iso(new Date()) && !stepsOf(v).complete);
-      const h = new Date().getHours();
-      const selam = h < 11 ? 'Günaydın' : h < 18 ? 'Selam' : 'İyi akşamlar';
-      if (t) return `${selam} ${ad}! Bugün <b>${esc(t.title.split('|').slice(-2, -1)[0]?.trim() || t.title)}</b> var, hadi başlayalım.`;
-      return '';
-    }
-    let sahneImza = '';
+    let sahneImza = '', sahneGirisi = true;
     function paintSahne() {
-      const el = document.getElementById('hero-avatar'); if (!el) return;
-      const mesaj = rakuSozu(), tema = getTheme();
-      const imza = [me.avatar, me.name, mesaj, tema].join('|');
+      const el = document.getElementById('hero-avatar'); if (!el || !me) return;
+      const tema = getTheme();
+      const imza = [me.avatar, tema].join('|');
       if (imza === sahneImza) return;
+      const temaDegisti = sahneImza && sahneImza.split('|')[1] !== tema;
       sahneImza = imza;
-      el.innerHTML = rakuKankaHtml({ avatarKey: me.avatar, name: me.name, hero: true, mesaj, tema });
+      el.innerHTML = mevsimSahnesiHtml({ avatarKey: me.avatar, tema, giris: sahneGirisi || temaDegisti });
+      sahneGirisi = false;
     }
     document.addEventListener('tema-degisti', () => paintSahne());
 

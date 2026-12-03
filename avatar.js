@@ -127,7 +127,16 @@ function sacCiz(o, renk, katman) {
   return '';
 }
 
-function kiyafetCiz(o, ten, tamBoy = false) {
+// Sahnelerde kol pozu: spec sayı (sabit açı, derece) ya da { a, v:'a;b;c', dur, kt, begin } (omuz etrafında dönen animasyon)
+function kolCiz(taraf, spec, renk, ten, elde = '') {
+  const sx = taraf === 'sol' ? 37 : 83, d = taraf === 'sol' ? -6 : 6;
+  const a = typeof spec === 'number' ? spec : (spec?.a ?? 0);
+  const anim = spec && typeof spec === 'object' && spec.v
+    ? `<animateTransform attributeName="transform" type="rotate" values="${spec.v.split(';').map(x => `${x} ${sx} 97`).join(';')}" dur="${spec.dur || '1s'}" begin="${spec.begin || '0s'}"${spec.kt ? ` keyTimes="${spec.kt}"` : ''} repeatCount="indefinite"/>` : '';
+  return `<g transform="rotate(${a} ${sx} 97)"><path d="M${sx} 97 Q${sx + d} 116 ${sx + d} 134" fill="none" stroke="${renk}" stroke-width="10.5" stroke-linecap="round"/><circle cx="${sx + d}" cy="139" r="5.4" fill="${ten}"/>${elde}${anim}</g>`;
+}
+
+function kiyafetCiz(o, ten, tamBoy = false, poz = null) {
   const r = SECENEK.kiyafetRenk[o.kiyafetRenk];
   const k = ton(r, -.2), a = ton(r, .35);
   let s = '';
@@ -137,8 +146,11 @@ function kiyafetCiz(o, ten, tamBoy = false) {
     const pant = '#3E4A7A';
     s += `<path d="M36 146 L37.5 181 L58 181 L59.5 158 L60.5 158 L62 181 L82.5 181 L84 146 Z" fill="${pant}"/><path d="M60 158 L60 178" stroke="${ton(pant, -.25)}" stroke-width="1.2"/>`;
     s += `<path d="M35 181 H59 Q60 190 54 190 H38 Q33 190 35 181 Z M61 181 H85 Q87 190 82 190 H66 Q60 190 61 181 Z" fill="#2D2A4A"/><path d="M36 187.5 H58 M62 187.5 H84" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
-    s += `<path d="M37 97 Q27 113 28.5 135" fill="none" stroke="${r}" stroke-width="10.5" stroke-linecap="round"/><circle cx="28.8" cy="140" r="5.4" fill="${ten}"/>`;
-    s += `<path d="M83 97 Q96 91 99 73" fill="none" stroke="${r}" stroke-width="10.5" stroke-linecap="round"/><circle cx="99.6" cy="67.5" r="5.8" fill="${ten}"/><path d="M96.6 63.5 L95.6 60.2 M99.6 62 L99.6 58.6 M102.6 63.5 L103.6 60.2" stroke="${ten}" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (poz) s += kolCiz('sol', poz.sol ?? 8, r, ten, poz.solElde) + kolCiz('sag', poz.sag ?? -8, r, ten, poz.sagElde);
+    else {
+      s += `<path d="M37 97 Q27 113 28.5 135" fill="none" stroke="${r}" stroke-width="10.5" stroke-linecap="round"/><circle cx="28.8" cy="140" r="5.4" fill="${ten}"/>`;
+      s += `<path d="M83 97 Q96 91 99 73" fill="none" stroke="${r}" stroke-width="10.5" stroke-linecap="round"/><circle cx="99.6" cy="67.5" r="5.8" fill="${ten}"/><path d="M96.6 63.5 L95.6 60.2 M99.6 62 L99.6 58.6 M102.6 63.5 L103.6 60.2" stroke="${ten}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
     govde = 'M33 103 C33 93 44 89.5 60 89.5 C76 89.5 87 93 87 103 L86 150 Q60 156 34 150 Z';
   }
   s += `<path d="${govde}" fill="${r}"/>`;
@@ -195,19 +207,20 @@ function aksesuarCiz(o) {
 }
 
 // Avatarın SVG metni. arkaplan=false: şeffaf zemin; tamBoy=true: baştan ayağa (Raku'nun yanında "kanka" olarak dururken)
-export function avatarSvg(key, { arkaplan = true, tamBoy = false } = {}) {
+export function avatarSvg(key, { arkaplan = true, tamBoy = false, poz = null, ek = '' } = {}) {
   const o = cozAvatar(key);
   const tenR = SECENEK.ten[o.ten], sac = SECENEK.sacRenk[o.sacRenk];
   const zemin = arkaplan ? `<rect width="120" height="200" fill="${SECENEK.arka[o.arka]}"/><circle cx="96" cy="22" r="20" fill="#fff" opacity=".28"/>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${tamBoy ? '8 2 106 190' : '6 10 108 108'}">${zemin}`
     + sacCiz(o, sac, 'arka')
-    + kiyafetCiz(o, tenR, tamBoy)
+    + kiyafetCiz(o, tenR, tamBoy, tamBoy ? poz : null)
     + `<circle cx="37" cy="61" r="5.5" fill="${tenR}"/><circle cx="83" cy="61" r="5.5" fill="${tenR}"/><circle cx="37.5" cy="61" r="2.6" fill="${ton(tenR, -.12)}"/><circle cx="82.5" cy="61" r="2.6" fill="${ton(tenR, -.12)}"/>`
     + `<ellipse cx="60" cy="57" rx="23" ry="25" fill="${tenR}"/>`
     + sacCiz(o, sac, 'on')
     + aksesuarCiz(o)
     + yuzCiz(o, tenR)
     + gozlukCiz(o)
+    + ek
     + '</svg>';
 }
 const svgUrlCache = new Map();

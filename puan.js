@@ -85,7 +85,7 @@ export function ypDinle(cb) {
   const e = kullanici();
   if (e && !unsub) {
     email = e;
-    unsub = onSnapshot(ref(), s => { veri = s.exists() ? s.data() : { yp: 0, k: {} }; veri.k ||= {}; yuk = Promise.resolve(veri); yay(); }, () => {});
+    unsub = onSnapshot(ref(), s => { veri = s.exists() ? s.data() : { yp: 0, k: {} }; veri.k ||= {}; yuk = Promise.resolve(veri); yay(); }, e => { console.warn("Puan okunamadı (firestore.rules yayında mı?)", e?.code); if (!veri) yay(); });
   }
   return () => dinleyenler.delete(cb);
 }
