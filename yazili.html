@@ -281,7 +281,7 @@
       }
       // Test çözme: soru numaraları, optik, büyütme, sonuç
       try {
-        cozum = await mountCozum({ kaynak: yazili, pdf, pageBox, me, db, ink,
+        cozum = await mountCozum({ kaynak: yazili, pdf, pageBox, me, db, ink, kalem: { tool, COLORS, HL_COLORS, SIZES, paintTools },
           hosts: { guide: $('cz-guide'), dock: $('cz-dock'), aside: $('cz-aside') } });
         if (cozum) $('hint').textContent = 'Kalemle kâğıdın üstünde çöz, cevabını optiğe işaretle. Soruyu büyütmek için üstüne iki kez dokun ya da numarasına bas. Klavyede ← → ile geçebilir, A-E ile işaretleyebilirsin.';
         if (me.isAdmin) ogretmenSonuclari(db, yazili.id, $('cz-ogretmen'));
@@ -457,6 +457,7 @@
 
     // Araç çubuğu
     function paintTools() {
+      cozum?.araclariCiz?.();
       document.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === tool.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
       document.body.className = document.body.className.replace(/mode-\w+/g, '') + ' mode-' + tool.mode;
       const pal = tool.mode === 'hl' ? HL_COLORS : COLORS;

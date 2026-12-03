@@ -111,21 +111,24 @@ export async function sorulariBul(pdf, { maxSayfa = 60 } = {}) {
     sayfalar.push({ p, W: vp.width, H: vp.height, ps });
   }
 
-  // Adaylar: satır başında "5." "5)" "Soru 5"
-  const aday = [];
-  for (const sf of sayfalar) {
-    for (const x of sf.ps) {
-      const m = x.s.match(/^\s*(\d{1,3})\s*[.)](?!\d)/) || x.s.match(/^\s*soru\s*(\d{1,3})\b/i);
-      if (m) aday.push({ n: Number(m[1]), p: sf.p, x: x.x / sf.W, top: x.top / sf.H, h: x.h / sf.H });
-    }
-    // İki sütun mu? (sağ yarıda da satır başı numarası varsa)
-    const sol = aday.filter(a => a.p === sf.p && a.x < .32), sag = aday.filter(a => a.p === sf.p && a.x > .44 && a.x < .78);
-    sf.ikiSutun = sol.length > 0 && sag.length > 0;
-    sf.orta = sf.ikiSutun ? Math.min(...sag.map(a => a.x)) - .012 : 1;
-  }
+  // Adaylar: satır başında "5." "5)" "Soru 5"; olmazsa "1. SORU" / "SORU" başlıkları (sırayla numaralanır)
   const sf = p => sayfalar.find(s => s.p === p);
-  aday.forEach(a => { const s = sf(a.p); a.col = s.ikiSutun && a.x >= s.orta - .005 ? 1 : 0; });
-  aday.sort((a, b) => a.p - b.p || a.col - b.col || a.top - b.top);
+  function adayTopla(bul) {
+    const aday = [];
+    for (const s of sayfalar) {
+      for (const x of s.ps) {
+        const n = bul(x.s);
+        if (n != null) aday.push({ n, p: s.p, x: x.x / s.W, top: x.top / s.H, h: x.h / s.H });
+      }
+      // İki sütun mu? (sağ yarıda da satır başı numarası varsa)
+      const sol = aday.filter(a => a.p === s.p && a.x < .32), sag = aday.filter(a => a.p === s.p && a.x > .44 && a.x < .78);
+      s.ikiSutun = sol.length > 0 && sag.length > 0;
+      s.orta = s.ikiSutun ? Math.min(...sag.map(a => a.x)) - .012 : 1;
+    }
+    aday.forEach(a => { const s = sf(a.p); a.col = s.ikiSutun && a.x >= s.orta - .005 ? 1 : 0; });
+    return aday.sort((a, b) => a.p - b.p || a.col - b.col || a.top - b.top);
+  }
+  let aday = adayTopla(t => { const m = t.match(/^\s*(\d{1,3})\s*[.)](?!\d)/) || t.match(/^\s*soru\s*(\d{1,3})\b/i); return m ? Number(m[1]) : null; });
 
   // En uzun "n, n+1, n+2..." zinciri
   const L = aday.map(() => 1), prev = aday.map(() => -1);
@@ -134,8 +137,14 @@ export async function sorulariBul(pdf, { maxSayfa = 60 } = {}) {
   }
   let best = -1;
   L.forEach((v, i) => { if (best < 0 || v > L[best] || (v === L[best] && aday[i].n < aday[best].n)) best = i; });
-  const zincir = [];
+  let zincir = [];
   for (let i = best; i >= 0; i = prev[i]) zincir.unshift(aday[i]);
+  if (zincir.length < 2) {
+    // "1. SORU", "SORU 1", "S O R U" gibi başlıklar: numara okunamasa da sırayla say
+    const baslik = adayTopla(t => /^\s*(?:\d{1,3}\s*[.)]?\s*)?S\s?O\s?R\s?U(?![a-zçğıöşü])/i.test(t) && t.replace(/\s/g, '').length < 14 ? 0 : null);
+    if (baslik.length >= 2) zincir = baslik.map((a, k) => ({ ...a, n: k + 1 }));
+    else adayTopla(t => { const m = t.match(/^\s*(\d{1,3})\s*[.)](?!\d)/) || t.match(/^\s*soru\s*(\d{1,3})\b/i); return m ? Number(m[1]) : null; });
+  }
   const sorular = [];
   if (zincir.length >= 2 || (zincir.length === 1 && zincir[0].n === 1)) {
     zincir.forEach((a, k) => {

@@ -35,7 +35,7 @@ export function yzKomut() {
   const dersler = [...new Set(Object.values(DERSLER).flat())];
   return `Ekteki PDF bir sınav kâğıdı (yazılı, test ya da çalışma kâğıdı). Dikkatle incele ve SADECE aşağıdaki biçimde bir JSON yaz; başka açıklama ekleme.
 
-{"baslik": "...", "sinif": "...", "ders": "...", "donem": 1, "sinav": 1, "sik": 4, "cevaplar": ["A", "C", "12"], "emin_degilim": []}
+{"baslik": "...", "sinif": "...", "ders": "...", "donem": 1, "sinav": 1, "sik": 4, "cevaplar": ["A", "C", "12"], "emin_degilim": [], "konum": [[1, 0.18, 0.45, 0.03, 0.97], [1, 0.45, 0.8, 0.03, 0.97], [2, 0.05, 0.4, 0.03, 0.5]]}
 
 Kurallar:
 - baslik: kısa başlık (ör. "Matematik 1. Dönem 1. Yazılı" ya da "Üslü Sayılar Testi"). Okul, öğretmen ve öğrenci adı yazma.
@@ -48,7 +48,8 @@ Kurallar:
   - Açık uçlu ve cevabı kısa (sayı, kesir, ifade, tek kelime): onu yaz. Ondalık için virgül kullan ("2,5"), birim yazma. Birden çok doğru yazılış varsa "|" ile ayır ("0,5|1/2").
   - Cevabı uzun açıklama, ispat ya da çizim olan soru: "" yaz.
 - Kâğıtta cevap anahtarı varsa cevapları oradan al. Yoksa her soruyu adım adım kendin çöz ve sonucu kontrol et.
-- emin_degilim: cevabından emin olmadığın soru numaraları (yoksa boş liste).`;
+- emin_degilim: cevabından emin olmadığın soru numaraları (yoksa boş liste).
+- konum: soru sırasıyla her sorunun kâğıttaki yeri: [sayfa, üst, alt, sol, sağ]. Sayfa 1'den başlar; üst/alt/sol/sağ sayfanın yüksekliğine ve genişliğine oranla 0 ile 1 arasındadır (üst = soru numarasının hemen üstü, alt = sorunun son satırının ya da şıklarının altı). Kabaca doğru olması yeterli.`;
 }
 
 // Claude / Gemini'nin cevabını çöz: JSON (kod bloğu içinde de olabilir); olmazsa düz cevap listesi
@@ -67,6 +68,13 @@ export function yzCoz(metin) {
         donem: [1, 2].includes(Number(j.donem)) ? Number(j.donem) : 0, sinav: [1, 2, 3].includes(Number(j.sinav)) ? Number(j.sinav) : 0,
         sik: Number(j.sik) === 5 ? 5 : 4, cevaplar,
         kontrol: (Array.isArray(j.emin_degilim) ? j.emin_degilim : []).map(Number).filter(n => n >= 1 && n <= cevaplar.length),
+        konum: (Array.isArray(j.konum) ? j.konum : []).map((k, i) => {
+          if (!Array.isArray(k) || k.length < 3) return null;
+          const [p, ust, alt, sol = 0.02, sag = 0.98] = k.map(Number);
+          const c = v => Math.min(1, Math.max(0, v));
+          if (!(p >= 1) || !(alt > ust)) return null;
+          return { n: i + 1, p: Math.round(p), y0: +c(ust - .015).toFixed(4), y1: +c(alt + .015).toFixed(4), x0: +c(sol - .01).toFixed(4), x1: +c(sag + .01).toFixed(4) };
+        }).filter(Boolean),
       };
     } catch { /* düz metin olarak dene */ }
   }
@@ -205,7 +213,13 @@ export function anahtarAraci(host, { veri, driveId, keyId, token, onMeta, onDuru
     const bos = r.cevaplar.filter(v => !v).length;
     durum(`${n} sorunun cevabı yerleşti.${r.kontrol.length ? ` Turuncu ${r.kontrol.length} cevaptan yapay zekâ emin değil, kontrol et.` : ''}${bos ? ` ${bos} soru uzun cevaplı olduğu için puanlanmayacak.` : ''}`, r.kontrol.length ? 'info' : 'ok');
     onMeta?.(r);
-    if (!veri.sorular?.length && driveId()) tara({ sadeceYer: true });   // öğrenci ekranında soru numaraları için
+    // Öğrenci ekranında soruların yeri: önce PDF metninden, bulunamazsa Claude / Gemini'nin verdiği konumlar
+    const konumlar = () => {
+      if (veri.sorular?.length || !r.konum?.length) return;
+      veri.sorular = r.konum.filter(k => k.n <= n).map(k => ({ ...k, sik: sikli(r.cevaplar[k.n - 1]) ? r.sik : 0 }));
+      ciz();
+    };
+    if (!veri.sorular?.length && driveId()) tara({ sadeceYer: true }).then(konumlar); else konumlar();
     return true;
   }
 
