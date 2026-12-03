@@ -8,6 +8,7 @@
 import { doc, setDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { icon } from './ikon.js';
 import { HARFLER, sikli, dogruMu, sorulariBul } from './cozum-ortak.js';
+import { onay } from './onay.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sureYaz = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -36,10 +37,12 @@ const CSS = `
   .cz-badge { position: absolute; translate: -100% 0; padding: .1em .55em; border-radius: 9999px; font: 900 11px 'Plus Jakarta Sans', sans-serif; white-space: nowrap; background: #E8F0FF; color: #2F6BFF; box-shadow: 0 0 0 1.5px #2F6BFF; }
   .cz-badge.ok { background: #DDF7EF; color: #138A6C; box-shadow: 0 0 0 1.5px #2BB58F; } .cz-badge.no { background: #FFE6E0; color: #C2412A; box-shadow: 0 0 0 1.5px #FF6B5A; }
   .cz-marks { container-type: inline-size; }
-  .cz-el { position: absolute; font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 600; font-size: 5.2cqw; line-height: 1; color: #2346C8; white-space: nowrap; transform: rotate(-1.5deg); transform-origin: left center; }
+  .cz-elk { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: .05em; font-size: 5.2cqw; transform: rotate(-1.5deg); transform-origin: left center; }
+  .cz-elk.yan { flex-direction: row; align-items: baseline; gap: .7em; }
+  .cz-el { font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 600; font-size: 1em; line-height: 1; color: #2346C8; white-space: nowrap; }
   .cz-el.ciz { animation: czYaz .7s steps(14, end) both; }
   .cz-el.ok { color: #138A6C; } .cz-el.no { color: #D93A27; text-decoration: line-through 2px; text-decoration-color: rgba(217,58,39,.75); }
-  .cz-el.dogru { color: #138A6C; font-size: 4.4cqw; }
+  .cz-el.dogru { color: #138A6C; font-size: .85em; }
   @keyframes czYaz { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
   .cz-ipucu { position: absolute; left: 50%; top: 2.4rem; translate: -50% 0; z-index: 9; display: flex; align-items: center; gap: .5rem; padding: .55rem .9rem; border-radius: 1rem; background: #2D2A4A; color: #fff; font-weight: 800; font-size: .82rem; box-shadow: 0 14px 30px -14px rgba(45,42,74,.8); animation: czIn .3s ease both; max-width: calc(100% - 2rem); }
   .cz-ipucu button { color: #C9C5DA; }
@@ -369,6 +372,66 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     kaydet();
   }
 
+  // ---------- el yazısı cevabın yeri ----------
+  // Soru alanındaki pikseller (ve öğrencinin kalemle yazdıkları) taranır; yazının/şeklin bittiği yerin altındaki
+  // boşluğa yazılır. Yer yoksa alandaki en büyük boş şerit kullanılır. Böylece cevap sorunun yazısının üstüne binmez.
+  const pikselSayfa = new Map();
+  function sayfaPiksel(p) {
+    if (!pikselSayfa.has(p)) pikselSayfa.set(p, (async () => {
+      const page = await pdf.getPage(p), vp0 = page.getViewport({ scale: 1 });
+      const W = 360, sc = W / vp0.width, H = Math.round(vp0.height * sc);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      await page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: sc }) }).promise;
+      return { c, W, H };
+    })());
+    return pikselSayfa.get(p);
+  }
+  const yerler = new Map(), hesaplaniyor = new Set(), animBekle = new Set();
+  async function yerHesapla(q) {
+    const r = q.reg, sp = await sayfaPiksel(r.p), { W, H } = sp;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(sp.c, 0, 0);
+    const pb = pageBox[r.p - 1];
+    if (pb) for (const s of ink.page(r.p - 1)) ink.drawStroke(ctx, s, pb.w, pb.h, W / pb.w);
+    const x0 = Math.max(0, Math.floor((r.x0 + .008) * W)), x1 = Math.min(W, Math.ceil((r.x1 - .008) * W));
+    const y0 = Math.max(0, Math.floor(r.y0 * H)), y1 = Math.min(H, Math.ceil(r.y1 * H));
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+    const px = ctx.getImageData(x0, y0, w, h).data, esik = Math.max(2, w * .004);
+    const dolu = [];
+    for (let y = 0; y < h; y++) {
+      let n = 0;
+      for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; if (px[k] + px[k + 1] + px[k + 2] < 600) n++; }
+      dolu.push(n > esik);
+    }
+    const satir = Math.ceil(W * .052 * 1.1);                 // bir satır el yazısının yüksekliği
+    let son = -1; dolu.forEach((d, i) => { if (d) son = i; });
+    let bas = son + Math.ceil(satir * .45);
+    if (h - bas < satir * 1.05) {
+      // altta yer yok: alandaki en büyük boş şerit
+      let en = [0, 0], k = null;
+      for (let i = 0; i <= h; i++) {
+        if (i < h && !dolu[i]) { if (k == null) k = i; }
+        else if (k != null) { if (i - k > en[1] - en[0]) en = [k, i]; k = null; }
+      }
+      if (en[1] - en[0] >= satir * .95) bas = en[0] + Math.max(2, Math.floor((en[1] - en[0] - satir * (en[1] - en[0] >= satir * 2.1 ? 2 : 1)) / 2));
+    }
+    return { y: (y0 + Math.max(0, bas)) / H, alan: (h - bas) / H, satir: satir / H };
+  }
+  function elYaz(q, ic, ikiSatir) {
+    const p = q.reg.p, anahtar = ink.page(p - 1).length;
+    const v = yerler.get(q.i);
+    if ((!v || v.anahtar !== anahtar) && !hesaplaniyor.has(q.i)) {
+      hesaplaniyor.add(q.i);
+      yerHesapla(q).then(y => { yerler.set(q.i, { ...y, anahtar }); hesaplaniyor.delete(q.i); if (animBekle.delete(q.i)) yeniIsaret = q.i; isaretleriCiz(); })
+        .catch(() => { yerler.set(q.i, { y: (q.reg.alt ?? q.reg.y0 + .04) + .012, alan: 1, satir: .03, anahtar }); hesaplaniyor.delete(q.i); });
+    }
+    if (!v) { if (yeniIsaret === q.i) animBekle.add(q.i); return ''; }                                       // yer bulunana kadar bekle (bir an sonra yazılır)
+    const yan = ikiSatir && v.alan < v.satir * 2.05;
+    return `<div class="cz-elk ${yan ? 'yan' : ''}" style="left:${(q.reg.x0 + .03) * 100}%;top:${v.y * 100}%">${ic}</div>`;
+  }
+
   // Kâğıdın üstündeki işaretler: seçilen şıkkın etrafında daire, test bitince doğru şıkta yeşil tik
   function isaretleriCiz() {
     pageBox.forEach(b => {
@@ -386,9 +449,8 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
         } else if (v && q.tur === 'acik') {
           // açık uçlu: cevap sorunun altına kalemle yazılmış gibi
           const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
-          const y = Math.min(q.reg.y1 - .03, (q.reg.alt ?? q.reg.y0 + .035) + .012);
-          h += `<span class="cz-el ${cls} ${yeniIsaret === q.i ? 'ciz' : ''}" style="left:${(q.reg.x0 + .03) * 100}%;top:${y * 100}%">${esc(v)}${cls === 'ok' ? ' ✓' : ''}</span>`;
-          if (cls === 'no') h += `<span class="cz-el dogru" style="left:${(q.reg.x0 + .03) * 100}%;top:${(y + .032) * 100}%">Doğru cevap: ${esc(q.a)}</span>`;
+          h += elYaz(q, `<span class="cz-el ${cls} ${yeniIsaret === q.i ? 'ciz' : ''}">${esc(v)}${cls === 'ok' ? ' ✓' : ''}</span>`
+            + (cls === 'no' ? `<span class="cz-el dogru">Doğru cevap: ${esc(q.a)}</span>` : ''), cls === 'no');
         } else if (v) {
           const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
           h += `<span class="cz-badge ${cls}" style="left:${q.reg.x1 * 100 - 1}%;top:${(q.reg.y0 + .006) * 100}%">Cevabın: ${esc(v.length > 14 ? v.slice(0, 13) + '…' : v)}</span>`;
@@ -397,8 +459,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
           const [x, y, hh] = sk[q.a];
           h += `<span class="cz-tik" style="left:${(x - hh * r * 2.2) * 100}%;top:${y * 100}%;width:${hh * r * 150}%;height:${hh * 150}%">${icon('check', '', 3.4)}</span>`;
         } else if (st.bitti && q.a && !v && q.tur === 'acik') {
-          const y = Math.min(q.reg.y1 - .03, (q.reg.alt ?? q.reg.y0 + .035) + .012);
-          h += `<span class="cz-el dogru" style="left:${(q.reg.x0 + .03) * 100}%;top:${y * 100}%">Doğru cevap: ${esc(q.a)}</span>`;
+          h += elYaz(q, `<span class="cz-el dogru">Doğru cevap: ${esc(q.a)}</span>`, false);
         } else if (st.bitti && q.a && s !== true && !(q.tur === 'acik' && v)) {
           h += `<span class="cz-badge ok" style="left:${q.reg.x1 * 100 - 1}%;top:${(q.reg.y0 + .006) * 100 + (v ? 2.2 : 0)}%">Doğru: ${esc(q.a)}</span>`;
         }
@@ -667,10 +728,14 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     const net = d - yC / ceza;
     return { d, y, b, kontrol, net, yuzde: kontrol ? Math.round(d / kontrol * 100) : 0 };
   }
-  function bitir() {
+  async function bitir() {
     if (st.bitti) { sonucAc(); return; }
     const bos = Q.filter(q => cevabi(q) === '').length;
-    if (!confirm(bos ? `${bos} soruyu boş bıraktın. Testi bitirmek istiyor musun?` : 'Testi bitirmek istiyor musun? Sonra cevaplarını değiştiremezsin.')) return;
+    if (!(await onay({
+      baslik: bos ? `${bos} soru boş kaldı` : 'Testi bitirelim mi?',
+      metin: bos ? 'Boş bıraktığın sorular da var. Yine de bitirirsen sonucunu hemen görürsün; cevaplarını sonra değiştiremezsin.' : 'Bitirdiğinde sonucunu hemen görürsün; cevaplarını sonra değiştiremezsin.',
+      evet: 'Testi bitir', hayir: bos ? 'Geri dön' : 'Vazgeç', ikon: bos ? 'circle-alert' : 'check-circle', ton: bos ? 'coral' : 'mint',
+    }))) return;
     st.bitti = true; st.bitis = Date.now();
     const h = hesap();
     st.sonuc = h;
@@ -781,8 +846,8 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     el.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${C[Math.floor(Math.random() * C.length)]};--d:${2 + Math.random() * 2}s;--dl:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 200}px;--r:${360 + Math.random() * 720}deg"></i>`).join('');
     document.body.appendChild(el); setTimeout(() => el.remove(), 4800);
   }
-  function tekrar() {
-    if (!confirm('Cevapların silinip test yeniden başlasın mı? (Kâğıda yazdıkların kalır.)')) return;
+  async function tekrar() {
+    if (!(await onay({ baslik: 'Testi tekrar çözelim mi?', metin: 'İşaretlediğin cevaplar silinir ve süre sıfırlanır. Kâğıda kalemle yazdıkların kalır.', evet: 'Tekrar çöz', hayir: 'Vazgeç', ikon: 'rotate-ccw', ton: 'violet' }))) return;
     st = { cev: {}, flag: {}, qs: {}, sure: 0, bitti: false, basladi: false, buyuttu: st.buyuttu };
     genel = true; cur = 0;
     sec(0);

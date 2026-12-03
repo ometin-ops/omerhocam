@@ -67,12 +67,11 @@
     .kt-book.iki .page:nth-child(odd)::after, .kt-book.iki .page:nth-child(even)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 28px; pointer-events: none; z-index: 2; }
     .kt-book.iki .page:nth-child(odd)::after { right: 0; background: linear-gradient(to left, rgba(60,40,10,.14), transparent); }
     .kt-book.iki .page:nth-child(even)::before { left: 0; background: linear-gradient(to right, rgba(60,40,10,.14), transparent); }
-    .kt-curl { position: absolute; width: 46px; height: 46px; z-index: 6; cursor: grab; border: 0; padding: 0; transition: width .25s cubic-bezier(.3,1.4,.5,1), height .25s cubic-bezier(.3,1.4,.5,1); touch-action: none; }
+    .kt-curl { position: absolute; width: var(--k, 0px); height: var(--k, 0px); z-index: 6; cursor: grab; border: 0; padding: 0; transition: width .18s ease-out, height .18s ease-out; touch-action: none; }
     .kt-curl.tr { right: 0; top: 0; background: linear-gradient(225deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-bottom-left-radius: 12px; box-shadow: -5px 5px 10px -5px rgba(60,40,10,.35); }
     .kt-curl.br { right: 0; bottom: 0; background: linear-gradient(315deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-top-left-radius: 12px; box-shadow: -5px -5px 10px -5px rgba(60,40,10,.35); }
     .kt-curl.tl { left: 0; top: 0; background: linear-gradient(135deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-bottom-right-radius: 12px; box-shadow: 5px 5px 10px -5px rgba(60,40,10,.35); }
     .kt-curl.bl { left: 0; bottom: 0; background: linear-gradient(45deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-top-right-radius: 12px; box-shadow: 5px -5px 10px -5px rgba(60,40,10,.35); }
-    .kt-curl:hover { width: 76px; height: 76px; }
     .kt-cevir { position: absolute; left: 0; top: 0; perspective: 2600px; pointer-events: none; z-index: 7; }
     .kt-cevir > canvas { background: #fff; }
     .kt-yaprak { position: absolute; top: 0; transform-style: preserve-3d; will-change: transform; }
@@ -81,7 +80,7 @@
     .kt-yuz.arka { transform: rotateY(180deg); }
     .kt-isik { position: absolute; inset: 0; pointer-events: none; }
     .kt-golge { position: absolute; top: 0; pointer-events: none; }
-    @media (hover: none) { .kt-curl { width: 40px; height: 40px; } }
+    @media (hover: none) { .kt-curl { --k: 40px; } }
     body.yakin .kt-curl { display: none; }
     .kt-flip { position: absolute; top: 50%; translate: 0 -50%; z-index: 8; width: 3rem; height: 4.5rem; display: grid; place-items: center; border-radius: 1rem; color: #FF7A45; transition: transform .15s, opacity .2s; }
     .kt-flip.next { right: .1rem; color: #2BB58F; } .kt-flip.prev { left: .1rem; }
@@ -196,6 +195,7 @@
     import { openNotDialog } from './not-girisi.js';
     import { ADMIN_EMAIL } from './yonetici.js';
     import { pdfAc } from './cozum-ortak.js';
+    import { onay } from './onay.js';
     import { mountCozum, ogretmenSonuclari } from './cozum-ekran.js';
 
     const params = new URLSearchParams(location.search);
@@ -278,8 +278,8 @@
     }
 
     // Cevap anahtarı
-    $('open-key').addEventListener('click', () => {
-      if (!me.isAdmin && !confirm('Önce soruları kendin çözmeyi denedin mi? Cevap anahtarı açılsın mı?')) return;
+    $('open-key').addEventListener('click', async () => {
+      if (!me.isAdmin && !(await onay({ baslik: 'Cevap anahtarı açılsın mı?', metin: 'Önce soruları kendin çözmeyi denedin mi? Kendi çözümünü yaptıktan sonra bakmak daha çok işine yarar.', evet: 'Anahtarı aç', hayir: 'Önce çözeyim', ikon: 'key', ton: 'violet' }))) return;
       if (!$('key-frame').src) $('key-frame').src = drivePreview(yazili.cevap_id);
       $('key-dialog').showModal();
     });
@@ -530,6 +530,36 @@
         },
       };
     }
+    // Kâğıt çevirme sesi: tarayıcıda üretilen hışırtı + yaprak yerine oturunca hafif "pat"
+    let ses = null;
+    function sayfaSesi(sure = .7) {
+      try {
+        ses ||= new (window.AudioContext || window.webkitAudioContext)();
+        if (ses.state === 'suspended') ses.resume();
+        const t = ses.currentTime + .01, sr = ses.sampleRate, n = Math.floor(sr * sure);
+        const buf = ses.createBuffer(1, n, sr), d = buf.getChannelData(0);
+        let lp = 0;
+        for (let i = 0; i < n; i++) {
+          const k = i / n;
+          lp = lp * .55 + (Math.random() * 2 - 1) * .45;
+          const citir = Math.random() < .015 ? (Math.random() * 2 - 1) * .9 : 0;    // kâğıdın çıtırtısı
+          d[i] = (lp + citir) * (.55 + .45 * Math.sin(k * Math.PI * (5 + Math.random() * .3)) ** 2);
+        }
+        const src = ses.createBufferSource(); src.buffer = buf;
+        const bp = ses.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .6;
+        bp.frequency.setValueAtTime(1400, t); bp.frequency.linearRampToValueAtTime(4200, t + sure * .4); bp.frequency.linearRampToValueAtTime(1100, t + sure);
+        const g = ses.createGain();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + sure * .15);
+        g.gain.linearRampToValueAtTime(.1, t + sure * .65); g.gain.exponentialRampToValueAtTime(.001, t + sure);
+        src.connect(bp).connect(g).connect(ses.destination); src.start(t);
+        const n2 = Math.floor(sr * .1), b2 = ses.createBuffer(1, n2, sr), d2 = b2.getChannelData(0);
+        for (let i = 0; i < n2; i++) d2[i] = (Math.random() * 2 - 1) * (1 - i / n2) ** 3;
+        const s2 = ses.createBufferSource(); s2.buffer = b2;
+        const lp2 = ses.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 650;
+        const g2 = ses.createGain(); g2.gain.value = .4;
+        s2.connect(lp2).connect(g2).connect(ses.destination); s2.start(t + sure * .82);
+      } catch {}
+    }
     const yumusak = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     // Açıyı a'dan b'ye canlandır
     function oynat(c, a, b, ms) {
@@ -553,6 +583,7 @@
       cevirme = true;
       try {
         const c = await cevirHazirla(y);
+        sayfaSesi(.75);
         await oynat(c, c.bas, c.son, 720);
         await c.bitir(true);
         kameraHesap(false);
@@ -572,6 +603,22 @@
       if (x < sol + bant && x > sol - 24 && acik > 0) return -1;
       return 0;
     }
+    // Fare sayfanın köşesine / kenarına yaklaştıkça köşe kıvrılarak açılır
+    stage.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || cevirme) return;
+      document.querySelectorAll('.kt-curl').forEach(c => {
+        const r = c.parentElement.getBoundingClientRect();
+        const cx = c.classList.contains('tr') || c.classList.contains('br') ? r.right : r.left;
+        const cy = c.classList.contains('tr') || c.classList.contains('tl') ? r.top : r.bottom;
+        const dx = Math.abs(e.clientX - cx), dy = Math.abs(e.clientY - cy);
+        // köşeye yakınsa büyük, sadece kenara yakınsa küçük bir kıvrım
+        const kose = Math.hypot(dx, dy), kenar = dx < 60 && e.clientY > r.top && e.clientY < r.bottom;
+        let k = kose < 170 ? 96 - kose * .45 : kenar && dy < r.height / 2 ? 34 - dx * .4 : 0;
+        c.style.setProperty('--k', `${Math.max(0, Math.round(k))}px`);
+      });
+    });
+    stage.addEventListener('pointerleave', () => document.querySelectorAll('.kt-curl').forEach(c => c.style.setProperty('--k', '0px')));
+
     async function surukleCevir(e, yon) {
       cevirme = true;
       const id = e.pointerId, r0 = stage.getBoundingClientRect();
@@ -590,14 +637,16 @@
         c = await cevirHazirla(acik + yon);
         const ilk = c.aciX(bx({ clientX: sonX }));
         // sadece dokunup bırakıldıysa: sayfayı tamamen çevir
-        if (birakti && Math.abs(sonX - e.clientX) < 6) { await oynat(c, c.bas, c.son, 720); await c.bitir(true); return; }
+        if (birakti && Math.abs(sonX - e.clientX) < 6) { sayfaSesi(.75); await oynat(c, c.bas, c.son, 720); await c.bitir(true); return; }
         c.aci = ilk; c.set(ilk);
         if (!birakti) await new Promise(r => { hazir = r; });
         const yari = c.ters ? c.aci < 110 : c.aci > (ikiSayfa ? 90 : 60);
         const firlat = c.ters ? hiz > .4 : (c.d > 0 ? hiz < -.4 : hiz > .4);
         const tamam = yari || firlat || Math.abs(sonX - e.clientX) < 6;
         const hedef = tamam ? c.son : c.bas;
-        await oynat(c, c.aci, hedef, 140 + Math.abs(hedef - c.aci) * 2.6);
+        const ms = 140 + Math.abs(hedef - c.aci) * 2.6;
+        if (tamam) sayfaSesi(Math.max(.3, ms / 1000 + .1));
+        await oynat(c, c.aci, hedef, ms);
         await c.bitir(tamam);
         if (tamam) kameraHesap(false);
       } finally { temizle(); cevirme = null; }
@@ -820,9 +869,9 @@
         if (h.type === 'clear') pageBox.forEach(b => this.redraw(b.i)); else this.redraw(h.i);
         this.save();
       },
-      clear() {
+      async clear() {
         if (!this.strokes.some(l => l?.length)) return;
-        if (!confirm(`Bu ${yazili.video ? "PDF'teki" : 'yazılıdaki'} tüm yazdıkların silinsin mi?`)) return;
+        if (!(await onay({ baslik: 'Tüm yazdıkların silinsin mi?', metin: `Bu ${yazili.video ? "PDF'teki" : 'yazılıdaki'} bütün kalem ve fosforlu kalem çizimlerin silinir. Hemen ardından Geri al ile geri getirebilirsin.`, evet: 'Hepsini sil', hayir: 'Vazgeç', ikon: 'trash', ton: 'red' }))) return;
         this.history.push({ type: 'clear', s: this.strokes });
         this.strokes = [];
         pageBox.forEach(b => this.redraw(b.i));
