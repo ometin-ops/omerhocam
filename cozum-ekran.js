@@ -1,9 +1,9 @@
-// Sitede test çözme ekranı (yazili.html içinde, PDF sayfaları çizildikten sonra kurulur).
-//  - Soru numaraları (alt çubukta), ileri / geri, klavye (← → ve A-E)
-//  - Optik form (sağda; telefonda alttan açılan sayfa): şıklı soruda şık, açık uçluda cevap kutusu
-//  - Soruya iki kez dokun / numarasına bas: soru büyür (odak penceresi)
-//  - Odak modu: sayfa kararır, sadece seçili soru parlar
-//  - "Sonra bak" işareti, süre, "Testi bitir": doğru / yanlış / boş, net, soru soru karşılaştırma
+// Sitede test çözme ekranı — "kitap" düzeni (yazili.html içinde, PDF sayfaları çizildikten sonra kurulur).
+//  - Alt çubuk: kalem / tüm sayfa / büyüt · soru numaraları · Teste başla → süre + Testi bitir → Sonucu gör + Tekrar çöz · o sorunun şıkları + optik
+//  - Teste başlayınca "kamera" o soruya yakınlaşır; sorular arasında kayarak geçer, gerekirse sayfa çevrilir
+//  - Seçilen şık kâğıdın üstünde elle çizilmiş gibi daire içine alınır; test bitince doğru şıkta yeşil tik çıkar
+//  - Optik form sağdan açılır (telefonda alttan); açık uçlu sorularda cevap kutusu
+//  - Her soruda geçen süre tutulur; sonuç ekranında soru soru karşılaştırma ve süre grafiği
 //  - Sonuç cihazda saklanır ve öğretmenin görmesi için Firestore'a (cozumler) yazılır
 import { doc, setDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { icon } from './ikon.js';
@@ -11,84 +11,108 @@ import { HARFLER, sikli, dogruMu, sorulariBul } from './cozum-ortak.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sureYaz = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const kisaSure = s => s >= 60 ? `${Math.floor(s / 60)} dk ${Math.round(s % 60)} sn` : `${Math.round(s)} sn`;
 const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
+// Elle çizilmiş gibi duran daireler (iki farklı çizim; sorudan soruya değişsin)
+const ELIPS = [
+  'M80 9C64 1 25 3 11 18 0 31 9 52 44 56 77 59 99 44 94 25 91 13 77 6 58 6',
+  'M22 12C40 1 80 2 93 20 101 35 85 54 50 56 16 58-1 42 7 24 12 14 30 6 47 5',
+];
 
 const CSS = `
-  .cz-guide { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .6rem; }
-  @media (max-width: 900px) { .cz-guide { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-  .cz-step { display: flex; align-items: center; gap: .65rem; padding: .7rem .8rem; border-radius: 1.2rem; background: #fff; box-shadow: 0 1px 3px rgba(45,42,74,.06); font-weight: 800; font-size: .82rem; color: #2D2A4A; line-height: 1.2; }
-  .cz-step b { width: 1.9rem; height: 1.9rem; border-radius: 9999px; display: grid; place-items: center; flex-shrink: 0; background: #FFF0E6; color: #E5603F; font-family: 'Baloo 2', sans-serif; font-size: 1rem; }
-  .cz-step.on { box-shadow: 0 0 0 2.5px #FFB088, 0 10px 22px -16px rgba(229,96,63,.8); }
-  .cz-step.on b { background: #FF7A45; color: #fff; }
-  .cz-step.ok b { background: #DDF7EF; color: #138A6C; }
-  .q-layer { position: absolute; inset: 0; pointer-events: none; }
-  .qreg { position: absolute; border-radius: .6rem; transition: box-shadow .25s, background .25s; }
-  .qreg.is-cur { box-shadow: 0 0 0 3px #FF8A4C, 0 0 26px 4px rgba(255,138,76,.55); }
-  body.cz-odak .qreg.is-cur { box-shadow: 0 0 0 3px #FF8A4C, 0 0 26px 4px rgba(255,138,76,.55), 0 0 0 9999px rgba(45,42,74,.42); }
-  .qtag { pointer-events: auto; position: absolute; left: -.55rem; top: -.55rem; min-width: 1.75rem; height: 1.75rem; padding: 0 .4rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; gap: .2rem;
-    font: 900 .75rem 'Plus Jakarta Sans', sans-serif; color: #6C5CE7; background: #fff; box-shadow: 0 4px 10px -4px rgba(45,42,74,.45); border: 2px solid #E3DEFF; opacity: .9; transition: transform .15s; }
-  .qtag:hover { transform: scale(1.1); }
-  .qreg.is-cur .qtag { background: #FF7A45; color: #fff; border-color: #FF7A45; opacity: 1; }
-  .qreg.is-done .qtag { background: #2D2A4A; color: #fff; border-color: #2D2A4A; }
-  .qreg.is-ok .qtag { background: #2BB58F; border-color: #2BB58F; color: #fff; }
-  .qreg.is-no .qtag { background: #FF6B5A; border-color: #FF6B5A; color: #fff; }
-  .qzoom { pointer-events: auto; position: absolute; right: .35rem; top: .35rem; width: 2rem; height: 2rem; border-radius: .7rem; display: none; place-items: center; background: #fff; color: #E5603F; box-shadow: 0 4px 10px -4px rgba(45,42,74,.45); }
-  .qreg.is-cur .qzoom { display: grid; }
-  .cz-dock-host { position: sticky; bottom: 1rem; z-index: 25; }
-  .cz-dock { display: flex; align-items: center; gap: .45rem; padding: .5rem; border-radius: 1.4rem; background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
-    box-shadow: 0 18px 40px -18px rgba(45,42,74,.55); margin-top: .5rem; }
-  @media (max-width: 767px) {
-    .cz-dock-host { bottom: 6.4rem; } .cz-dock { flex-wrap: wrap; gap: .35rem; }
-    .qtag { min-width: 1.4rem; height: 1.4rem; font-size: .62rem; left: -.35rem; top: -.35rem; }
-  }
-  .cz-nav { width: 2.6rem; height: 2.6rem; border-radius: .95rem; display: grid; place-items: center; background: #F4F2FA; color: #2D2A4A; flex-shrink: 0; }
-  .cz-nav:hover:not(:disabled) { background: #EAE6F8; } .cz-nav:disabled { opacity: .35; }
-  .cz-pills { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; padding: .2rem; flex: 1; min-width: 0; scroll-behavior: smooth; }
+  .q-layer, .cz-marks { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .qreg { position: absolute; border-radius: .9rem; opacity: 0; transition: opacity .35s, box-shadow .35s; }
+  body.cz-aktif .qreg.is-cur { opacity: 1; box-shadow: 0 0 0 2.5px #3B82F6, 0 0 0 7px rgba(59,130,246,.16), 0 0 34px 6px rgba(59,130,246,.28); }
+  body.cz-aktif .qreg.is-cur.is-ok { box-shadow: 0 0 0 2.5px #2BB58F, 0 0 0 7px rgba(43,181,143,.16), 0 0 34px 6px rgba(43,181,143,.25); }
+  body.cz-aktif .qreg.is-cur.is-no { box-shadow: 0 0 0 2.5px #FF6B5A, 0 0 0 7px rgba(255,107,90,.16), 0 0 34px 6px rgba(255,107,90,.25); }
+  .cz-mark { position: absolute; translate: -50% -50%; overflow: visible; }
+  .cz-mark path { fill: none; stroke: #2F6BFF; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+  .cz-mark.ciz path { animation: czCiz .45s cubic-bezier(.4,.1,.3,1) both; }
+  .cz-mark.ok path { stroke: #18A57E; } .cz-mark.no path { stroke: #F0503D; }
+  @keyframes czCiz { from { stroke-dashoffset: 100; } }
+  .cz-tik { position: absolute; translate: -50% -50%; border-radius: 9999px; background: #2BB58F; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 6px -2px rgba(19,138,108,.7); animation: czPop .35s cubic-bezier(.3,1.7,.5,1) both; }
+  .cz-tik svg { width: 70%; height: 70%; }
+  @keyframes czPop { from { transform: scale(0); } }
+  .cz-badge { position: absolute; translate: -100% 0; padding: .1em .55em; border-radius: 9999px; font: 900 11px 'Plus Jakarta Sans', sans-serif; white-space: nowrap; background: #E8F0FF; color: #2F6BFF; box-shadow: 0 0 0 1.5px #2F6BFF; }
+  .cz-badge.ok { background: #DDF7EF; color: #138A6C; box-shadow: 0 0 0 1.5px #2BB58F; } .cz-badge.no { background: #FFE6E0; color: #C2412A; box-shadow: 0 0 0 1.5px #FF6B5A; }
+  .cz-ipucu { position: absolute; left: 50%; top: 2.4rem; translate: -50% 0; z-index: 9; display: flex; align-items: center; gap: .5rem; padding: .55rem .9rem; border-radius: 1rem; background: #2D2A4A; color: #fff; font-weight: 800; font-size: .82rem; box-shadow: 0 14px 30px -14px rgba(45,42,74,.8); animation: czIn .3s ease both; max-width: calc(100% - 2rem); }
+  .cz-ipucu button { color: #C9C5DA; }
+  @keyframes czIn { from { opacity: 0; transform: translateY(-6px); } }
+
+  .cz-dock-host { flex-shrink: 0; }
+  .cz-dock { display: flex; align-items: center; justify-content: center; gap: .55rem; }
+  .cz-g { display: flex; align-items: center; gap: .3rem; padding: .35rem; border-radius: 1.3rem; background: #fff; box-shadow: 0 10px 26px -16px rgba(70,50,20,.5); min-width: 0; }
+  .cz-ib { width: 2.6rem; height: 2.6rem; border-radius: 1rem; display: grid; place-items: center; color: #6B6888; flex-shrink: 0; transition: background .15s, color .15s; }
+  .cz-ib:hover:not(:disabled) { background: #F4F2FA; color: #2D2A4A; } .cz-ib:disabled { opacity: .3; }
+  .cz-ib.on { background: #2D2A4A; color: #fff; }
+  .cz-g.soru { flex: 0 1 auto; }
+  .cz-pills { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; padding: .2rem; min-width: 0; scroll-behavior: smooth; }
   .cz-pills::-webkit-scrollbar { display: none; }
-  .cz-pill { position: relative; flex-shrink: 0; width: 2.1rem; height: 2.1rem; border-radius: .7rem; font: 900 .78rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; background: #F4F2FA; transition: transform .12s; }
+  .cz-pill { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .8rem; font: 900 .8rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; background: #F4F2FA; transition: transform .12s; }
   .cz-pill:hover { transform: translateY(-1px); }
   .cz-pill.done { background: #2D2A4A; color: #fff; }
   .cz-pill.cur { box-shadow: 0 0 0 2.5px #FF7A45; color: #E5603F; background: #FFF4EE; }
   .cz-pill.done.cur { background: #2D2A4A; color: #fff; }
-  .cz-pill.flag::after { content: ''; position: absolute; top: -3px; right: -3px; width: .6rem; height: .6rem; border-radius: 9999px; background: #FFC94D; border: 2px solid #fff; }
+  .cz-pill.flag::after { content: ''; position: absolute; top: -3px; right: -3px; width: .62rem; height: .62rem; border-radius: 9999px; background: #FFC94D; border: 2px solid #fff; }
   .cz-pill.ok { background: #2BB58F; color: #fff; } .cz-pill.no { background: #FF6B5A; color: #fff; } .cz-pill.bos { background: #EEEAF5; color: #A9A5C2; }
-  .cz-pill.dim { opacity: .25; }
-  .cz-time { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .7rem; height: 2.6rem; border-radius: .95rem; background: #F4F2FA; font: 800 .9rem 'Plus Jakarta Sans', sans-serif; color: #2D2A4A; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-  .cz-finish { height: 2.6rem; padding: 0 1rem; border-radius: .95rem; background: #2D2A4A; color: #fff; font-weight: 900; font-size: .85rem; flex-shrink: 0; white-space: nowrap; }
+  .cz-pill.ok.cur, .cz-pill.no.cur, .cz-pill.bos.cur { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px #2D2A4A; }
+  .cz-start { height: 2.6rem; padding: 0 1.1rem; border-radius: 1rem; background: #FF7A45; color: #fff; font-weight: 900; font-size: .9rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; box-shadow: 0 10px 20px -12px rgba(229,96,63,.9); }
+  .cz-start:hover { background: #F2683A; }
+  .cz-time { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .65rem; height: 2.6rem; border-radius: 1rem; background: #F4F2FA; font: 800 .9rem 'Plus Jakarta Sans', sans-serif; color: #2D2A4A; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .cz-finish { height: 2.6rem; padding: 0 1rem; border-radius: 1rem; background: #2D2A4A; color: #fff; font-weight: 900; font-size: .85rem; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; }
   .cz-finish:hover { background: #433C6B; }
-  .cz-cur { display: flex; align-items: center; gap: .3rem; flex-shrink: 0; padding-left: .45rem; border-left: 2px solid #F1EEF8; }
-  @media (max-width: 1023px) { .cz-cur.hide-sm { display: none; } }
+  .cz-cur { display: flex; align-items: center; gap: .3rem; padding: 0 .2rem; }
+  .cz-optbtn { height: 2.6rem; padding: 0 .85rem; border-radius: 1rem; background: #F4F2FA; color: #2D2A4A; font-weight: 900; font-size: .8rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+  .cz-optbtn:hover, .cz-optbtn.on { background: #EAE6F8; }
+  @media (max-width: 1100px) { .cz-optbtn span { display: none; } .cz-optbtn { padding: 0; width: 2.6rem; justify-content: center; } }
+  @media (max-width: 900px) {
+    .cz-dock { flex-wrap: wrap; gap: .4rem; }
+    .cz-g.soru { order: -1; flex: 1 1 100%; } .cz-g.soru .cz-pills { flex: 1; }
+    .cz-g { padding: .25rem; } .cz-ib, .cz-time, .cz-finish, .cz-start, .cz-optbtn { height: 2.4rem; } .cz-ib, .cz-optbtn { width: 2.4rem; }
+    .cz-g.durum { flex: 1; justify-content: center; } .cz-g.durum > * { flex: 1; justify-content: center; }
+    .bub.dock { width: 2.2rem; height: 2.2rem; font-size: .8rem; }
+  }
+  @media (max-width: 640px) { .cz-g.cevap { flex: 1 1 100%; justify-content: space-between; } }
+  @media (max-width: 520px) { .cz-g.arac [data-cz="buyut"] { display: none; } .cz-time { padding: 0 .45rem; font-size: .8rem; } .cz-finish, .cz-start { padding: 0 .7rem; font-size: .8rem; } }
+
   .bub { width: 2.6rem; height: 2.6rem; border-radius: 9999px; border: 2.5px solid #D9D4EC; background: #fff; font: 900 .9rem 'Plus Jakarta Sans', sans-serif; color: #6B6888; display: inline-grid; place-items: center; transition: transform .12s, background .15s, border-color .15s; flex-shrink: 0; }
-  .bub:hover:not(:disabled) { border-color: #6C5CE7; color: #6C5CE7; transform: scale(1.06); }
-  .bub.on { background: #6C5CE7; border-color: #6C5CE7; color: #fff; animation: czBub .25s cubic-bezier(.3,1.8,.5,1); }
+  .bub:hover:not(:disabled) { border-color: #2F6BFF; color: #2F6BFF; transform: scale(1.06); }
+  .bub.on, .bub.on:hover:not(:disabled) { background: #2F6BFF; border-color: #2F6BFF; color: #fff; }
+  .bub.on { animation: czBub .25s cubic-bezier(.3,1.8,.5,1); }
   @keyframes czBub { 50% { transform: scale(1.18); } }
-  .bub.sm { width: 1.85rem; height: 1.85rem; font-size: .72rem; border-width: 2px; }
+  .bub.sm { width: 1.95rem; height: 1.95rem; font-size: .74rem; border-width: 2px; }
   .bub.ok { background: #2BB58F; border-color: #2BB58F; color: #fff; }
   .bub.no { background: #FF6B5A; border-color: #FF6B5A; color: #fff; }
-  .bub.key { border-color: #2BB58F; color: #138A6C; box-shadow: 0 0 0 2px #DDF7EF; }
+  .bub.key { border-color: #2BB58F; color: #138A6C; border-style: dashed; background: #F0FBF7; }
   .bub:disabled { cursor: default; }
-  .cz-open { height: 2.6rem; border-radius: .95rem; border: 2px solid #E3DEFF; background: #fff; padding: 0 .8rem; font-weight: 800; color: #2D2A4A; width: 8.5rem; }
-  .cz-open:focus { outline: none; border-color: #6C5CE7; }
-  .cz-open.sm { height: 2rem; width: 100%; border-radius: .7rem; font-size: .85rem; }
+  .cz-open { height: 2.6rem; border-radius: 1rem; border: 2px solid #E3DEFF; background: #fff; padding: 0 .8rem; font-weight: 800; color: #2D2A4A; width: 9rem; }
+  .cz-open:focus { outline: none; border-color: #2F6BFF; }
+  .cz-open.sm { height: auto; min-height: 2.6rem; width: 100%; border-radius: .8rem; font-size: .85rem; padding: .45rem .7rem; resize: vertical; display: block; }
   .cz-open.ok { border-color: #2BB58F; background: #F0FBF7; } .cz-open.no { border-color: #FF6B5A; background: #FFF4F1; }
-  .cz-aside { position: sticky; top: 1rem; }
-  .cz-optik { max-height: calc(100vh - 13rem); overflow-y: auto; scrollbar-width: thin; }
-  .cz-row { display: grid; grid-template-columns: 2rem minmax(0,1fr) 1.6rem; align-items: center; gap: .4rem; padding: .3rem .35rem; border-radius: .8rem; }
-  .cz-row.cur { background: #FFF4EE; }
-  .cz-row .no { font: 900 .78rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; text-align: center; }
-  .cz-row.cur .no { color: #E5603F; }
-  .cz-row .bubs { display: flex; gap: .3rem; }
-  .cz-flag { width: 1.6rem; height: 1.6rem; border-radius: .5rem; display: grid; place-items: center; color: #C9C5DA; }
-  .cz-flag.on { color: #E0A100; background: #FFF4D6; }
+  .cz-open:disabled { color: #6B6888; }
+
+  .cz-aside > .card { padding: 1rem; border-radius: 1.4rem; }
+  .cz-ohead { display: flex; align-items: center; gap: .35rem; margin-bottom: .6rem; }
+  .cz-ohead p { flex: 1; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.15rem; color: #2D2A4A; }
+  .cz-optik { display: flex; flex-direction: column; gap: .15rem; }
+  .cz-row { display: grid; grid-template-columns: 2.1rem minmax(0,1fr) 1.8rem 1.8rem; align-items: center; gap: .35rem; padding: .35rem .4rem; border-radius: .9rem; transition: background .2s; }
+  .cz-row.cur { background: #EEF4FF; box-shadow: inset 0 0 0 2px #BFD5FF; }
+  .cz-row .no { font: 900 .8rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; text-align: center; height: 1.9rem; border-radius: .6rem; }
+  .cz-row.cur .no { color: #2F6BFF; }
+  .cz-row .bubs { display: flex; gap: .3rem; flex-wrap: wrap; }
+  .cz-flag, .cz-rz { width: 1.8rem; height: 1.8rem; border-radius: .55rem; display: grid; place-items: center; color: #C9C5DA; }
+  .cz-flag:hover, .cz-rz:hover { color: #6B6888; }
+  .cz-flag.on { color: #E0A100; } .cz-flag.on svg { fill: #FFC94D; }
+  .cz-row:not(.cur) .cz-rz { visibility: hidden; }
+  .cz-rz { color: #2F6BFF; }
   .cz-sheet-bg { display: none; }
-  @media (min-width: 1280px) { .cz-nav[data-cz="optik"] { display: none; } }
   @media (max-width: 1279px) {
     .cz-aside { position: fixed; left: .5rem; right: .5rem; bottom: .5rem; top: auto; z-index: 60; transform: translateY(110%); transition: transform .3s cubic-bezier(.3,1,.4,1); }
     .cz-aside.open { transform: none; }
-    .cz-optik { max-height: none; }
-    .cz-aside > .card { max-height: 86vh; overflow-y: auto; }
+    .cz-aside > .card { max-height: 80vh; overflow-y: auto; }
     .cz-sheet-bg.open { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(45,42,74,.4); }
   }
+
   .cz-zoom { width: min(980px, 96vw); max-height: 94vh; padding: 0; border-radius: 1.8rem; overflow: hidden; }
   .cz-zoom::backdrop { background: rgba(45,42,74,.6); backdrop-filter: blur(4px); }
   .cz-zoom canvas { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; background: #fff; border-radius: 1rem; }
@@ -105,28 +129,54 @@ const CSS = `
   .cz-zoom.hand .cz-zink { touch-action: pan-x pan-y; cursor: grab; }
   .cz-zwrap.tam { max-height: 64vh; overflow-y: auto; }
   .cz-zwrap.tam canvas { max-height: none; }
-  .cz-zwrap { position: relative; padding: .5rem; background: #F4F2FA; border-radius: 1.2rem; box-shadow: inset 0 0 0 3px #FFB088; }
-  .cz-ring { --p: 0; width: 7rem; height: 7rem; border-radius: 9999px; display: grid; place-items: center; background: conic-gradient(var(--c, #2BB58F) calc(var(--p) * 1%), #EEEAF5 0); }
-  .cz-ring > div { width: 5.6rem; height: 5.6rem; border-radius: 9999px; background: #fff; display: grid; place-items: center; text-align: center; }
-  .cz-stat { border-radius: 1rem; padding: .55rem; text-align: center; }
-  .cz-stat b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.5rem; line-height: 1.1; }
-  .cz-stat span { font-size: .68rem; font-weight: 800; }
+  .cz-zwrap { position: relative; padding: .5rem; background: #F4F2FA; border-radius: 1.2rem; box-shadow: inset 0 0 0 3px #9DBEFF; }
+  .cz-nav { width: 2.6rem; height: 2.6rem; border-radius: .95rem; display: grid; place-items: center; background: #F4F2FA; color: #2D2A4A; flex-shrink: 0; }
+  .cz-nav:hover:not(:disabled) { background: #EAE6F8; } .cz-nav:disabled { opacity: .35; }
+
+  .cz-res { width: min(860px, 96vw); max-height: 94vh; padding: 0; border-radius: 1.8rem; background: #FFFCF7; overflow: hidden; }
+  .cz-res[open] { display: flex; flex-direction: column; animation: czIn .3s ease both; }
+  .cz-res::backdrop { background: rgba(45,42,74,.55); backdrop-filter: blur(4px); }
+  .cz-res-in { overflow-y: auto; padding: 1.4rem; }
+  .cz-ring { --p: 0; width: 8.2rem; height: 8.2rem; border-radius: 9999px; display: grid; place-items: center; flex-shrink: 0; background: conic-gradient(var(--c, #2BB58F) calc(var(--p) * 1%), #EEEAF5 0); }
+  .cz-ring > div { width: 6.7rem; height: 6.7rem; border-radius: 9999px; background: #fff; display: grid; place-items: center; align-content: center; text-align: center; }
+  .cz-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem; border-radius: 9999px; font-weight: 900; font-size: .8rem; }
+  .cz-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .6rem; }
+  @media (max-width: 680px) { .cz-cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .cz-card { background: #fff; border-radius: 1.2rem; padding: .8rem .9rem; box-shadow: 0 1px 3px rgba(45,42,74,.07); }
+  .cz-card span { display: flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 900; color: #8B88A6; }
+  .cz-card b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.6rem; line-height: 1.15; color: #2D2A4A; margin-top: .15rem; }
+  .cz-card small { font-size: .72rem; font-weight: 700; color: #8B88A6; }
+  .cz-cols { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: .8rem; }
+  @media (max-width: 760px) { .cz-cols { grid-template-columns: 1fr; } }
+  .cz-list { display: flex; flex-direction: column; gap: .3rem; max-height: 22rem; overflow-y: auto; }
+  .cz-li { display: flex; align-items: center; gap: .5rem; padding: .35rem .45rem; border-radius: .9rem; }
+  .cz-li:hover { background: #F7F5FC; }
+  .cz-li .n { width: 2rem; height: 2rem; border-radius: .7rem; display: grid; place-items: center; font: 900 .78rem 'Plus Jakarta Sans', sans-serif; flex-shrink: 0; }
+  .cz-li .txt { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: .8rem; }
+  .cz-incele { margin-left: auto; height: 2rem; padding: 0 .75rem; border-radius: .75rem; background: #F4F2FA; color: #2D2A4A; font-weight: 900; font-size: .75rem; display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; }
+  .cz-incele:hover { background: #EAE6F8; }
+  .cz-bars { display: flex; align-items: flex-end; gap: 4px; height: 10rem; padding-top: 1.2rem; }
+  .cz-bar { flex: 1; min-width: 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; cursor: pointer; }
+  .cz-bar i { display: block; width: 100%; max-width: 1.6rem; border-radius: .45rem .45rem .2rem .2rem; min-height: 4px; animation: czBar .6s cubic-bezier(.2,.9,.3,1) both; transform-origin: bottom; }
+  .cz-bar em { font-style: normal; font: 900 .62rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; }
+  @keyframes czBar { from { transform: scaleY(0); } }
   .cz-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
   .cz-confetti i { position: absolute; top: -12px; width: 9px; height: 13px; border-radius: 2px; animation: czConf var(--d) linear var(--dl) forwards; }
   @keyframes czConf { to { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); } }
-  @media (max-width: 767px) { .cz-pills { order: -1; flex: 0 0 100%; } .cz-finish { flex: 1; } .cz-time { padding: 0 .5rem; font-size: .8rem; } }
-  @media (prefers-reduced-motion: reduce) { .cz-confetti { display: none; } .bub.on { animation: none; } }`;
+  @media (prefers-reduced-motion: reduce) { .cz-confetti { display: none; } .bub.on, .cz-mark.ciz path, .cz-tik, .cz-bar i { animation: none; } }`;
 
-export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hosts }) {
+export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kitap, hosts }) {
   if (!document.getElementById('cz-styles')) { const s = document.createElement('style'); s.id = 'cz-styles'; s.textContent = CSS; document.head.appendChild(s); }
 
   // ---------- sorular ----------
   let bolgeler = Array.isArray(kaynak.sorular) && kaynak.sorular.length ? kaynak.sorular : null;
   let anahtar = Array.isArray(kaynak.cevaplar) ? kaynak.cevaplar.map(v => String(v || '').trim()) : [];
   let varsSik = kaynak.sik || 0;
+  let tarandi = false;
   if (!bolgeler) {
     try {
       const r = await sorulariBul(pdf);
+      tarandi = true;
       bolgeler = r.sorular.length ? r.sorular : null;
       if (!anahtar.some(Boolean) && r.anahtar.some(Boolean)) anahtar = r.anahtar;
       varsSik ||= r.sik;
@@ -137,7 +187,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
   if (!N) return null;
   const genelSik = varsSik || (anahtar.includes('E') ? 5 : 4);
   const Q = Array.from({ length: N }, (_, i) => {
-    const reg = bolgeler[i] || null;
+    const reg = bolgeler[i] ? { ...bolgeler[i] } : null;
     const a = anahtar[i] || '';
     const tur = a ? (sikli(a) ? 'sik' : 'acik') : (reg && reg.sik === 0 ? 'acik' : 'sik');
     const sik = tur === 'sik' ? Math.max(reg?.sik || 0, genelSik, a === 'E' ? 5 : 0) || 4 : 0;
@@ -145,13 +195,18 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
   });
   const puanli = Q.some(q => q.a);
   const ceza = genelSik >= 5 ? 4 : 3;     // LGS: 3 yanlış 1 doğruyu, YKS: 4 yanlış 1 doğruyu götürür
+  const hedefSure = N * 90;                // soru başına 1,5 dakika
 
   // ---------- durum ----------
   const KEY = `cozum:${me.email}:${kaynak.id}`;
   let st;
   try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { st = null; }
   st ||= { cev: {}, flag: {}, sure: 0, bitti: false };
-  let cur = Math.min(st.cur || 0, N - 1), filtre = false;
+  st.qs ||= {};
+  if (st.basladi == null) st.basladi = st.bitti || st.sure > 3 || Object.keys(st.cev).length > 0;
+  let cur = Math.min(st.cur || 0, N - 1);
+  let genel = !st.basladi || st.bitti;      // true: kitabın tamamı; false: kamera soruya yakın
+  let yeniIsaret = -1;                       // az önce işaretlenen soru (daire çizilerek gelsin)
   const kaydet = () => { st.cur = cur; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 
   // ---------- sayfa katmanları ----------
@@ -159,32 +214,46 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
     const lay = document.createElement('div');
     lay.className = 'q-layer';
     lay.innerHTML = Q.filter(q => q.reg && q.reg.p === b.i + 1).map(q => `
-      <div class="qreg" data-qr="${q.i}" style="left:${q.reg.x0 * 100}%;top:${q.reg.y0 * 100}%;width:${(q.reg.x1 - q.reg.x0) * 100}%;height:${(q.reg.y1 - q.reg.y0) * 100}%">
-        <button type="button" class="qtag" data-qgo="${q.i}" aria-label="${q.n}. soru">${q.n}</button>
-        <button type="button" class="qzoom" data-qz="${q.i}" aria-label="${q.n}. soruyu büyüt" title="Büyüt">${icon('zoom-in', 'w-4 h-4', 2.6)}</button>
-      </div>`).join('');
-    b.el.appendChild(lay);
+      <div class="qreg" data-qr="${q.i}" style="left:${q.reg.x0 * 100}%;top:${q.reg.y0 * 100}%;width:${(q.reg.x1 - q.reg.x0) * 100}%;height:${(q.reg.y1 - q.reg.y0) * 100}%"></div>`).join('');
+    const marks = document.createElement('div');
+    marks.className = 'cz-marks'; marks.dataset.marks = b.i;
+    b.el.append(lay, marks);
   });
+  const stageEl = pageBox[0]?.el.closest('.kt-stage');
 
-  // ---------- rehber ----------
-  hosts.guide.innerHTML = `
-    <div class="cz-guide mb-4" aria-label="Bu testi nasıl çözersin?">
-      ${[['Kâğıdın üstünde kalemle çöz', 'pen'], ['Soruya iki kez dokun, büyüsün', 'zoom-in'], ['Cevabını optiğe işaretle', 'check-circle'], ['Testi bitir, sonucunu gör', 'trophy']]
-        .map(([t], k) => `<div class="cz-step" data-step="${k}"><b>${k + 1}</b><span>${t}</span></div>`).join('')}
-    </div>`;
+  // Kayıtlı soru yerlerinde şıkların konumu yoksa PDF'ten arka planda bul (kâğıda işaret koymak için)
+  if (!tarandi && Q.some(q => q.reg && !q.reg.sk && q.tur === 'sik')) {
+    sorulariBul(pdf).then(r => {
+      let degisti = false;
+      Q.forEach(q => {
+        if (!q.reg || q.reg.sk) return;
+        const m = r.sorular.find(s => s.sk && s.p === q.reg.p && Math.abs(s.y0 - q.reg.y0) < .045 && Math.abs(s.x0 - q.reg.x0) < .12)
+          || r.sorular.find(s => s.sk && s.n === q.n && s.p === q.reg.p);
+        if (m) { q.reg.sk = m.sk; degisti = true; }
+      });
+      if (degisti) isaretleriCiz();
+    }).catch(() => {});
+  }
 
   // ---------- alt çubuk ----------
   hosts.dock.classList.add('cz-dock-host');
   hosts.dock.innerHTML = `
-    <div class="cz-dock" role="toolbar" aria-label="Sorular">
-      <button type="button" class="cz-nav" data-cz="geri" aria-label="Önceki soru">${icon('chevron-left', 'w-5 h-5', 2.6)}</button>
-      <div class="cz-pills" data-pills></div>
-      <button type="button" class="cz-nav" data-cz="ileri" aria-label="Sonraki soru">${icon('chevron-right', 'w-5 h-5', 2.6)}</button>
-      <div class="cz-cur hide-sm" data-curans></div>
-      <span class="cz-time" title="Süre">${icon('timer', 'w-4 h-4', 2.5)}<span data-time>${sureYaz(st.sure)}</span></span>
-      <button type="button" class="cz-nav" data-cz="odak" title="Odak modu" aria-label="Odak modu">${icon('eye', 'w-5 h-5', 2.4)}</button>
-      <button type="button" class="cz-nav xl:hidden" data-cz="optik" title="Optik form" aria-label="Optik formu aç">${icon('list-checks', 'w-5 h-5', 2.4)}</button>
-      <button type="button" class="cz-finish" data-cz="bitir">Testi bitir</button>
+    <div class="cz-dock" role="toolbar" aria-label="Test">
+      <div class="cz-g arac">
+        <button type="button" class="cz-ib" data-cz="kalem" title="Kalem" aria-label="Kalem araçlarını aç">${icon('pen', 'w-5 h-5', 2.3)}</button>
+        <button type="button" class="cz-ib" data-cz="genel" title="Tüm sayfayı gör" aria-label="Tüm sayfayı gör"></button>
+        <button type="button" class="cz-ib" data-cz="buyut" title="Soruyu büyüt" aria-label="Soruyu büyüt">${icon('search', 'w-5 h-5', 2.4)}</button>
+      </div>
+      <div class="cz-g soru">
+        <button type="button" class="cz-ib" data-cz="geri" aria-label="Önceki soru">${icon('chevron-left', 'w-5 h-5', 2.6)}</button>
+        <div class="cz-pills" data-pills></div>
+        <button type="button" class="cz-ib" data-cz="ileri" aria-label="Sonraki soru">${icon('chevron-right', 'w-5 h-5', 2.6)}</button>
+      </div>
+      <div class="cz-g durum" data-durum></div>
+      <div class="cz-g cevap">
+        <div class="cz-cur" data-curans></div>
+        <button type="button" class="cz-optbtn" data-cz="optik">${icon('list-checks', 'w-4 h-4', 2.5)}<span data-optbtn-t>Optiği aç</span></button>
+      </div>
     </div>`;
 
   // ---------- optik ----------
@@ -192,103 +261,144 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
   bg.addEventListener('click', () => optikAc(false));
   hosts.aside.classList.add('cz-aside');
   hosts.aside.innerHTML = `
-    <div class="card p-4">
-      <div data-sonuc></div>
-      <div class="flex items-center justify-between gap-2 mb-2 px-1">
-        <p class="font-display text-xl font-semibold text-ink">Optik form</p>
-        <div class="flex items-center gap-1.5">
-          <button type="button" class="pill t-violet hidden" data-cz="filtre"></button>
-          <button type="button" class="xl:hidden w-8 h-8 rounded-xl grid place-items-center text-muted hover:bg-slate-100" data-cz="kapat" aria-label="Kapat">${icon('x', 'w-4 h-4', 2.6)}</button>
-        </div>
+    <div class="card">
+      <div class="cz-ohead">
+        <button type="button" class="cz-ib" data-cz="geri" aria-label="Önceki soru">${icon('chevron-left', 'w-5 h-5', 2.6)}</button>
+        <p>Optik form</p>
+        <button type="button" class="cz-ib" data-cz="ileri" aria-label="Sonraki soru">${icon('chevron-right', 'w-5 h-5', 2.6)}</button>
+        <button type="button" class="cz-ib" data-cz="kapat" aria-label="Optiği kapat">${icon('x', 'w-4 h-4', 2.6)}</button>
       </div>
       <div class="px-1 mb-3">
         <div class="flex justify-between text-xs font-extrabold text-muted mb-1"><span data-prog-t></span><span>${puanli ? `${N} soru` : 'Cevap anahtarı yok'}</span></div>
-        <div class="h-2 rounded-full bg-[#F1EEF8] overflow-hidden"><div data-prog class="h-full rounded-full bg-[#6C5CE7] transition-all" style="width:0"></div></div>
+        <div class="h-2 rounded-full bg-[#F1EEF8] overflow-hidden"><div data-prog class="h-full rounded-full bg-[#2F6BFF] transition-all" style="width:0"></div></div>
       </div>
-      <div class="cz-optik pr-1" data-optik></div>
-      <div class="mt-3 flex gap-2" data-optik-alt></div>
+      <div class="cz-optik" data-optik></div>
     </div>`;
 
   const $ = s => document.querySelector(s);
   const harfler = q => HARFLER.slice(0, q.sik);
   const cevabi = q => st.cev[q.i] ?? '';
   const sonuc = q => st.bitti ? dogruMu(cevabi(q), q.a) : null;   // true / false / null (boş ya da anahtar yok)
+  const tahminSayfa = q => q.reg ? q.reg.p - 1 : (Q.some(x => x.reg) ? null : Math.min(pageBox.length - 1, Math.floor(q.i * pageBox.length / N)));
 
-  function bubbles(q, sm) {
+  function bubbles(q, tip) {     // tip: 'sm' (optik), 'dock', '' (büyütme)
     const v = cevabi(q);
     if (q.tur === 'acik') {
       const cls = st.bitti && q.a && v !== '' ? (sonuc(q) ? 'ok' : 'no') : '';
-      return `<input type="text" inputmode="text" maxlength="40" class="cz-open ${sm ? 'sm' : ''} ${cls}" data-acik="${q.i}" value="${esc(v)}" placeholder="Cevabını yaz" ${st.bitti ? 'disabled' : ''} aria-label="${q.n}. soru cevabı">`;
+      if (tip === 'sm') return `<textarea rows="1" maxlength="120" class="cz-open sm ${cls}" data-acik="${q.i}" placeholder="İstersen cevabını buraya yaz" ${st.bitti ? 'disabled' : ''} aria-label="${q.n}. soru cevabı">${esc(v)}</textarea>`;
+      return `<input type="text" maxlength="120" class="cz-open ${cls}" data-acik="${q.i}" value="${esc(v)}" placeholder="Cevabını yaz" ${st.bitti ? 'disabled' : ''} aria-label="${q.n}. soru cevabı">`;
     }
     return harfler(q).map(h => {
       let c = v === h ? 'on' : '';
       if (st.bitti && q.a) { if (h === q.a) c = v === h ? 'ok' : 'key'; else if (v === h) c = 'no'; }
-      return `<button type="button" class="bub ${sm ? 'sm' : ''} ${c}" data-sec="${q.i}" data-h="${h}" ${st.bitti ? 'disabled' : ''} aria-pressed="${v === h}" aria-label="${q.n}. soru ${h} şıkkı">${h}</button>`;
+      return `<button type="button" class="bub ${tip} ${c}" data-sec="${q.i}" data-h="${h}" ${st.bitti ? 'disabled' : ''} aria-pressed="${v === h}" aria-label="${q.n}. soru ${h} şıkkı">${h}</button>`;
     }).join('');
   }
 
-  function ciz() {
-    const cevapli = Q.filter(q => cevabi(q) !== '').length;
-    // pills
+  function durumCiz() {
+    const el = $('[data-durum]');
+    if (st.bitti) el.innerHTML = `
+      <button type="button" class="cz-start" data-cz="sonuc">${icon('trophy', 'w-4 h-4', 2.5)} Sonucu gör</button>
+      <button type="button" class="cz-finish" data-cz="tekrar">${icon('rotate-ccw', 'w-4 h-4', 2.5)} Tekrar çöz</button>`;
+    else if (st.basladi) el.innerHTML = `
+      <span class="cz-time" title="Süre">${icon('timer', 'w-4 h-4', 2.5)}<span data-time>${sureYaz(st.sure)}</span></span>
+      <button type="button" class="cz-finish" data-cz="bitir">Testi bitir</button>`;
+    else el.innerHTML = `<button type="button" class="cz-start" data-cz="basla">Teste başla ${icon('arrow-right', 'w-4 h-4', 2.8)}</button>`;
+  }
+
+  function pillsCiz() {
     $('[data-pills]').innerHTML = Q.map(q => {
       const s = sonuc(q);
       let c = cevabi(q) !== '' ? 'done' : '';
       if (st.bitti) c = s === true ? 'ok' : s === false ? 'no' : 'bos';
-      const dim = filtre && st.bitti && s !== false && !(cevabi(q) === '' && q.a);
-      return `<button type="button" class="cz-pill ${c} ${q.i === cur ? 'cur' : ''} ${st.flag[q.i] ? 'flag' : ''} ${dim ? 'dim' : ''}" data-qgo="${q.i}" aria-label="${q.n}. soru" aria-current="${q.i === cur}">${q.n}</button>`;
+      return `<button type="button" class="cz-pill ${c} ${q.i === cur ? 'cur' : ''} ${st.flag[q.i] ? 'flag' : ''}" data-qgo="${q.i}" aria-label="${q.n}. soru" aria-current="${q.i === cur}">${q.n}</button>`;
     }).join('');
-    $(`[data-pills] [data-qgo="${cur}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    $('[data-curans]').innerHTML = `<span class="text-xs font-black text-muted mr-1">${cur + 1}.</span>${bubbles(Q[cur], true)}`;
-    document.querySelector('[data-cz="geri"]').disabled = cur === 0;
-    document.querySelector('[data-cz="ileri"]').disabled = cur === N - 1;
+    const p = $(`[data-pills] [data-qgo="${cur}"]`), box = $('[data-pills]');
+    if (p && box) box.scrollLeft = p.offsetLeft - box.clientWidth / 2 + p.offsetWidth / 2;
+    const cevapli = Q.filter(q => cevabi(q) !== '').length;
+    $('[data-prog]').style.width = `${(cevapli / N) * 100}%`;
+    $('[data-prog-t]').textContent = `${cevapli}/${N} işaretlendi`;
+  }
+
+  function ciz() {
+    document.body.classList.toggle('cz-aktif', st.basladi || st.bitti);
+    pillsCiz();
+    durumCiz();
+    $('[data-curans]').innerHTML = `<span class="text-xs font-black text-muted mr-1">${cur + 1}.</span>${bubbles(Q[cur], 'dock')}`;
+    document.querySelectorAll('[data-cz="geri"]').forEach(b => { b.disabled = cur === 0; });
+    document.querySelectorAll('[data-cz="ileri"]').forEach(b => { b.disabled = cur === N - 1; });
+    const gb = $('[data-cz="genel"]');
+    gb.innerHTML = icon(genel ? 'target' : 'zoom-out', 'w-5 h-5', 2.4);
+    gb.title = genel ? 'Soruya yakınlaş' : 'Tüm sayfayı gör'; gb.setAttribute('aria-label', gb.title);
     // bölgeler
     document.querySelectorAll('.qreg').forEach(r => {
       const q = Q[Number(r.dataset.qr)], s = sonuc(q);
       r.classList.toggle('is-cur', q.i === cur);
-      r.classList.toggle('is-done', !st.bitti && cevabi(q) !== '');
       r.classList.toggle('is-ok', s === true); r.classList.toggle('is-no', s === false);
-      const tag = r.querySelector('.qtag');
-      tag.innerHTML = st.bitti && q.a ? `${q.n}${s === true ? ' ✓' : s === false ? ` ✗ ${esc(q.a)}` : ` · ${esc(q.a)}`}` : cevabi(q) && q.tur === 'sik' ? `${q.n} · ${esc(cevabi(q))}` : String(q.n);
     });
     // optik
     $('[data-optik]').innerHTML = Q.map(q => `
       <div class="cz-row ${q.i === cur ? 'cur' : ''}" data-row="${q.i}">
         <button type="button" class="no" data-qgo="${q.i}">${q.n}</button>
-        <div class="bubs">${bubbles(q, true)}</div>
-        <button type="button" class="cz-flag ${st.flag[q.i] ? 'on' : ''}" data-flag="${q.i}" title="Sonra bakmak için işaretle" aria-label="${q.n}. soruyu işaretle" aria-pressed="${!!st.flag[q.i]}">${icon('bookmark', 'w-3.5 h-3.5', 2.6)}</button>
+        <div class="bubs">${bubbles(q, 'sm')}</div>
+        <button type="button" class="cz-flag ${st.flag[q.i] ? 'on' : ''}" data-flag="${q.i}" title="Sonra bakmak için işaretle" aria-label="${q.n}. soruyu yıldızla" aria-pressed="${!!st.flag[q.i]}">${icon('star', 'w-4 h-4', 2.3)}</button>
+        <button type="button" class="cz-rz" data-qz="${q.i}" title="Büyüt" aria-label="${q.n}. soruyu büyüt">${icon('zoom-in', 'w-4 h-4', 2.4)}</button>
       </div>`).join('');
-    $('[data-prog]').style.width = `${(cevapli / N) * 100}%`;
-    $('[data-prog-t]').textContent = `${cevapli}/${N} işaretlendi`;
-    $('[data-optik-alt]').innerHTML = st.bitti
-      ? `<button type="button" class="btn btn-ghost flex-1 !py-2.5 !text-sm" data-cz="tekrar">${icon('rotate-ccw', 'w-4 h-4', 2.5)} Tekrar çöz</button>`
-      : `<button type="button" class="btn btn-coral flex-1 !py-3" data-cz="bitir">${icon('check-circle', 'w-5 h-5', 2.4)} Testi bitir</button>`;
-    const f = document.querySelector('[data-cz="filtre"]');
-    f.classList.toggle('hidden', !st.bitti || !puanli);
-    f.textContent = filtre ? 'Hepsini göster' : 'Yanlış ve boşlar';
-    document.querySelectorAll('.cz-finish').forEach(b => { b.textContent = st.bitti ? 'Sonuç' : 'Testi bitir'; });
-    // rehber adımları
-    const steps = document.querySelectorAll('.cz-step');
-    const yazdi = ink.strokes?.some(l => l?.length);
-    const durum = [yazdi, !!st.buyuttu, cevapli > 0, st.bitti];
-    const aktif = st.bitti ? -1 : durum.findIndex(d => !d);
-    steps.forEach((s, k) => { s.classList.toggle('ok', durum[k]); s.classList.toggle('on', k === aktif); });
-    sonucKart();
+    document.querySelector(`[data-row="${cur}"]`)?.scrollIntoView({ block: 'nearest' });
+    const ac = hosts.aside.classList.contains('open');
+    $('[data-optbtn-t]').textContent = ac ? 'Optiği kapat' : 'Optiği aç';
+    $('[data-cz="optik"]').classList.toggle('on', ac);
+    araclariCiz();
+    isaretleriCiz();
     kaydet();
   }
 
-  function sec(i, { kaydir = true } = {}) {
+  // Kâğıdın üstündeki işaretler: seçilen şıkkın etrafında daire, test bitince doğru şıkta yeşil tik
+  function isaretleriCiz() {
+    pageBox.forEach(b => {
+      const host = b.el.querySelector('[data-marks]'); if (!host) return;
+      const r = b.ratio;
+      host.innerHTML = Q.filter(q => q.reg && q.reg.p === b.i + 1).map(q => {
+        const v = cevabi(q), sk = q.reg.sk || {}, s = sonuc(q);
+        let h = '';
+        const yer = sk[v] || Object.values(sk)[0];
+        const lh = yer ? yer[2] : .012;
+        if (v && q.tur === 'sik' && sk[v]) {
+          const [x, y] = sk[v];
+          const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
+          h += `<svg class="cz-mark ${cls} ${yeniIsaret === q.i ? 'ciz' : ''}" viewBox="0 0 100 60" preserveAspectRatio="none" style="left:${x * 100}%;top:${y * 100}%;width:${lh * r * 390}%;height:${lh * 250}%"><path pathLength="100" d="${ELIPS[q.i % 2]}"/></svg>`;
+        } else if (v) {
+          const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
+          h += `<span class="cz-badge ${cls}" style="left:${q.reg.x1 * 100 - 1}%;top:${(q.reg.y0 + .006) * 100}%">Cevabın: ${esc(v.length > 14 ? v.slice(0, 13) + '…' : v)}</span>`;
+        }
+        if (st.bitti && q.a && sikli(q.a) && sk[q.a]) {
+          const [x, y, hh] = sk[q.a];
+          h += `<span class="cz-tik" style="left:${(x - hh * r * 2.2) * 100}%;top:${y * 100}%;width:${hh * r * 150}%;height:${hh * 150}%">${icon('check', '', 3.4)}</span>`;
+        } else if (st.bitti && q.a && s !== true) {
+          h += `<span class="cz-badge ok" style="left:${q.reg.x1 * 100 - 1}%;top:${(q.reg.y0 + .006) * 100 + (v ? 2.2 : 0)}%">Doğru: ${esc(q.a)}</span>`;
+        }
+        return h;
+      }).join('');
+    });
+    yeniIsaret = -1;
+  }
+
+  // Seçili soruya git: test sürerken kamera yakınlaşır; değilse sadece o sayfa açılır
+  function sec(i, { kamera = true } = {}) {
     cur = Math.max(0, Math.min(N - 1, i));
     ciz();
+    if (kamera) kameraGuncelle();
+  }
+  function kameraGuncelle() {
     const q = Q[cur];
-    if (kaydir && q.reg) {
-      const b = pageBox[q.reg.p - 1];
-      if (b) {
-        const r = b.el.getBoundingClientRect();
-        const y = window.scrollY + r.top + q.reg.y0 * r.height - 110;
-        window.scrollTo({ top: y, behavior: 'smooth' });
-      }
-    }
-    document.querySelector(`[data-row="${cur}"]`)?.scrollIntoView({ block: 'nearest' });
+    if (!genel && q.reg) kitap.odakla(q.reg);
+    else kitap.odakla(null, tahminSayfa(q));
+    ipucu();
+  }
+  function basla() {
+    if (st.basladi) return;
+    st.basladi = true; genel = false;
+    ciz(); kameraGuncelle();
   }
 
   function isaretle(i, v) {
@@ -296,10 +406,25 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
     const q = Q[i];
     if (q.tur === 'sik' && st.cev[i] === v) delete st.cev[i];       // aynı şıkka tekrar basınca silinir
     else if (v === '') delete st.cev[i];
-    else st.cev[i] = v;
-    ciz();
+    else { st.cev[i] = v; yeniIsaret = i; }
+    if (!st.basladi) { st.basladi = true; genel = false; cur = i; ciz(); kameraGuncelle(); }
+    else ciz();
     if (zoom.open && zoom.q === i) zoomCiz();
   }
+
+  // İlk yakınlaşmada küçük ipucu
+  let ipucuEl = null, ipucuT = 0, ipucuOldu = false;
+  function ipucu() {
+    if (!stageEl || st.buyuttu || genel || st.bitti || !st.basladi || ipucuEl || ipucuOldu) return;
+    ipucuOldu = true;
+    ipucuEl = document.createElement('div');
+    ipucuEl.className = 'cz-ipucu';
+    ipucuEl.innerHTML = `${icon('hand-pointer', 'w-4 h-4 shrink-0', 2.4)}<span>İstersen soruya iki kez dokunup büyütebilirsin</span><button type="button" aria-label="Kapat">${icon('x', 'w-4 h-4', 2.6)}</button>`;
+    ipucuEl.querySelector('button').addEventListener('click', ipucuKapat);
+    stageEl.appendChild(ipucuEl);
+    ipucuT = setTimeout(ipucuKapat, 7000);
+  }
+  function ipucuKapat() { clearTimeout(ipucuT); ipucuEl?.remove(); ipucuEl = null; }
 
   // ---------- büyütme penceresi ----------
   const zoom = { el: null, q: -1, open: false };
@@ -330,8 +455,8 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
   async function zoomAc(i, alan) {
     if (zoom.q !== i || alan) { zoom.alan = alan || null; zoom.alanQ = i; }
     zoom.q = i;
-    if (i >= 0) { cur = i; ciz(); }
-    st.buyuttu = true;
+    if (i >= 0 && i !== cur) sec(i);
+    st.buyuttu = true; ipucuKapat();
     if (!zoom.open) { zoom.el.showModal(); zoom.open = true; }
     await zoomCiz();
   }
@@ -396,6 +521,8 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
   }
   // Büyütme penceresindeki kalem araçları (ana araç çubuğuyla aynı ayarları kullanır)
   function araclariCiz() {
+    const kb = document.querySelector('[data-cz="kalem"]'), mini = document.querySelector('.kt-mini');
+    if (kb && mini) { const ac = !mini.classList.contains('kapali'); kb.classList.toggle('on', ac); kb.setAttribute('aria-pressed', ac); }
     const el = zoom.el.querySelector('[data-ztools]');
     if (!kalem) { el.classList.add('hidden'); return; }
     const t = kalem.tool, pal = t.mode === 'hl' ? kalem.HL_COLORS : kalem.COLORS;
@@ -494,6 +621,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
     zoomAc(cur, { p: pi + 1, x0: 0, x1: 1, y0: Math.max(0, y - .2), y1: Math.min(1, y + .2) });
   }
 
+
   // ---------- bitir ----------
   function hesap() {
     let d = 0, y = 0, b = 0, kontrol = 0;
@@ -504,57 +632,117 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
       if (s === true) d++; else if (s === false) y++; else b++;
     });
     const yC = Q.filter(q => q.a && q.tur === 'sik' && dogruMu(cevabi(q), q.a) === false).length;
-    const yA = y - yC;
     const net = d - yC / ceza;
-    return { d, y, b, kontrol, net: Math.max(0, net), yA, yuzde: kontrol ? Math.round(d / kontrol * 100) : 0 };
+    return { d, y, b, kontrol, net, yuzde: kontrol ? Math.round(d / kontrol * 100) : 0 };
   }
   function bitir() {
-    if (st.bitti) { optikAc(true); document.querySelector('[data-sonuc]').scrollIntoView({ block: 'nearest' }); return; }
+    if (st.bitti) { sonucAc(); return; }
     const bos = Q.filter(q => cevabi(q) === '').length;
     if (!confirm(bos ? `${bos} soruyu boş bıraktın. Testi bitirmek istiyor musun?` : 'Testi bitirmek istiyor musun? Sonra cevaplarını değiştiremezsin.')) return;
     st.bitti = true; st.bitis = Date.now();
     const h = hesap();
     st.sonuc = h;
-    ciz();
-    optikAc(true);
-    if (puanli && h.yuzde >= 70) konfeti();
-    if (zoom.open) zoomCiz();
+    genel = true;
+    ipucuKapat();
+    ciz(); kameraGuncelle();
+    if (zoom.open) zoom.el.close();
+    setTimeout(() => { sonucAc(); if (puanli && h.yuzde >= 70) konfeti(); }, 450);
     if (!me.isAdmin) {
       setDoc(doc(db, 'cozumler', `${me.email}__${String(kaynak.id).replace(/\//g, '_')}`), {
         student_email: me.email, student_name: me.name || '', grade: me.grade || '',
         kaynak_id: String(kaynak.id), baslik: kaynak.title || '', video_id: kaynak.video_id || null,
         dogru: h.d, yanlis: h.y, bos: h.b, net: Math.round(h.net * 100) / 100, soru: N, sure: Math.round(st.sure),
-        cevaplar: Q.map(q => cevabi(q)), tarih: serverTimestamp(),
+        cevaplar: Q.map(q => cevabi(q)), sureler: Q.map(q => Math.round(st.qs[q.i] || 0)), tarih: serverTimestamp(),
       }).catch(e => console.warn('Sonuç kaydedilemedi', e.message));
     }
   }
-  function sonucKart() {
-    const el = document.querySelector('[data-sonuc]');
-    if (!st.bitti) { el.innerHTML = ''; return; }
+
+  // ---------- sonuç ekranı ----------
+  const res = document.createElement('dialog');
+  res.className = 'cz-res shadow-2xl';
+  res.setAttribute('aria-label', 'Test sonucun');
+  document.body.appendChild(res);
+  res.addEventListener('click', e => { if (e.target === res) res.close(); });
+  function sonucAc() {
     const h = st.sonuc || hesap();
-    if (!puanli) {
-      el.innerHTML = `<div class="rounded-2xl bg-[#F6F4FF] p-4 mb-4 text-center"><p class="font-display text-xl font-semibold text-ink">Test bitti</p><p class="text-sm font-semibold text-muted mt-1">${Q.filter(q => cevabi(q) !== '').length}/${N} soruyu cevapladın · ${sureYaz(st.sure)}. Bu testin cevap anahtarı eklenmemiş; cevaplarını öğretmeninle kontrol edebilirsin.</p></div>`;
-      return;
-    }
-    const renk = h.yuzde >= 70 ? '#2BB58F' : h.yuzde >= 50 ? '#F5A524' : '#FF6B5A';
-    const msg = h.yuzde === 100 ? 'Kusursuz! Hepsi doğru.' : h.yuzde >= 70 ? 'Çok iyi gidiyorsun!' : h.yuzde >= 50 ? 'Fena değil, yanlışlarına bir göz at.' : 'Yanlışlarını büyütüp tekrar incele, sonra yeniden çöz.';
-    el.innerHTML = `
-      <div class="rounded-2xl bg-[#FBFAFF] border border-[#EEEAF7] p-4 mb-4">
-        <div class="flex items-center gap-4">
-          <div class="cz-ring" style="--p:${h.yuzde};--c:${renk}"><div><b class="font-display text-3xl leading-none" style="color:${renk}">%${h.yuzde}</b><span class="block text-[10px] font-extrabold text-muted">başarı</span></div></div>
-          <div class="min-w-0">
-            <p class="font-display text-xl font-semibold text-ink leading-tight">${msg}</p>
-            <p class="text-sm font-bold text-muted mt-1">${icon('timer', 'w-3.5 h-3.5 inline -mt-0.5', 2.5)} ${sureYaz(st.sure)} · Net ${fmt(h.net)}</p>
+    const sure = st.sure, enUzun = Q.reduce((m, q) => (st.qs[q.i] || 0) > (st.qs[m.i] || 0) ? q : m, Q[0]);
+    const cevapli = Q.filter(q => cevabi(q) !== '').length;
+    const renk = !puanli ? '#6C5CE7' : h.yuzde >= 70 ? '#2BB58F' : h.yuzde >= 50 ? '#F5A524' : '#FF6B5A';
+    const baslik = !puanli ? 'Test bitti' : h.yuzde === 100 ? 'Kusursuz! Hepsi doğru' : h.yuzde >= 70 ? 'Harika gidiyorsun!' : h.yuzde >= 50 ? 'Fena değil, biraz daha pratik' : 'Bu konuyu tazeleyelim';
+    const alt = !puanli ? 'Bu testin cevap anahtarı eklenmemiş; cevaplarını öğretmeninle kontrol edebilirsin.'
+      : h.y + h.b ? 'Yanlış ve boşlarını "İncele" ile tek tek açıp doğru cevabı kâğıdın üstünde görebilirsin.' : 'Tüm soruları doğru çözdün, tebrikler!';
+    const enCok = Math.max(1, ...Q.map(q => st.qs[q.i] || 0));
+    const durumRenk = q => { const s = sonuc(q); return !q.a ? ['#EEEAF5', '#6B6888'] : s === true ? ['#DDF7EF', '#138A6C'] : s === false ? ['#FFE6E0', '#C2412A'] : ['#F1EEF8', '#A9A5C2']; };
+    const barRenk = q => { const s = sonuc(q); return !q.a ? '#B9B0F0' : s === true ? '#3CC9A6' : s === false ? '#FF8A7A' : '#D9D4EC'; };
+    const cevapGoster = (q, v, cls) => q.tur === 'sik' ? `<span class="bub sm ${cls}" style="pointer-events:none">${esc(v || '–')}</span>` : `<span class="txt ${cls === 'key' ? 'text-[#138A6C]' : 'text-ink'}" title="${esc(v)}">${esc(v || '–')}</span>`;
+    res.innerHTML = `
+      <div class="cz-res-in">
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-sm font-extrabold text-[#8B6A3E] truncate">${esc(kaynak.title || 'Test')} <span class="text-[#C9BFA8]">›</span> Test Sonucun</p>
+          <button type="button" class="cz-ib" data-rx aria-label="Kapat">${icon('x', 'w-5 h-5', 2.6)}</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-5 mb-5">
+          <div class="cz-ring" style="--p:${puanli ? h.yuzde : Math.round(cevapli / N * 100)};--c:${renk}"><div>
+            <b class="font-display text-4xl leading-none" style="color:${renk}">${puanli ? `${h.d}/${h.kontrol}` : `${cevapli}/${N}`}</b>
+            <span class="block text-xs font-extrabold text-muted mt-1">${puanli ? 'doğru' : 'cevapladın'}</span></div></div>
+          <div class="text-center sm:text-left min-w-0">
+            <p class="font-display text-3xl font-semibold text-ink leading-tight">${baslik}</p>
+            <p class="text-sm font-semibold text-muted mt-1">${alt}</p>
+            ${puanli ? `<div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+              <span class="cz-chip bg-[#DDF7EF] text-[#138A6C]">${icon('check', 'w-3.5 h-3.5', 3)} ${h.d} doğru</span>
+              <span class="cz-chip bg-[#FFE6E0] text-[#C2412A]">${icon('x', 'w-3.5 h-3.5', 3)} ${h.y} yanlış</span>
+              <span class="cz-chip bg-[#F1EEF8] text-[#6B6888]">${h.b} boş</span></div>` : ''}
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2 mt-3">
-          <div class="cz-stat bg-[#DDF7EF] text-[#138A6C]"><b>${h.d}</b><span>Doğru</span></div>
-          <div class="cz-stat bg-[#FFE6E0] text-[#C2412A]"><b>${h.y}</b><span>Yanlış</span></div>
-          <div class="cz-stat bg-[#F1EEF8] text-[#6B6888]"><b>${h.b}</b><span>Boş</span></div>
+        <div class="cz-cards mb-4">
+          <div class="cz-card"><span>${icon('timer', 'w-3.5 h-3.5', 2.6)} Süre</span><b>${sureYaz(sure)}</b><small>hedef ${sureYaz(hedefSure)}</small></div>
+          ${puanli ? `<div class="cz-card"><span>${icon('target', 'w-3.5 h-3.5', 2.6)} Net</span><b>${fmt(h.net)}</b><small>${ceza} yanlış 1 doğruyu götürür</small></div>
+          <div class="cz-card"><span>${icon('trophy', 'w-3.5 h-3.5', 2.6)} Başarı</span><b>%${h.yuzde}</b><small>${h.kontrol} sorudan ${h.d} doğru</small></div>`
+          : `<div class="cz-card"><span>${icon('list-checks', 'w-3.5 h-3.5', 2.6)} Cevaplanan</span><b>${cevapli}</b><small>${N} sorudan</small></div>
+          <div class="cz-card"><span>${icon('clock', 'w-3.5 h-3.5', 2.6)} Soru başına</span><b>${kisaSure(sure / Math.max(1, cevapli))}</b><small>ortalama</small></div>`}
+          <div class="cz-card"><span>${icon('brain', 'w-3.5 h-3.5', 2.6)} En uzun düşündüğün</span><b>${(st.qs[enUzun.i] || 0) >= 1 ? `${enUzun.n}. soru` : '–'}</b><small>${(st.qs[enUzun.i] || 0) >= 1 ? kisaSure(st.qs[enUzun.i]) : 'süre tutulmadı'}</small></div>
         </div>
-        ${h.y + h.b ? `<p class="text-xs font-bold text-muted mt-3">Kırmızı numaralara dokun: soru büyür, doğru cevabı görürsün.${Q.some(q => q.tur === 'sik') ? ` Net hesabında ${ceza} yanlış 1 doğruyu götürür.` : ''}</p>` : ''}
+        <div class="cz-cols">
+          <div class="cz-card">
+            <span class="mb-2">${icon('list-checks', 'w-3.5 h-3.5', 2.6)} Soru soru</span>
+            <div class="cz-list">${Q.map(q => {
+              const [bgc, fg] = durumRenk(q), v = cevabi(q), s = sonuc(q);
+              return `<div class="cz-li">
+                <span class="n" style="background:${bgc};color:${fg}">${q.n}</span>
+                ${cevapGoster(q, v, s === true ? 'ok' : s === false ? 'no' : '')}
+                ${q.a && s !== true ? `${icon('arrow-right', 'w-3.5 h-3.5 text-[#C9C5DA] shrink-0', 2.6)}${cevapGoster(q, q.a, 'key')}` : ''}
+                <span class="text-xs font-bold text-muted ml-1 shrink-0">${st.qs[q.i] >= 1 ? kisaSure(st.qs[q.i]) : ''}</span>
+                <button type="button" class="cz-incele" data-incele="${q.i}">${icon('search', 'w-3.5 h-3.5', 2.6)} İncele</button>
+              </div>`;
+            }).join('')}</div>
+          </div>
+          <div class="cz-card">
+            <span>${icon('chart-line', 'w-3.5 h-3.5', 2.6)} Çözüm süreleri</span>
+            <div class="cz-bars" role="img" aria-label="Her soruda geçen süre">${Q.map(q => `
+              <div class="cz-bar" data-incele="${q.i}" title="${q.n}. soru: ${kisaSure(st.qs[q.i] || 0)}">
+                <i style="height:${Math.max(3, (st.qs[q.i] || 0) / enCok * 100)}%;background:${barRenk(q)};animation-delay:${q.i * 30}ms"></i><em>${q.n}</em>
+              </div>`).join('')}</div>
+            ${puanli ? `<div class="flex flex-wrap gap-3 mt-3 text-[11px] font-bold text-muted">
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#3CC9A6]"></i>Doğru</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#FF8A7A]"></i>Yanlış</span>
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#D9D4EC]"></i>Boş</span></div>` : ''}
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 mt-5">
+          <button type="button" class="btn btn-ghost flex-1 !py-3" data-rt>${icon('rotate-ccw', 'w-4 h-4', 2.5)} Tekrar çöz</button>
+          <button type="button" class="btn btn-coral flex-1 !py-3" data-rx>${icon('book-open', 'w-4 h-4', 2.5)} Kitaba dön</button>
+        </div>
       </div>`;
+    if (!res.open) res.showModal();
+    res.querySelector('.cz-res-in').scrollTop = 0;
   }
+  res.addEventListener('click', e => {
+    if (e.target.closest('[data-rx]')) res.close();
+    if (e.target.closest('[data-rt]')) { res.close(); tekrar(); }
+    const inc = e.target.closest('[data-incele]');
+    if (inc) { res.close(); genel = false; sec(Number(inc.dataset.incele)); }
+  });
+
   function konfeti() {
     const C = ['#6C5CE7', '#FF8A4C', '#FFC94D', '#3CC9A6', '#FF7EB3', '#4DB5F0'];
     const el = document.createElement('div'); el.className = 'cz-confetti';
@@ -563,58 +751,67 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
   }
   function tekrar() {
     if (!confirm('Cevapların silinip test yeniden başlasın mı? (Kâğıda yazdıkların kalır.)')) return;
-    st = { cev: {}, flag: {}, sure: 0, bitti: false, buyuttu: st.buyuttu };
-    filtre = false; cur = 0; ciz(); sec(0);
+    st = { cev: {}, flag: {}, qs: {}, sure: 0, bitti: false, basladi: false, buyuttu: st.buyuttu };
+    genel = true; cur = 0;
+    sec(0);
   }
   function optikAc(on) {
     hosts.aside.classList.toggle('open', on);
-    bg.classList.toggle('open', on);
+    bg.classList.toggle('open', on && innerWidth < 1280);
+    if (innerWidth >= 1280) kitap.yerlesim?.();
+    ciz();
+  }
+  function kalemAc(on) {
+    const mini = document.querySelector('.kt-mini'); if (!mini || !kalem) return;
+    mini.classList.toggle('kapali', !on);
+    kalem.tool.mode = on ? (kalem.tool.mode === 'hand' ? 'pen' : kalem.tool.mode) : 'hand';
+    kalem.paintTools();
   }
 
   // ---------- olaylar ----------
   document.addEventListener('click', e => {
     const t = e.target;
+    if (t.closest('.cz-res')) return;
     const z = t.closest('[data-qz]'); if (z) { zoomAc(Number(z.dataset.qz)); return; }
     const g = t.closest('[data-qgo]');
-    if (g) {
-      // Numaraya basınca soru büyür (sayfadaki numara ilk basışta sadece seçer)
+    if (g && !t.closest('.cz-zoom')) {
       const i = Number(g.dataset.qgo);
-      if (g.classList.contains('qtag') && i !== cur) { sec(i, { kaydir: false }); return; }
-      sec(i, { kaydir: !!Q[i].reg }); zoomAc(i); return;
+      if (st.bitti && i === cur && !genel) { zoomAc(i); return; }   // sonuçta numaraya ikinci basış: büyüt
+      if (st.basladi || st.bitti) genel = false;
+      sec(i); return;
     }
-    const s = t.closest('[data-sec]'); if (s) { const i = Number(s.dataset.sec); if (i !== cur) { cur = i; } isaretle(i, s.dataset.h); return; }
+    const s = t.closest('[data-sec]'); if (s) { const i = Number(s.dataset.sec); if (i !== cur) cur = i; isaretle(i, s.dataset.h); return; }
     const f = t.closest('[data-flag]'); if (f) { const i = Number(f.dataset.flag); st.flag[i] = !st.flag[i]; ciz(); return; }
     const a = t.closest('[data-cz]')?.dataset.cz;
+    if (!a) return;
     if (a === 'geri') sec(cur - 1);
     else if (a === 'ileri') sec(cur + 1);
+    else if (a === 'basla') basla();
     else if (a === 'bitir') bitir();
+    else if (a === 'sonuc') sonucAc();
     else if (a === 'tekrar') tekrar();
     else if (a === 'optik') optikAc(!hosts.aside.classList.contains('open'));
     else if (a === 'kapat') optikAc(false);
-    else if (a === 'filtre') { filtre = !filtre; ciz(); }
-    else if (a === 'odak') { document.body.classList.toggle('cz-odak'); t.closest('[data-cz]').classList.toggle('!bg-[#FFE3D3]'); if (document.body.classList.contains('cz-odak')) sec(cur); }
+    else if (a === 'buyut') zoomAc(cur);
+    else if (a === 'kalem') kalemAc(document.querySelector('.kt-mini')?.classList.contains('kapali'));
+    else if (a === 'genel') { genel = !genel; ciz(); kameraGuncelle(); }
   });
+  // Açık uçlu cevap: yazarken diğer kutular da güncellensin (yazılan kutu yeniden çizilmeden)
   document.addEventListener('input', e => {
-    const a = e.target.closest('[data-acik]'); if (!a) return;
+    const a = e.target.closest('[data-acik]'); if (!a || st.bitti) return;
     const i = Number(a.dataset.acik);
-    if (st.bitti) return;
     const v = a.value.trim();
     if (v) st.cev[i] = v; else delete st.cev[i];
-    cur = i;
-    clearTimeout(a._t); a._t = setTimeout(() => {
-      // diğer görünümleri güncelle ama yazılan kutunun odağını bozma
-      const odak = document.activeElement;
-      const yer = odak?.dataset?.acik != null ? [odak.closest('[data-optik]') ? 'optik' : odak.closest('[data-curans]') ? 'cur' : 'zoom', odak.selectionStart] : null;
-      ciz();
-      if (zoom.open) { const inp = zoom.el.querySelector('[data-acik]'); if (inp && inp !== odak) inp.value = v; }
-      if (yer) {
-        const yeni = yer[0] === 'optik' ? document.querySelector(`[data-optik] [data-acik="${i}"]`) : yer[0] === 'cur' ? document.querySelector('[data-curans] [data-acik]') : null;
-        if (yeni) { yeni.focus(); try { yeni.setSelectionRange(yer[1], yer[1]); } catch {} }
-      }
-    }, 450);
+    if (!st.basladi) { st.basladi = true; document.body.classList.add('cz-aktif'); durumCiz(); }
+    document.querySelectorAll(`[data-acik="${i}"]`).forEach(x => { if (x !== a) x.value = a.value; });
+    pillsCiz(); isaretleriCiz(); kaydet();
   });
   document.addEventListener('keydown', e => {
-    if (/input|textarea|select/i.test(document.activeElement?.tagName || '')) { if (e.key === 'Enter') { e.preventDefault(); document.activeElement.blur(); sec(cur + 1, { kaydir: !zoom.open }); if (zoom.open) zoomAc(cur); } return; }
+    if (res.open) return;
+    if (/input|textarea|select/i.test(document.activeElement?.tagName || '')) {
+      if (e.key === 'Enter' && !e.shiftKey && document.activeElement.dataset.acik != null) { e.preventDefault(); document.activeElement.blur(); zoom.open ? zoomAc(Math.min(N - 1, zoom.q + 1)) : sec(cur + 1); }
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); zoom.open ? zoomAc(Math.min(N - 1, zoom.q + 1)) : sec(cur + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); zoom.open ? zoomAc(Math.max(0, zoom.q - 1)) : sec(cur - 1); }
@@ -624,18 +821,26 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, hos
       if (q.tur === 'sik' && harfler(q).includes(h)) isaretle(q.i, h);
     }
   });
-  // süre
-  let son = Date.now();
+  // süre (toplam ve soru başına; sadece test sürerken ve sayfa açıkken işler)
+  let son = Date.now(), sayac = 0;
   const tick = setInterval(() => {
-    const now = Date.now();
-    if (!st.bitti && document.visibilityState === 'visible') st.sure += Math.min(5, (now - son) / 1000);
+    const now = Date.now(), dt = Math.min(5, (now - son) / 1000);
     son = now;
+    if (!st.basladi || st.bitti || document.visibilityState !== 'visible') return;
+    st.sure += dt;
+    const q = zoom.open && zoom.q >= 0 ? zoom.q : cur;
+    st.qs[q] = (st.qs[q] || 0) + dt;
     const el = document.querySelector('[data-time]'); if (el) el.textContent = sureYaz(st.sure);
-    if (Math.floor(st.sure) % 5 === 0) kaydet();
+    if (++sayac % 5 === 0) kaydet();
   }, 1000);
   window.addEventListener('pagehide', kaydet);
 
+  // Kalem çubuğu başta kapalı; alttaki kalem düğmesiyle açılır
+  document.querySelector('.kt-mini')?.classList.add('kapali');
+  if (kalem) { kalem.tool.mode = 'hand'; kalem.paintTools(); }
   ciz();
+  if (st.basladi && !st.bitti) kameraGuncelle();
+  else kitap.odakla(null, tahminSayfa(Q[cur]));
   return { dokun, ciz, N, araclariCiz, durdur: () => clearInterval(tick) };
 }
 
@@ -645,7 +850,7 @@ export async function ogretmenSonuclari(db, kaynakId, host) {
     const snap = await getDocs(query(collection(db, 'cozumler'), where('kaynak_id', '==', String(kaynakId))));
     const list = snap.docs.map(d => d.data()).sort((a, b) => (b.net || 0) - (a.net || 0));
     host.innerHTML = `
-      <div class="card p-4 mt-4">
+      <div class="mt-4 pt-4 border-t border-[#F1EEF8]">
         <p class="font-display text-lg font-semibold text-ink mb-2">Öğrenci sonuçları <span class="text-muted text-base">(${list.length})</span></p>
         ${list.length ? `<div class="space-y-1.5 max-h-80 overflow-y-auto">${list.map(r => `
           <div class="flex items-center gap-2 rounded-xl bg-[#FBFAFF] px-3 py-2 text-sm">

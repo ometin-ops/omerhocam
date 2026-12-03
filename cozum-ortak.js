@@ -163,9 +163,18 @@ export async function sorulariBul(pdf, { maxSayfa = 60 } = {}) {
       // şıklar
       const ic = s.ps.filter(x => x.top / s.H >= y0 && x.top / s.H <= y1 && x.x / s.W >= x0 - .01 && x.x / s.W <= x1);
       const harfler = new Set();
-      ic.forEach(x => { for (const m of x.s.matchAll(/(?:^|\s)([A-E])\s*\)/g)) harfler.add(m[1]); });
+      const sk = {};   // şıkların sayfadaki yeri: { A: [x, y, h] } (işaretlemeyi şıkkın üstüne çizmek için)
+      ic.forEach(x => {
+        for (const m of x.s.matchAll(/(?:^|\s)([A-E])\s*\)/g)) {
+          harfler.add(m[1]);
+          if (sk[m[1]]) continue;
+          const k = m.index + m[0].indexOf(m[1]);
+          const cx = x.x + (x.x2 - x.x) * (k + .75) / Math.max(1, x.s.length);
+          sk[m[1]] = [+(cx / s.W).toFixed(4), +((x.top + x.h * .55) / s.H).toFixed(4), +(x.h / s.H).toFixed(4)];
+        }
+      });
       const sik = harfler.has('E') ? 5 : (harfler.has('D') || harfler.size >= 3) ? 4 : harfler.size ? Math.max(3, harfler.size) : 0;
-      sorular.push({ n: a.n, p: a.p, x0: +x0.toFixed(4), y0: +y0.toFixed(4), x1: +x1.toFixed(4), y1: +Math.max(y0 + .04, y1).toFixed(4), sik });
+      sorular.push({ n: a.n, p: a.p, x0: +x0.toFixed(4), y0: +y0.toFixed(4), x1: +x1.toFixed(4), y1: +Math.max(y0 + .04, y1).toFixed(4), sik, ...(Object.keys(sk).length ? { sk } : {}) });
     });
   }
   const anahtar = anahtarMetin ? anahtarCoz(anahtarMetin) : [];
