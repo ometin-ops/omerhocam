@@ -67,9 +67,21 @@
     .kt-book.iki .page:nth-child(odd)::after, .kt-book.iki .page:nth-child(even)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 28px; pointer-events: none; z-index: 2; }
     .kt-book.iki .page:nth-child(odd)::after { right: 0; background: linear-gradient(to left, rgba(60,40,10,.14), transparent); }
     .kt-book.iki .page:nth-child(even)::before { left: 0; background: linear-gradient(to right, rgba(60,40,10,.14), transparent); }
-    .kt-curl { position: absolute; right: 0; top: 0; width: 64px; height: 64px; z-index: 6; cursor: pointer; border: 0; padding: 0;
-      background: linear-gradient(225deg, #F7F3EC 0 45%, #E9E4DA 47%, #fff 60%, #F1EDE6 100%); border-bottom-left-radius: 14px; box-shadow: -6px 6px 12px -6px rgba(60,40,10,.35); transition: width .2s, height .2s; }
-    .kt-curl:hover { width: 84px; height: 84px; }
+    .kt-curl { position: absolute; width: 46px; height: 46px; z-index: 6; cursor: grab; border: 0; padding: 0; transition: width .25s cubic-bezier(.3,1.4,.5,1), height .25s cubic-bezier(.3,1.4,.5,1); touch-action: none; }
+    .kt-curl.tr { right: 0; top: 0; background: linear-gradient(225deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-bottom-left-radius: 12px; box-shadow: -5px 5px 10px -5px rgba(60,40,10,.35); }
+    .kt-curl.br { right: 0; bottom: 0; background: linear-gradient(315deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-top-left-radius: 12px; box-shadow: -5px -5px 10px -5px rgba(60,40,10,.35); }
+    .kt-curl.tl { left: 0; top: 0; background: linear-gradient(135deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-bottom-right-radius: 12px; box-shadow: 5px 5px 10px -5px rgba(60,40,10,.35); }
+    .kt-curl.bl { left: 0; bottom: 0; background: linear-gradient(45deg, #F7F3EC 0 46%, #D9D2C4 48%, #FFFDF8 58%, #EEE8DD 100%); border-top-right-radius: 12px; box-shadow: 5px -5px 10px -5px rgba(60,40,10,.35); }
+    .kt-curl:hover { width: 76px; height: 76px; }
+    .kt-cevir { position: absolute; left: 0; top: 0; perspective: 2600px; pointer-events: none; z-index: 7; }
+    .kt-cevir > canvas { background: #fff; }
+    .kt-yaprak { position: absolute; top: 0; transform-style: preserve-3d; will-change: transform; }
+    .kt-yuz { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: #fff; }
+    .kt-yuz > canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; left: 0 !important; }
+    .kt-yuz.arka { transform: rotateY(180deg); }
+    .kt-isik { position: absolute; inset: 0; pointer-events: none; }
+    .kt-golge { position: absolute; top: 0; pointer-events: none; }
+    @media (hover: none) { .kt-curl { width: 40px; height: 40px; } }
     body.yakin .kt-curl { display: none; }
     .kt-flip { position: absolute; top: 50%; translate: 0 -50%; z-index: 8; width: 3rem; height: 4.5rem; display: grid; place-items: center; border-radius: 1rem; color: #FF7A45; transition: transform .15s, opacity .2s; }
     .kt-flip.next { right: .1rem; color: #2BB58F; } .kt-flip.prev { left: .1rem; }
@@ -354,9 +366,11 @@
         b.el.style.width = w + 'px'; b.el.style.height = b.h + 'px';
       }
       book.classList.toggle('iki', ikiSayfa);
+      book.style.width = ikiSayfa ? `${w * 2 + bosluk}px` : '';   // tek kalan son sayfa da solda dursun
       sayfaGoster(Math.min(acik, yaprakSayisi() - 1), { cizme: true });
       kameraHesap(false);
       await ciz(seq);
+      onceden();
     }
     // Sadece açık sayfaları yüksek çözünürlükte çiz (yakınlaşınca da net kalsın), diğerlerini boşalt
     async function ciz(seq = ++renderSeq) {
@@ -380,50 +394,216 @@
     // Açılışı değiştir; sayfa 3B olarak kıvrılarak döner
     const bekle = ms => new Promise(r => setTimeout(r, ms));
     const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sayfalar = a => pageBox.filter(b => yaprak(b.i) === a);
+    const yuva = b => ikiSayfa ? b.i % 2 : 0;                              // 0: sol, 1: sağ
     function etiketler() {
       $('kt-prev').disabled = acik === 0; $('kt-next').disabled = acik >= yaprakSayisi() - 1;
-      const g = pageBox.filter(b => yaprak(b.i) === acik).map(b => b.i + 1);
+      const g = sayfalar(acik).map(b => b.i + 1);
       $('kt-sayfa').textContent = `${g.join('–')} / ${pageBox.length}`;
       document.querySelectorAll('.kt-curl').forEach(c => c.remove());
-      const son = pageBox.filter(b => yaprak(b.i) === acik).pop();
-      if (son && acik < yaprakSayisi() - 1) {
+      const gor = sayfalar(acik);
+      const kose = (b, yer, yon) => {
         const c = document.createElement('button');
-        c.type = 'button'; c.className = 'kt-curl'; c.setAttribute('aria-label', 'Sayfayı çevir');
-        c.addEventListener('click', e => { e.stopPropagation(); $('kt-next').click(); });
-        son.el.appendChild(c);
+        c.type = 'button'; c.className = `kt-curl ${yer}`; c.dataset.yon = yon;
+        c.setAttribute('aria-label', yon > 0 ? 'Sonraki sayfa' : 'Önceki sayfa');
+        b.el.appendChild(c);
+      };
+      const sag = gor[gor.length - 1], sol = gor[0];
+      if (acik < yaprakSayisi() - 1) { kose(sag, 'tr', 1); kose(sag, 'br', 1); }
+      if (acik > 0) { kose(sol, 'tl', -1); kose(sol, 'bl', -1); }
+    }
+
+    // ---------- sayfa çevirme (gerçek yaprak: önü eski sayfa, arkası yeni sayfa) ----------
+    // Sayfaların küçük kopyaları (çevirirken anında göstermek için); komşu açılışlar boşta önceden hazırlanır
+    const kopyalar = new Map();
+    async function kopya(i) {
+      const b = pageBox[i]; if (!b) return null;
+      const key = `${b.w}:${ink.page(i).length}`;
+      const var_ = kopyalar.get(i);
+      if (var_ && var_.key === key) return var_.c;
+      const res = Math.min(window.devicePixelRatio || 1, 2) * 1.15;
+      const c = document.createElement('canvas');
+      c.width = Math.round(b.w * res); c.height = Math.round(b.h * res);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      if (b.cizildi && b.pdfCanvas.width) ctx.drawImage(b.pdfCanvas, 0, 0, c.width, c.height);
+      else try { await b.page.render({ canvasContext: ctx, viewport: b.page.getViewport({ scale: c.width / b.baseW }) }).promise; } catch { return c; }
+      for (const s of ink.page(i)) ink.drawStroke(ctx, s, b.w, b.h, c.width / b.w);
+      kopyalar.set(i, { c, key });
+      return c;
+    }
+    let oncedenT = 0;
+    function onceden() {
+      clearTimeout(oncedenT);
+      oncedenT = setTimeout(async () => {
+        for (const a of [acik + 1, acik - 1]) for (const b of sayfalar(a)) await kopya(b.i);
+      }, 400);
+    }
+    const kopyaEl = (c, b, x) => {
+      const k = document.createElement('canvas');
+      k.width = c ? c.width : 2; k.height = c ? c.height : 2;
+      if (c) k.getContext('2d').drawImage(c, 0, 0);
+      k.style.cssText = `position:absolute;left:${x}px;top:0;width:${b.w}px;height:${b.h}px;`;
+      return k;
+    };
+
+    let cevirme = null;   // süren çevirme
+    // y açılışına çevirmeyi hazırla; dönen nesne ile açı (0-180) verilir, sonra bitir(tamam) çağrılır
+    async function cevirHazirla(y) {
+      const yon = Math.sign(y - acik);
+      const eski = sayfalar(acik), yeni = sayfalar(y);
+      const [ek, yk] = await Promise.all([Promise.all(eski.map(b => kopya(b.i))), Promise.all(yeni.map(b => kopya(b.i)))]);
+      const w = pageBox[0].w, H = Math.max(...pageBox.map(b => b.h));
+      const slotX = k => k * (w + 4);
+      const esk = k => eski.findIndex(b => yuva(b) === k), yen = k => yeni.findIndex(b => yuva(b) === k);
+      const kat = document.createElement('div');
+      kat.className = 'kt-cevir';
+      kat.style.cssText = `width:${book.offsetWidth}px;height:${H}px;`;
+      const ekle = (el, z) => { el.style.zIndex = z; kat.appendChild(el); return el; };
+      let leafX, origin, d, onCanvas, arkaCanvas, onB, arkaB, ters = false, golge;
+      if (ikiSayfa) {
+        // alttakiler: yeni açılışın, yaprağın açtığı taraftaki sayfası; sabit kalan: eski açılışın öbür sayfası
+        const acilan = yon > 0 ? 1 : 0, sabit = 1 - acilan;
+        if (yen(acilan) >= 0) ekle(kopyaEl(yk[yen(acilan)], yeni[yen(acilan)], slotX(acilan)), 1);
+        if (esk(sabit) >= 0) ekle(kopyaEl(ek[esk(sabit)], eski[esk(sabit)], slotX(sabit)), 1);
+        onB = eski[esk(acilan)]; onCanvas = ek[esk(acilan)];
+        arkaB = yeni[yen(sabit)]; arkaCanvas = yk[yen(sabit)];
+        leafX = slotX(acilan); d = yon > 0 ? 1 : -1;
+        origin = yon > 0 ? slotX(1) : w;
+        golge = { x: slotX(acilan), b: yeni[yen(acilan)] || onB };
+      } else {
+        // tek sayfa: ileri giderken eski sayfa kalkar; geri giderken yeni sayfa soldan gelip kapanır
+        ters = yon < 0;
+        const alt = ters ? eski[0] : yeni[0], altC = ters ? ek[0] : yk[0];
+        ekle(kopyaEl(altC, alt, 0), 1);
+        onB = ters ? yeni[0] : eski[0]; onCanvas = ters ? yk[0] : ek[0];
+        arkaB = null; leafX = 0; d = 1; origin = 0;
+        golge = { x: 0, b: alt };
       }
+      const g = ekle(document.createElement('div'), 2);
+      g.className = 'kt-golge';
+      g.style.cssText += `left:${golge.x}px;width:${w}px;height:${golge.b.h}px;background:linear-gradient(${d > 0 ? 'to right' : 'to left'}, rgba(40,25,5,.55), rgba(40,25,5,0) 55%);`;
+      const leaf = ekle(document.createElement('div'), 3);
+      leaf.className = 'kt-yaprak';
+      leaf.style.cssText += `left:${leafX}px;width:${w}px;height:${onB.h}px;transform-origin:${d > 0 ? 'left' : 'right'} center;`;
+      const yuz = (c, b, arka) => {
+        const f = document.createElement('div');
+        f.className = `kt-yuz ${arka ? 'arka' : ''}`;
+        const k = kopyaEl(c, b || onB, 0);
+        if (!c) { k.getContext('2d').fillStyle = '#FBF8F2'; k.getContext('2d').fillRect(0, 0, 2, 2); }
+        f.appendChild(k);
+        const s = document.createElement('i'); s.className = 'kt-isik'; f.appendChild(s);
+        leaf.appendChild(f); return s;
+      };
+      const onIsik = yuz(onCanvas, onB, false), arkaIsik = yuz(arkaCanvas, arkaB, true);
+      onIsik.style.background = `linear-gradient(${d > 0 ? 'to right' : 'to left'}, rgba(0,0,0,.28), rgba(0,0,0,0) 40%, rgba(255,255,255,.18) 85%, rgba(0,0,0,.08))`;
+      arkaIsik.style.background = `linear-gradient(${d > 0 ? 'to left' : 'to right'}, rgba(0,0,0,.3), rgba(0,0,0,0) 45%, rgba(255,255,255,.12) 90%)`;
+      kat.style.perspectiveOrigin = `${origin}px 50%`;
+      book.appendChild(kat);
+      const set = t => {
+        const r = t * Math.PI / 180, sin = Math.sin(r);
+        // hafif kalkma: yaprak dönerken biraz öne gelir (kâğıt hissi)
+        leaf.style.transform = `rotateY(${-d * t}deg) translateZ(${sin * 6}px)`;
+        onIsik.style.opacity = Math.min(1, t / 90) * .9;
+        arkaIsik.style.opacity = Math.min(1, (180 - t) / 90) * .9;
+        leaf.style.boxShadow = `0 0 ${10 + sin * 30}px rgba(40,25,5,${.08 + sin * .22})`;
+        g.style.opacity = ikiSayfa ? sin * .9 : Math.min(1, sin * 1.2) * (t < 150 ? 1 : (180 - t) / 30);
+        g.style.width = `${Math.max(10, w * (.15 + Math.abs(Math.cos(r)) * .6))}px`;
+        if (d < 0) g.style.left = `${golge.x + w - parseFloat(g.style.width)}px`;
+        if (!ikiSayfa) leaf.style.opacity = t > 120 ? Math.max(0, (175 - t) / 55) : 1;
+      };
+      const bas = ters ? 180 : 0, son = ters ? 0 : 180;
+      set(bas);
+      return {
+        y, origin, d, w, bas, son, ters, set, aci: bas,
+        // parmak / fare x konumundan açı: yaprağın kenarı parmağı izler
+        aciX(x) { const u = Math.max(-1, Math.min(1, d * (x - origin) / w)); return Math.acos(u) * 180 / Math.PI; },
+        async bitir(tamam) {
+          if (tamam) {
+            pageBox.forEach(b => { b.el.style.display = yaprak(b.i) === y ? '' : 'none'; });
+            acik = y; etiketler();
+            kamera.odak = kamera.odak && pageBox[kamera.odak.p - 1] && yaprak(kamera.odak.p - 1) === acik ? kamera.odak : null;
+            await Promise.race([ciz(), bekle(900)]);
+            onceden();
+          }
+          kat.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tamam ? 120 : 0 }).finished.catch(() => {}).then(() => kat.remove());
+        },
+      };
+    }
+    const yumusak = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    // Açıyı a'dan b'ye canlandır
+    function oynat(c, a, b, ms) {
+      return new Promise(res => {
+        const t0 = performance.now();
+        const adim = now => {
+          const k = Math.min(1, (now - t0) / ms), t = a + (b - a) * yumusak(k);
+          c.aci = t; c.set(t);
+          if (k < 1) requestAnimationFrame(adim); else res();
+        };
+        requestAnimationFrame(adim);
+      });
     }
     async function sayfaGoster(pi, { cizme = false, anim = true } = {}) {
       const y = Math.max(0, Math.min(yaprakSayisi() - 1, pi));
-      const yon = Math.sign(y - acik);
       const goster = () => { acik = y; pageBox.forEach(b => { b.el.style.display = yaprak(b.i) === acik ? '' : 'none'; }); etiketler(); };
       if (cizme) { goster(); return; }
-      if (!yon) { goster(); ciz(); return; }
-      if (!anim || azHareket) { goster(); kameraHesap(false); await ciz(); return; }
-      const eski = pageBox.filter(b => yaprak(b.i) === acik);
-      const giden = yon > 0 ? eski[eski.length - 1] : eski[0];
-      giden.el.style.transformOrigin = yon > 0 ? 'left center' : 'right center';
-      giden.el.style.zIndex = 5;
-      await giden.el.animate([
-        { transform: 'perspective(2200px) rotateY(0deg)', filter: 'brightness(1)' },
-        { transform: `perspective(2200px) rotateY(${yon > 0 ? -90 : 90}deg)`, filter: 'brightness(.75)' },
-      ], { duration: 280, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.catch(() => {});
-      giden.el.style.zIndex = ''; giden.el.style.transformOrigin = '';
-      goster();
-      kamera.odak = kamera.odak && pageBox[kamera.odak.p - 1] && yaprak(kamera.odak.p - 1) === acik ? kamera.odak : null;
-      kameraHesap(false);
-      await Promise.race([ciz(), bekle(350)]);
-      const yeni = pageBox.filter(b => yaprak(b.i) === acik);
-      const gelen = yon > 0 ? yeni[0] : yeni[yeni.length - 1];
-      gelen.el.style.transformOrigin = yon > 0 ? 'right center' : 'left center';
-      await gelen.el.animate([
-        { transform: `perspective(2200px) rotateY(${yon > 0 ? 90 : -90}deg)`, filter: 'brightness(.75)' },
-        { transform: 'perspective(2200px) rotateY(0deg)', filter: 'brightness(1)' },
-      ], { duration: 300, easing: 'cubic-bezier(.1,.4,.5,1)' }).finished.catch(() => {});
-      gelen.el.style.transformOrigin = '';
+      if (y === acik) { goster(); ciz(); return; }
+      if (cevirme) return;
+      if (!anim || azHareket) { goster(); kameraHesap(false); await ciz(); onceden(); return; }
+      cevirme = true;
+      try {
+        const c = await cevirHazirla(y);
+        await oynat(c, c.bas, c.son, 720);
+        await c.bitir(true);
+        kameraHesap(false);
+      } finally { cevirme = null; }
+    }
+    // Kenardan ya da köşeden sürükleyerek çevirme (sağ kenar: sonraki, sol kenar: önceki)
+    function kenarYonu(e) {
+      if (kamera.s > 1.05 || cevirme) return 0;
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left - kamera.x) / kamera.s, yy = (e.clientY - r.top - kamera.y) / kamera.s;
+      const gor = sayfalar(acik); if (!gor.length) return 0;
+      const w = gor[0].w, H = Math.max(...gor.map(b => b.h));
+      if (yy < -10 || yy > H + 10) return 0;
+      const sol = ikiSayfa ? 0 : 0, sag = ikiSayfa ? (gor.some(b => yuva(b) === 1) ? 2 * w + 4 : w) : w;
+      const bant = Math.max(30, w * .12);
+      if (x > sag - bant && x < sag + 24 && acik < yaprakSayisi() - 1) return 1;
+      if (x < sol + bant && x > sol - 24 && acik > 0) return -1;
+      return 0;
+    }
+    async function surukleCevir(e, yon) {
+      cevirme = true;
+      const id = e.pointerId, r0 = stage.getBoundingClientRect();
+      const bx = ev => (ev.clientX - r0.left - kamera.x) / kamera.s;
+      let sonX = e.clientX, sonT = performance.now(), hiz = 0, birakti = false, c = null, hazir = null;
+      const tasi = ev => {
+        if (ev.pointerId !== id) return;
+        const now = performance.now();
+        hiz = (ev.clientX - sonX) / Math.max(1, now - sonT); sonX = ev.clientX; sonT = now;
+        if (c) { c.aci = c.aciX(bx(ev)); c.set(c.aci); }
+      };
+      const birak = ev => { if (ev.pointerId !== id) return; birakti = true; temizle(); hazir?.(); };
+      const temizle = () => { window.removeEventListener('pointermove', tasi); window.removeEventListener('pointerup', birak); window.removeEventListener('pointercancel', birak); };
+      window.addEventListener('pointermove', tasi); window.addEventListener('pointerup', birak); window.addEventListener('pointercancel', birak);
+      try {
+        c = await cevirHazirla(acik + yon);
+        const ilk = c.aciX(bx({ clientX: sonX }));
+        // sadece dokunup bırakıldıysa: sayfayı tamamen çevir
+        if (birakti && Math.abs(sonX - e.clientX) < 6) { await oynat(c, c.bas, c.son, 720); await c.bitir(true); return; }
+        c.aci = ilk; c.set(ilk);
+        if (!birakti) await new Promise(r => { hazir = r; });
+        const yari = c.ters ? c.aci < 110 : c.aci > (ikiSayfa ? 90 : 60);
+        const firlat = c.ters ? hiz > .4 : (c.d > 0 ? hiz < -.4 : hiz > .4);
+        const tamam = yari || firlat || Math.abs(sonX - e.clientX) < 6;
+        const hedef = tamam ? c.son : c.bas;
+        await oynat(c, c.aci, hedef, 140 + Math.abs(hedef - c.aci) * 2.6);
+        await c.bitir(tamam);
+        if (tamam) kameraHesap(false);
+      } finally { temizle(); cevirme = null; }
     }
     // Kamera: odak yoksa kitabın tamamı ortada; odak varsa o soru ekranın ortasında, büyük
-    function kameraHesap(anim = true) {
+    function kameraHesap(anim = true, ms) {
       const sw = stage.clientWidth, sh = stage.clientHeight;
       const bw = book.offsetWidth, bh = book.offsetHeight;
       const r = kamera.odak, b = r && pageBox[r.p - 1];
@@ -435,10 +615,10 @@
         kamera.x = sw / 2 - (rx + rw / 2) * s;
         kamera.y = rh * s > sh * .9 ? 16 - ry * s : sh / 2 - (ry + rh / 2) * s;
       }
-      kameraUygula(anim);
+      kameraUygula(anim, ms);
     }
-    function kameraUygula(anim = true) {
-      book.style.transition = anim ? 'transform .55s cubic-bezier(.25,.9,.3,1)' : 'none';
+    function kameraUygula(anim = true, ms = 780) {
+      book.style.transition = anim ? `transform ${ms}ms cubic-bezier(.22,.75,.2,1)` : 'none';
       book.style.transform = `translate(${kamera.x}px, ${kamera.y}px) scale(${kamera.s})`;
       document.body.classList.toggle('yakin', kamera.s > 1.05);
     }
@@ -446,7 +626,12 @@
     async function odakla(reg, tahminSayfa) {
       const sira = ++odakSira;
       const p = reg ? reg.p - 1 : tahminSayfa;
-      if (p != null && pageBox[p] && yaprak(p) !== acik) { kamera.odak = null; kameraHesap(true); await bekle(180); await sayfaGoster(yaprak(p)); }
+      if (p != null && pageBox[p] && yaprak(p) !== acik) {
+        // önce yumuşakça uzaklaş, sayfayı çevir, sonra yeni soruya yakınlaş
+        const yakindi = kamera.s > 1.05;
+        kamera.odak = null; kameraHesap(true, 420); if (yakindi) await bekle(430);
+        await sayfaGoster(yaprak(p));
+      }
       if (sira !== odakSira) return;
       kamera.odak = reg || null;
       kameraHesap(true);
@@ -464,7 +649,14 @@
     (() => {
       let surukle = null;
       stage.addEventListener('pointerdown', e => {
-        if (tool.mode !== 'hand' || e.target.closest('button, .tools')) return;
+        const kose = e.target.closest('.kt-curl');
+        if (kose) { e.preventDefault(); surukleCevir(e, Number(kose.dataset.yon)); return; }
+        if (e.target.closest('button, .tools')) return;
+        if (tool.mode === 'hand') {
+          const yon = kenarYonu(e);
+          if (yon) { e.preventDefault(); surukleCevir(e, yon); return; }
+        }
+        if (tool.mode !== 'hand') return;
         surukle = { id: e.pointerId, x: e.clientX, y: e.clientY, kx: kamera.x, ky: kamera.y };
         stage.setPointerCapture?.(e.pointerId);
       });
@@ -472,7 +664,16 @@
         if (!surukle || e.pointerId !== surukle.id) return;
         kamera.x = surukle.kx + e.clientX - surukle.x; kamera.y = surukle.ky + e.clientY - surukle.y; kameraUygula(false);
       });
-      const bit = () => { surukle = null; };
+      // Kaydırmadan dokunulduysa: o soruya yakınlaş
+      const bit = e => {
+        const s0 = surukle; surukle = null;
+        if (!s0 || e.type !== 'pointerup' || Math.hypot(e.clientX - s0.x, e.clientY - s0.y) > 6) return;
+        if (document.elementFromPoint(e.clientX, e.clientY)?.closest('button')) return;
+        const b = pageBox.find(b => { if (b.el.style.display === 'none') return false; const r = b.el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+        if (!b) return;
+        const r = b.el.getBoundingClientRect();
+        cozum?.tikla?.(b.i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      };
       stage.addEventListener('pointerup', bit); stage.addEventListener('pointercancel', bit);
       stage.addEventListener('wheel', e => {
         e.preventDefault();

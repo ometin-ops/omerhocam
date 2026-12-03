@@ -174,7 +174,7 @@ export async function sorulariBul(pdf, { maxSayfa = 60 } = {}) {
         }
       });
       const sik = harfler.has('E') ? 5 : (harfler.has('D') || harfler.size >= 3) ? 4 : harfler.size ? Math.max(3, harfler.size) : 0;
-      sorular.push({ n: a.n, p: a.p, x0: +x0.toFixed(4), y0: +y0.toFixed(4), x1: +x1.toFixed(4), y1: +Math.max(y0 + .04, y1).toFixed(4), sik, ...(Object.keys(sk).length ? { sk } : {}) });
+      sorular.push({ n: a.n, p: a.p, x0: +x0.toFixed(4), y0: +y0.toFixed(4), x1: +x1.toFixed(4), y1: +Math.max(y0 + .04, y1).toFixed(4), sik, ...(Object.keys(sk).length ? { sk } : {}), ...(ic.length ? { alt: +Math.min(y1, Math.max(...ic.map(x => (x.top + x.h) / s.H))).toFixed(4) } : {}) });
     });
   }
   const anahtar = anahtarMetin ? anahtarCoz(anahtarMetin) : [];

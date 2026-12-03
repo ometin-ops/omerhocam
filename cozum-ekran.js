@@ -35,6 +35,12 @@ const CSS = `
   @keyframes czPop { from { transform: scale(0); } }
   .cz-badge { position: absolute; translate: -100% 0; padding: .1em .55em; border-radius: 9999px; font: 900 11px 'Plus Jakarta Sans', sans-serif; white-space: nowrap; background: #E8F0FF; color: #2F6BFF; box-shadow: 0 0 0 1.5px #2F6BFF; }
   .cz-badge.ok { background: #DDF7EF; color: #138A6C; box-shadow: 0 0 0 1.5px #2BB58F; } .cz-badge.no { background: #FFE6E0; color: #C2412A; box-shadow: 0 0 0 1.5px #FF6B5A; }
+  .cz-marks { container-type: inline-size; }
+  .cz-el { position: absolute; font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 600; font-size: 5.2cqw; line-height: 1; color: #2346C8; white-space: nowrap; transform: rotate(-1.5deg); transform-origin: left center; }
+  .cz-el.ciz { animation: czYaz .7s steps(14, end) both; }
+  .cz-el.ok { color: #138A6C; } .cz-el.no { color: #D93A27; text-decoration: line-through 2px; text-decoration-color: rgba(217,58,39,.75); }
+  .cz-el.dogru { color: #138A6C; font-size: 4.4cqw; }
+  @keyframes czYaz { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
   .cz-ipucu { position: absolute; left: 50%; top: 2.4rem; translate: -50% 0; z-index: 9; display: flex; align-items: center; gap: .5rem; padding: .55rem .9rem; border-radius: 1rem; background: #2D2A4A; color: #fff; font-weight: 800; font-size: .82rem; box-shadow: 0 14px 30px -14px rgba(45,42,74,.8); animation: czIn .3s ease both; max-width: calc(100% - 2rem); }
   .cz-ipucu button { color: #C9C5DA; }
   @keyframes czIn { from { opacity: 0; transform: translateY(-6px); } }
@@ -48,7 +54,7 @@ const CSS = `
   .cz-g.soru { flex: 0 1 auto; }
   .cz-pills { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; padding: .2rem; min-width: 0; scroll-behavior: smooth; }
   .cz-pills::-webkit-scrollbar { display: none; }
-  .cz-pill { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .8rem; font: 900 .8rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; background: #F4F2FA; transition: transform .12s; }
+  .cz-pill { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .8rem; font: 900 .8rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; background: #F4F2FA; transition: transform .12s, background .25s, color .25s, box-shadow .25s; }
   .cz-pill:hover { transform: translateY(-1px); }
   .cz-pill.done { background: #2D2A4A; color: #fff; }
   .cz-pill.cur { box-shadow: 0 0 0 2.5px #FF7A45; color: #E5603F; background: #FFF4EE; }
@@ -163,9 +169,14 @@ const CSS = `
   .cz-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
   .cz-confetti i { position: absolute; top: -12px; width: 9px; height: 13px; border-radius: 2px; animation: czConf var(--d) linear var(--dl) forwards; }
   @keyframes czConf { to { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); } }
-  @media (prefers-reduced-motion: reduce) { .cz-confetti { display: none; } .bub.on, .cz-mark.ciz path, .cz-tik, .cz-bar i { animation: none; } }`;
+  @media (prefers-reduced-motion: reduce) { .cz-confetti { display: none; } .bub.on, .cz-mark.ciz path, .cz-el.ciz, .cz-tik, .cz-bar i { animation: none; } }`;
 
 export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kitap, hosts }) {
+  if (!document.getElementById('cz-el-font')) {
+    const l = document.createElement('link'); l.id = 'cz-el-font'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap';
+    document.head.appendChild(l);
+  }
   if (!document.getElementById('cz-styles')) { const s = document.createElement('style'); s.id = 'cz-styles'; s.textContent = CSS; document.head.appendChild(s); }
 
   // ---------- sorular ----------
@@ -222,14 +233,15 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
   const stageEl = pageBox[0]?.el.closest('.kt-stage');
 
   // Kayıtlı soru yerlerinde şıkların konumu yoksa PDF'ten arka planda bul (kâğıda işaret koymak için)
-  if (!tarandi && Q.some(q => q.reg && !q.reg.sk && q.tur === 'sik')) {
+  if (!tarandi && Q.some(q => q.reg && ((!q.reg.sk && q.tur === 'sik') || q.reg.alt == null))) {
     sorulariBul(pdf).then(r => {
       let degisti = false;
       Q.forEach(q => {
-        if (!q.reg || q.reg.sk) return;
+        if (!q.reg || (q.reg.sk && q.reg.alt != null)) return;
         const m = r.sorular.find(s => s.sk && s.p === q.reg.p && Math.abs(s.y0 - q.reg.y0) < .045 && Math.abs(s.x0 - q.reg.x0) < .12)
-          || r.sorular.find(s => s.sk && s.n === q.n && s.p === q.reg.p);
-        if (m) { q.reg.sk = m.sk; degisti = true; }
+          || r.sorular.find(s => s.n === q.n && s.p === q.reg.p)
+          || r.sorular.find(s => s.p === q.reg.p && Math.abs(s.y0 - q.reg.y0) < .045 && Math.abs(s.x0 - q.reg.x0) < .12);
+        if (m) { q.reg.sk ||= m.sk; q.reg.alt ??= m.alt; degisti = true; }
       });
       if (degisti) isaretleriCiz();
     }).catch(() => {});
@@ -273,6 +285,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
         <div class="h-2 rounded-full bg-[#F1EEF8] overflow-hidden"><div data-prog class="h-full rounded-full bg-[#2F6BFF] transition-all" style="width:0"></div></div>
       </div>
       <div class="cz-optik" data-optik></div>
+      <p class="hidden lg:block text-[11px] font-bold text-muted mt-3 px-1 leading-relaxed">Klavye: ← → ya da ↑ ↓ soru değiştir · A–E şık işaretle · Enter büyüt · Esc tüm sayfa · PgUp / PgDn sayfa çevir</p>
     </div>`;
 
   const $ = s => document.querySelector(s);
@@ -307,14 +320,17 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
   }
 
   function pillsCiz() {
-    $('[data-pills]').innerHTML = Q.map(q => {
-      const s = sonuc(q);
+    const box = $('[data-pills]');
+    if (box.children.length !== N) box.innerHTML = Q.map(q => `<button type="button" class="cz-pill" data-qgo="${q.i}" aria-label="${q.n}. soru">${q.n}</button>`).join('');
+    Q.forEach(q => {
+      const el = box.children[q.i], s = sonuc(q);
       let c = cevabi(q) !== '' ? 'done' : '';
       if (st.bitti) c = s === true ? 'ok' : s === false ? 'no' : 'bos';
-      return `<button type="button" class="cz-pill ${c} ${q.i === cur ? 'cur' : ''} ${st.flag[q.i] ? 'flag' : ''}" data-qgo="${q.i}" aria-label="${q.n}. soru" aria-current="${q.i === cur}">${q.n}</button>`;
-    }).join('');
-    const p = $(`[data-pills] [data-qgo="${cur}"]`), box = $('[data-pills]');
-    if (p && box) box.scrollLeft = p.offsetLeft - box.clientWidth / 2 + p.offsetWidth / 2;
+      el.className = `cz-pill ${c} ${q.i === cur ? 'cur' : ''} ${st.flag[q.i] ? 'flag' : ''}`;
+      el.setAttribute('aria-current', q.i === cur);
+    });
+    const p = box.children[cur];
+    if (p) box.scrollTo({ left: p.offsetLeft - box.clientWidth / 2 + p.offsetWidth / 2, behavior: 'smooth' });
     const cevapli = Q.filter(q => cevabi(q) !== '').length;
     $('[data-prog]').style.width = `${(cevapli / N) * 100}%`;
     $('[data-prog-t]').textContent = `${cevapli}/${N} işaretlendi`;
@@ -367,6 +383,12 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
           const [x, y] = sk[v];
           const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
           h += `<svg class="cz-mark ${cls} ${yeniIsaret === q.i ? 'ciz' : ''}" viewBox="0 0 100 60" preserveAspectRatio="none" style="left:${x * 100}%;top:${y * 100}%;width:${lh * r * 390}%;height:${lh * 250}%"><path pathLength="100" d="${ELIPS[q.i % 2]}"/></svg>`;
+        } else if (v && q.tur === 'acik') {
+          // açık uçlu: cevap sorunun altına kalemle yazılmış gibi
+          const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
+          const y = Math.min(q.reg.y1 - .03, (q.reg.alt ?? q.reg.y0 + .035) + .012);
+          h += `<span class="cz-el ${cls} ${yeniIsaret === q.i ? 'ciz' : ''}" style="left:${(q.reg.x0 + .03) * 100}%;top:${y * 100}%">${esc(v)}${cls === 'ok' ? ' ✓' : ''}</span>`;
+          if (cls === 'no') h += `<span class="cz-el dogru" style="left:${(q.reg.x0 + .03) * 100}%;top:${(y + .032) * 100}%">Doğru cevap: ${esc(q.a)}</span>`;
         } else if (v) {
           const cls = st.bitti && q.a ? (s ? 'ok' : 'no') : '';
           h += `<span class="cz-badge ${cls}" style="left:${q.reg.x1 * 100 - 1}%;top:${(q.reg.y0 + .006) * 100}%">Cevabın: ${esc(v.length > 14 ? v.slice(0, 13) + '…' : v)}</span>`;
@@ -374,7 +396,10 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
         if (st.bitti && q.a && sikli(q.a) && sk[q.a]) {
           const [x, y, hh] = sk[q.a];
           h += `<span class="cz-tik" style="left:${(x - hh * r * 2.2) * 100}%;top:${y * 100}%;width:${hh * r * 150}%;height:${hh * 150}%">${icon('check', '', 3.4)}</span>`;
-        } else if (st.bitti && q.a && s !== true) {
+        } else if (st.bitti && q.a && !v && q.tur === 'acik') {
+          const y = Math.min(q.reg.y1 - .03, (q.reg.alt ?? q.reg.y0 + .035) + .012);
+          h += `<span class="cz-el dogru" style="left:${(q.reg.x0 + .03) * 100}%;top:${y * 100}%">Doğru cevap: ${esc(q.a)}</span>`;
+        } else if (st.bitti && q.a && s !== true && !(q.tur === 'acik' && v)) {
           h += `<span class="cz-badge ok" style="left:${q.reg.x1 * 100 - 1}%;top:${(q.reg.y0 + .006) * 100 + (v ? 2.2 : 0)}%">Doğru: ${esc(q.a)}</span>`;
         }
         return h;
@@ -614,6 +639,13 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     pageBox.forEach((b, k) => { const r = b.el.getBoundingClientRect(); const g = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); if (g > enIyi) { enIyi = g; en = k; } });
     return en;
   }
+  // Sayfada tek dokunma: o soruya yakınlaş
+  function tikla(pi, x, y) {
+    const q = Q.find(q => q.reg && q.reg.p === pi + 1 && x >= q.reg.x0 && x <= q.reg.x1 && y >= q.reg.y0 && y <= q.reg.y1);
+    if (!q || (q.i === cur && !genel)) return;
+    genel = false;
+    sec(q.i);
+  }
   // Sayfada iki kez dokunma: o noktadaki soru (yoksa çevresi) büyür
   function dokun(pi, x, y) {
     const q = Q.find(q => q.reg && q.reg.p === pi + 1 && x >= q.reg.x0 && x <= q.reg.x1 && y >= q.reg.y0 && y <= q.reg.y1);
@@ -804,7 +836,9 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     if (v) st.cev[i] = v; else delete st.cev[i];
     if (!st.basladi) { st.basladi = true; document.body.classList.add('cz-aktif'); durumCiz(); }
     document.querySelectorAll(`[data-acik="${i}"]`).forEach(x => { if (x !== a) x.value = a.value; });
-    pillsCiz(); isaretleriCiz(); kaydet();
+    pillsCiz();
+    clearTimeout(a._el); a._el = setTimeout(() => { yeniIsaret = i; isaretleriCiz(); }, 500);   // yazmayı bitirince kâğıda yazılsın
+    kaydet();
   });
   document.addEventListener('keydown', e => {
     if (res.open) return;
@@ -813,6 +847,16 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const ileri = () => zoom.open ? zoomAc(Math.min(N - 1, zoom.q + 1)) : sec(cur + 1);
+    const geri = () => zoom.open ? zoomAc(Math.max(0, zoom.q - 1)) : sec(cur - 1);
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); ileri(); return; }
+    if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); geri(); return; }
+    if (e.key === 'Home') { e.preventDefault(); zoom.open ? zoomAc(0) : sec(0); return; }
+    if (e.key === 'End') { e.preventDefault(); zoom.open ? zoomAc(N - 1) : sec(N - 1); return; }
+    if (e.key === 'Enter' && !zoom.open) { e.preventDefault(); zoomAc(cur); return; }
+    if (e.key === 'Escape' && !zoom.open) { if (hosts.aside.classList.contains('open')) optikAc(false); else if (!genel) { genel = true; ciz(); kameraGuncelle(); } return; }
+    if (e.key === ' ' && !zoom.open && !st.basladi) { e.preventDefault(); basla(); return; }
+    if (/^[1-9]$/.test(e.key) && !e.repeat) { const i = Number(e.key) - 1; if (i < N) { if (st.basladi || st.bitti) genel = false; sec(i); } return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); zoom.open ? zoomAc(Math.min(N - 1, zoom.q + 1)) : sec(cur + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); zoom.open ? zoomAc(Math.max(0, zoom.q - 1)) : sec(cur - 1); }
     else if (/^[a-eA-E]$/.test(e.key) && !st.bitti) {
@@ -841,7 +885,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
   ciz();
   if (st.basladi && !st.bitti) kameraGuncelle();
   else kitap.odakla(null, tahminSayfa(Q[cur]));
-  return { dokun, ciz, N, araclariCiz, durdur: () => clearInterval(tick) };
+  return { dokun, tikla, ciz, N, araclariCiz, durdur: () => clearInterval(tick) };
 }
 
 // Öğretmen görünümü: bu testi çözen öğrencilerin sonuçları
