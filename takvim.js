@@ -1,129 +1,145 @@
-// Aylık takvim: ödev teslim tarihlerini ve denemeleri gösterir.
-// createCalendar(root) -> { update(events) }
-// event: { date: 'YYYY-MM-DD', type: 'odev' | 'deneme', title, status: 'bekliyor'|'gecikti'|'tamam'|'deneme', detail? }
-
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-
-const STYLE = {
-  bekliyor: { chip: 'bg-[#6b46ff] text-white', dot: 'bg-[#6b46ff]', label: 'Ödev' },
-  gecikti: { chip: 'bg-red-500 text-white', dot: 'bg-red-500', label: 'Gecikmiş ödev' },
-  tamam: { chip: 'bg-emerald-100 text-emerald-800 line-through decoration-emerald-600/50', dot: 'bg-emerald-500', label: 'Tamamlanan ödev' },
-  deneme: { chip: 'bg-[#d4ff00] text-[#1b004e]', dot: 'bg-[#b8de00] ring-1 ring-[#1b004e]/30', label: 'Deneme' },
-};
+// Öğrenci paneli: masa takvimi. Önceki günlerin yaprakları arkaya doğru çevrilir, sonunda bugünün yaprağı kalır.
+// const t = mountTakvim(el); t.ders('Bugünkü ders adı'); t.oynat();
+const AZ = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GERI = 6; // kaç günlük yaprak çevrilecek
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function iso(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function stil() {
+  if (document.getElementById('takvim-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'takvim-styles';
+  st.textContent = `
+  .tk { position: relative; height: 100%; min-height: 15rem; border-radius: 2rem; padding: 1.5rem 1.1rem 2.3rem; cursor: pointer; overflow: hidden; isolation: isolate;
+    background: radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, #F6F3FF 60%, #EEE9FF 100%); box-shadow: 0 1px 0 #fff inset, 0 18px 36px -22px rgba(45,42,74,.35); }
+  .tk::before { content: ''; position: absolute; inset: auto -20% -40% -20%; height: 60%; background: radial-gradient(closest-side, rgba(108,92,231,.14), transparent); z-index: -1; }
+  .tk:focus-visible { outline: 4px solid var(--primary, #6C5CE7); outline-offset: 2px; }
+  .tk-sahne { position: relative; height: 100%; max-width: 14.5rem; margin: 0 auto; perspective: 1100px; perspective-origin: 50% -20%; }
+  .tk-govde { position: absolute; inset: .55rem 0 .7rem; border-radius: 1.1rem; background: linear-gradient(160deg, #4A3C86, #2E2558); box-shadow: 0 22px 30px -18px rgba(30,24,64,.75), 0 2px 0 rgba(255,255,255,.12) inset; }
+  .tk-govde::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -.6rem; height: .6rem; border-radius: 0 0 1rem 1rem; background: linear-gradient(#2A2150, #1E1838); }
+  .tk-yigin { position: absolute; left: 4%; right: 4%; top: 1.15rem; bottom: .95rem; }
+  .tk-yigin i { position: absolute; left: 0; right: 0; height: 100%; border-radius: .85rem; background: #EDE8F8; box-shadow: 0 1px 0 #D9D2EE; }
+  .tk-yigin i:nth-child(1) { transform: translateY(5px) scaleX(.985); background: #E3DDF3; }
+  .tk-yigin i:nth-child(2) { transform: translateY(2.5px) scaleX(.993); }
+  .tk-sayfa { position: absolute; left: 4%; right: 4%; top: 1.15rem; bottom: .95rem; transform-origin: 50% -.55rem; transform-style: preserve-3d; will-change: transform; }
+  .tk-yuz, .tk-arka { position: absolute; inset: 0; border-radius: .85rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  .tk-yuz { background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 70%, #FBF7EE 100%); box-shadow: 0 1px 2px rgba(45,42,74,.12); display: flex; flex-direction: column; }
+  .tk-arka { transform: rotateX(180deg); background: repeating-linear-gradient(0deg, #F3EFFA 0 11px, #ECE6F7 11px 12px); }
+  .tk-bant { position: relative; flex: none; height: 2.35rem; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .4rem;
+    background: linear-gradient(135deg, #FF8A65 0%, #FF6A7E 100%); color: #fff; font-weight: 900; font-size: .72rem; letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; }
+  .tk-bant::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: radial-gradient(circle, #FFFDF8 1.2px, transparent 1.6px) 0 0 / 6px 2px repeat-x; }
+  .tk-delik { position: absolute; top: .45rem; width: .55rem; height: .55rem; border-radius: 9999px; background: #3A2E6A; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+  .tk-orta { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+  .tk-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; line-height: .82; font-size: clamp(3.6rem, 9vw, 5.2rem); letter-spacing: -.04em;
+    background: linear-gradient(180deg, #3B3366 0%, #2D2A4A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tk-hs .tk-gun { background-image: linear-gradient(180deg, #FF7A59, #E5484D); }
+  .tk-hg { margin-top: .35rem; font-size: .78rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--primary, #6C5CE7); }
+  .tk-alt { flex: none; display: flex; justify-content: space-between; padding: .45rem .7rem .55rem; border-top: 1px dashed #E8E2F4; font-size: .66rem; font-weight: 800; color: #9A94B8; }
+  .tk-golge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(30,24,64,.32), rgba(30,24,64,0) 70%); }
+  .tk-isik { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.65) 50%, rgba(255,255,255,0) 100%); }
+  .tk-halka { position: absolute; top: .05rem; width: .7rem; height: 1.6rem; border-radius: .5rem; z-index: 200;
+    background: linear-gradient(90deg, #8E96AA 0%, #F7F8FB 42%, #C9CEDA 60%, #7D8599 100%); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+  .tk-halka::after { content: ''; position: absolute; left: 22%; top: 12%; width: 18%; height: 55%; border-radius: 9999px; background: rgba(255,255,255,.8); }
+  .tk-serit { position: absolute; right: -.35rem; top: 3.9rem; z-index: 210; padding: .28rem .6rem .28rem .7rem; border-radius: .6rem 0 0 .6rem; background: linear-gradient(135deg, #7C6CF0, #5B4BD8);
+    color: #fff; font-size: .68rem; font-weight: 900; letter-spacing: .04em; box-shadow: 0 8px 16px -8px rgba(91,75,216,.9); opacity: 0; transform: translateX(1rem); transition: opacity .5s ease, transform .6s cubic-bezier(.3,1.5,.5,1); }
+  .tk-serit::after { content: ''; position: absolute; right: 0; bottom: -.35rem; border-width: .35rem .35rem 0 0; border-style: solid; border-color: #3E31A8 transparent transparent; }
+  .tk-bitti .tk-serit { opacity: 1; transform: none; }
+  .tk-ders { position: absolute; left: .9rem; right: .9rem; bottom: .55rem; z-index: 210; text-align: center; font-size: .7rem; font-weight: 800; color: var(--muted, #8A84A3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .6s ease .2s; }
+  .tk-ders b { color: var(--ink, #2D2A4A); }
+  .tk-bitti .tk-ders { opacity: 1; }
+  .tk-pirilti { position: absolute; z-index: 220; width: .55rem; height: .55rem; pointer-events: none; opacity: 0; background: #FFC94D;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  .tk-bitti .tk-pirilti { animation: tkPir 1.1s ease-out forwards; }
+  @keyframes tkPir { 0% { opacity: 0; transform: translate(0,0) scale(.3) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(90deg); } }
+  @keyframes tkCevir { 0% { transform: rotateX(0); } 100% { transform: rotateX(-178deg); } }
+  @keyframes tkSon { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes tkGolge { 0% { opacity: .9; } 100% { opacity: 0; } }
+  @keyframes tkIsik { 0% { opacity: 0; transform: translateY(-60%); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(60%); } }
+  @keyframes tkKon { 0% { transform: translateY(0); } 40% { transform: translateY(-3px) scale(1.015); } 100% { transform: none; } }
+  .tk-bitti .tk-sayfa.bugun { animation: tkKon .7s cubic-bezier(.3,1.4,.5,1); }
+  .tk-bitti .tk-sayfa.bugun .tk-isik { animation: tkIsik 1.1s ease .1s; }
+  @media (prefers-reduced-motion: reduce) { .tk-serit, .tk-ders { transition: none; } .tk-bitti .tk-pirilti, .tk-bitti .tk-sayfa.bugun, .tk-bitti .tk-sayfa.bugun .tk-isik { animation: none; } }`;
+  document.head.appendChild(st);
 }
 
-export function createCalendar(root) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  let view = new Date(today.getFullYear(), today.getMonth(), 1);
-  let selected = iso(today);
-  let byDate = {};
+const haftaNo = d => {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const g = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - g);
+  const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - y) / 864e5 + 1) / 7);
+};
 
-  root.innerHTML = `
-    <div class="bg-white rounded-[2rem] p-4 sm:p-6 shadow-lg shadow-purple-950/10">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <h3 class="text-xl sm:text-2xl font-black text-slate-900" data-role="title" aria-live="polite"></h3>
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-role="today" class="px-3 py-2 rounded-xl text-xs font-extrabold text-[#6b46ff] bg-[#6b46ff]/10 hover:bg-[#6b46ff]/20 transition-colors">Bugün</button>
-          <button type="button" data-role="prev" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors" aria-label="Önceki ay">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
-          </button>
-          <button type="button" data-role="next" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors" aria-label="Sonraki ay">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-          </button>
-        </div>
+function sayfaHtml(d, i, bugun) {
+  const ay = d.toLocaleDateString('tr-TR', { month: 'long' });
+  const hg = d.toLocaleDateString('tr-TR', { weekday: 'long' });
+  const hs = d.getDay() === 0 || d.getDay() === 6;
+  return `<div class="tk-sayfa${bugun ? ' bugun' : ''}${hs ? ' tk-hs' : ''}" style="z-index:${100 - i}" data-i="${i}">
+    <div class="tk-yuz">
+      <div class="tk-bant"><span class="tk-delik" style="left:22%"></span><span class="tk-delik" style="right:22%"></span>${esc(ay)}</div>
+      <div class="tk-orta"><span class="tk-gun">${d.getDate()}</span><span class="tk-hg">${esc(hg)}</span></div>
+      <div class="tk-alt"><span>${d.getFullYear()}</span><span>${haftaNo(d)}. hafta</span></div>
+      <span class="tk-golge"></span><span class="tk-isik"></span>
+    </div>
+    <div class="tk-arka"></div>
+  </div>`;
+}
+
+export function mountTakvim(el) {
+  if (!el) return null;
+  stil();
+  let dersAdi = '', zaman = [];
+  const kur = (anim = true) => {
+    zaman.forEach(clearTimeout); zaman = [];
+    const bugun = new Date(); bugun.setHours(12, 0, 0, 0);
+    const gunler = Array.from({ length: GERI + 1 }, (_, k) => { const d = new Date(bugun); d.setDate(d.getDate() - (GERI - k)); return d; });
+    const uzun = bugun.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+    el.innerHTML = `<div class="tk" role="button" tabindex="0" aria-label="Takvim: bugün ${esc(uzun)}. Animasyonu tekrar oynatmak için tıkla">
+      <div class="tk-sahne" aria-hidden="true">
+        <div class="tk-govde"></div>
+        <div class="tk-yigin"><i></i><i></i></div>
+        ${gunler.map((d, i) => sayfaHtml(d, i, i === GERI)).join('')}
+        <span class="tk-halka" style="left:calc(4% + 22% - .1rem)"></span><span class="tk-halka" style="right:calc(4% + 22% - .1rem)"></span>
+        <span class="tk-serit">Bugün</span>
+        ${[[-38, -30], [42, -26], [-30, 34], [36, 30], [0, -44]].map(([x, y], k) => `<span class="tk-pirilti" style="left:calc(50% - .27rem);top:45%;--x:${x}px;--y:${y}px;animation-delay:${k * .06}s"></span>`).join('')}
       </div>
-      <div class="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5" aria-hidden="true">
-        ${DAYS.map((d, i) => `<div class="text-center text-[11px] font-extrabold uppercase tracking-wide ${i > 4 ? 'text-[#6b46ff]/70' : 'text-slate-400'}">${d}</div>`).join('')}
-      </div>
-      <div class="grid grid-cols-7 gap-1 sm:gap-1.5" data-role="grid"></div>
-      <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-4 text-xs font-bold text-slate-600">
-        ${['bekliyor', 'gecikti', 'tamam', 'deneme'].map(k => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full ${STYLE[k].dot}"></span>${STYLE[k].label}</span>`).join('')}
-      </div>
-      <div class="mt-4 pt-4 border-t border-slate-100" data-role="detail"></div>
+      <p class="tk-ders"></p>
     </div>`;
-
-  const $ = s => root.querySelector(s);
-  $('[data-role="prev"]').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
-  $('[data-role="next"]').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
-  $('[data-role="today"]').addEventListener('click', () => { view = new Date(today.getFullYear(), today.getMonth(), 1); selected = iso(today); render(); });
-
-  function render() {
-    $('[data-role="title"]').textContent = `${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
-    const first = new Date(view.getFullYear(), view.getMonth(), 1);
-    const offset = (first.getDay() + 6) % 7; // Pazartesi ile başla
-    const start = new Date(first); start.setDate(1 - offset);
-    const daysInMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
-    const cells = Math.ceil((offset + daysInMonth) / 7) * 7;
-
-    let html = '';
-    for (let i = 0; i < cells; i++) {
-      const d = new Date(start); d.setDate(start.getDate() + i);
-      const key = iso(d);
-      const inMonth = d.getMonth() === view.getMonth();
-      const isToday = key === iso(today);
-      const isSel = key === selected;
-      const evs = byDate[key] || [];
-      const label = `${d.getDate()} ${MONTHS[d.getMonth()]}${evs.length ? `, ${evs.length} kayıt` : ''}`;
-      html += `
-        <button type="button" data-day="${key}" aria-label="${esc(label)}" ${isSel ? 'aria-pressed="true"' : ''}
-          class="relative text-left rounded-xl sm:rounded-2xl p-1 sm:p-1.5 h-14 sm:h-24 flex flex-col transition-all
-            ${isSel ? 'ring-2 ring-[#6b46ff] bg-[#6b46ff]/5' : 'hover:bg-slate-50'}
-            ${inMonth ? '' : 'opacity-35'}">
-          <span class="text-xs sm:text-sm font-extrabold w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0
-            ${isToday ? 'bg-[#6b46ff] text-[#d4ff00]' : 'text-slate-800'}">${d.getDate()}</span>
-          <span class="flex flex-wrap gap-0.5 mt-auto sm:hidden">
-            ${evs.slice(0, 4).map(e => `<span class="w-1.5 h-1.5 rounded-full ${STYLE[e.status].dot}"></span>`).join('')}
-          </span>
-          <span class="hidden sm:flex flex-col gap-0.5 mt-1 min-w-0">
-            ${evs.slice(0, 2).map(e => `<span class="truncate rounded-md px-1.5 py-0.5 text-[10px] font-extrabold leading-tight ${STYLE[e.status].chip}">${esc(e.title)}</span>`).join('')}
-            ${evs.length > 2 ? `<span class="text-[10px] font-extrabold text-slate-500 px-1">+${evs.length - 2} daha</span>` : ''}
-          </span>
-        </button>`;
-    }
-    const grid = $('[data-role="grid"]');
-    grid.innerHTML = html;
-    grid.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
-      selected = b.dataset.day;
-      const d = new Date(selected + 'T00:00:00');
-      if (d.getMonth() !== view.getMonth()) view = new Date(d.getFullYear(), d.getMonth(), 1);
-      render();
-    }));
-    renderDetail();
-  }
-
-  function renderDetail() {
-    const d = new Date(selected + 'T00:00:00');
-    const evs = byDate[selected] || [];
-    const dayName = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-    $('[data-role="detail"]').innerHTML = `
-      <p class="text-sm font-extrabold text-slate-900 mb-2">${esc(dayName)}</p>
-      ${evs.length ? `<ul class="space-y-1.5">
-        ${evs.map(e => `
-          <li class="flex items-center gap-2.5">
-            <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide ${STYLE[e.status].chip.replace(/line-through[^ ]*|decoration-[^ ]*/g, '')}">${esc(STYLE[e.status].label)}</span>
-            <span class="min-w-0 flex-1 truncate font-bold text-slate-800 ${e.status === 'tamam' ? 'line-through text-slate-500' : ''}">${esc(e.title)}</span>
-            ${e.detail ? `<span class="shrink-0 text-xs font-extrabold text-slate-500 tabular-nums">${esc(e.detail)}</span>` : ''}
-          </li>`).join('')}
-      </ul>` : '<p class="text-sm font-semibold text-slate-500">Bu gün için ödev ya da deneme yok.</p>'}`;
-  }
-
-  render();
-
+    yazDers();
+    const tk = el.querySelector('.tk');
+    const sayfalar = [...el.querySelectorAll('.tk-sayfa')];
+    if (AZ || !anim) { sayfalar.slice(0, GERI).forEach(s => s.remove()); tk.classList.add('tk-bitti'); return tk; }
+    // Yavaş başlar, hızlanır, son yaprakta yavaşlar
+    const sure = [900, 620, 430, 380, 470, 760].slice(-GERI);
+    let t = 450;
+    sayfalar.slice(0, GERI).forEach((s, i) => {
+      const d = sure[i], alt = sayfalar[i + 1];
+      s.style.animation = `tkCevir ${d}ms cubic-bezier(.5,.02,.3,1) ${t}ms forwards, tkSon ${d}ms linear ${t}ms forwards`;
+      if (alt) alt.querySelector('.tk-golge').style.animation = `tkGolge ${d}ms ease-out ${t}ms both`;
+      zaman.push(setTimeout(() => s.remove(), t + d + 30));
+      t += d - 140;
+    });
+    zaman.push(setTimeout(() => tk.classList.add('tk-bitti'), t + 140));
+    return tk;
+  };
+  const yazDers = () => {
+    const p = el.querySelector('.tk-ders');
+    if (p) p.innerHTML = dersAdi ? `Bugün: <b>${esc(dersAdi)}</b>` : 'Bugün ders yok, tekrar zamanı';
+  };
+  let tk = null, oynadi = false;
+  const oynat = () => { tk = kur(); tk.addEventListener('click', oynat); tk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oynat(); } }); };
+  // Görünür olunca bir kez oynat
+  // (giriş kapısı açılana kadar bekler)
+  const bekleOynat = () => (document.querySelector('.kp:not(.kp-acik)') ? setTimeout(bekleOynat, 250) : setTimeout(oynat, document.querySelector('.kp') ? 500 : 0));
+  kur(false);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting) && !oynadi) { oynadi = true; io.disconnect(); bekleOynat(); }
+  }, { threshold: .4 }) : null;
+  if (io) io.observe(el); else { oynadi = true; bekleOynat(); }
   return {
-    update(events) {
-      byDate = {};
-      const order = { gecikti: 0, bekliyor: 1, deneme: 2, tamam: 3 };
-      events.filter(e => e.date).forEach(e => { (byDate[e.date] ||= []).push(e); });
-      Object.values(byDate).forEach(list => list.sort((a, b) => order[a.status] - order[b.status]));
-      render();
-    },
+    ders(ad) { dersAdi = String(ad || '').split('|').slice(-2, -1)[0]?.trim() || String(ad || ''); yazDers(); },
+    oynat,
   };
 }

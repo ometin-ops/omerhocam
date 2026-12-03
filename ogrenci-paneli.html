@@ -188,11 +188,10 @@
               </div>
             </div>
             <!-- Kısayollar -->
-            <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+            <div class="grid grid-cols-2 lg:flex lg:flex-col gap-3">
               <a href="#" id="sc-today" class="shortcut"><span class="tile t-coral w-12 h-12"><i data-icon="play" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Bugünkü ders</b><span id="sc-today-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
               <a href="#" id="sc-continue" class="shortcut"><span class="tile t-mint w-12 h-12"><i data-icon="rotate-ccw" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Kaldığın yer</b><span id="sc-continue-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
-              <a href="#videolar" class="shortcut"><span class="tile t-sky w-12 h-12"><i data-icon="clapperboard" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Ders videoları</b><span id="sc-videos-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
-              <a href="#yazililar" class="shortcut"><span class="tile t-sun w-12 h-12"><i data-icon="file-pen-line" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Yazılılarım</b><span id="sc-yazili-sub" class="block text-xs font-semibold text-muted truncate">Notlar ve kâğıtlar</span></span></a>
+              <div id="takvim" class="col-span-2 lg:col-span-1 lg:flex-1 min-h-[15rem]"></div>
             </div>
           </div>
 
@@ -301,8 +300,10 @@
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
     import { kapiGoster } from './kapi.js';
+    import { mountTakvim } from './takvim.js';
     import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, gunlukDurum } from './puan.js';
     const kapi = kapiGoster();
+    const takvim = mountTakvim(document.getElementById('takvim'));
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane', 'oyunlar', 'profil'];
@@ -415,7 +416,7 @@
       yazNotlar = mountYazililar({
         root: document.getElementById('view-yazililar'), db,
         me: { email: student.email, name: me.name, grade: me.grade },
-        onCount: n => { document.getElementById('sc-yazili-sub').textContent = n ? `${n} yazılı kâğıdı` : 'Notlarını gir'; },
+        onCount: () => {},
       });
       kutuphane = mountKutuphane({
         root: document.getElementById('view-kutuphane'), db,
@@ -806,7 +807,7 @@
       document.getElementById('sc-today-sub').textContent = t ? t.title : 'Bugün ders yok';
       document.getElementById('sc-continue').href = cont ? lessonUrl(cont) : '#videolar';
       document.getElementById('sc-continue-sub').textContent = cont ? `%${prog[cont.id].izleme_yuzde || 0} · ${cont.title}` : 'Yarım ders yok';
-      document.getElementById('sc-videos-sub').textContent = `${videos.length} video`;
+      takvim?.ders(t ? t.title : '');
       paintSahne();
     }
 
@@ -883,7 +884,6 @@
         .filter(x => x.d && x.d.getMonth() === now.getMonth() && x.d.getFullYear() === now.getFullYear())
         .sort((a, b) => a.d - b.d);
       const doneCount = month.filter(x => stepsOf(x.v).complete).length;
-      const cont = inProgress().slice(0, 6);
       const html = `
         <div class="mb-7">
           <div class="flex items-center gap-3">
@@ -928,21 +928,6 @@
           }).join('') : '<li class="text-sm font-semibold text-muted">Bu ay için planlanmış ders yok.</li>'}
         </ul>
 
-        <h3 class="sec-title !text-lg mb-3"><b>Kaldığın</b> <span>yer</span></h3>
-        ${cont.length ? `<div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-          ${cont.map(v => {
-            const t = thumbOf(v);
-            const pct = prog[v.id].izleme_yuzde || 0;
-            return `
-              <a href="${lessonUrl(v)}" class="group shrink-0 w-40">
-                <span class="relative block aspect-video rounded-[1rem] overflow-hidden t-violet">
-                  ${t ? `<img src="${esc(t)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : ''}
-                  <span class="absolute left-2 right-2 bottom-2 h-1.5 rounded-full bg-white/60 overflow-hidden"><span class="block h-full bg-[var(--primary)]" style="width:${pct}%"></span></span>
-                </span>
-                <b class="block mt-1.5 text-xs text-ink leading-snug line-clamp-2 text-center">${esc(v.title)}</b>
-              </a>`;
-          }).join('')}
-        </div>` : '<p class="text-sm font-semibold text-muted">Yarım bıraktığın ders yok. Harika!</p>'}
         </div>`;
       document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = html; });
       paintLider();
