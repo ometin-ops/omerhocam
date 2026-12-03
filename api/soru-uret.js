@@ -146,3 +146,6 @@ Bu video için ${count} adet çoktan seçmeli soru hazırla. Her soruda tam ${op
     return res.status(500).json({ message: 'Sunucu hatası: ' + err.message });
   }
 };
+
+// Diğer API fonksiyonları yönetici kontrolünde aynı adresi kullanır (api/_ortak.js)
+module.exports.ADMIN_EMAIL = ADMIN_EMAIL;

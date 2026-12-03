@@ -6,6 +6,7 @@
 // Sonuç `veri` nesnesine yazılır: { cevaplar: [...], sik: 4|5, soru_sayisi, sorular: [{n,p,x0,y0,x1,y1,sik}] }
 import { icon } from './ikon.js';
 import { pdfAc, sorulariBul, anahtarPdfden, anahtarCoz, sikli } from './cozum-ortak.js';
+import { DERSLER } from './yazili-ortak.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -18,9 +19,13 @@ const CSS = `
   .ak-cell input:focus { outline: 2px solid #6C5CE7; background: #fff; }
   .ak-cell.acik input { background: #FFF6E9; color: #B8650B; }
   .ak-cell.yer span { color: #6C5CE7; }
+  .ak-cell.ai input { box-shadow: inset 0 0 0 2px #D9D2FF; }
+  .ak-cell.kontrol { background: #FFF1DF; box-shadow: 0 0 0 2px #FFC27A; }
+  .ak-spin { width: 1rem; height: 1rem; border-radius: 9999px; border: 2.5px solid currentColor; border-right-color: transparent; display: inline-block; animation: akSpin .8s linear infinite; vertical-align: -3px; margin-right: .35rem; }
+  @keyframes akSpin { to { transform: rotate(360deg); } }
   .ak-st { font-size: .78rem; font-weight: 700; border-radius: .8rem; padding: .5rem .7rem; }`;
 
-export function anahtarAraci(host, { veri, driveId, keyId, token }) {
+export function anahtarAraci(host, { veri, driveId, keyId, token, onMeta, onDurum, aiDugme = true }) {
   if (!document.getElementById('ak-styles')) { const s = document.createElement('style'); s.id = 'ak-styles'; s.textContent = CSS; document.head.appendChild(s); }
   veri.cevaplar = Array.isArray(veri.cevaplar) ? veri.cevaplar.map(v => v || '') : [];
   veri.sik ||= 4;
@@ -30,9 +35,10 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
     <div class="ak">
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <p class="font-extrabold text-sm text-ink flex items-center gap-1.5 mr-auto">${icon('list-checks', 'w-4 h-4 text-[#6C5CE7]', 2.5)} Optik ve cevap anahtarı</p>
-        <button type="button" class="btn btn-ghost !py-2 !px-3 !text-xs" data-ak="tara">${icon('wand', 'w-4 h-4', 2.4)} PDF'i tara</button>
+        <button type="button" class="btn btn-ghost !py-2 !px-3 !text-xs" data-ak="tara" title="Yapay zekâ kullanmadan, sadece PDF metninden">${icon('wand', 'w-4 h-4', 2.4)} Hızlı tara</button>
+        <button type="button" class="btn btn-primary !py-2 !px-3 !text-xs ${aiDugme ? '' : 'hidden'}" data-ak="ai">${icon('sparkles', 'w-4 h-4', 2.4)} Yapay zekâyla doldur</button>
       </div>
-      <p class="text-xs font-semibold text-muted mb-3">"PDF'i tara" soruların yerini bulur, PDF'in sonunda ya da ayrı dosyada cevap anahtarı varsa cevapları da okur. Olmazsa cevapları aşağıya toplu yapıştır ya da tabloya hızlıca yaz.</p>
+      <p class="text-xs font-semibold text-muted mb-3">"Yapay zekâyla doldur" PDF'i okur: soruları, cevap anahtarını bulur; anahtar yoksa soruları kendisi çözer. Emin olmadığı cevaplar turuncu görünür, onları kontrol et.</p>
       <div data-ak-st class="hidden ak-st mb-3"></div>
       <div class="flex flex-wrap items-end gap-2 mb-3">
         <label class="text-xs font-extrabold text-muted">Soru sayısı
@@ -54,11 +60,14 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
       <p class="text-[11px] font-semibold text-muted mt-2">Şıklı soruda harf yaz (imleç ilerler). Açık uçlu soruda cevabı yaz; birden çok doğru cevap için "|" kullan (ör. 0,5|1/2). Boş bırakılan soru puanlanmaz.</p>
     </div>`;
   const q = s => host.querySelector(s);
+  let mesgul = false, sonTur = 'info';
 
   function durum(t, tur = 'info') {
     const el = q('[data-ak-st]');
     el.className = `ak-st mb-3 ${tur === 'ok' ? 'bg-[#E6F8F1] text-[#138A6C]' : tur === 'err' ? 'bg-[#FFECE8] text-[#C2412A]' : 'bg-[#F1EEFF] text-[#5B4BD6]'}`;
     el.textContent = t;
+    sonTur = tur;
+    if (onDurum) { el.classList.add('hidden'); onDurum(t, tur, mesgul); }
   }
   function ciz() {
     q('[data-ak-n]').value = n || '';
@@ -66,7 +75,8 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
     q('[data-ak-grid]').innerHTML = Array.from({ length: n }, (_, i) => {
       const v = veri.cevaplar[i] || '';
       const yer = veri.sorular?.some(s => s.n === i + 1);
-      return `<label class="ak-cell ${v && !sikli(v) ? 'acik' : ''} ${yer ? 'yer' : ''}"><span>${i + 1}</span><input data-ak-i="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" aria-label="${i + 1}. soru cevabı"></label>`;
+      const ai = veri._ai?.[i];
+      return `<label class="ak-cell ${v && !sikli(v) ? 'acik' : ''} ${yer ? 'yer' : ''} ${ai === 'cozum' ? 'ai' : ''} ${ai === 'kontrol' ? 'kontrol' : ''}" ${ai === 'kontrol' ? 'title="Yapay zekâ bu cevaptan emin değil"' : ai === 'cozum' ? 'title="Yapay zekâ çözdü"' : ''}><span>${i + 1}</span><input data-ak-i="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" aria-label="${i + 1}. soru cevabı"></label>`;
     }).join('');
     veri.soru_sayisi = n;
     veri.cevaplar.length = Math.min(veri.cevaplar.length, n);
@@ -74,6 +84,7 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
   function anahtarKoy(arr, kaynak) {
     if (!arr.length) return false;
     veri.cevaplar = arr.map(v => v || '');
+    veri._ai = {};
     n = Math.max(n, arr.length);
     if (arr.includes('E')) { veri.sik = 5; q('[data-ak-sik]').value = '5'; }
     ciz();
@@ -82,8 +93,59 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
     return true;
   }
 
+  async function yapayZeka() {
+    if (mesgul) return;
+    const id = driveId();
+    if (!id) { durum("Önce PDF'in Drive bağlantısını yapıştır.", 'err'); return; }
+    mesgul = true;
+    const btn = q('[data-ak="ai"]'); btn.disabled = true;
+    durum('Yapay zekâ PDF\'i okuyor, cevap anahtarını arıyor, gerekirse soruları çözüyor… (yarım dakika ile 2 dakika arası sürebilir)');
+    q('[data-ak-st]').insertAdjacentHTML('afterbegin', '<span class="ak-spin"></span>');
+    try {
+      const t = await token();
+      const yerel = pdfAc(id, t).then(pdf => sorulariBul(pdf)).catch(() => null);
+      const r = await fetch('/api/pdf-analiz', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+        body: JSON.stringify({ id, keyId: keyId?.() || null, dersler: DERSLER }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || 'Yapay zekâ yanıt vermedi.');
+      const yr = await yerel;
+      const qs = j.sorular || [];
+      const N = Math.max(0, ...qs.map(x => x.no));
+      // Soru yerleri: PDF metninden bulunan daha kesin; yoksa yapay zekânın kutuları
+      if (yr?.sorular?.length && yr.sorular.length >= N * .6) veri.sorular = yr.sorular;
+      else veri.sorular = qs.filter(x => x.kutu).map(x => ({ n: x.no, p: x.sayfa,
+        x0: Math.max(0, x.kutu.x0 - .015), y0: Math.max(0, x.kutu.y0 - .015), x1: Math.min(1, x.kutu.x1 + .015), y1: Math.min(1, x.kutu.y1 + .015), sik: x.tur === 'sik' ? j.sik : 0 }));
+      veri.cevaplar = Array.from({ length: N }, () => '');
+      veri._ai = {};
+      for (const x of qs) {
+        veri.cevaplar[x.no - 1] = x.cevap || '';
+        if (x.kaynak === 'cozum' && x.cevap) veri._ai[x.no - 1] = x.emin ? 'cozum' : 'kontrol';
+      }
+      // PDF'in cevap anahtarı sayfası metinden okunabildiyse o kesindir
+      if (yr?.anahtar?.some(Boolean)) yr.anahtar.forEach((v, i) => { if (v && i < N) { veri.cevaplar[i] = v; delete veri._ai[i]; } });
+      veri.sik = j.sik || 4; q('[data-ak-sik]').value = String(veri.sik);
+      n = N;
+      ciz();
+      const cozdu = Object.keys(veri._ai).length, kontrol = Object.values(veri._ai).filter(v => v === 'kontrol').length;
+      const bos = veri.cevaplar.filter(v => !v).length;
+      const parca = [`${N} soru bulundu.`];
+      if (cozdu) parca.push(`${j.cevap_anahtari_var ? 'Bazı cevaplar anahtarda yoktu;' : 'Cevap anahtarı bulunamadı;'} ${cozdu} soruyu yapay zekâ çözdü${kontrol ? `, turuncu ${kontrol} cevabı mutlaka kontrol et` : ''}.`);
+      else parca.push('Cevaplar cevap anahtarından okundu.');
+      if (bos) parca.push(`${bos} sorunun cevabı uzun/açıklamalı olduğu için boş bırakıldı; bu sorular puanlanmaz.`);
+      durum(parca.join(' '), kontrol ? 'info' : 'ok');
+      onMeta?.(j);
+    } catch (err) {
+      durum(err.message, 'err');
+    } finally {
+      mesgul = false; btn.disabled = false;
+      host.querySelector('.ak-spin')?.remove();
+      onDurum?.(q('[data-ak-st]').textContent, sonTur, false);
+    }
+  }
+
   host.addEventListener('click', async e => {
     const a = e.target.closest('[data-ak]')?.dataset.ak;
+    if (a === 'ai') { yapayZeka(); return; }
     if (a === 'uygula') {
       const arr = anahtarCoz(q('[data-ak-paste]').value);
       if (!anahtarKoy(arr, 'Yapıştırılan metin')) durum('Metinden cevap okunamadı. Örnekteki gibi yazmayı dene.', 'err');
@@ -126,13 +188,16 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
       if (HARF_OK(v, veri.sik)) {
         e.target.value = v;
         veri.cevaplar[i] = v;
-        e.target.closest('.ak-cell').classList.remove('acik');
+        if (veri._ai) delete veri._ai[i];
+        e.target.closest('.ak-cell').classList.remove('acik', 'ai', 'kontrol');
         const nx = host.querySelector(`[data-ak-i="${Number(i) + 1}"]`);
         if (nx) { nx.focus(); nx.select(); }
         return;
       }
     }
     veri.cevaplar[i] = v;
+    if (veri._ai) delete veri._ai[i];
+    e.target.closest('.ak-cell').classList.remove('ai', 'kontrol');
     e.target.closest('.ak-cell').classList.toggle('acik', !!v && !sikli(v));
   });
   host.addEventListener('change', e => { if (e.target.matches('[data-ak-sik]')) veri.sik = Number(e.target.value); });
@@ -145,7 +210,7 @@ export function anahtarAraci(host, { veri, driveId, keyId, token }) {
     else if (e.key === 'Backspace' && !e.target.value) go(-1);
   });
   ciz();
-  return { veri };
+  return { veri, yapayZeka };
 }
 const HARF_OK = (h, sik) => 'ABCDE'.slice(0, sik === 5 ? 5 : 4).includes(h) || h === 'E';
 

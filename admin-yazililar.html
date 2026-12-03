@@ -50,7 +50,18 @@
             <span>Düzenleniyor: <span id="edit-title"></span></span>
             <button type="button" id="cancel-edit" class="text-amber-900 underline">Vazgeç</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 1. adım: sadece bağlantı -->
+          <div class="rounded-[1.6rem] bg-gradient-to-br from-[#F3F0FF] to-[#FFF3EC] p-4 sm:p-5 mb-5">
+            <label for="f-pdf" class="flex items-center gap-2 text-sm font-extrabold text-[#2D2A4A] mb-2"><span class="tile t-violet w-8 h-8 !rounded-xl"><i data-icon="sparkles" class="w-4 h-4"></i></span>Yazılı PDF'inin Drive bağlantısını yapıştır, gerisini yapay zekâ doldursun</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="f-pdf" type="url" class="field flex-1 !bg-white" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
+              <button type="button" id="ai-btn" class="btn btn-primary shrink-0"><i data-icon="sparkles" class="w-5 h-5"></i> Yapay zekâyla doldur</button>
+            </div>
+            <p id="ai-st" class="text-xs font-bold text-[#5B4BD6] mt-2">Bağlantıyı yapıştırınca otomatik başlar: sınıf, ders, dönem, başlık, soru sayısı ve cevaplar doldurulur. Sen sadece kontrol edip kaydedersin.</p>
+            <p class="text-[11px] font-semibold text-slate-500 mt-1.5 flex items-start gap-1.5"><i data-icon="info" class="w-3.5 h-3.5 shrink-0 mt-px"></i>Drive'da dosyaya sağ tık → Paylaş → Genel erişim: "Bağlantıya sahip olan herkes" yap, sonra bağlantıyı kopyala.</p>
+          </div>
+          <!-- 2. adım: kontrol -->
+          <div id="f-detay" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="f-grade" class="block text-sm font-bold text-slate-700 mb-1.5">Sınıf</label>
               <select id="f-grade" class="field"></select>
@@ -72,24 +83,11 @@
               </div>
             </fieldset>
             <div class="md:col-span-2">
-              <label for="f-title" class="block text-sm font-bold text-slate-700 mb-1.5">Başlık <span class="font-semibold text-slate-400">(boş bırakırsan otomatik: <span id="auto-title"></span>)</span></label>
-              <input id="f-title" type="text" maxlength="100" class="field" placeholder="Örn: Matematik 1. Dönem 1. Yazılı — Örnek 2">
-            </div>
-            <div>
-              <label for="f-pdf" class="block text-sm font-bold text-slate-700 mb-1.5">Yazılı PDF'i (Google Drive bağlantısı)</label>
-              <input id="f-pdf" type="url" class="field" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
-            </div>
-            <div>
-              <label for="f-key" class="block text-sm font-bold text-slate-700 mb-1.5">Cevap anahtarı <span class="font-semibold text-slate-400">(isteğe bağlı, Drive bağlantısı)</span></label>
-              <input id="f-key" type="url" class="field" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
-            </div>
-            <div class="md:col-span-2">
-              <label for="f-desc" class="block text-sm font-bold text-slate-700 mb-1.5">Not <span class="font-semibold text-slate-400">(isteğe bağlı, örn. kazanımlar ya da okul adı)</span></label>
-              <input id="f-desc" type="text" maxlength="160" class="field" placeholder="Örn: Kesirler, ondalık gösterim, yüzdeler">
+              <label for="f-title" class="block text-sm font-bold text-slate-700 mb-1.5">Başlık <span class="font-semibold text-slate-400">(boş bırakırsan: <span id="auto-title"></span>)</span></label>
+              <input id="f-title" type="text" maxlength="100" class="field" placeholder="Örn: Matematik 1. Dönem 1. Yazılı">
             </div>
             <div class="md:col-span-2" id="f-anahtar"></div>
           </div>
-          <p class="text-xs font-semibold text-slate-500 mt-3 flex items-start gap-1.5"><i data-icon="info" class="w-4 h-4 shrink-0 mt-px"></i>Drive'da dosyaya sağ tık → Paylaş → Genel erişim: "Bağlantıya sahip olan herkes" yap, sonra bağlantıyı kopyala.</p>
           <p id="err" class="hidden mt-4 rounded-2xl bg-red-50 text-red-700 border border-red-100 px-4 py-3 text-sm font-bold" role="alert"></p>
           <div class="flex flex-wrap items-center gap-3 mt-5">
             <button type="submit" id="submit" class="btn btn-primary !px-8">Yazılıyı ekle</button>
@@ -167,9 +165,40 @@
     const showErr = m => { $('err').textContent = m; $('err').classList.remove('hidden'); };
     let anahtarVeri = {};
     const anahtarKur = (v = {}) => {
+      sonAnaliz = '';
       anahtarVeri = { cevaplar: v.cevaplar, sik: v.sik, sorular: v.sorular, soru_sayisi: v.soru_sayisi };
-      anahtarAraci($('f-anahtar'), { veri: anahtarVeri, driveId: () => driveId($('f-pdf').value), keyId: () => driveId($('f-key').value || ''), token: () => auth.currentUser.getIdToken() });
+      arac = anahtarAraci($('f-anahtar'), { veri: anahtarVeri, aiDugme: false,
+        driveId: () => driveId($('f-pdf').value), keyId: () => v.cevap_id || null,
+        token: () => auth.currentUser.getIdToken(), onMeta: yapayZekaBilgi, onDurum: yapayZekaDurum });
     };
+    let arac = null, sonAnaliz = '';
+    // Yapay zekânın bulduğu bilgileri forma yaz
+    function yapayZekaBilgi(j) {
+      if (j.sinif && SINIFLAR.includes(j.sinif)) $('f-grade').value = j.sinif;
+      fillDersler(j.ders || $('f-ders').value);
+      if (j.donem) state.donem = j.donem;
+      if (j.sinav) state.sinav = j.sinav;
+      if (j.baslik) $('f-title').value = j.baslik;
+      paint();
+      $('f-detay').classList.add('ring-4', 'ring-[#E9E4FF]', 'rounded-2xl');
+      setTimeout(() => $('f-detay').classList.remove('ring-4', 'ring-[#E9E4FF]', 'rounded-2xl'), 1800);
+    }
+    function yapayZekaDurum(t, tur, mesgul) {
+      const el = $('ai-st');
+      el.className = `text-xs font-bold mt-2 ${tur === 'err' ? 'text-[#C2412A]' : tur === 'ok' ? 'text-[#138A6C]' : 'text-[#5B4BD6]'}`;
+      el.innerHTML = (mesgul ? '<span class="ak-spin"></span>' : '') + esc(t);
+      $('ai-btn').disabled = mesgul;
+      $('ai-btn').innerHTML = mesgul ? `${icon('sparkles', 'w-5 h-5', 2.2)} Okunuyor…` : `${icon('sparkles', 'w-5 h-5', 2.2)} Yapay zekâyla doldur`;
+    }
+    $('ai-btn').addEventListener('click', () => { sonAnaliz = driveId($('f-pdf').value) || ''; arac.yapayZeka(); });
+    // Bağlantı yapıştırılınca kendiliğinden başlasın
+    let aiZaman = null;
+    $('f-pdf').addEventListener('input', () => {
+      clearTimeout(aiZaman);
+      const id = driveId($('f-pdf').value);
+      if (!id || id === sonAnaliz || editingId) return;
+      aiZaman = setTimeout(() => { sonAnaliz = id; arac.yapayZeka(); }, 500);
+    });
     anahtarKur();
     function resetForm() {
       $('form').reset(); editingId = null; anahtarKur();
@@ -185,17 +214,12 @@
       e.preventDefault();
       $('err').classList.add('hidden');
       const pdfId = driveId($('f-pdf').value);
-      const keyRaw = $('f-key').value.trim();
-      const keyId = keyRaw ? driveId(keyRaw) : null;
       if (!pdfId) return showErr('Yazılı PDF\'i için geçerli bir Google Drive bağlantısı yapıştır (drive.google.com/file/d/... şeklinde).');
-      if (keyRaw && !keyId) return showErr('Cevap anahtarı bağlantısı bir Google Drive dosya bağlantısı gibi görünmüyor.');
       const data = {
         title: $('f-title').value.trim() || autoTitle(),
         grade: $('f-grade').value, ders: $('f-ders').value,
         donem: state.donem, sinav: state.sinav,
         drive_id: pdfId, pdf_url: $('f-pdf').value.trim(),
-        cevap_id: keyId, cevap_url: keyRaw || null,
-        aciklama: $('f-desc').value.trim(),
         cevaplar: null, sorular: null, soru_sayisi: 0, sik: 4,
         ...anahtarTemiz(anahtarVeri),
       };
@@ -213,7 +237,7 @@
       editingId = y.id;
       $('f-grade').value = y.grade; fillDersler(y.ders);
       state.donem = y.donem; state.sinav = y.sinav;
-      $('f-title').value = y.title || ''; $('f-pdf').value = y.pdf_url || ''; $('f-key').value = y.cevap_url || ''; $('f-desc').value = y.aciklama || '';
+      $('f-title').value = y.title || ''; $('f-pdf').value = y.pdf_url || '';
       anahtarKur(y);
       $('edit-title').textContent = y.title; $('edit-banner').classList.remove('hidden');
       $('submit').textContent = 'Değişiklikleri kaydet';

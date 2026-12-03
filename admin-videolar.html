@@ -574,7 +574,8 @@
           p.ak ||= { cevaplar: p.cevaplar, sik: p.sik, sorular: p.sorular, soru_sayisi: p.soru_sayisi };
           anahtarAraci(li.querySelector('[data-pakhost]'), { veri: p.ak,
             driveId: () => driveId(String(p.linkText ?? p.drive_id ?? '')), keyId: () => driveId(String(p.keyText ?? p.cevap_id ?? '')),
-            token: () => auth.currentUser.getIdToken() });
+            token: () => auth.currentUser.getIdToken(),
+            onMeta: j => { if (!String(p.ad || '').trim() && j.baslik) { p.ad = j.baslik; li.querySelector('[data-pad]').value = j.baslik; } } });
         };
         det.addEventListener('toggle', () => { p.akAcik = det.open; if (det.open) kur(); });
         if (det.open) kur();

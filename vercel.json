@@ -114,6 +114,9 @@
   "functions": {
     "api/soru-uret.js": {
       "maxDuration": 120
+    },
+    "api/pdf-analiz.js": {
+      "maxDuration": 300
     }
   }
 }
