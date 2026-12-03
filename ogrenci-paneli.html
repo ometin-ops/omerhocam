@@ -845,6 +845,7 @@
       if (imza === sahneImza) return;
       const temaDegisti = sahneImza && sahneImza.split('|')[1] !== tema && tema !== 'oda' && !sahneImza.endsWith('|oda');
       sahneImza = imza;
+      document.getElementById('today-date')?.classList.toggle('hidden', calisiyor);
       el.innerHTML = calisiyor ? calismaOdasiHtml({ avatarKey: me.avatar, giris: true })
         : mevsimSahnesiHtml({ avatarKey: me.avatar, tema, giris: sahneGirisi || temaDegisti || giris });
       sahneGirisi = false;

@@ -12,9 +12,7 @@ function stil() {
   const st = document.createElement('style');
   st.id = 'takvim-styles';
   st.textContent = `
-  .tk { position: relative; height: 100%; min-height: 15rem; border-radius: 2rem; padding: 1.5rem 1.1rem 2.3rem; cursor: pointer; overflow: hidden; isolation: isolate;
-    background: radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, #F6F3FF 60%, #EEE9FF 100%); box-shadow: 0 1px 0 #fff inset, 0 18px 36px -22px rgba(45,42,74,.35); }
-  .tk::before { content: ''; position: absolute; inset: auto -20% -40% -20%; height: 60%; background: radial-gradient(closest-side, rgba(108,92,231,.14), transparent); z-index: -1; }
+  .tk { position: relative; height: 100%; min-height: 15rem; border-radius: 1.5rem; padding: .6rem .4rem 2.1rem; cursor: pointer; overflow: hidden; isolation: isolate; background: transparent; }
   .tk:focus-visible { outline: 4px solid var(--primary, #6C5CE7); outline-offset: 2px; }
   .tk-sahne { position: relative; height: 100%; max-width: 14.5rem; margin: 0 auto; perspective: 1100px; perspective-origin: 50% -20%; }
   .tk-govde { position: absolute; inset: .55rem 0 .7rem; border-radius: 1.1rem; background: linear-gradient(160deg, #4A3C86, #2E2558); box-shadow: 0 22px 30px -18px rgba(30,24,64,.75), 0 2px 0 rgba(255,255,255,.12) inset; }
@@ -23,19 +21,19 @@ function stil() {
   .tk-yigin i { position: absolute; left: 0; right: 0; height: 100%; border-radius: .85rem; background: #EDE8F8; box-shadow: 0 1px 0 #D9D2EE; }
   .tk-yigin i:nth-child(1) { transform: translateY(5px) scaleX(.985); background: #E3DDF3; }
   .tk-yigin i:nth-child(2) { transform: translateY(2.5px) scaleX(.993); }
-  .tk-sayfa { position: absolute; left: 4%; right: 4%; top: 1.15rem; bottom: .95rem; transform-origin: 50% -.55rem; transform-style: preserve-3d; will-change: transform; }
+  .tk-sayfa { container-type: size; position: absolute; left: 4%; right: 4%; top: 1.15rem; bottom: .95rem; transform-origin: 50% -.55rem; transform-style: preserve-3d; will-change: transform; }
   .tk-yuz, .tk-arka { position: absolute; inset: 0; border-radius: .85rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
   .tk-yuz { background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 70%, #FBF7EE 100%); box-shadow: 0 1px 2px rgba(45,42,74,.12); display: flex; flex-direction: column; }
   .tk-arka { transform: rotateX(180deg); background: repeating-linear-gradient(0deg, #F3EFFA 0 11px, #ECE6F7 11px 12px); }
-  .tk-bant { position: relative; flex: none; height: 2.35rem; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .4rem;
+  .tk-bant { position: relative; flex: none; height: min(2.35rem, 19cqh); display: flex; align-items: flex-end; justify-content: center; padding-bottom: .4rem;
     background: linear-gradient(135deg, #FF8A65 0%, #FF6A7E 100%); color: #fff; font-weight: 900; font-size: .72rem; letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; }
   .tk-bant::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: radial-gradient(circle, #FFFDF8 1.2px, transparent 1.6px) 0 0 / 6px 2px repeat-x; }
   .tk-delik { position: absolute; top: .45rem; width: .55rem; height: .55rem; border-radius: 9999px; background: #3A2E6A; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
-  .tk-orta { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
-  .tk-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; line-height: .82; font-size: clamp(3.6rem, 9vw, 5.2rem); letter-spacing: -.04em;
+  .tk-orta { flex: 1; overflow: hidden; padding-top: 2cqh; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+  .tk-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; line-height: .82; font-size: min(5.2rem, 40cqh, 62cqw); letter-spacing: -.04em;
     background: linear-gradient(180deg, #3B3366 0%, #2D2A4A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .tk-hs .tk-gun { background-image: linear-gradient(180deg, #FF7A59, #E5484D); }
-  .tk-hg { margin-top: .35rem; font-size: .78rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--primary, #6C5CE7); }
+  .tk-hg { margin-top: min(.35rem, 2cqh); font-size: min(.78rem, 7cqh); font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--primary, #6C5CE7); }
   .tk-alt { flex: none; display: flex; justify-content: space-between; padding: .45rem .7rem .55rem; border-top: 1px dashed #E8E2F4; font-size: .66rem; font-weight: 800; color: #9A94B8; }
   .tk-golge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(30,24,64,.32), rgba(30,24,64,0) 70%); }
   .tk-isik { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.65) 50%, rgba(255,255,255,0) 100%); }
