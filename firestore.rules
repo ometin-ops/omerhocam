@@ -199,17 +199,17 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
     }
 
-    // Yıldız puan (YP): puanlar/{e-posta} = { yp, k: { iş anahtarı: kazanılan YP }, guncel }
+    // Yıldız puan (YP): puanlar/{e-posta} = { yp, k: { iş anahtarı: kazanılan YP }, gunluk: günün görev sayaçları, seri, guncel }
     // Öğrenci her yazımda tek bir yeni iş ekleyebilir ve puanı en fazla 50 artabilir; aynı iş iki kez sayılmaz.
     match /puanlar/{email} {
       allow read: if isAdmin() || (isStudent() && email == myEmail());
       allow create: if isStudent() && email == myEmail()
-        && request.resource.data.keys().hasOnly(['yp', 'k', 'guncel'])
+        && request.resource.data.keys().hasOnly(['yp', 'k', 'guncel', 'gunluk', 'seri'])
         && request.resource.data.yp is int
         && request.resource.data.yp > 0 && request.resource.data.yp <= 50
         && request.resource.data.k is map && request.resource.data.k.size() == 1;
       allow update: if isStudent() && email == myEmail()
-        && request.resource.data.keys().hasOnly(['yp', 'k', 'guncel'])
+        && request.resource.data.keys().hasOnly(['yp', 'k', 'guncel', 'gunluk', 'seri'])
         && request.resource.data.yp is int
         && request.resource.data.yp > resource.data.yp
         && request.resource.data.yp <= resource.data.yp + 50

@@ -63,8 +63,13 @@ export const SECENEK = {
   kiyafetRenk: ['#6C5CE7', '#FF7A59', '#2BB58F', '#4FA3F7', '#FFC94D', '#FF6B9A', '#2D2A4A', '#F4F2FA', '#E5484D', '#8BC34A'],
   arka: ['#E9E3FF', '#FFE3D6', '#D9F5EC', '#DDEEFF', '#FFF2C7', '#FFE0EC', '#E6E4EE', '#C9F0FF', '#B8ACFF', '#FFB8A3'],
   ifade: ['Gülümseme', 'Kahkaha', 'Şaşkın', 'Göz kırpma'],
+  // Aksesuarlar seviye atladıkça açılır (sv: gereken seviye)
+  aksesuar: [
+    { ad: 'Yok', sv: 1 }, { ad: 'Kep', sv: 2 }, { ad: 'Bere', sv: 3 }, { ad: 'Kulaklık', sv: 4 },
+    { ad: 'Fiyonk', sv: 5 }, { ad: 'Çiçek tacı', sv: 6 }, { ad: 'Sihirbaz şapkası', sv: 8 }, { ad: 'Taç', sv: 10 },
+  ],
 };
-export const ALANLAR = ['cinsiyet', 'ten', 'sacStil', 'sacRenk', 'goz', 'gozluk', 'kiyafet', 'kiyafetRenk', 'arka', 'ifade'];
+export const ALANLAR = ['cinsiyet', 'ten', 'sacStil', 'sacRenk', 'goz', 'gozluk', 'kiyafet', 'kiyafetRenk', 'arka', 'ifade', 'aksesuar'];
 const boyut = a => a === 'sacStil' ? 6 : SECENEK[a].length;
 export const ozelMi = key => typeof key === 'string' && key.startsWith('c:');
 export function cozAvatar(key) {
@@ -122,13 +127,24 @@ function sacCiz(o, renk, katman) {
   return '';
 }
 
-function kiyafetCiz(o, ten) {
+function kiyafetCiz(o, ten, tamBoy = false) {
   const r = SECENEK.kiyafetRenk[o.kiyafetRenk];
   const k = ton(r, -.2), a = ton(r, .35);
-  const govde = 'M16 120 C17 100 33 90 60 90 C87 90 103 100 104 120 Z';
-  let s = `<path d="${govde}" fill="${r}"/>`;
-  if (o.kiyafet === 3) s += `<clipPath id="gv"><path d="${govde}"/></clipPath><g clip-path="url(#gv)" fill="${a}"><rect x="0" y="101" width="120" height="5"/><rect x="0" y="112" width="120" height="5"/></g>`;
-  s += `<path d="M33 106 Q36 113 34 120 M87 106 Q84 113 86 120" fill="none" stroke="${k}" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>`;
+  let s = '';
+  let govde = 'M16 120 C17 100 33 90 60 90 C87 90 103 100 104 120 Z';
+  if (tamBoy) {
+    // bacaklar, ayakkabılar, kollar (biri el sallıyor)
+    const pant = '#3E4A7A';
+    s += `<path d="M36 146 L37.5 181 L58 181 L59.5 158 L60.5 158 L62 181 L82.5 181 L84 146 Z" fill="${pant}"/><path d="M60 158 L60 178" stroke="${ton(pant, -.25)}" stroke-width="1.2"/>`;
+    s += `<path d="M35 181 H59 Q60 190 54 190 H38 Q33 190 35 181 Z M61 181 H85 Q87 190 82 190 H66 Q60 190 61 181 Z" fill="#2D2A4A"/><path d="M36 187.5 H58 M62 187.5 H84" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;
+    s += `<path d="M37 97 Q27 113 28.5 135" fill="none" stroke="${r}" stroke-width="10.5" stroke-linecap="round"/><circle cx="28.8" cy="140" r="5.4" fill="${ten}"/>`;
+    s += `<path d="M83 97 Q96 91 99 73" fill="none" stroke="${r}" stroke-width="10.5" stroke-linecap="round"/><circle cx="99.6" cy="67.5" r="5.8" fill="${ten}"/><path d="M96.6 63.5 L95.6 60.2 M99.6 62 L99.6 58.6 M102.6 63.5 L103.6 60.2" stroke="${ten}" stroke-width="2.4" stroke-linecap="round"/>`;
+    govde = 'M33 103 C33 93 44 89.5 60 89.5 C76 89.5 87 93 87 103 L86 150 Q60 156 34 150 Z';
+  }
+  s += `<path d="${govde}" fill="${r}"/>`;
+  if (o.kiyafet === 3) s += `<clipPath id="gv"><path d="${govde}"/></clipPath><g clip-path="url(#gv)" fill="${a}">${[101, 112, 123, 134, 145].map(y => `<rect x="0" y="${y}" width="120" height="5"/>`).join('')}</g>`;
+  if (!tamBoy) s += `<path d="M33 106 Q36 113 34 120 M87 106 Q84 113 86 120" fill="none" stroke="${k}" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>`;
+  else s += `<path d="M38 146 Q60 151 82 146" fill="none" stroke="${k}" stroke-width="2.4" opacity=".6"/>`;
   // boyun
   s += `<path d="M51 74 L51 92 Q60 98 69 92 L69 74 Z" fill="${ten}"/><path d="M51 80 Q60 86 69 80 L69 76 L51 76 Z" fill="#000" opacity=".1"/>`;
   if (o.kiyafet === 0 || o.kiyafet === 3) s += `<path d="M48.5 90.5 Q60 101 71.5 90.5" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
@@ -164,30 +180,45 @@ function gozlukCiz(o) {
   return '';
 }
 
-// Avatarın SVG metni. arkaplan=false: şeffaf zemin (Raku'nun yanında "kanka" olarak dururken)
-export function avatarSvg(key, { arkaplan = true } = {}) {
+function aksesuarCiz(o) {
+  const r = SECENEK.kiyafetRenk[o.kiyafetRenk], k = ton(r, -.22), a = ton(r, .5);
+  switch (o.aksesuar) {
+    case 1: return `<path d="M36 46 C36 30 47 25 60 25 C73 25 84 30 84 46 Z" fill="${r}"/><path d="M60 25.5 V45" stroke="${k}" stroke-width="1.2" opacity=".6"/><path d="M35 45.5 Q62 39 93 47 Q90 52 81 50.5 Q60 46.5 36 50.5 Z" fill="${k}"/><circle cx="60" cy="25.8" r="2.2" fill="${k}"/>`;
+    case 2: return `<path d="M35 47 C34 29 46 22 60 22 C74 22 86 29 85 47 Z" fill="${r}"/>${[42, 48, 54, 60, 66, 72, 78].map(x => `<path d="M${x} ${x === 60 ? 23 : 26} V43" stroke="${k}" stroke-width="1.1" opacity=".45"/>`).join('')}<rect x="33" y="42" width="54" height="9" rx="4.5" fill="${a}"/><rect x="33" y="42" width="54" height="9" rx="4.5" fill="none" stroke="${k}" stroke-width="1" opacity=".35"/><circle cx="60" cy="19" r="6.2" fill="${a}"/><circle cx="58" cy="17.2" r="2" fill="#fff" opacity=".6"/>`;
+    case 3: return `<path d="M34.5 58 C33 28 87 28 85.5 58" fill="none" stroke="#2D2A4A" stroke-width="4.2" stroke-linecap="round"/><rect x="29" y="51" width="10" height="18" rx="4.5" fill="${r}"/><rect x="81" y="51" width="10" height="18" rx="4.5" fill="${r}"/><rect x="31.5" y="54" width="5" height="12" rx="2.5" fill="${k}"/><rect x="83.5" y="54" width="5" height="12" rx="2.5" fill="${k}"/>`;
+    case 4: return `<g transform="translate(77 37) rotate(18)"><path d="M0 0 L-11 -7 Q-13 0 -11 7 Z M0 0 L11 -7 Q13 0 11 7 Z" fill="#FF6B9A"/><path d="M0 0 L-11 -7 Q-13 0 -11 7 Z M0 0 L11 -7 Q13 0 11 7 Z" fill="none" stroke="#E0457A" stroke-width="1"/><circle r="3.4" fill="#E0457A"/></g>`;
+    case 5: return [[38, 44, '#FF8FB8'], [44, 36.5, '#FFD166'], [52, 31.5, '#B8ACFF'], [60, 30, '#FF8FB8'], [68, 31.5, '#7ED9B8'], [76, 36.5, '#FFD166'], [82, 44, '#B8ACFF']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(d => `<circle cx="${(Math.cos(d * Math.PI / 180) * 2.6).toFixed(2)}" cy="${(Math.sin(d * Math.PI / 180) * 2.6).toFixed(2)}" r="2.3" fill="${c}"/>`).join('')}<circle r="1.6" fill="#FFF3C4"/></g>`).join('') + `<path d="M36 47 Q60 24 84 47" fill="none" stroke="#5DBB8A" stroke-width="1.4" opacity=".7"/>`;
+    case 6: return `<path d="M39 41 L58 4 Q60 1 62 4 L81 41 Z" fill="#5B4BD6"/><path d="M39 41 L58 4 Q60 1 62 4 L81 41 Z" fill="none" stroke="#3F32A8" stroke-width="1"/><path d="M53 18 l1.2 2.6 2.8.3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z M66 29 l.9 1.9 2 .2 -1.5 1.4 .4 2 -1.8 -1 -1.8 1 .4 -2 -1.5 -1.4 2 -.2z" fill="#FFD166"/><ellipse cx="60" cy="42" rx="28" ry="5.5" fill="#3F32A8"/>`;
+    case 7: return `<path d="M41 41 L39.5 24 L49.5 32 L60 18.5 L70.5 32 L80.5 24 L79 41 Z" fill="#FFC93C" stroke="#E0A100" stroke-width="1.2" stroke-linejoin="round"/><rect x="40.5" y="38" width="39" height="5" rx="2" fill="#E0A100"/><circle cx="60" cy="30" r="2.6" fill="#E5484D"/><circle cx="49.5" cy="35" r="1.8" fill="#4FA3F7"/><circle cx="70.5" cy="35" r="1.8" fill="#2BB58F"/><circle cx="39.5" cy="24" r="2" fill="#FFE08A"/><circle cx="60" cy="18.5" r="2" fill="#FFE08A"/><circle cx="80.5" cy="24" r="2" fill="#FFE08A"/>`;
+    default: return '';
+  }
+}
+
+// Avatarın SVG metni. arkaplan=false: şeffaf zemin; tamBoy=true: baştan ayağa (Raku'nun yanında "kanka" olarak dururken)
+export function avatarSvg(key, { arkaplan = true, tamBoy = false } = {}) {
   const o = cozAvatar(key);
   const tenR = SECENEK.ten[o.ten], sac = SECENEK.sacRenk[o.sacRenk];
-  const zemin = arkaplan ? `<rect width="120" height="120" fill="${SECENEK.arka[o.arka]}"/><circle cx="96" cy="22" r="20" fill="#fff" opacity=".28"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 10 108 108">${zemin}`
+  const zemin = arkaplan ? `<rect width="120" height="200" fill="${SECENEK.arka[o.arka]}"/><circle cx="96" cy="22" r="20" fill="#fff" opacity=".28"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${tamBoy ? '8 2 106 190' : '6 10 108 108'}">${zemin}`
     + sacCiz(o, sac, 'arka')
-    + kiyafetCiz(o, tenR)
+    + kiyafetCiz(o, tenR, tamBoy)
     + `<circle cx="37" cy="61" r="5.5" fill="${tenR}"/><circle cx="83" cy="61" r="5.5" fill="${tenR}"/><circle cx="37.5" cy="61" r="2.6" fill="${ton(tenR, -.12)}"/><circle cx="82.5" cy="61" r="2.6" fill="${ton(tenR, -.12)}"/>`
     + `<ellipse cx="60" cy="57" rx="23" ry="25" fill="${tenR}"/>`
     + sacCiz(o, sac, 'on')
+    + aksesuarCiz(o)
     + yuzCiz(o, tenR)
     + gozlukCiz(o)
     + '</svg>';
 }
 const svgUrlCache = new Map();
-function ozelUrl(key, arkaplan = true) {
-  const c = key + (arkaplan ? '' : '|t');
-  if (!svgUrlCache.has(c)) svgUrlCache.set(c, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSvg(key, { arkaplan })));
+function ozelUrl(key, arkaplan = true, tamBoy = false) {
+  const c = key + (arkaplan ? '' : '|t') + (tamBoy ? '|b' : '');
+  if (!svgUrlCache.has(c)) svgUrlCache.set(c, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSvg(key, { arkaplan, tamBoy })));
   return svgUrlCache.get(c);
 }
 
-export function avatarUrl(key, { arkaplan = true } = {}) {
-  if (ozelMi(key)) return ozelUrl(key, arkaplan);
+export function avatarUrl(key, { arkaplan = true, tamBoy = false } = {}) {
+  if (ozelMi(key)) return ozelUrl(key, arkaplan, tamBoy);
   return BY_KEY[key]?.url || null;
 }
 

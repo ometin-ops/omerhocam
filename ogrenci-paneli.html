@@ -93,6 +93,9 @@
     .av-op[data-z="yuz"] .av-k img { transform: scale(1.9); transform-origin: 50% 50%; }
     .av-op[data-z="sac"] .av-k img { transform: scale(1.25); transform-origin: 50% 30%; }
     .av-op[data-z="govde"] .av-k img { transform: scale(1.5); transform-origin: 50% 100%; }
+    .av-op.kilitli { cursor: not-allowed; } .av-op.kilitli .av-k img { filter: grayscale(1) opacity(.45); }
+    .av-op .av-k { position: relative; }
+    .av-kilit { position: absolute; inset: auto 0 .3rem 0; margin: auto; width: max-content; display: inline-flex; align-items: center; gap: .2rem; padding: .12rem .45rem; border-radius: 9999px; background: #2D2A4A; color: #fff; font-style: normal; font-size: .66rem; font-weight: 900; }
     .av-renkler { display: flex; flex-wrap: wrap; gap: .5rem; }
     .av-renk { width: 2.4rem; height: 2.4rem; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px rgba(45,42,74,.12); transition: transform .15s, box-shadow .15s; }
     .av-renk:hover { transform: scale(1.1); }
@@ -112,6 +115,21 @@
     .lider-yp { display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; font-weight: 900; font-size: .9rem; color: #B87500; }
     .lider-yp svg { color: #FFB627; }
     .lider-sen { font-style: normal; font-size: .65rem; font-weight: 900; color: #fff; background: var(--primary); border-radius: 9999px; padding: .05rem .4rem; margin-left: .25rem; vertical-align: middle; }
+    .hero-seri { position: absolute; top: 1rem; left: 1rem; z-index: 10; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .75rem .35rem .45rem; border-radius: 9999px; background: rgba(255,255,255,.88); font-weight: 900; font-size: .82rem; color: #D9551F; box-shadow: 0 6px 16px -8px rgba(45,42,74,.45); pointer-events: none; }
+    .hero-seri .alev { width: 1.6rem; height: 1.6rem; border-radius: 9999px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #FFB36B, #FF6B3D); }
+    .hero-seri.sonuk { color: var(--muted); } .hero-seri.sonuk .alev { background: #C9C4DA; }
+    .hero-seri.tehlike .alev { animation: seriTitre 1.4s ease-in-out infinite; }
+    @keyframes seriTitre { 50% { transform: scale(1.15) rotate(-8deg); } }
+    .adim { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .65rem .3rem .4rem; border-radius: 9999px; background: rgba(255,255,255,.2); font-size: .78rem; font-weight: 800; }
+    .adim .ok { width: 1.15rem; height: 1.15rem; border-radius: 9999px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
+    .adim.bitti { background: #fff; color: var(--coral); } .adim.bitti .ok { background: var(--mint); color: #fff; box-shadow: none; }
+    .adim.simdi { background: rgba(255,255,255,.34); box-shadow: inset 0 0 0 2px #fff; }
+    .gorev { display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border-radius: 1.1rem; background: #FBFAFF; box-shadow: inset 0 0 0 1.5px #EFEBFB; transition: transform .15s, background .15s; min-width: 0; }
+    .gorev:hover { transform: translateY(-2px); background: #F6F3FF; }
+    .gorev .halka { --p: 0; width: 2.6rem; height: 2.6rem; flex-shrink: 0; border-radius: 9999px; display: grid; place-items: center; background: conic-gradient(var(--primary) calc(var(--p) * 1%), #E9E4FB 0); }
+    .gorev .halka > span { width: 2rem; height: 2rem; border-radius: 9999px; background: #fff; display: grid; place-items: center; color: var(--primary); }
+    .gorev.bitti .halka { background: var(--mint); } .gorev.bitti .halka > span { background: var(--mint); color: #fff; }
+    .gorev.bitti b { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(43,181,143,.6); }
     .topic-chip { flex-shrink: 0; padding: .55rem 1.05rem; border-radius: 9999px; font-weight: 800; font-size: .85rem; white-space: nowrap; transition: all .2s; }
   </style>
 </head>
@@ -143,14 +161,17 @@
               <div class="hero-sky relative h-52 sm:h-60 overflow-hidden">
                 <div id="hero-avatar" class="absolute inset-0"></div>
                 <span class="absolute top-4 right-4 z-10 pill bg-white/80 text-ink pointer-events-none" id="today-date"></span>
+                <span class="hero-seri hidden" id="hero-seri"></span>
               </div>
               <div class="bg-[var(--coral)] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
                 <div class="flex-1 min-w-0">
                   <h1 id="greeting" class="font-display text-3xl sm:text-4xl font-semibold leading-none">Merhaba!</h1>
                   <p id="today-text" class="text-white/90 font-semibold mt-2">Bugün neler öğreneceğiz?</p>
+                  <div id="today-steps" class="flex flex-wrap gap-1.5 mt-3 empty:hidden"></div>
                 </div>
                 <a id="today-cta" href="#videolar" class="btn bg-white text-[var(--coral)] shadow-md shrink-0">Ders videolarına bak</a>
               </div>
+              <div class="px-5 sm:px-7 py-4" id="gorevler" aria-labelledby="gorev-t"></div>
             </div>
             <!-- Kısayollar -->
             <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
@@ -237,6 +258,7 @@
             <button type="button" role="tab" data-av-tab="yuz">Yüz</button>
             <button type="button" role="tab" data-av-tab="sac">Saç</button>
             <button type="button" role="tab" data-av-tab="kiyafet">Kıyafet</button>
+            <button type="button" role="tab" data-av-tab="aksesuar">Aksesuar</button>
             <button type="button" role="tab" data-av-tab="arka">Arka plan</button>
           </div>
           <div id="av-panel" class="mt-4 md:min-h-[27rem]"></div>
@@ -261,11 +283,11 @@
     import { mountYazililar } from './yazililar-panel.js';
     import { rakuKankaHtml } from './raku.js';
     import { mountKutuphane } from './kutuphane.js';
-    import { mountThemePicker } from './tema.js';
+    import { mountThemePicker, getTheme } from './tema.js';
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
     import { kapiGoster } from './kapi.js';
-    import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle } from './puan.js';
+    import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, GOREVLER, GOREV_BONUS, gunlukDurum } from './puan.js';
     const kapi = kapiGoster();
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
@@ -371,7 +393,7 @@
       stu = student;
       startAvatar(student);
       startLessons(student);
-      ypDinle(v => { ypVeri = v; paintYp(); });
+      ypDinle(v => { ypVeri = v; paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
       ypKimlik(me);
       setTimeout(() => { liderlikEsitle(); ypKazan('gun:' + bugun(), 5, 'Bugün de geldin, hoş geldin!'); }, 4200);
@@ -400,7 +422,7 @@
       document.getElementById('top-avatar').innerHTML = avatarHtml(me.avatar, me.name, 'w-12 h-12 text-base', '!rounded-none');
       document.querySelectorAll('[data-side-av]').forEach(el => { el.innerHTML = avatarHtml(me.avatar, me.name, 'w-10 h-10 text-base'); });
       if (location.hash === '#profil') renderProfil();
-      document.getElementById('hero-avatar').innerHTML = rakuKankaHtml({ avatarKey: me.avatar, name: me.name, hero: true });
+      paintSahne();
       renderRight();
     }
 
@@ -414,9 +436,12 @@
         yuz: [['cinsiyet', 'Cinsiyet', 'seg'], ['ten', 'Ten rengi', 'renk'], ['goz', 'Göz rengi', 'renk'], ['ifade', 'İfade', 'yuz'], ['gozluk', 'Gözlük', 'yuz']],
         sac: [['sacStil', 'Saç stili', 'sac'], ['sacRenk', 'Saç rengi', 'renk']],
         kiyafet: [['kiyafet', 'Kıyafet', 'govde'], ['kiyafetRenk', 'Kıyafet rengi', 'renk']],
+        aksesuar: [['aksesuar', 'Aksesuar', 'sac']],
         arka: [['arka', 'Arka plan rengi', 'renk']],
       };
-      const adlar = a => a === 'sacStil' ? SECENEK.sacStil[cfg.cinsiyet] : SECENEK[a];
+      const adlar = a => a === 'sacStil' ? SECENEK.sacStil[cfg.cinsiyet] : a === 'aksesuar' ? SECENEK.aksesuar.map(x => x.ad) : SECENEK[a];
+      const benimSv = () => seviye(ypVeri?.yp || 0).sv;
+      const kilitli = (a, i) => a === 'aksesuar' && SECENEK.aksesuar[i].sv > benimSv();
       const paintPicker = () => {
         pick = kodlaAvatar(cfg);
         document.getElementById('avatar-preview').innerHTML = `<img src="${avatarUrl(pick)}" alt="Avatarının önizlemesi" class="w-full h-full block">`;
@@ -426,21 +451,27 @@
           let ic;
           if (tur === 'seg') ic = `<div class="av-seg">${list.map((x, i) => `<button type="button" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}">${esc(x.ad)}</button>`).join('')}</div>`;
           else if (tur === 'renk') ic = `<div class="av-renkler">${list.map((c, i) => `<button type="button" class="av-renk" style="background:${c}" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}" aria-label="${baslik} ${i + 1}"></button>`).join('')}</div>`;
-          else ic = `<div class="av-ops">${list.map((ad, i) => `<button type="button" class="av-op" data-z="${tur}" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}"><span class="av-k"><img src="${avatarUrl(kodlaAvatar({ ...cfg, [a]: i }))}" alt=""></span>${esc(ad)}</button>`).join('')}</div>`;
-          return `<div class="av-grup"><h4>${baslik}</h4>${ic}</div>`;
+          else ic = `<div class="av-ops">${list.map((ad, i) => {
+            const kl = kilitli(a, i);
+            return `<button type="button" class="av-op ${kl ? 'kilitli' : ''}" data-z="${tur}" data-a="${a}" data-v="${i}" aria-pressed="${cfg[a] === i}" ${kl ? `aria-disabled="true" title="Seviye ${SECENEK.aksesuar[i].sv} olunca açılır"` : ''}><span class="av-k"><img src="${avatarUrl(kodlaAvatar({ ...cfg, [a]: i }))}" alt="">${kl ? `<em class="av-kilit">${icon('lock', 'w-3.5 h-3.5', 2.6)} Sv. ${SECENEK.aksesuar[i].sv}</em>` : ''}</span>${esc(ad)}</button>`;
+          }).join('')}</div>`;
+          const not = a === 'aksesuar' ? `<p class="text-sm font-semibold text-muted mb-3">Seviye atladıkça yeni aksesuarlar açılır. Şu anki seviyen: <b class="text-[var(--primary)]">${benimSv()}</b></p>` : '';
+          return `<div class="av-grup"><h4>${baslik}</h4>${not}${ic}</div>`;
         }).join('');
         saveBtn.disabled = false;
       };
       panel.addEventListener('click', e => {
         const b = e.target.closest('[data-a]'); if (!b) return;
+        if (b.classList.contains('kilitli')) { if (window.toast) toast.info(b.title); return; }
         cfg[b.dataset.a] = Number(b.dataset.v);
         paintPicker();
       });
       dialog.querySelectorAll('[data-av-tab]').forEach(b => b.addEventListener('click', () => { sekme = b.dataset.avTab; paintPicker(); }));
-      document.getElementById('av-zar').addEventListener('click', () => { cfg = rastgeleAvatar(); paintPicker(); });
+      document.getElementById('av-zar').addEventListener('click', () => { const ak = cfg.aksesuar; cfg = rastgeleAvatar({ aksesuar: ak }); paintPicker(); });
 
       openAvatar = (first = false) => {
-        cfg = ozelMi(me.avatar) ? cozAvatar(me.avatar) : rastgeleAvatar();
+        cfg = ozelMi(me.avatar) ? cozAvatar(me.avatar) : rastgeleAvatar({ aksesuar: 0 });
+        if (SECENEK.aksesuar[cfg.aksesuar].sv > benimSv()) cfg.aksesuar = 0;
         sekme = 'yuz';
         errBox.classList.add('hidden');
         document.getElementById('avatar-dialog-title').textContent = first ? 'Hoş geldin! Önce avatarını tasarla' : 'Avatarını tasarla';
@@ -737,23 +768,91 @@
       const t = todays.find(v => !stepsOf(v).complete) || todays[0];
       const text = document.getElementById('today-text');
       const cta = document.getElementById('today-cta');
+      const adimlar = document.getElementById('today-steps');
+      const btn = (href, ik, yazi) => { cta.href = href; cta.innerHTML = `${icon(ik, 'w-5 h-5', 2.5)} ${esc(yazi)}`; };
+      adimlar.innerHTML = '';
+      const cont = inProgress()[0];
       if (t) {
+        const p = prog[t.id] || {}, pct = p.izleme_yuzde || 0;
+        const soru = (t.sorular || []).length > 0, test = (t.test || []).length > 0;
+        const ad = [{ ad: pct > 0 && pct < 90 ? `Video %${pct}` : 'Video', ok: pct >= 90 }];
+        if (soru) ad.push({ ad: 'Video soruları', ok: !!p.soru_toplam });
+        if (test) ad.push({ ad: 'Test', ok: !!p.test_toplam });
+        const siradaki = ad.findIndex(x => !x.ok);
+        adimlar.innerHTML = ad.map((x, i) => `<span class="adim ${x.ok ? 'bitti' : i === siradaki ? 'simdi' : ''}"><span class="ok">${x.ok ? icon('check', 'w-3 h-3', 3.5) : ''}</span>${esc(x.ad)}</span>`).join('');
         const done = stepsOf(t).complete;
         text.innerHTML = done ? `Bugünkü dersini bitirdin: <b>${esc(t.title)}</b>` : `Bugünkü dersin: <b>${esc(t.title)}</b>`;
-        cta.href = lessonUrl(t);
-        cta.innerHTML = `${icon(done ? 'rotate-ccw' : 'play', 'w-5 h-5', 2.5)} ${done ? 'Tekrar izle' : 'Derse başla'}`;
+        if (done) btn(lessonUrl(t), 'rotate-ccw', 'Tekrar izle');
+        else if (!pct) btn(lessonUrl(t), 'play', 'Derse başla');
+        else if (pct < 90) btn(lessonUrl(t), 'play', `Devam et · %${pct}`);
+        else if (soru && !p.soru_toplam) btn(lessonUrl(t), 'circle-help', 'Soruları çöz');
+        else btn(lessonUrl(t), 'file-pen-line', 'Testi çöz');
+      } else if (cont) {
+        text.innerHTML = `Bugün planlı ders yok. Yarım kalan dersin: <b>${esc(cont.title)}</b>`;
+        btn(lessonUrl(cont), 'play', `Kaldığın yerden · %${prog[cont.id].izleme_yuzde || 0}`);
       } else {
         text.textContent = 'Bugün için planlanmış ders yok. İstersen bir konuyu tekrar et.';
-        cta.href = '#videolar';
-        cta.innerHTML = `${icon('clapperboard', 'w-5 h-5')} Ders videolarına bak`;
+        btn('#videolar', 'clapperboard', 'Ders videolarına bak');
       }
       document.getElementById('sc-today').href = t ? lessonUrl(t) : '#plan-root';
       document.getElementById('sc-today-sub').textContent = t ? t.title : 'Bugün ders yok';
-      const cont = inProgress()[0];
       document.getElementById('sc-continue').href = cont ? lessonUrl(cont) : '#videolar';
       document.getElementById('sc-continue-sub').textContent = cont ? `%${prog[cont.id].izleme_yuzde || 0} · ${cont.title}` : 'Yarım ders yok';
       document.getElementById('sc-videos-sub').textContent = `${videos.length} video`;
+      paintSahne();
     }
+
+    // ---------- Günün görevleri, seri ve Raku'nun sözü ----------
+    function paintGorevler() {
+      const kutu = document.getElementById('gorevler'); if (!kutu) return;
+      const { sayac, seri } = gunlukDurum(ypVeri);
+      const bonus = ypVeri?.k?.['gb:' + bugun()] != null;
+      const biten = GOREVLER.filter(g => sayac[g.id] >= g.hedef).length;
+      kutu.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 id="gorev-t" class="font-display text-xl font-semibold text-ink">Günün görevleri <span class="text-sm font-bold text-muted">${biten}/${GOREVLER.length}</span></h2>
+          <span class="pill" style="background:${bonus ? '#DDF7EF' : '#FFF4D6'};color:${bonus ? '#138A6C' : '#B87500'}">${bonus ? `${icon('check', 'w-3.5 h-3.5', 3)} Bonus kazanıldı` : `${yildizSvg('w-3.5 h-3.5')} Üçü de bitince +${GOREV_BONUS} YP`}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${GOREVLER.map(g => {
+          const n = Math.min(sayac[g.id], g.hedef), ok = n >= g.hedef;
+          return `<a href="${g.link}" class="gorev ${ok ? 'bitti' : ''}">
+            <span class="halka" style="--p:${Math.round(n / g.hedef * 100)}"><span>${icon(ok ? 'check' : g.ikon, 'w-4 h-4', ok ? 3.2 : 2.3)}</span></span>
+            <span class="min-w-0"><b class="block text-sm text-ink leading-tight">${esc(g.ad)}</b><span class="block text-xs font-bold text-muted mt-0.5">${ok ? 'Tamam' : `${n}/${g.hedef}${g.birim ? ' ' + g.birim : ''}`}</span></span>
+          </a>`;
+        }).join('')}</div>`;
+      const sp = document.getElementById('hero-seri');
+      sp.classList.toggle('hidden', !ypVeri);
+      sp.classList.toggle('sonuk', !seri.n);
+      sp.classList.toggle('tehlike', seri.tehlikede);
+      sp.innerHTML = `<span class="alev">${icon('flame', 'w-4 h-4', 2.6)}</span>${seri.n ? `${seri.n} günlük seri` : 'Seriyi başlat'}`;
+      sp.title = seri.tehlikede ? 'Bugün bir iş yaparsan serin devam eder' : 'Art arda çalıştığın gün sayısı';
+      paintSahne();
+    }
+    function rakuSozu() {
+      const ad = esc(me.name ? me.name.split(/\s+/)[0] : '');
+      if (!ypVeri) return '';
+      const { sayac, seri } = gunlukDurum(ypVeri);
+      const s = seviye(ypVeri.yp || 0);
+      const tumu = GOREVLER.every(g => sayac[g.id] >= g.hedef);
+      if (seri.tehlikede) return `${ad}, <b>${seri.n} günlük</b> serin var! Bugün bir iş yaparsan devam eder.`;
+      if (tumu) return `Bugünün görevleri tamam ${ad}, <b>harikasın!</b>`;
+      if (s.kalan <= 25) return `<b>Seviye ${s.sv + 1}</b> için sadece ${fmtYp(s.kalan)} YP kaldı!`;
+      const t = videos.find(v => v.tarih === iso(new Date()) && !stepsOf(v).complete);
+      const h = new Date().getHours();
+      const selam = h < 11 ? 'Günaydın' : h < 18 ? 'Selam' : 'İyi akşamlar';
+      if (t) return `${selam} ${ad}! Bugün <b>${esc(t.title.split('|').slice(-2, -1)[0]?.trim() || t.title)}</b> var, hadi başlayalım.`;
+      return '';
+    }
+    let sahneImza = '';
+    function paintSahne() {
+      const el = document.getElementById('hero-avatar'); if (!el) return;
+      const mesaj = rakuSozu(), tema = getTheme();
+      const imza = [me.avatar, me.name, mesaj, tema].join('|');
+      if (imza === sahneImza) return;
+      sahneImza = imza;
+      el.innerHTML = rakuKankaHtml({ avatarKey: me.avatar, name: me.name, hero: true, mesaj, tema });
+    }
+    document.addEventListener('tema-degisti', () => paintSahne());
 
     function renderWeek() {
       const row = document.getElementById('week-row');

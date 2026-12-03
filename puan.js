@@ -22,7 +22,23 @@ export const YP_KURALLAR = [
   { tur: 'n', ikon: 'clipboard-list', ad: 'Yazılı notunu gir', yp: '5' },
   { tur: 'y', ikon: 'message-circle', ad: 'Derse yorum yaz', yp: '3' },
   { tur: 'p', ikon: 'smile', ad: 'Avatar seç ve profilini doldur', yp: '10 + 15' },
+  { tur: 'gb', ikon: 'trophy', ad: 'Günün 3 görevini bitir (bonus)', yp: '15' },
 ];
+// Günün görevleri: puanlar belgesindeki "gunluk" sayaçlarından okunur
+export const GOREVLER = [
+  { id: 'v', ad: 'Bir ders videosu izle', hedef: 1, ikon: 'play-circle', link: '#videolar' },
+  { id: 't', ad: 'Bir test çöz', hedef: 1, ikon: 'file-pen-line', link: '#yazililar' },
+  { id: 'k', ad: 'Kütüphanede 25 dk çalış', hedef: 25, birim: 'dk', ikon: 'library', link: '#kutuphane' },
+];
+export const GOREV_BONUS = 15;
+// Bugünün sayaçları ve seri: { v, t, k }, { n, son, bugunYapti, tehlikede }
+export function gunlukDurum(v) {
+  const g = v?.gunluk?.tarih === bugun() ? v.gunluk : {};
+  const sr = v?.seri || {};
+  const bugunYapti = sr.son === bugun();
+  const devam = bugunYapti || sr.son === dun();
+  return { sayac: { v: g.v || 0, t: g.t || 0, k: g.k || 0 }, seri: { n: devam ? (sr.n || 0) : 0, bugunYapti, tehlikede: !bugunYapti && sr.son === dun() && (sr.n || 0) > 0 } };
+}
 // Anahtarın ilk parçasından kazanılan işin türü
 export const turOf = key => {
   const t = String(key).split(':')[0];
@@ -78,7 +94,7 @@ export const temizAnahtar = key => String(key).replace(/[^A-Za-z0-9:_-]/g, '_').
 
 // YP kazandır. Aynı anahtar daha önce sayıldıysa bir şey yapmaz. Kazanılan YP'yi döndürür.
 const yolda = new Set();
-export async function ypKazan(key, yp, mesaj = '') {
+export async function ypKazan(key, yp, mesaj = '', ek = {}) {
   yp = Math.max(1, Math.min(50, Math.round(yp)));
   key = temizAnahtar(key);
   if (!kullanici() || yolda.has(key)) return 0;
@@ -94,7 +110,17 @@ export async function ypKazan(key, yp, mesaj = '') {
       const d = sn.exists() ? sn.data() : { yp: 0, k: {} };
       if (d.k?.[key] != null) throw new Error('zaten sayıldı');
       yeniYp = (d.yp || 0) + yp;
-      tx.set(ref(), { yp: yeniYp, k: { ...(d.k || {}), [key]: yp }, guncel: serverTimestamp() });
+      // günün görev sayaçları ve seri (seri: gerçek bir iş yapılan art arda günler)
+      const gun = bugun(), tur = turOf(key);
+      const g = d.gunluk?.tarih === gun ? { ...d.gunluk } : { tarih: gun, v: 0, t: 0, k: 0, o: 0 };
+      if (tur === 'v') g.v = (g.v || 0) + 1;
+      if (tur === 't' || tur === 'vq') g.t = (g.t || 0) + 1;
+      if (tur === 'k') g.k = (g.k || 0) + Math.max(0, Math.min(300, ek.dk || 0));
+      if (tur === 'o') g.o = (g.o || 0) + 1;
+      let seri = d.seri || { n: 0, son: '' };
+      if (!['gun', 'p', 'gb'].includes(tur) && seri.son !== gun) seri = { n: seri.son === dun() ? (seri.n || 0) + 1 : 1, son: gun };
+      tx.set(ref(), { yp: yeniYp, k: { ...(d.k || {}), [key]: yp }, gunluk: g, seri, guncel: serverTimestamp() });
+      v.gunluk = g; v.seri = seri;
       if (kim) tx.set(liderRef(), { ...kim, yp: yeniYp });
     });
   } catch (err) {
@@ -107,6 +133,9 @@ export async function ypKazan(key, yp, mesaj = '') {
   yay();
   const s = seviye(v.yp);
   bildir(yp, mesaj, s.sv > once ? s : null);
+  // üç görev de bittiyse günün bonusu
+  const gd = gunlukDurum(v).sayac;
+  if (GOREVLER.every(x => gd[x.id] >= x.hedef) && v.k['gb:' + bugun()] == null) setTimeout(() => ypKazan('gb:' + bugun(), GOREV_BONUS, 'Günün görevlerini bitirdin!'), 300);
   return yp;
 }
 
@@ -139,14 +168,15 @@ export function liderDinle(cb, n = 20) {
   }, err => { console.warn('Liderlik okunamadı', err.message); cb(null); });
 }
 
+const dun = () => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 export const bugun = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 // Günlük işler (oyun, kütüphane): aynı gün en fazla `tavan` kez sayılır
-export async function ypGunluk(tur, tavan, yp, mesaj) {
+export async function ypGunluk(tur, tavan, yp, mesaj, ek = {}) {
   const v = await yukle();
   if (!v) return 0;
   for (let i = 1; i <= tavan; i++) {
     const key = `${tur}:${bugun()}:${i}`;
-    if (v.k[key] == null && !yolda.has(key)) return ypKazan(key, yp, mesaj);
+    if (v.k[key] == null && !yolda.has(key)) return ypKazan(key, yp, mesaj, ek);
   }
   return 0;
 }

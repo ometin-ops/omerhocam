@@ -508,7 +508,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     if (!oturum) return;
     const dk = completed ? oturum.hedefDk : dkOf(Date.now() - oturum.basladi);
     addToday(dk);
-    if (dk >= 5) ypGunluk('k', 6, Math.min(40, dk), `Kütüphanede ${dk} dk çalıştın`);
+    if (dk >= 5) ypGunluk('k', 6, Math.min(40, dk), `Kütüphanede ${dk} dk çalıştın`, { dk });
     if (completed) sonBitis = { dk, ders: oturum.ders };
     oturum = null;
     localStorage.removeItem(SKEY);
