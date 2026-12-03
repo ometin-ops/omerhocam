@@ -162,6 +162,8 @@
     import { mountThemePicker } from './tema.js';
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
+    import { kapiGoster } from './kapi.js';
+    const kapi = kapiGoster();
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane', 'oyunlar'];
@@ -244,6 +246,7 @@
       }
       me = { name: (student.name || user.displayName || '').trim(), avatar: student.avatar || null, grade: student.grade || '' };
       document.getElementById('greeting').textContent = me.name ? `Merhaba ${me.name.split(/\s+/)[0]}!` : 'Merhaba!';
+      kapi.ac(me.name ? me.name.split(/\s+/)[0] : '');
       startAvatar(student);
       startLessons(student);
       mountYazililar({
