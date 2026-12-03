@@ -13,7 +13,7 @@ import { doc, getDoc, setDoc, onSnapshot, runTransaction, collection, query, ord
 import { ADMIN_EMAIL } from './yonetici.js';
 
 export const YP_KURALLAR = [
-  { tur: 'gun', ikon: 'sun', ad: 'Siteye her gün gir', yp: '5' },
+  { tur: 'gun', ikon: 'play', ad: 'Her gün "Derse başla"ya bas (günde 1 kez)', yp: '5' },
   { tur: 'v', ikon: 'play-circle', ad: 'Ders videosunun yarısını izle / bitir', yp: '10 + 20' },
   { tur: 'vq', ikon: 'circle-help', ad: 'Video sorularının hepsini doğru yap', yp: '10' },
   { tur: 't', ikon: 'file-pen-line', ad: 'Test çöz (her doğru +2)', yp: '10–50' },
@@ -118,7 +118,7 @@ export async function ypKazan(key, yp, mesaj = '', ek = {}) {
       if (tur === 'k') g.k = (g.k || 0) + Math.max(0, Math.min(300, ek.dk || 0));
       if (tur === 'o') g.o = (g.o || 0) + 1;
       let seri = d.seri || { n: 0, son: '' };
-      if (!['gun', 'p', 'gb'].includes(tur) && seri.son !== gun) seri = { n: seri.son === dun() ? (seri.n || 0) + 1 : 1, son: gun };
+      if (!['p', 'gb'].includes(tur) && seri.son !== gun) seri = { n: seri.son === dun() ? (seri.n || 0) + 1 : 1, son: gun };
       tx.set(ref(), { yp: yeniYp, k: { ...(d.k || {}), [key]: yp }, gunluk: g, seri, guncel: serverTimestamp() });
       v.gunluk = g; v.seri = seri;
       if (kim) tx.set(liderRef(), { ...kim, yp: yeniYp });

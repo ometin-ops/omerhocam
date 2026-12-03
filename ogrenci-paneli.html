@@ -115,10 +115,20 @@
     .lider-yp { display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; font-weight: 900; font-size: .9rem; color: #B87500; }
     .lider-yp svg { color: #FFB627; }
     .lider-sen { font-style: normal; font-size: .65rem; font-weight: 900; color: #fff; background: var(--primary); border-radius: 9999px; padding: .05rem .4rem; margin-left: .25rem; vertical-align: middle; }
-    .hero-seri { position: absolute; top: 1rem; left: 1rem; z-index: 10; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .75rem .35rem .45rem; border-radius: 9999px; background: rgba(255,255,255,.88); font-weight: 900; font-size: .82rem; color: #D9551F; box-shadow: 0 6px 16px -8px rgba(45,42,74,.45); pointer-events: none; }
-    .hero-seri .alev { width: 1.6rem; height: 1.6rem; border-radius: 9999px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #FFB36B, #FF6B3D); }
-    .hero-seri.sonuk { color: var(--muted); } .hero-seri.sonuk .alev { background: #C9C4DA; }
-    .hero-seri.tehlike .alev { animation: seriTitre 1.4s ease-in-out infinite; }
+    .hero-seri { position: absolute; top: .85rem; left: .85rem; z-index: 10; display: inline-flex; align-items: center; gap: .5rem; padding: .45rem 1rem .45rem .45rem; border-radius: 9999px; border: 0; cursor: pointer;
+      background: linear-gradient(135deg, #FF9A4D, #FF5E3A); color: #fff; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1; letter-spacing: .01em;
+      box-shadow: 0 10px 22px -8px rgba(255,94,58,.75), inset 0 -3px 0 rgba(0,0,0,.12); transition: transform .15s ease, box-shadow .15s ease; }
+    .hero-seri:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 26px -8px rgba(255,94,58,.8), inset 0 -3px 0 rgba(0,0,0,.12); }
+    .hero-seri:active { transform: scale(.97); }
+    .hero-seri:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .hero-seri .oynat { width: 2rem; height: 2rem; border-radius: 9999px; display: grid; place-items: center; background: #fff; color: #FF5E3A; flex-shrink: 0; }
+    .hero-seri .seri-n { display: inline-flex; align-items: center; gap: .15rem; padding: .2rem .45rem; border-radius: 9999px; background: rgba(255,255,255,.25); font-size: .8rem; font-family: Nunito, sans-serif; font-weight: 900; }
+    .hero-seri .yp-et { padding: .2rem .45rem; border-radius: 9999px; background: #FFE27A; color: #8A5A00; font-size: .72rem; font-family: Nunito, sans-serif; font-weight: 900; }
+    .hero-seri.nabiz::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(255,122,69,.6); animation: dbNabiz 1.8s ease-out infinite; pointer-events: none; }
+    @keyframes dbNabiz { to { box-shadow: 0 0 0 14px rgba(255,122,69,0); } }
+    .hero-seri.mola { background: rgba(30,27,51,.72); box-shadow: 0 8px 20px -8px rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+    .hero-seri.mola .oynat { color: #2D2A4A; }
+    @media (prefers-reduced-motion: reduce) { .hero-seri.nabiz::after { animation: none; } }
     @keyframes seriTitre { 50% { transform: scale(1.15) rotate(-8deg); } }
     .adim { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .65rem .3rem .4rem; border-radius: 9999px; background: rgba(255,255,255,.2); font-size: .78rem; font-weight: 800; }
     .adim .ok { width: 1.15rem; height: 1.15rem; border-radius: 9999px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
@@ -161,7 +171,7 @@
               <div class="hero-sky relative h-52 sm:h-60 overflow-hidden">
                 <div id="hero-avatar" class="absolute inset-0"></div>
                 <span class="absolute top-4 right-4 z-10 pill bg-white/80 text-ink pointer-events-none" id="today-date"></span>
-                <span class="hero-seri hidden" id="hero-seri"></span>
+                <button type="button" class="hero-seri" id="hero-seri"></button>
               </div>
               <div class="bg-[var(--coral)] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
                 <div class="flex-1 min-w-0">
@@ -281,7 +291,7 @@
     import { icon } from './ikon.js';
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
-    import { mevsimSahnesiHtml } from './sahne.js';
+    import { mevsimSahnesiHtml, calismaOdasiHtml } from './sahne.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
     import { mountSohbet } from './sohbet.js';
@@ -397,7 +407,7 @@
       ypDinle(v => { ypVeri = v; paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
       ypKimlik(me);
-      setTimeout(() => { liderlikEsitle(); ypKazan('gun:' + bugun(), 5, 'Bugün de geldin, hoş geldin!'); }, 4200);
+      setTimeout(() => liderlikEsitle(), 4200);
       yazNotlar = mountYazililar({
         root: document.getElementById('view-yazililar'), db,
         me: { email: student.email, name: me.name, grade: me.grade },
@@ -821,23 +831,40 @@
             <span class="min-w-0"><b class="block text-sm text-ink leading-tight">${esc(g.ad)}</b><span class="block text-xs font-bold text-muted mt-0.5">${ok ? 'Tamam' : `${n}/${g.hedef}${g.birim ? ' ' + g.birim : ''}`}</span></span>
           </a>`;
         }).join('')}</div>`;
-      const sp = document.getElementById('hero-seri');
-      sp.classList.toggle('hidden', !ypVeri);
-      sp.classList.toggle('sonuk', !seri.n);
-      sp.classList.toggle('tehlike', seri.tehlikede);
-      sp.innerHTML = `<span class="alev">${icon('flame', 'w-4 h-4', 2.6)}</span>${seri.n ? `${seri.n} günlük seri` : 'Seriyi başlat'}`;
-      sp.title = seri.tehlikede ? 'Bugün bir iş yaparsan serin devam eder' : 'Art arda çalıştığın gün sayısı';
+      paintDersBasla();
       paintSahne();
     }
+    // "Derse başla": her gün ilk basışta 5 YP; karakter akşam çalışma odasına geçer
+    let calisiyor = false;
+    function paintDersBasla() {
+      const sp = document.getElementById('hero-seri'); if (!sp) return;
+      const { seri } = gunlukDurum(ypVeri);
+      const aldi = ypVeri?.k?.['gun:' + bugun()] != null;
+      sp.classList.toggle('mola', calisiyor);
+      sp.classList.toggle('nabiz', !calisiyor && !aldi);
+      sp.innerHTML = calisiyor
+        ? `<span class="oynat">${icon('coffee', 'w-4 h-4', 2.6)}</span>Mola ver`
+        : `<span class="oynat">${icon('play', 'w-4 h-4', 3)}</span>Derse başla${!aldi ? '<span class="yp-et">+5 YP</span>' : ''}${seri.n ? `<span class="seri-n" title="Art arda çalıştığın gün sayısı">${icon('flame', 'w-3.5 h-3.5', 2.6)}${seri.n}</span>` : ''}`;
+      sp.title = calisiyor ? 'Bahçeye dön' : seri.tehlikede ? `${seri.n} günlük serin var, bugün basarsan devam eder` : 'Çalışma odana geç';
+      sp.setAttribute('aria-pressed', String(calisiyor));
+    }
+    document.getElementById('hero-seri').addEventListener('click', () => {
+      calisiyor = !calisiyor;
+      paintDersBasla();
+      paintSahne(calisiyor);
+      if (calisiyor) ypKazan('gun:' + bugun(), 5, 'Derse başladın, iyi çalışmalar!');
+    });
+
     let sahneImza = '', sahneGirisi = true;
-    function paintSahne() {
+    function paintSahne(giris = false) {
       const el = document.getElementById('hero-avatar'); if (!el || !me) return;
-      const tema = getTheme();
+      const tema = calisiyor ? 'oda' : getTheme();
       const imza = [me.avatar, tema].join('|');
       if (imza === sahneImza) return;
-      const temaDegisti = sahneImza && sahneImza.split('|')[1] !== tema;
+      const temaDegisti = sahneImza && sahneImza.split('|')[1] !== tema && tema !== 'oda' && !sahneImza.endsWith('|oda');
       sahneImza = imza;
-      el.innerHTML = mevsimSahnesiHtml({ avatarKey: me.avatar, tema, giris: sahneGirisi || temaDegisti });
+      el.innerHTML = calisiyor ? calismaOdasiHtml({ avatarKey: me.avatar, giris: true })
+        : mevsimSahnesiHtml({ avatarKey: me.avatar, tema, giris: sahneGirisi || temaDegisti || giris });
       sahneGirisi = false;
     }
     document.addEventListener('tema-degisti', () => paintSahne());

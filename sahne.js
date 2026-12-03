@@ -252,6 +252,69 @@ function ilkbahar(sen) {
     + kelebek('M720 110 C680 60 600 90 560 60 S480 100 540 140 S700 150 720 110', '#B8ACFF', '11s', '-4s');
 }
 
+
+// ---------------- ÇALIŞMA ODASI (akşam) ----------------
+function oda(sen) {
+  const r = rast(21);
+  const yildiz = Array.from({ length: 16 }, (_, i) => `<circle cx="${f(316 + r() * 268)}" cy="${f(28 + r() * 70)}" r="${f(.6 + r() * 1.1)}" fill="#fff">${op('.2;1;.2', `${f(2 + r() * 3)}s`, '0;.5;1', `${f(-r() * 3)}s`)}</circle>`).join('');
+  const binalar = [[310, 118, 30], [338, 96, 24], [360, 126, 30], [388, 108, 22], [408, 132, 34], [440, 114, 26], [464, 100, 20], [482, 124, 30], [510, 110, 26], [534, 130, 24], [556, 104, 34]];
+  const sehir = binalar.map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${160 - y}" fill="#2A2350"/>`).join('')
+    + binalar.flatMap(([x, y, w]) => Array.from({ length: 4 }, () => [f(x + 4 + r() * (w - 10)), f(y + 6 + r() * (150 - y))])).map(([x, y], i) => `<rect x="${x}" y="${y}" width="3.5" height="4" fill="#FFD98A"${i % 4 === 0 ? '' : ` opacity="${f(.5 + r() * .5)}"`}>${i % 5 === 0 ? op('1;1;.15;1', `${f(4 + r() * 6)}s`, '0;.6;.7;1', `${f(-r() * 5)}s`) : ''}</rect>`).join('');
+  const toz = yagis(12, 31, () => '<circle r="1.1" fill="#FFE7B0" opacity=".7"/>', { alan: [290, 480], ust: 120, dy: 80, dx: 30, sure: [9, 16] });
+  const buhar = AZ ? '' : [0, 1, 2].map(i => `<path d="M${595 + i * 5} 176 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 4;0 -14" dur="2.6s" begin="${-i * .85}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.45;0" dur="2.6s" begin="${-i * .85}s" repeatCount="indefinite"/></path>`).join('');
+  const kalem = '<path d="M88 141 L101 121" stroke="#FFC94D" stroke-width="4.5" stroke-linecap="round"/><path d="M99.5 123 L104 116" stroke="#2D2A4A" stroke-width="2.4" stroke-linecap="round"/><path d="M86 143.5 L88.5 139.5" stroke="#FF9EC4" stroke-width="4.5" stroke-linecap="round"/>';
+  const sayfa = (a) => `M454 200 L${a[0]} ${a[1]} L${a[2]} 208 L454 208 Z`;
+  return `<defs>
+      <linearGradient id="ms-g-oda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241C3A"/><stop offset="1" stop-color="#43345E"/></linearGradient>
+      <linearGradient id="ms-g-pen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2A6B"/><stop offset=".55" stop-color="#8A5BA8"/><stop offset="1" stop-color="#FF9E6E"/></linearGradient>
+      <radialGradient id="ms-g-isik"><stop offset="0" stop-color="#FFD68C" stop-opacity=".55"/><stop offset="1" stop-color="#FFD68C" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ms-g-koni" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".55"/><stop offset="1" stop-color="#FFE3A3" stop-opacity=".08"/></linearGradient>
+      <radialGradient id="ms-g-vin" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#0B0716" stop-opacity="0"/><stop offset="1" stop-color="#0B0716" stop-opacity=".6"/></radialGradient>
+      <clipPath id="ms-cam"><rect x="310" y="24" width="280" height="134"/></clipPath>
+    </defs>
+    <rect width="900" height="240" fill="url(#ms-g-oda)"/>
+    <circle cx="340" cy="150" r="150" fill="url(#ms-g-isik)">${op('.85;1;.8;.95;.85', '4s', '0;.3;.5;.8;1')}</circle>
+    <g><rect x="40" y="66" width="120" height="74" rx="6" fill="#FFF6E6" transform="rotate(-3 100 103)"/><text x="100" y="98" text-anchor="middle" transform="rotate(-3 100 103)" font-size="17" font-weight="900" font-family="Nunito, sans-serif" fill="#6C5CE7">a² + b² = c²</text><text x="100" y="122" text-anchor="middle" transform="rotate(-3 100 103)" font-size="12" font-weight="800" font-family="Nunito, sans-serif" fill="#FF7A59">π ≈ 3,14</text></g>
+    <g transform="translate(212 52)"><circle r="21" fill="#FFF6E6" stroke="#6B4A35" stroke-width="4"/>${[0, 90, 180, 270].map(d => `<rect x="-1" y="-17" width="2" height="4" fill="#6B4A35" transform="rotate(${d})"/>`).join('')}
+      <path d="M0 0 V-10" stroke="#2D2A4A" stroke-width="2.6" stroke-linecap="round">${rot('0;360', '120s')}</path><path d="M0 0 V-15" stroke="#FF5E3A" stroke-width="1.6" stroke-linecap="round">${rot('0;360', '10s')}</path><circle r="2" fill="#2D2A4A"/></g>
+    <g><rect x="300" y="14" width="300" height="154" rx="4" fill="#6B4A35"/><rect x="310" y="24" width="280" height="134" fill="url(#ms-g-pen)"/>
+      <g clip-path="url(#ms-cam)">${yildiz}<circle cx="532" cy="150" r="40" fill="#FFB36B" opacity=".35"/><circle cx="532" cy="150" r="22" fill="#FFC98A"/>
+        <path d="M352 52 a13 13 0 1 0 12 -16 a10 10 0 1 1 -12 16 Z" fill="#FFF3C4"/>
+        ${bulut(420, 72, .7, '#C98FB8', 50)}${sehir}
+        ${an('<g><circle r="1.6" fill="#FF6B6B"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></circle><animateTransform attributeName="transform" type="translate" values="300 44;600 34" dur="26s" repeatCount="indefinite"/></g>')}</g>
+      <rect x="447" y="24" width="6" height="134" fill="#6B4A35"/><rect x="310" y="88" width="280" height="6" fill="#6B4A35"/>
+      <rect x="288" y="166" width="324" height="9" rx="3" fill="#7C573E"/></g>
+    <path d="M248 8 H652" stroke="#2D2A4A" stroke-width="4" stroke-linecap="round"/>
+    <g>${rot('-1 290 8;1.2 290 8;-1 290 8', '7s')}<path d="M262 8 H320 Q314 60 322 110 Q312 150 326 190 H258 Q268 150 260 110 Q268 60 262 8 Z" fill="#8E5BB0"/><path d="M280 10 Q276 100 282 188 M300 10 Q296 100 304 188" stroke="#7A4A9C" stroke-width="3" fill="none"/></g>
+    <g>${rot('1 610 8;-1.2 610 8;1 610 8', '7.5s')}<path d="M580 8 H638 Q632 60 640 110 Q630 150 642 190 H574 Q586 150 578 110 Q586 60 580 8 Z" fill="#8E5BB0"/><path d="M598 10 Q594 100 600 188 M618 10 Q614 100 622 188" stroke="#7A4A9C" stroke-width="3" fill="none"/></g>
+    <g><rect x="700" y="82" width="150" height="6" rx="2" fill="#7C573E"/>${[[708, '#FF7A59', 30], [720, '#4FA3F7', 34], [733, '#FFC94D', 28], [744, '#2BB58F', 32]].map(([x, c, h]) => `<rect x="${x}" y="${82 - h}" width="11" height="${h}" rx="1.5" fill="${c}"/>`).join('')}
+      <path d="M800 82 L796 64 H824 L820 82 Z" fill="#D9714E"/><path d="M810 64 Q800 44 790 48 M810 64 Q812 40 822 38 M810 64 Q824 50 832 54" stroke="#4FAE6A" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    ${kisi(sen, 452, 239, { h: 150, poz: { sol: -16, sag: kol(18, '16;22;17;21;16', '1.3s'), sagElde: kalem }, govde: rot('-1.2;1.2;-1.2', '6s') })}
+    <path d="M196 198 H708 L726 212 H178 Z" fill="#A0704C"/><path d="M196 198 H708" stroke="#C48E63" stroke-width="2"/>
+    <rect x="178" y="212" width="548" height="28" fill="#7A5136"/><rect x="380" y="218" width="144" height="14" rx="3" fill="#6B4630"/><circle cx="452" cy="225" r="2.4" fill="#C48E63"/>
+    <g><path d="M400 199 L452 200 L452 209 L392 208 Z" fill="#FFFDF5" stroke="#E2D9C6"/><path d="M454 200 L506 199 L514 208 L454 209 Z" fill="#FFFDF5" stroke="#E2D9C6"/>
+      ${[202, 205].map(y => `<path d="M404 ${y} H446 M460 ${y} H504" stroke="#C9C2E0" stroke-width="1"/>`).join('')}
+      ${AZ ? '' : `<path d="${sayfa([506, 199, 514])}" fill="#FFF9EA" stroke="#E2D9C6"><animate attributeName="d" values="${sayfa([506, 199, 514])};${sayfa([506, 199, 514])};${sayfa([470, 184, 476])};${sayfa([440, 186, 436])};${sayfa([402, 199, 394])};${sayfa([402, 199, 394])}" keyTimes="0;.86;.9;.93;.96;1" dur="11s" repeatCount="indefinite"/></path>`}</g>
+    <g><rect x="222" y="178" width="16" height="22" rx="3" fill="#4FA3F7"/><path d="M226 178 L223 162 M231 178 L232 160 M235 178 L239 164" stroke="#FFC94D" stroke-width="3" stroke-linecap="round"/></g>
+    <g><rect x="640" y="188" width="56" height="9" rx="2" fill="#2BB58F"/><rect x="644" y="179" width="50" height="9" rx="2" fill="#FF7A59"/><rect x="638" y="170" width="54" height="9" rx="2" fill="#6C5CE7"/></g>
+    <g><rect x="586" y="178" width="22" height="21" rx="4" fill="#FF7A59"/><path d="M608 183 q8 0 8 6 q0 6 -8 6" fill="none" stroke="#FF7A59" stroke-width="3"/><ellipse cx="597" cy="179" rx="9" ry="2" fill="#7A4A2A"/>${buhar}</g>
+    <path d="M300 140 L344 140 L520 212 L236 212 Z" fill="url(#ms-g-koni)">${op('.9;1;.85;1;.9', '3.5s', '0;.25;.5;.8;1')}</path>
+    <g><ellipse cx="268" cy="199" rx="24" ry="5" fill="#2D2A4A"/><path d="M268 197 L286 150 L318 126" fill="none" stroke="#2D2A4A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="286" cy="150" r="4" fill="#4A4568"/>
+      <g transform="translate(322 130) rotate(24)"><path d="M-17 -9 L17 -9 L24 11 L-24 11 Z" fill="#FFC94D"/><ellipse cx="0" cy="11" rx="24" ry="4.5" fill="#FFF3C4"/></g></g>
+    ${toz}
+    <rect width="900" height="240" fill="url(#ms-g-vin)"/>`;
+}
+
+export function calismaOdasiHtml({ avatarKey, giris = true }) {
+  injectStyles();
+  const sen = ozelMi(avatarKey) ? avatarKey : kodlaAvatar(TEMEL);
+  return `<button type="button" data-open-avatar class="ms${giris && !AZ ? ' ms-giris' : ''}" aria-label="Akşam çalışma odası: masanda ders çalışıyorsun. Avatarını değiştirmek için tıkla">
+    <span class="ms-kam" aria-hidden="true" style="background:#241C3A"><svg viewBox="0 0 900 240" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">${oda(sen)}</svg></span>
+    <span class="ms-perde" aria-hidden="true"></span><span class="ms-serit ust" aria-hidden="true"></span><span class="ms-serit alt" aria-hidden="true"></span>
+    <span class="ms-baslik" aria-hidden="true"><b>Ders zamanı</b><span>Odaklan</span></span>
+  </button>`;
+}
+
 const SAHNE = { kis, sonbahar, yaz, ilkbahar };
 const GOK = { kis: '#BCD7FF', sonbahar: '#B6C0D4', yaz: '#86CEFF', ilkbahar: '#C8E8FF' };
 const BASLIK = {
