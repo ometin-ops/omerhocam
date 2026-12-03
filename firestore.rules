@@ -172,6 +172,17 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
     }
 
+    // Sitede çözülen testlerin sonuçları (öğrenci kendi sonucunu yazar, öğretmen hepsini görür)
+    match /cozumler/{id} {
+      allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow create, update: if isStudent()
+        && request.resource.data.student_email == myEmail()
+        && id.split('__')[0] == myEmail()
+        && request.resource.data.dogru is number
+        && request.resource.data.soru is number && request.resource.data.soru <= 300;
+      allow delete: if isAdmin();
+    }
+
     match /library_pdfs/{id} {
       allow read: if true;
       allow update: if isAdmin()

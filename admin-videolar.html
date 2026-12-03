@@ -284,6 +284,7 @@
     import { icon } from './ikon.js';
     import { mountShell, ADMIN_NAV } from './kabuk.js';
     import { driveId } from './yazili-ortak.js';
+    import { anahtarAraci, anahtarTemiz } from './cozum-admin.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -555,6 +556,10 @@
           <input type="url" data-plink value="${esc(p.linkText ?? (p.drive_id ? `https://drive.google.com/file/d/${p.drive_id}/view` : ''))}" placeholder="Drive bağlantısı" aria-label="PDF ${i + 1} Drive bağlantısı" class="qfield">
           <input type="url" data-pkey value="${esc(p.keyText ?? (p.cevap_id ? `https://drive.google.com/file/d/${p.cevap_id}/view` : ''))}" placeholder="Cevap anahtarı (isteğe bağlı)" aria-label="PDF ${i + 1} cevap anahtarı" class="qfield">
           <button type="button" data-pdel class="justify-self-end px-2.5 h-9 rounded-lg text-xs font-extrabold text-red-600 hover:bg-red-50">Sil</button>
+          <details class="md:col-span-5" data-pak ${p.akAcik ? 'open' : ''}>
+            <summary class="cursor-pointer text-xs font-extrabold text-[#6C5CE7] px-1">Optik ve cevap anahtarı${(p.ak?.cevaplar || p.cevaplar)?.filter?.(Boolean).length ? ` · ${(p.ak?.cevaplar || p.cevaplar).filter(Boolean).length} cevap girildi` : ' · öğrenciler sitede çözüp sonucunu görsün'}</summary>
+            <div class="mt-2" data-pakhost></div>
+          </details>
         </li>`).join('') : '<li class="text-sm font-semibold text-slate-500 bg-slate-50 rounded-2xl px-4 py-3">Henüz PDF yok.</li>';
       pdfList.querySelectorAll('[data-pi]').forEach(li => {
         const p = pdfs[Number(li.dataset.pi)];
@@ -563,6 +568,16 @@
         li.querySelector('[data-plink]').addEventListener('input', e => { p.linkText = e.target.value; });
         li.querySelector('[data-pkey]').addEventListener('input', e => { p.keyText = e.target.value; });
         li.querySelector('[data-pdel]').addEventListener('click', () => { pdfs.splice(Number(li.dataset.pi), 1); renderPdfs(); });
+        const det = li.querySelector('[data-pak]');
+        const kur = () => {
+          if (det.dataset.kuruldu) return; det.dataset.kuruldu = '1';
+          p.ak ||= { cevaplar: p.cevaplar, sik: p.sik, sorular: p.sorular, soru_sayisi: p.soru_sayisi };
+          anahtarAraci(li.querySelector('[data-pakhost]'), { veri: p.ak,
+            driveId: () => driveId(String(p.linkText ?? p.drive_id ?? '')), keyId: () => driveId(String(p.keyText ?? p.cevap_id ?? '')),
+            token: () => auth.currentUser.getIdToken() });
+        };
+        det.addEventListener('toggle', () => { p.akAcik = det.open; if (det.open) kur(); });
+        if (det.open) kur();
       });
     }
     document.getElementById('pdf-add').addEventListener('click', () => {
@@ -581,7 +596,8 @@
         if (!id) throw new Error(`PDF ${i + 1}: geçerli bir Google Drive bağlantısı yapıştır.`);
         const kid = key ? driveId(key) : null;
         if (key && !kid) throw new Error(`PDF ${i + 1}: cevap anahtarı bağlantısı geçersiz.`);
-        out.push({ ad: ad || `PDF ${i + 1}`, tur: p.tur || 'calisma', drive_id: id, ...(kid ? { cevap_id: kid } : {}) });
+        const ak = anahtarTemiz(p.ak || { cevaplar: p.cevaplar, sik: p.sik, sorular: p.sorular, soru_sayisi: p.soru_sayisi });
+        out.push({ ad: ad || `PDF ${i + 1}`, tur: p.tur || 'calisma', drive_id: id, ...(kid ? { cevap_id: kid } : {}), ...ak });
       });
       return out;
     }

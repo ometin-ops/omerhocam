@@ -87,6 +87,7 @@
               <label for="f-desc" class="block text-sm font-bold text-slate-700 mb-1.5">Not <span class="font-semibold text-slate-400">(isteğe bağlı, örn. kazanımlar ya da okul adı)</span></label>
               <input id="f-desc" type="text" maxlength="160" class="field" placeholder="Örn: Kesirler, ondalık gösterim, yüzdeler">
             </div>
+            <div class="md:col-span-2" id="f-anahtar"></div>
           </div>
           <p class="text-xs font-semibold text-slate-500 mt-3 flex items-start gap-1.5"><i data-icon="info" class="w-4 h-4 shrink-0 mt-px"></i>Drive'da dosyaya sağ tık → Paylaş → Genel erişim: "Bağlantıya sahip olan herkes" yap, sonra bağlantıyı kopyala.</p>
           <p id="err" class="hidden mt-4 rounded-2xl bg-red-50 text-red-700 border border-red-100 px-4 py-3 text-sm font-bold" role="alert"></p>
@@ -116,6 +117,7 @@
     import { mountShell, ADMIN_NAV } from './kabuk.js';
     import { SINIFLAR, derslerOf, dersStil, driveId, driveDownload, aktifDonem } from './yazili-ortak.js';
     import { ADMIN_EMAIL } from './yonetici.js';
+    import { anahtarAraci, anahtarTemiz } from './cozum-admin.js';
 
     const $ = s => document.getElementById(s);
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -163,8 +165,14 @@
     fillDersler('Matematik'); paint();
 
     const showErr = m => { $('err').textContent = m; $('err').classList.remove('hidden'); };
+    let anahtarVeri = {};
+    const anahtarKur = (v = {}) => {
+      anahtarVeri = { cevaplar: v.cevaplar, sik: v.sik, sorular: v.sorular, soru_sayisi: v.soru_sayisi };
+      anahtarAraci($('f-anahtar'), { veri: anahtarVeri, driveId: () => driveId($('f-pdf').value), keyId: () => driveId($('f-key').value || ''), token: () => auth.currentUser.getIdToken() });
+    };
+    anahtarKur();
     function resetForm() {
-      $('form').reset(); editingId = null;
+      $('form').reset(); editingId = null; anahtarKur();
       $('f-grade').value = '8. Sınıf (LGS)'; fillDersler('Matematik');
       state.sinav = 1; state.donem = aktifDonem();
       $('err').classList.add('hidden'); $('edit-banner').classList.add('hidden');
@@ -188,6 +196,8 @@
         drive_id: pdfId, pdf_url: $('f-pdf').value.trim(),
         cevap_id: keyId, cevap_url: keyRaw || null,
         aciklama: $('f-desc').value.trim(),
+        cevaplar: null, sorular: null, soru_sayisi: 0, sik: 4,
+        ...anahtarTemiz(anahtarVeri),
       };
       $('submit').disabled = true;
       try {
@@ -204,6 +214,7 @@
       $('f-grade').value = y.grade; fillDersler(y.ders);
       state.donem = y.donem; state.sinav = y.sinav;
       $('f-title').value = y.title || ''; $('f-pdf').value = y.pdf_url || ''; $('f-key').value = y.cevap_url || ''; $('f-desc').value = y.aciklama || '';
+      anahtarKur(y);
       $('edit-title').textContent = y.title; $('edit-banner').classList.remove('hidden');
       $('submit').textContent = 'Değişiklikleri kaydet';
       paint();
@@ -226,7 +237,7 @@
               <div class="min-w-0 flex-1">
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-muted">${esc(y.grade)} · ${esc(y.ders)}</p>
                 <p class="font-extrabold leading-snug">${esc(y.title)}</p>
-                <p class="text-xs font-semibold text-muted mt-0.5">${y.donem}. Dönem · ${y.sinav}. Yazılı${y.cevap_id ? ' · Cevap anahtarı var' : ''}</p>
+                <p class="text-xs font-semibold text-muted mt-0.5">${y.donem}. Dönem · ${y.sinav}. Yazılı${y.cevaplar?.length ? ` · ${y.cevaplar.filter(Boolean).length} cevaplı optik` : ''}${y.cevap_id ? ' · Cevap anahtarı var' : ''}</p>
               </div>
             </div>
             <div class="flex gap-2 mt-4">

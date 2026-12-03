@@ -81,6 +81,9 @@
             </div>
           </div>
 
+          <div id="cz-guide"></div>
+          <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_330px] xl:gap-5 xl:items-start">
+          <div class="min-w-0">
           <!-- Araç çubuğu -->
           <div class="tools mb-4" role="toolbar" aria-label="Kalem araçları">
             <button type="button" class="tool" data-mode="hand" title="Kaydır" aria-label="Kaydır"><i data-icon="hand" class="w-5 h-5"></i></button>
@@ -104,6 +107,11 @@
           <div id="viewer-wrap" class="overflow-x-auto pb-6">
             <div id="pages"></div>
           </div>
+          <div id="cz-dock"></div>
+          </div>
+          <aside id="cz-aside"></aside>
+          </div>
+          <div id="cz-ogretmen"></div>
 
           <div id="fallback" class="hidden card p-3">
             <p id="fallback-msg" class="text-sm font-bold text-[#8A6100] bg-[#FFF5DA] rounded-xl px-4 py-3 mb-3"></p>
@@ -133,8 +141,10 @@
     import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
     import { dersStil, driveDownload, drivePreview } from './yazili-ortak.js';
     import { openNotDialog } from './not-girisi.js';
+    import { ADMIN_EMAIL } from './yonetici.js';
+    import { pdfAc } from './cozum-ortak.js';
+    import { mountCozum, ogretmenSonuclari } from './cozum-ekran.js';
 
-    const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const params = new URLSearchParams(location.search);
     const id = params.get('id');
     const vid = params.get('v'), vpdf = Number(params.get('p') || 0);   // ders videosunun PDF'i
@@ -181,7 +191,8 @@
       $('back-link').innerHTML = `${icon('arrow-left', 'w-4 h-4', 2.5)} Derse dön`;
       const TUR = { calisma: 'Çalışma kâğıdı', test: 'Test', foy: 'Konu föyü', odev: 'Ödev' };
       return { id: `v:${vid}:${vpdf}`, video: true, ders: 'Matematik', grade: v.grade && v.grade !== 'Tümü' ? v.grade : '', title: p.ad,
-        aciklama: `${TUR[p.tur] || 'PDF'} · ${v.title}`, drive_id: p.drive_id, cevap_id: p.cevap_id || null };
+        aciklama: `${TUR[p.tur] || 'PDF'} · ${v.title}`, drive_id: p.drive_id, cevap_id: p.cevap_id || null,
+        video_id: vid, cevaplar: p.cevaplar || null, sik: p.sik || 0, sorular: p.sorular || null, soru_sayisi: p.soru_sayisi || 0 };
     }
 
     async function load() {
@@ -234,7 +245,7 @@
     // PDF
     // ------------------------------------------------------------------
     const pagesEl = $('pages');
-    let pdf = null, zoom = 1;
+    let pdf = null, zoom = 1, cozum = null;
     const pageBox = [];   // { el, pdfCanvas, inkCanvas, w, h, ratio }
 
     function showFallback(msg) {
@@ -249,16 +260,7 @@
     async function loadPdf() {
       pagesEl.innerHTML = `<div class="page skeleton" style="width:min(100%,820px); aspect-ratio:1/1.414"></div>`;
       try {
-        const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
-        pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
-        const token = await auth.currentUser.getIdToken();
-        const r = await fetch(`/api/pdf?id=${encodeURIComponent(yazili.drive_id)}`, { headers: { Authorization: `Bearer ${token}` } });
-        if (!r.ok) {
-          const j = await r.json().catch(() => ({}));
-          throw new Error(j.message || 'PDF yüklenemedi.');
-        }
-        const data = new Uint8Array(await r.arrayBuffer());
-        pdf = await pdfjs.getDocument({ data }).promise;
+        pdf = await pdfAc(yazili.drive_id, await auth.currentUser.getIdToken());
         pagesEl.innerHTML = '';
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
@@ -275,7 +277,15 @@
       } catch (err) {
         console.warn('PDF sitede açılamadı', err);
         showFallback(`${err.message} Aşağıda PDF'i görebilirsin; kalemle yazmak için "PDF indir" ile tabletindeki bir uygulamada açabilirsin.`);
+        return;
       }
+      // Test çözme: soru numaraları, optik, büyütme, sonuç
+      try {
+        cozum = await mountCozum({ kaynak: yazili, pdf, pageBox, me, db, ink,
+          hosts: { guide: $('cz-guide'), dock: $('cz-dock'), aside: $('cz-aside') } });
+        if (cozum) $('hint').textContent = 'Kalemle kâğıdın üstünde çöz, cevabını optiğe işaretle. Soruyu büyütmek için üstüne iki kez dokun ya da numarasına bas. Klavyede ← → ile geçebilir, A-E ile işaretleyebilirsin.';
+        if (me.isAdmin) ogretmenSonuclari(db, yazili.id, $('cz-ogretmen'));
+      } catch (err) { console.warn('Çözme ekranı kurulamadı', err); }
     }
 
     let layoutTimer = null, renderSeq = 0;
@@ -406,7 +416,20 @@
           if (erased) { if (erased.length) this.history.push({ i: b.i, type: 'erase', s: erased }); erased = null; this.redraw(b.i); this.save(); return; }
           if (cur) {
             cur.p = cur.p.map(q => [Math.round(q[0] * 1e4) / 1e4, Math.round(q[1] * 1e4) / 1e4, Math.round((q[2] ?? .5) * 100) / 100]);
-            this.page(b.i).push(cur); this.history.push({ i: b.i, type: 'add', s: [cur] }); cur = null;
+            const nokta = cur.p.every(q => Math.hypot(q[0] - cur.p[0][0], (q[1] - cur.p[0][1]) * b.ratio) < .006);
+            this.page(b.i).push(cur); this.history.push({ i: b.i, type: 'add', s: [cur] });
+            // İki kez dokunma: o iki noktayı silip soruyu büyüt
+            if (nokta && cozum) {
+              const t = Date.now(), lt = ink.lastTap;
+              if (lt && lt.i === b.i && t - lt.t < 420 && Math.hypot(cur.p[0][0] - lt.s.p[0][0], (cur.p[0][1] - lt.s.p[0][1]) * b.ratio) < .03) {
+                const list = this.page(b.i);
+                for (const s of [cur, lt.s]) { const k = list.indexOf(s); if (k > -1) list.splice(k, 1); }
+                this.history.splice(-2, 2);
+                ink.lastTap = null;
+                cozum.dokun(b.i, cur.p[0][0], cur.p[0][1]);
+              } else ink.lastTap = { i: b.i, t, s: cur };
+            } else ink.lastTap = null;
+            cur = null;
             this.redraw(b.i); this.save();
           }
         };
@@ -446,6 +469,12 @@
       if (m) { tool.mode = m.dataset.mode; if (tool.mode === 'hand' || tool.mode === 'eraser') {} paintTools(); }
       if (c) { tool.color = Number(c.dataset.color); if (tool.mode === 'hand' || tool.mode === 'eraser') tool.mode = 'pen'; paintTools(); }
       if (s) { tool.size = Number(s.dataset.size); paintTools(); }
+    });
+    pagesEl.addEventListener('dblclick', e => {
+      if (!cozum || tool.mode !== 'hand') return;
+      const b = pageBox.find(b => b.el.contains(e.target)); if (!b) return;
+      const r = b.el.getBoundingClientRect();
+      cozum.dokun(b.i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     });
     $('undo').addEventListener('click', () => ink.undo());
     $('clear').addEventListener('click', () => ink.clear());
