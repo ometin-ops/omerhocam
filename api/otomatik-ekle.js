@@ -141,7 +141,7 @@ async function calistir(db, zorla) {
   return rapor;
 }
 
-module.exports = async function handler(req, res) {
+async function isle(req, res) {
   const app = getAdminApp();
   const db = getFirestore(app);
 
@@ -185,5 +185,13 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error('otomatik-ekle hata', err);
     return res.status(500).json({ message: 'İşlem yapılamadı: ' + err.message });
+  }
+}
+
+module.exports = async function handler(req, res) {
+  try { return await isle(req, res); }
+  catch (err) {
+    console.error('otomatik-ekle beklenmeyen hata', err);
+    return res.status(500).json({ message: 'Eşitleme yapılamadı: ' + (err?.message || 'bilinmeyen hata') });
   }
 };
