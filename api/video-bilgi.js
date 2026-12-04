@@ -57,6 +57,32 @@ function trDate(iso) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
+// Videonun sayfasından bilgileri okur; bulunamazsa hata fırlatır (err.durum = 404)
+async function videoBilgi(id) {
+  const r = await fetch(`https://www.youtube.com/watch?v=${id}&hl=tr`, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      'Accept-Language': 'tr-TR,tr;q=0.9',
+      Cookie: 'CONSENT=YES+cb; SOCS=CAI',
+    },
+  });
+  const pr = extractPlayerResponse(await r.text());
+  const vd = pr?.videoDetails;
+  const mf = pr?.microformat?.playerMicroformatRenderer || {};
+  if (!vd || vd.videoId !== id) {
+    const status = pr?.playabilityStatus?.status;
+    throw Object.assign(new Error(status && status !== 'OK' ? 'Video bulunamadı ya da "Gizli". YouTube\'da "Liste dışı" ya da "Herkese açık" yap.' : 'Video bilgileri okunamadı.'), { durum: 404 });
+  }
+  const description = vd.shortDescription || '';
+  return ({
+    title: vd.title || '',
+    description,
+    tarih: trDate(mf.publishDate || mf.uploadDate),
+    sure: Number(vd.lengthSeconds) || null,
+    bolumler: chaptersFrom(description),
+  });
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Sadece POST isteği kabul edilir.' });
 
@@ -71,30 +97,11 @@ module.exports = async function handler(req, res) {
   if (!/^[\w-]{11}$/.test(id)) return res.status(400).json({ message: 'Geçersiz YouTube video kimliği.' });
 
   try {
-    const r = await fetch(`https://www.youtube.com/watch?v=${id}&hl=tr`, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-        'Accept-Language': 'tr-TR,tr;q=0.9',
-        Cookie: 'CONSENT=YES+cb; SOCS=CAI',
-      },
-    });
-    const pr = extractPlayerResponse(await r.text());
-    const vd = pr?.videoDetails;
-    const mf = pr?.microformat?.playerMicroformatRenderer || {};
-    if (!vd || vd.videoId !== id) {
-      const status = pr?.playabilityStatus?.status;
-      return res.status(404).json({ message: status && status !== 'OK' ? 'Video bulunamadı ya da "Gizli". YouTube\'da "Liste dışı" ya da "Herkese açık" yap.' : 'Video bilgileri okunamadı.' });
-    }
-    const description = vd.shortDescription || '';
-    return res.status(200).json({
-      title: vd.title || '',
-      description,
-      tarih: trDate(mf.publishDate || mf.uploadDate),
-      sure: Number(vd.lengthSeconds) || null,
-      bolumler: chaptersFrom(description),
-    });
+    return res.status(200).json(await videoBilgi(id));
   } catch (err) {
+    if (err.durum) return res.status(err.durum).json({ message: err.message });
     console.error('video-bilgi hata', err);
     return res.status(502).json({ message: 'YouTube\'a ulaşılamadı. Bilgileri elle yazabilirsin.' });
   }
 };
+module.exports.videoBilgi = videoBilgi;

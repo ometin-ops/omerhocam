@@ -114,6 +114,16 @@
   "functions": {
     "api/soru-uret.js": {
       "maxDuration": 120
+    },
+    "api/otomatik-ekle.js": {
+      "maxDuration": 60,
+      "includeFiles": "konular.js"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/otomatik-ekle",
+      "schedule": "0 5 * * *"
+    }
+  ]
 }

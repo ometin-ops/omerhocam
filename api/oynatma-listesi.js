@@ -73,6 +73,36 @@ function topla(kok, videolar, gorulen) {
   return devam;
 }
 
+// Listeyi okur: { baslik, videolar: [{ id, title, sure, sira }] }; okunamazsa hata fırlatır (err.durum = HTTP kodu)
+async function listeOku(list) {
+  const hata = (durum, msg) => Object.assign(new Error(msg), { durum });
+  const r = await fetch(`https://www.youtube.com/playlist?list=${list}&hl=tr`, {
+    headers: { 'User-Agent': UA, 'Accept-Language': 'tr-TR,tr;q=0.9', Cookie: 'CONSENT=YES+cb; SOCS=CAI' },
+  });
+  const html = await r.text();
+  const data = extractJson(html, 'ytInitialData = {');
+  if (!data) throw hata(502, 'Oynatma listesi okunamadı.');
+  const baslik = data.metadata?.playlistMetadataRenderer?.title
+    || (html.match(/<title>([^<]*)<\/title>/)?.[1] || '').replace(/\s*-\s*YouTube\s*$/, '');
+  const videolar = [], gorulen = new Set();
+  // Sadece listenin kendi içeriği (yan önerileri karıştırmamak için)
+  let devam = topla(data.contents, videolar, gorulen);
+  if (!videolar.length && !devam) throw hata(404, 'Listede video bulunamadı. Liste "Gizli" ise "Liste dışı" ya da "Herkese açık" yap.');
+  // 100'den fazla video varsa sonraki sayfalar
+  const surum = html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/)?.[1] || '2.20240101.00.00';
+  for (let s = 0; devam && s < MAX_SAYFA; s++) {
+    const r2 = await fetch('https://www.youtube.com/youtubei/v1/browse?prettyPrint=false', {
+      method: 'POST',
+      headers: { 'User-Agent': UA, 'Content-Type': 'application/json', Cookie: 'CONSENT=YES+cb; SOCS=CAI' },
+      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: surum, hl: 'tr', gl: 'TR' } }, continuation: devam }),
+    });
+    if (!r2.ok) break;
+    const j = await r2.json();
+    devam = topla(j.onResponseReceivedActions || j, videolar, gorulen);
+  }
+  return { baslik, videolar: videolar.map((v, i) => ({ ...v, sira: i + 1 })) };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Sadece POST isteği kabul edilir.' });
 
@@ -87,38 +117,11 @@ module.exports = async function handler(req, res) {
   if (!/^[\w-]{10,64}$/.test(list)) return res.status(400).json({ message: 'Geçersiz oynatma listesi bağlantısı.' });
 
   try {
-    const r = await fetch(`https://www.youtube.com/playlist?list=${list}&hl=tr`, {
-      headers: { 'User-Agent': UA, 'Accept-Language': 'tr-TR,tr;q=0.9', Cookie: 'CONSENT=YES+cb; SOCS=CAI' },
-    });
-    const html = await r.text();
-    const data = extractJson(html, 'ytInitialData = {');
-    if (!data) return res.status(502).json({ message: 'Oynatma listesi okunamadı.' });
-    const baslik = data.metadata?.playlistMetadataRenderer?.title
-      || (html.match(/<title>([^<]*)<\/title>/)?.[1] || '').replace(/\s*-\s*YouTube\s*$/, '');
-
-    const videolar = [], gorulen = new Set();
-    // Sadece listenin kendi içeriği (yan önerileri karıştırmamak için)
-    let devam = topla(data.contents, videolar, gorulen);
-    if (!videolar.length && !devam) {
-      return res.status(404).json({ message: 'Listede video bulunamadı. Liste "Gizli" ise "Liste dışı" ya da "Herkese açık" yap.' });
-    }
-
-    // 100'den fazla video varsa sonraki sayfalar
-    const surum = html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/)?.[1] || '2.20240101.00.00';
-    for (let s = 0; devam && s < MAX_SAYFA; s++) {
-      const r2 = await fetch('https://www.youtube.com/youtubei/v1/browse?prettyPrint=false', {
-        method: 'POST',
-        headers: { 'User-Agent': UA, 'Content-Type': 'application/json', Cookie: 'CONSENT=YES+cb; SOCS=CAI' },
-        body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: surum, hl: 'tr', gl: 'TR' } }, continuation: devam }),
-      });
-      if (!r2.ok) break;
-      const j = await r2.json();
-      devam = topla(j.onResponseReceivedActions || j, videolar, gorulen);
-    }
-
-    return res.status(200).json({ baslik, videolar: videolar.map((v, i) => ({ ...v, sira: i + 1 })) });
+    return res.status(200).json(await listeOku(list));
   } catch (err) {
+    if (err.durum) return res.status(err.durum).json({ message: err.message });
     console.error('oynatma-listesi hata', err);
     return res.status(502).json({ message: 'YouTube\'a ulaşılamadı. Biraz sonra tekrar dene.' });
   }
 };
+module.exports.listeOku = listeOku;

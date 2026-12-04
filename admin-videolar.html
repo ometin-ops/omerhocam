@@ -51,6 +51,22 @@
       <p class="text-slate-700 font-semibold mt-1">YouTube ya da Google Drive bağlantısını yapıştır, istersen video arasına sorular ekle.</p>
     </div>
 
+    <!-- OTOMATİK EKLEME -->
+    <section id="oto-kart" class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10 mb-6 border-2 border-[#DDF5EC]" aria-labelledby="oto-baslik">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 id="oto-baslik" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-[#DDF5EC] text-[#159A7A] flex items-center justify-center"><i data-icon="rotate-ccw" class="w-4 h-4" data-stroke="2.5"></i></span>Otomatik ekleme</h2>
+        <button type="button" id="oto-esitle" class="px-4 h-10 rounded-xl bg-[#2BB58F] hover:brightness-95 text-white text-sm font-extrabold shadow-md disabled:opacity-50">Şimdi eşitle</button>
+      </div>
+      <p class="text-xs font-semibold text-slate-500 mb-3">Buraya eklediğin YouTube oynatma listelerindeki yeni videolar siteye kendiliğinden eklenir ve konusuna yerleşir. Drive klasörlerindeki PDF'ler adındaki koda göre (ör. <b>6MAT1.pdf</b>) aynı kodlu videoya bağlanır. Eşitleme her gün sabah, ayrıca öğrenciler paneli açtığında en fazla 10 dakikada bir kendiliğinden yapılır. Liste "Liste dışı" ya da "Herkese açık", Drive klasörü "Bağlantıya sahip olan herkes" olmalı.</p>
+      <ul id="oto-liste" class="space-y-2 mb-3"></ul>
+      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem_auto] gap-2.5">
+        <input id="oto-url" type="url" class="field" placeholder="YouTube oynatma listesi ya da Drive klasörü bağlantısı" autocomplete="off" aria-label="Kaynak bağlantısı">
+        <select id="oto-grade" class="field" aria-label="Sınıf"><option value="5. Sınıf">5. Sınıf</option><option value="6. Sınıf" selected>6. Sınıf</option><option value="7. Sınıf">7. Sınıf</option><option value="8. Sınıf (LGS)">8. Sınıf (LGS)</option><option value="9. Sınıf">9. Sınıf</option><option value="10. Sınıf">10. Sınıf</option><option value="11. Sınıf">11. Sınıf</option><option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option><option value="Tümü">Tüm öğrenciler</option></select>
+        <button type="button" id="oto-ekle" class="px-5 h-12 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white font-extrabold shadow-md shadow-[#6C5CE7]/30 whitespace-nowrap disabled:opacity-50">Kaynak ekle</button>
+      </div>
+      <p id="oto-durum" class="text-sm font-bold mt-3 text-slate-500"></p>
+    </section>
+
     <!-- OYNATMA LİSTESİNDEN TOPLU EKLE -->
     <section id="pl-kart" class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10 mb-6" aria-labelledby="pl-baslik">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -337,7 +353,7 @@
     onAuthStateChanged(auth, (user) => {
       if (!user) { window.location.href = '/giris'; return; }
       if (user.email !== ADMIN_EMAIL) { window.location.href = '/ogrenci-paneli'; return; }
-      if (!started) { started = true; startList(); }
+      if (!started) { started = true; startList(); otoYukle(); }
     });
 
     // ---------------------------------------------------------------
@@ -927,6 +943,90 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       } finally {
         submitBtn.disabled = false;
       }
+    });
+
+    // ---------------------------------------------------------------
+    // Otomatik ekleme (kaynaklar sunucuda saklanır, eşitlemeyi sunucu yapar)
+    // ---------------------------------------------------------------
+    let otoKaynaklar = [];
+    async function otoApi(body) {
+      const token = await auth.currentUser.getIdToken();
+      const r = await fetch('/api/otomatik-ekle', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || 'İşlem yapılamadı.');
+      return j;
+    }
+    function otoDurum(tur, msg) {
+      const el = document.getElementById('oto-durum');
+      el.className = `text-sm font-bold mt-3 ${tur === 'hata' ? 'text-red-600' : tur === 'ok' ? 'text-emerald-600' : 'text-slate-500'}`;
+      el.innerHTML = msg;
+    }
+    function otoRapor(rp) {
+      if (!rp) return 'Henüz eşitleme yapılmadı.';
+      const z = rp.zaman ? new Date(rp.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+      const p = [`Son eşitleme ${esc(z)}: ${rp.eklenen?.length || 0} yeni video, ${rp.pdf?.length || 0} PDF bağlandı.`];
+      if (rp.eklenen?.length) p.push(`<span class="block text-xs text-slate-500 font-semibold mt-1">Eklenen: ${rp.eklenen.map(esc).join(' · ')}</span>`);
+      if (rp.pdf?.length) p.push(`<span class="block text-xs text-slate-500 font-semibold mt-1">PDF: ${rp.pdf.map(esc).join(' · ')}</span>`);
+      if (rp.hatalar?.length) p.push(`<span class="block text-xs text-red-600 font-bold mt-1">${rp.hatalar.map(esc).join('<br>')}</span>`);
+      return p.join('');
+    }
+    function otoCiz() {
+      document.getElementById('oto-liste').innerHTML = otoKaynaklar.length ? otoKaynaklar.map((k, i) => `
+        <li class="flex items-center gap-3 rounded-2xl bg-[#FBFAFF] border border-[#EEEAF7] px-3 py-2.5">
+          <span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${k.tur === 'drive' ? 'bg-[#FFE9E2] text-[#E5603F]' : 'bg-[#F0EDFF] text-[#6C5CE7]'}">${icon(k.tur === 'drive' ? 'file-text' : 'list-video', 'w-4 h-4', 2.5)}</span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900 truncate">${esc(k.baslik || k.id)}</span>
+            <span class="block text-xs font-bold text-slate-500">${k.tur === 'drive' ? 'Drive PDF klasörü' : 'YouTube oynatma listesi'} · ${esc(k.grade)}</span></span>
+          <button type="button" data-oto-sil="${i}" class="shrink-0 p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" aria-label="Kaynağı kaldır">${icon('trash', 'w-4 h-4')}</button>
+        </li>`).join('') : '<li class="text-sm font-semibold text-slate-400">Henüz kaynak yok. Oynatma listesi ya da Drive klasörü bağlantısını aşağıya yapıştır.</li>';
+      document.querySelectorAll('[data-oto-sil]').forEach(b => b.addEventListener('click', async () => {
+        const k = otoKaynaklar[Number(b.dataset.otoSil)];
+        if (!confirm(`"${k.baslik || k.id}" otomatik eklemeden çıkarılsın mı? (Daha önce eklenen videolar sitede kalır.)`)) return;
+        try { otoKaynaklar = (await otoApi({ islem: 'kaydet', kaynaklar: otoKaynaklar.filter(x => x !== k) })).kaynaklar; otoCiz(); }
+        catch (err) { toast.error(err.message); }
+      }));
+    }
+    async function otoYukle() {
+      try { const d = await otoApi({ islem: 'durum' }); otoKaynaklar = d.kaynaklar; otoCiz(); otoDurum(d.sonRapor?.hatalar?.length ? 'hata' : '', otoRapor(d.sonRapor)); }
+      catch (err) { otoDurum('hata', esc(err.message)); }
+    }
+    async function otoEsitle() {
+      const b = document.getElementById('oto-esitle');
+      b.disabled = true; otoDurum('', 'Eşitleniyor: listeler ve klasörler kontrol ediliyor...');
+      try {
+        const rp = await otoApi({ islem: 'esitle', zorla: true });
+        if (rp.atlandi) { otoDurum('', 'Az önce eşitlendi; birkaç saniye sonra tekrar dene.'); return; }
+        otoDurum(rp.hatalar?.length ? 'hata' : 'ok', otoRapor({ ...rp, zaman: Date.now() }));
+      } catch (err) { otoDurum('hata', esc(err.message)); }
+      finally { b.disabled = false; }
+    }
+    document.getElementById('oto-esitle').addEventListener('click', otoEsitle);
+    document.getElementById('oto-ekle').addEventListener('click', async () => {
+      const url = document.getElementById('oto-url').value.trim();
+      const grade = document.getElementById('oto-grade').value;
+      const liste = url.match(/[?&]list=([\w-]+)/)?.[1];
+      const klasor = url.match(/drive\.google\.com\/(?:drive\/(?:u\/\d+\/)?folders\/|open\?id=)([\w-]{10,})/)?.[1];
+      if (!liste && !klasor) { otoDurum('hata', 'YouTube oynatma listesi (içinde "list=") ya da Google Drive klasörü bağlantısı yapıştır.'); return; }
+      const id = liste || klasor;
+      if (otoKaynaklar.some(k => k.id === id)) { otoDurum('hata', 'Bu kaynak zaten ekli.'); return; }
+      const b = document.getElementById('oto-ekle'); b.disabled = true;
+      let baslik = '';
+      if (liste) {
+        otoDurum('', 'Liste kontrol ediliyor...');
+        try {
+          const token = await auth.currentUser.getIdToken();
+          const r = await fetch('/api/oynatma-listesi', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ list: id }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.message || 'Liste okunamadı.');
+          baslik = j.baslik;
+        } catch (err) { otoDurum('hata', esc(err.message)); b.disabled = false; return; }
+      } else baslik = `${grade} PDF klasörü`;
+      try {
+        otoKaynaklar = (await otoApi({ islem: 'kaydet', kaynaklar: [...otoKaynaklar, { tur: liste ? 'youtube' : 'drive', id, grade, baslik }] })).kaynaklar;
+        document.getElementById('oto-url').value = '';
+        otoCiz();
+        await otoEsitle();
+      } catch (err) { otoDurum('hata', esc(err.message)); }
+      finally { b.disabled = false; }
     });
 
     // ---------------------------------------------------------------

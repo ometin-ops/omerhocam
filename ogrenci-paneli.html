@@ -1212,6 +1212,8 @@
     });
 
     function startLessons(student) {
+      // Yeni videolar/PDF'ler için sunucuda eşitleme (en fazla 10 dakikada bir çalışır; sonuç anlık dinleyiciyle gelir)
+      auth.currentUser?.getIdToken().then(t => fetch('/api/otomatik-ekle', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: JSON.stringify({ islem: 'esitle' }) })).catch(() => {});
       plan = createLessonPlan(document.getElementById('plan-root'), { me: () => ({ name: me.name, avatarUrl: avatarUrl(me.avatar) }) });
       onSnapshot(collection(db, 'videolar'), snap => {
         videos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
