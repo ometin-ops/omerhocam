@@ -163,7 +163,7 @@ async function isle(req, res) {
     // CRON_SECRET tanımlıysa ve doğruysa beklemeden; değilse en fazla 10 dakikada bir (dışarıdan çağrılara karşı)
     const gizli = process.env.CRON_SECRET;
     const r = await calistir(db, !!gizli && req.headers.authorization === `Bearer ${gizli}`);
-    return res.status(200).json({ atlandi: !!r.atlandi, eklenen: r.eklenen?.length || 0, pdf: r.pdf?.length || 0 });
+    return res.status(200).json({ atlandi: !!r.atlandi, eklenen: r.eklenen?.length || 0, pdf: r.pdf?.length || 0, hata: r.hatalar?.length || 0 });
   }
   if (req.method !== 'POST') return res.status(405).json({ message: 'Sadece POST isteği kabul edilir.' });
 
