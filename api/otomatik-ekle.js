@@ -147,9 +147,10 @@ module.exports = async function handler(req, res) {
 
   // Günlük zamanlayıcı (Vercel Cron GET isteği atar)
   if (req.method === 'GET') {
+    // CRON_SECRET tanımlıysa ve doğruysa beklemeden; değilse en fazla 10 dakikada bir (dışarıdan çağrılara karşı)
     const gizli = process.env.CRON_SECRET;
-    if (gizli && req.headers.authorization !== `Bearer ${gizli}`) return res.status(401).json({ message: 'Yetkisiz.' });
-    return res.status(200).json(await calistir(db, true));
+    const r = await calistir(db, !!gizli && req.headers.authorization === `Bearer ${gizli}`);
+    return res.status(200).json({ atlandi: !!r.atlandi, eklenen: r.eklenen?.length || 0, pdf: r.pdf?.length || 0 });
   }
   if (req.method !== 'POST') return res.status(405).json({ message: 'Sadece POST isteği kabul edilir.' });
 
