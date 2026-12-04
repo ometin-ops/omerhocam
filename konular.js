@@ -17,6 +17,17 @@ function ders(onEk, ad, uniteler) {
 }
 
 export const MUFREDAT = {
+  '5. Sınıf': {
+    matematik: ders('5mat', 'Matematik', [
+      ['Geometrik Şekiller', ['Temel Geometrik Şekiller', 'Açıları Ölçme', 'Doğruların Yolculuğu', 'Çokgenler', 'Üçgenler']],
+      ['Sayılar ve Nicelikler (1)', ['Çok Basamaklı Doğal Sayılar', 'Doğal Sayılarla Toplama ve Çıkarma', 'Doğal Sayılarla Çarpma ve Bölme', 'Gerçek Yaşam Problemleri']],
+      ['Geometrik Nicelikler', ['Dikdörtgende Çevre ve Alan', 'Dikdörtgende Çevre ve Alan İlişkisi']],
+      ['Sayılar ve Nicelikler (2)', ['Kesirler', 'Ondalık Gösterimler', 'Yüzdeler']],
+      ['İstatistiksel Araştırma Süreci', ['İstatistiksel Araştırma Süreci']],
+      ['İşlemlerle Cebirsel Düşünme', ['Eşitliğin Korunumu', 'Bir Sayının Karesi ve Küpü / İşlem Önceliği', 'Örüntüler', 'Algoritma']],
+      ['Veriden Olasılığa', ['Olasılık']],
+    ]),
+  },
   '6. Sınıf': {
     matematik: ders('6mat', 'Matematik', [
       ['Sayılar ve Nicelikler (1)', ['Çarpanlar ve Katlar', 'Bölünebilme Kuralları', 'Asal Sayılar ve Asal Çarpanlar', 'Ortak Katlar ve Ortak Bölenler']],
@@ -26,6 +37,29 @@ export const MUFREDAT = {
       ['Geometrik Şekiller', ['Doğruda ve Üçgende Açılar', 'Dörtgenler', 'Çokgenler']],
       ['İşlemlerle Cebirsel Düşünme ve Değişimler', ['Cebirsel İfadeler ve Örüntüler', 'Algoritma']],
       ['Geometrik Nicelikler', ['Alan Ölçme Birimleri', 'Paralelkenar ve Üçgenin Alanı', 'Çemberin Uzunluğu']],
+    ]),
+  },
+  '7. Sınıf': {
+    matematik: ders('7mat', 'Matematik', [
+      ['Sayılar ve Nicelikler (1)', ['Tam Sayılar ve Rasyonel Sayılar', 'Rasyonel Sayıların Farklı Temsilleri ve Sıralama', 'Tam Sayılarla İşlemler ve Problem Çözme', 'Rasyonel Sayılarla İşlemler ve Problem Çözme']],
+      ['Geometrik Nicelikler (1)', ['Dikdörtgenler Prizmasının Yüzey Alanı', 'Dikdörtgenler Prizmasının Hacmi']],
+      ['İstatistiksel Araştırma Süreci', ['İstatistiksel Araştırma Süreci', 'Veri Analizi ve Yorumlama']],
+      ['Dönüşüm', ['Yansıma, Orta Dikme ve Açıortay']],
+      ['Geometrik Şekiller', ['Üçgende Yardımcı Elemanlar']],
+      ['Sayılar ve Nicelikler (2)', ['Oran', 'Orantı ve Doğru Orantı Problemleri']],
+      ['Veriden Olasılığa', ['Teorik Olasılık']],
+      ['İşlemlerle Cebirsel Düşünme ve Değişimler', ['Cebirsel İfadelerle İşlemler', 'Denklemler', 'Eşitsizlikler', 'İspat ve Algoritma']],
+      ['Geometrik Nicelikler (2)', ['Daire ve Daire Dilimi', 'Eşkenar Dörtgen ve Yamuğun Alanı', 'Alan Problemleri']],
+    ]),
+  },
+  '8. Sınıf': {
+    matematik: ders('8mat', 'Matematik', [
+      ['Çarpanlar ve Katlar · Üslü İfadeler', ['Çarpanlar ve Katlar', 'EBOB-EKOK ve Aralarında Asal Sayılar', 'Üslü İfadeler', 'Üslü İfadelerle İşlemler', 'Çözümleme ve Bilimsel Gösterim']],
+      ['Kareköklü İfadeler · Veri Analizi', ['Tam Kare Sayılar ve Karekökleri', 'Tam Kare Olmayan Sayıların Karekökü ve a√b Gösterimi', 'Kareköklü İfadelerle Çarpma ve Bölme', 'Kareköklü İfadelerle Toplama ve Çıkarma', 'Doğal Sayı Yapan Çarpan, Ondalık Karekök ve İrrasyonel Sayılar', 'Veri Analizi', 'Grafikler Arası Dönüşüm']],
+      ['Olasılık · Cebirsel İfadeler ve Özdeşlikler', ['Olasılık', 'Cebirsel İfadeler', 'Özdeşlikler ve Çarpanlara Ayırma']],
+      ['Doğrusal Denklemler · Eşitsizlikler', ['Bir Bilinmeyenli Denklemler', 'Koordinat Sistemi', 'Doğrusal İlişkiler', 'Doğrusal Denklemlerin Grafiği', 'Eğim', 'Eşitsizlikler']],
+      ['Üçgenler · Eşlik ve Benzerlik', ['Üçgende Kenarortay, Açıortay ve Yükseklik', 'Üçgen Eşitsizliği, Açı-Kenar Bağıntısı ve Üçgen Çizimi', 'Pisagor Bağıntısı', 'Eşlik ve Benzerlik']],
+      ['Dönüşüm Geometrisi · Geometrik Cisimler', ['Dönüşüm Geometrisi', 'Prizmalar ve Açınımları', 'Silindir', 'Piramit ve Koni']],
     ]),
   },
 };

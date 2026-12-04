@@ -264,7 +264,7 @@
           <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
             <h2 id="videolar-baslik" class="sec-title"><b>Ders</b> <span>videoları</span></h2>
             <div class="flex items-center gap-2">
-              <div class="vtabs" role="tablist" aria-label="Videolar ve PDF'ler">
+              <div class="vtabs" id="vtab-kutu" role="tablist" aria-label="Videolar ve PDF'ler">
                 <button type="button" role="tab" class="vtab is-on" data-vtab="video" aria-selected="true"><i data-icon="clapperboard" class="w-4 h-4"></i>Videolar</button>
                 <button type="button" role="tab" class="vtab" data-vtab="pdf" aria-selected="false"><i data-icon="book-marked" class="w-4 h-4"></i>PDF'lerim <em id="pdf-total">0</em></button>
               </div>
@@ -1000,11 +1000,14 @@
       const target = vd && wideMq.matches && slot ? slot : document.getElementById('konu-ev');
       if (target && konuEl.parentElement !== target) target.appendChild(konuEl);
     }
+    const DIGER = '__diger';
     function konuVerisi() {
       const ks = konuListesi(me.grade);
       const m = new Map(ks.map(k => [k.id, []]));
-      videos.forEach(v => { const k = videoKonusu(v, ks); if (k) m.get(k.id).push(v); });
-      return { ks, m };
+      const diger = [];
+      videos.forEach(v => { const k = videoKonusu(v, ks); k ? m.get(k.id).push(v) : diger.push(v); });
+      m.set(DIGER, diger);
+      return { ks, m, diger };
     }
     function konuDurum(list) {
       let done = 0, total = 0;
@@ -1046,7 +1049,7 @@
     }
     function renderKonuListe() {
       const kutu = konuEl.querySelector('[data-kl-liste]'); if (!kutu) return;
-      const { m } = konuVerisi();
+      const { m, diger } = konuVerisi();
       const dersler = sinifDersleri(me.grade);
       let tamamToplam = 0, konuToplam = 0;
       const satir = k => {
@@ -1071,29 +1074,29 @@
           ${acik ? `<ul class="kl-konular">${ks.map(satir).join('')}</ul>` : ''}
         </div>`;
       }).join('')).join('');
-      kutu.innerHTML = `<button type="button" class="kl-tum${seciliKonu === null ? ' is-on' : ''}" data-konu="">${icon('clapperboard', 'w-4 h-4', 2.4)}Tüm videolar<em>${videos.length}</em></button>`
-        + (html || '<p class="text-sm font-semibold text-muted px-1 py-3">Bu adla bir konu yok.</p>');
+      const digerHtml = diger.length && !konuAra ? `<div class="kl-unite"><ul class="kl-konular pt-2">${satir({ id: DIGER, ad: 'Diğer videolar' })}</ul></div>` : '';
+      kutu.innerHTML = (html || '<p class="text-sm font-semibold text-muted px-1 py-3">Bu adla bir konu yok.</p>') + digerHtml;
       const say = konuEl.querySelector('[data-kl-say]'); if (say) say.textContent = konuToplam ? `${tamamToplam}/${konuToplam} konu` : '';
     }
     // İlk açılışta: yarım kalan videonun konusu, yoksa bitmemiş ilk konu
     function otomatikKonu() {
-      if (seciliKonu !== undefined || !videos.length || !sinifDersleri(me.grade).length) return;
+      if (seciliKonu || !sinifDersleri(me.grade).length) return;
       const { ks, m } = konuVerisi();
       const yarim = inProgress()[0];
       const kYarim = yarim && videoKonusu(yarim, ks);
       const k = kYarim || ks.find(x => (m.get(x.id) || []).length && !konuDurum(m.get(x.id)).tamam) || ks.find(x => (m.get(x.id) || []).length);
-      seciliKonu = k ? k.id : null;
-      if (k) acikUnite.add(k.unite);
+      const sec = k || ks[0];
+      seciliKonu = sec ? sec.id : null;
+      if (sec) acikUnite.add(sec.unite);
     }
     function konuSayfasi(grid) {
       const { ks, m } = konuVerisi();
-      const k = ks.find(x => x.id === seciliKonu);
+      const k = seciliKonu === DIGER ? { id: DIGER, ad: 'Diğer videolar', ders: ks[0]?.ders || 'Ders', unite: 'Konusu belirtilmemiş videolar' } : ks.find(x => x.id === seciliKonu);
       if (!k) { seciliKonu = null; return false; }
       const list = m.get(k.id) || [], d = konuDurum(list);
       const ust = `<div class="flex flex-wrap items-end justify-between gap-3 mb-4">
           <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-muted">${esc(k.ders)} · ${esc(k.unite)}</p>
-          <h3 class="font-display text-3xl font-semibold text-ink leading-tight">${esc(k.ad)}</h3></div>
-          <button type="button" class="kl-geri" data-tum-video>${icon('layers', 'w-4 h-4', 2.4)}Tüm videolar</button></div>`;
+          <h3 class="font-display text-3xl font-semibold text-ink leading-tight">${esc(k.ad)}</h3></div></div>`;
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full">${ust}<div class="ks-bos"><span class="tile t-violet w-16 h-16 mx-auto mb-3">${icon('clapperboard', 'w-8 h-8')}</span><p class="font-display text-xl font-semibold text-ink">Bu konunun videosu yakında</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca bu konuya video eklediğinde burada olacak.</p></div></div>`;
       } else {
@@ -1125,7 +1128,6 @@
             }).join('')}</div>
           </div></div>`;
       }
-      grid.querySelector('[data-tum-video]')?.addEventListener('click', () => { seciliKonu = null; renderKonuListe(); renderVideos(); });
       return true;
     }
 
@@ -1140,7 +1142,8 @@
       topicsBox.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { topic = b.dataset.topic; renderVideos(); }));
 
       const konuVar = sinifDersleri(me.grade).length > 0;
-      if (konuVar) { topicsBox.innerHTML = ''; topic = 'Tümü'; }
+      if (konuVar) { topicsBox.innerHTML = ''; topic = 'Tümü'; vtab = 'video'; }
+      document.getElementById('vtab-kutu').classList.toggle('hidden', konuVar);
       otomatikKonu();
       renderKonular();
       placeKonular();
@@ -1154,11 +1157,11 @@
       const weekAgo = Date.now() - 7 * 86400000;
       setBadge('videolar', videos.filter(v => (v.createdAt?.toMillis?.() || 0) > weekAgo && !prog[v.id]).length);
 
+      if (konuVar && seciliKonu && !q && konuSayfasi(grid)) { document.getElementById('video-count').textContent = ''; document.getElementById('video-count').classList.remove('sm:inline-flex'); return; }
       if (!videos.length) {
         grid.innerHTML = `<div class="col-span-full soft p-8 text-center"><span class="tile t-violet w-14 h-14 mx-auto mb-3">${icon('clapperboard', 'w-7 h-7')}</span><p class="font-extrabold text-ink">Henüz ders videosu eklenmedi.</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca yeni video eklediğinde burada görünecek.</p></div>`;
         return;
       }
-      if (konuVar && seciliKonu && !q && konuSayfasi(grid)) { document.getElementById('video-count').textContent = ''; document.getElementById('video-count').classList.remove('sm:inline-flex'); return; }
       if (!list.length) {
         grid.innerHTML = '<div class="col-span-full soft p-6 text-center text-muted font-bold">Aramana uygun video bulunamadı.</div>';
         return;
