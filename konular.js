@@ -93,6 +93,9 @@ const sade = s => ` ${String(s || '').toLocaleLowerCase('tr-TR').replace(/[^0-9a
 // Video bu konuya mı ait? Önce yöneticinin seçtiği konu, yoksa başlıkta konu adı geçiyor mu
 export function videoKonusu(v, konular) {
   if (v.konuId) return konular.find(k => k.id === v.konuId) || null;
+  // Başlıkta "6MAT1" gibi kod varsa: 6. sınıfın 1. konusu (konular müfredat sırasıyla numaralı)
+  const kod = `${v.title || ''} ${v.kod || ''}`.match(/(?:^|[^\d])(\d{1,2})\s*MAT\s*(\d{1,2})(?!\d)/i);
+  if (kod && konular[0]?.id.startsWith(`${kod[1]}mat-`)) { const k = konular[Number(kod[2]) - 1]; if (k) return k; }
   const t = sade(`${v.title || ''} ${v.konu || ''}`);
   // en uzun adı önce dene ("Ondalık Gösterimlerle İşlemler" "Ondalık Gösterim"den önce)
   return [...konular].sort((a, b) => b.ad.length - a.ad.length).find(k => t.includes(sade(k.ad))) || null;

@@ -51,6 +51,32 @@
       <p class="text-slate-700 font-semibold mt-1">YouTube ya da Google Drive bağlantısını yapıştır, istersen video arasına sorular ekle.</p>
     </div>
 
+    <!-- OYNATMA LİSTESİNDEN TOPLU EKLE -->
+    <section id="pl-kart" class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10 mb-6" aria-labelledby="pl-baslik">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 id="pl-baslik" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-[#FFE9E2] text-[#E5603F] flex items-center justify-center"><i data-icon="list-video" class="w-4 h-4" data-stroke="2.5"></i></span>Oynatma listesinden toplu ekle</h2>
+        <div id="pl-kayitli" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <p class="text-xs font-semibold text-slate-500 mb-3">YouTube oynatma listesinin bağlantısını yapıştır. Listedeki videolar konularıyla eşleşir; siteye eklenmemiş olanları tek tuşla eklersin. Listeye yeni video ekledikçe buraya gelip "Listeyi getir"e basman yeter. Liste "Herkese açık" ya da "Liste dışı" olmalı.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem_auto] gap-2.5">
+        <input id="pl-url" type="url" class="field" placeholder="https://www.youtube.com/playlist?list=..." autocomplete="off" aria-label="Oynatma listesi bağlantısı">
+        <select id="pl-grade" class="field" aria-label="Sınıf">
+          <option value="5. Sınıf">5. Sınıf</option><option value="6. Sınıf">6. Sınıf</option><option value="7. Sınıf">7. Sınıf</option><option value="8. Sınıf (LGS)">8. Sınıf (LGS)</option>
+          <option value="9. Sınıf">9. Sınıf</option><option value="10. Sınıf">10. Sınıf</option><option value="11. Sınıf">11. Sınıf</option><option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option><option value="Tümü">Tüm öğrenciler</option>
+        </select>
+        <button type="button" id="pl-getir" class="px-5 h-12 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white font-extrabold shadow-md shadow-[#6C5CE7]/30 whitespace-nowrap">Listeyi getir</button>
+      </div>
+      <p id="pl-durum" class="hidden text-sm font-bold mt-3"></p>
+      <div id="pl-sonuc" class="hidden mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <label class="inline-flex items-center gap-2 text-sm font-extrabold text-slate-700"><input type="checkbox" id="pl-hepsi" class="w-4 h-4 accent-[#6C5CE7]"> Eklenmemişlerin hepsi</label>
+          <span id="pl-ozet" class="text-xs font-bold text-slate-500"></span>
+        </div>
+        <ul id="pl-liste" class="divide-y divide-slate-100 rounded-2xl border border-slate-100 max-h-[28rem] overflow-y-auto"></ul>
+        <button type="button" id="pl-ekle" class="mt-3 w-full sm:w-auto px-6 h-12 rounded-2xl bg-[#2BB58F] hover:brightness-95 text-white font-extrabold shadow-md disabled:opacity-50">Seçilenleri ekle</button>
+      </div>
+    </section>
+
     <!-- VİDEO EKLE / DÜZENLE -->
     <form id="video-form" class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-lg shadow-[#2D2A4A]/10 mb-8 scroll-mt-4" novalidate>
       <div id="edit-banner" class="hidden mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-bold text-amber-800 flex items-center justify-between gap-3">
@@ -289,7 +315,7 @@
     import { mountShell, ADMIN_NAV } from './kabuk.js';
     import { driveId } from './yazili-ortak.js';
     import { anahtarAraci, anahtarTemiz } from './cozum-admin.js';
-    import { sinifDersleri, konuBul } from './konular.js';
+    import { sinifDersleri, konuBul, konuListesi, videoKonusu } from './konular.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -904,6 +930,130 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     });
 
     // ---------------------------------------------------------------
+    // Oynatma listesinden toplu ekleme
+    // ---------------------------------------------------------------
+    const PL_KEY = 'omerhocam_oynatma_listeleri';
+    const plId = u => { const m = String(u || '').match(/[?&]list=([\w-]+)/); return m ? m[1] : (/^[\w-]{10,64}$/.test(String(u).trim()) ? String(u).trim() : null); };
+    const plKayitli = () => { try { return JSON.parse(localStorage.getItem(PL_KEY) || '[]'); } catch { return []; } };
+    let plVideolar = [];
+    function plKayitliCiz() {
+      const box = document.getElementById('pl-kayitli');
+      box.innerHTML = plKayitli().map((k, i) => `<button type="button" data-pl-k="${i}" class="px-3 py-1.5 rounded-full bg-[#F4F1FF] hover:bg-[#E9E4FF] text-[#5A4BD6] text-xs font-extrabold" title="${esc(k.baslik)}">${esc((k.baslik || k.id).slice(0, 34))}</button>`).join('');
+      box.querySelectorAll('[data-pl-k]').forEach(b => b.addEventListener('click', () => {
+        const k = plKayitli()[Number(b.dataset.plK)];
+        document.getElementById('pl-url').value = `https://www.youtube.com/playlist?list=${k.id}`;
+        document.getElementById('pl-grade').value = k.grade;
+        plGetir();
+      }));
+    }
+    function plDurum(tur, msg) {
+      const el = document.getElementById('pl-durum');
+      el.className = `text-sm font-bold mt-3 ${tur === 'hata' ? 'text-red-600' : tur === 'ok' ? 'text-emerald-600' : 'text-slate-500'}`;
+      el.textContent = msg;
+    }
+    function plKonuSec(grade, secili) {
+      const dersler = sinifDersleri(grade);
+      return `<option value="">Konu seçilmedi</option>` + dersler.map(d => d.uniteler.map(u => `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}" ${k.id === secili ? 'selected' : ''}>${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
+    }
+    function plCiz() {
+      const grade = document.getElementById('pl-grade').value;
+      const ks = konuListesi(grade);
+      const ekli = new Set(videos.map(v => v.video_id || parseVideoUrl(v.url)?.id).filter(Boolean));
+      plVideolar.forEach(v => { v.ekli = ekli.has(v.id); if (v.konuId === undefined) v.konuId = videoKonusu({ title: v.title }, ks)?.id || ''; });
+      const yeni = plVideolar.filter(v => !v.ekli);
+      document.getElementById('pl-ozet').textContent = `${plVideolar.length} video · ${plVideolar.length - yeni.length} zaten ekli · ${yeni.length} yeni`;
+      document.getElementById('pl-liste').innerHTML = plVideolar.map((v, i) => `
+        <li class="flex flex-wrap sm:flex-nowrap items-center gap-3 px-3 py-2.5 ${v.ekli ? 'bg-slate-50' : ''}">
+          <input type="checkbox" data-pl-sec="${i}" class="w-4 h-4 accent-[#6C5CE7] shrink-0" ${v.ekli ? 'disabled' : v.sec ? 'checked' : ''} aria-label="${esc(v.title)} seç">
+          <img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" class="w-20 aspect-video object-cover rounded-lg shrink-0" loading="lazy">
+          <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900 leading-snug">${esc(v.title)}</span>
+            <span class="block text-xs font-bold ${v.ekli ? 'text-emerald-600' : 'text-slate-400'}">${v.sira}. video${v.sure ? ` · ${esc(v.sure)}` : ''}${v.ekli ? ' · Sitede var' : ''}</span></span>
+          ${v.ekli ? '' : `<select data-pl-konu="${i}" class="field !h-10 !py-1 !text-sm w-full sm:w-60 ${v.konuId ? '' : '!border-amber-300'}" aria-label="Konu">${plKonuSec(grade, v.konuId)}</select>`}
+        </li>`).join('');
+      document.querySelectorAll('[data-pl-sec]').forEach(c => c.addEventListener('change', () => { plVideolar[Number(c.dataset.plSec)].sec = c.checked; plSay(); }));
+      document.querySelectorAll('[data-pl-konu]').forEach(c => c.addEventListener('change', () => { plVideolar[Number(c.dataset.plKonu)].konuId = c.value; c.classList.toggle('!border-amber-300', !c.value); }));
+      plSay();
+    }
+    function plSay() {
+      const n = plVideolar.filter(v => v.sec && !v.ekli).length, yeni = plVideolar.filter(v => !v.ekli).length;
+      const b = document.getElementById('pl-ekle');
+      b.disabled = !n; b.textContent = n ? `Seçilen ${n} videoyu ekle` : 'Seçilenleri ekle';
+      const h = document.getElementById('pl-hepsi');
+      h.checked = yeni > 0 && n === yeni; h.disabled = !yeni;
+    }
+    async function plGetir() {
+      const id = plId(document.getElementById('pl-url').value);
+      if (!id) { plDurum('hata', 'Geçerli bir oynatma listesi bağlantısı yapıştır (içinde "list=" olmalı).'); return; }
+      const btn = document.getElementById('pl-getir');
+      btn.disabled = true; plDurum('yuk', 'Liste YouTube\'dan alınıyor...');
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const r = await fetch('/api/oynatma-listesi', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ list: id }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || 'Liste alınamadı.');
+        // Sınıfı liste adından tahmin et ("6.Sınıf Matematik ...")
+        const n = (j.baslik || '').match(/(\d{1,2})\s*\.?\s*s[ıi]n[ıi]f/i)?.[1];
+        const gSel = document.getElementById('pl-grade');
+        const tahmin = n && [...gSel.options].find(o => o.value.startsWith(n + '.'));
+        if (tahmin && !plKayitli().some(k => k.id === id)) gSel.value = tahmin.value;
+        plVideolar = j.videolar.map(v => ({ ...v, sec: true }));
+        const liste = plKayitli().filter(k => k.id !== id);
+        liste.unshift({ id, baslik: j.baslik || id, grade: gSel.value });
+        localStorage.setItem(PL_KEY, JSON.stringify(liste.slice(0, 12)));
+        plKayitliCiz();
+        document.getElementById('pl-sonuc').classList.remove('hidden');
+        plCiz();
+        const yeni = plVideolar.filter(v => !v.ekli).length;
+        plDurum('ok', `"${j.baslik}" listesi alındı. ${yeni ? `${yeni} yeni video eklenmeyi bekliyor; konularını kontrol et.` : 'Listedeki videoların hepsi zaten sitede.'}`);
+      } catch (err) {
+        plDurum('hata', err.message);
+      } finally { btn.disabled = false; }
+    }
+    document.getElementById('pl-getir').addEventListener('click', plGetir);
+    document.getElementById('pl-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); plGetir(); } });
+    document.getElementById('pl-grade').addEventListener('change', () => {
+      if (!plVideolar.length) return;
+      const ks = konuListesi(document.getElementById('pl-grade').value);
+      plVideolar.forEach(v => { v.konuId = videoKonusu({ title: v.title }, ks)?.id || ''; });
+      plCiz();
+    });
+    document.getElementById('pl-hepsi').addEventListener('change', e => { plVideolar.forEach(v => { if (!v.ekli) v.sec = e.target.checked; }); plCiz(); });
+    document.getElementById('pl-ekle').addEventListener('click', async () => {
+      const secilen = plVideolar.filter(v => v.sec && !v.ekli);
+      if (!secilen.length) return;
+      const konusuz = secilen.filter(v => !v.konuId).length;
+      if (konusuz && !confirm(`${konusuz} videonun konusu seçilmedi. Öğrenciler bunları "Diğer videolar"da görür. Yine de eklensin mi?`)) return;
+      const grade = document.getElementById('pl-grade').value;
+      const btn = document.getElementById('pl-ekle');
+      btn.disabled = true;
+      let ok = 0, hata = 0;
+      const token = await auth.currentUser.getIdToken();
+      for (const v of secilen) {
+        btn.textContent = `Ekleniyor ${ok + hata + 1}/${secilen.length}...`;
+        // Açıklama, yayın tarihi ve bölümler (alınamazsa video yine eklenir)
+        let info = {};
+        try {
+          const r = await fetch('/api/video-bilgi', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: v.id }) });
+          if (r.ok) info = await r.json();
+        } catch { /* bilgisiz ekle */ }
+        const data = {
+          title: (info.title || v.title).slice(0, 120), url: `https://youtu.be/${v.id}`, grade,
+          konuId: v.konuId || null, tarih: info.tarih || null, description: (info.description || '').slice(0, 1500),
+          siklik: 'orta', sorular: [], test: [], bolumler: info.bolumler || [], pdfler: [], kind: 'youtube', video_id: v.id,
+        };
+        if (data.konuId) data.konu = konuBul(data.konuId)?.ad || '';
+        try { await addDoc(collection(db, 'videolar'), { ...data, createdAt: serverTimestamp() }); v.ekli = true; ok++; }
+        catch (err) { console.error('Toplu ekleme hatası', err); hata++; }
+      }
+      btn.disabled = false;
+      plCiz();
+      if (ok) toast.success(`${ok} video eklendi. Öğrenciler konularında görebilir.`);
+      if (hata) toast.error(`${hata} video eklenemedi.`);
+      plDurum(hata ? 'hata' : 'ok', `${ok} video eklendi${hata ? `, ${hata} video eklenemedi` : ''}. Soru, test ya da PDF eklemek için aşağıdaki listeden videoyu düzenleyebilirsin.`);
+    });
+    plKayitliCiz();
+
+    // ---------------------------------------------------------------
     // Liste
     // ---------------------------------------------------------------
     const listBox = document.getElementById('video-list');
@@ -971,6 +1121,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         videos = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         renderList();
+        if (plVideolar.length) plCiz();
       }, err => {
         console.error('Video okuma hatası', err);
         listBox.innerHTML = `<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-red-600 font-bold">Videolar yüklenemedi: ${esc(err.message)}</div>`;
