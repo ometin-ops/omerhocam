@@ -91,9 +91,6 @@
             <p class="text-sm font-bold text-slate-600 min-w-0 truncate flex items-center gap-1.5">
               <i data-icon="list-video" class="w-4 h-4 text-[#6C5CE7]"></i><span class="text-slate-400">Şu an:</span> <span id="now-chapter" class="text-slate-900">—</span>
             </p>
-            <button type="button" id="mark-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-extrabold transition-colors" title="Videonun bu anını, sonra tekrar bakmak ve Ömer Hoca'ya göstermek için kaydet">
-              <i data-icon="flag" class="w-4 h-4" data-stroke="2.5"></i> Burayı anlamadım
-            </button>
           </div>
 
           <!-- Bölümler -->
@@ -142,13 +139,6 @@
             </div>
           </div>
           <div class="space-y-2" id="steps"></div>
-        </section>
-
-        <!-- Burayı anlamadım -->
-        <section id="marks-card" class="bg-white rounded-[2rem] p-5 shadow-lg shadow-[#2D2A4A]/10" aria-labelledby="marks-title">
-          <h2 id="marks-title" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-icon="flag" class="w-4 h-4" data-stroke="2.5"></i></span><span id="marks-label">Anlamadığım yerler</span> <span id="marks-count" class="text-slate-400 font-bold"></span></h2>
-          <p id="marks-help" class="text-xs font-semibold text-slate-500 mt-1">Takıldığın anda videonun altındaki butona bas; o an buraya kaydedilir, Ömer Hoca da görür.</p>
-          <ul id="marks" class="mt-3 space-y-2"></ul>
         </section>
 
         <!-- Yorumlar -->
@@ -303,10 +293,8 @@
 
       renderChapters();
       renderSteps();
-      startMarks();
       startComments();
       renderPrevNext();
-      document.getElementById('mark-btn').addEventListener('click', addMark);
     }
 
     function progressId() { return `${me.email}__${videoId}`; }
@@ -396,7 +384,6 @@
     // ------------------------------------------------------------------
     // ADIMLAR (ilerleme kartı)
     // ------------------------------------------------------------------
-    let myMarkCount = 0;
     function renderSteps() {
       const qn = (video.sorular || []).length;
       const tn = (video.test || []).length;
@@ -407,7 +394,6 @@
       if (tn) steps.push({ key: 'test', icon: 'file-pen-line', title: 'Konu testi', done: !!progress.test_toplam, right: progress.test_toplam ? `${progress.test_dogru}/${progress.test_toplam}` : `${tn} soru · Çöz` });
       const pn = (video.pdfler || []).length;
       if (pn) { const pd = !me.isAdmin && video.pdfler.some((_, i) => pdfStarted(i)); steps.push({ key: 'pdf', icon: 'file-text', title: pn > 1 ? 'Ders PDF\'lerini çöz' : 'Ders PDF\'ini çöz', done: pd, right: pd ? 'Başladın' : `${pn} PDF` }); }
-      steps.push({ key: 'marks', icon: 'flag', title: 'Anlamadığın yer var mı?', done: false, right: myMarkCount ? `${myMarkCount} an` : 'yok', optional: true });
 
       const counted = steps.filter(s => !s.optional);
       const doneCount = counted.filter(s => s.done).length;
@@ -431,60 +417,9 @@
       document.querySelectorAll('#steps [data-step]').forEach(b => b.addEventListener('click', () => {
         const k = b.dataset.step;
         if (k === 'test') openTest();
-        else if (k === 'marks') document.getElementById('marks-card').scrollIntoView({ behavior: 'smooth' });
         else if (k === 'pdf') document.getElementById('pdf-card').scrollIntoView({ behavior: 'smooth' });
         else document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }));
-    }
-
-    // ------------------------------------------------------------------
-    // BURAYI ANLAMADIM
-    // ------------------------------------------------------------------
-    function startMarks() {
-      if (me.isAdmin) {
-        document.getElementById('marks-label').textContent = 'Öğrencilerin takıldığı yerler';
-        document.getElementById('marks-help').textContent = 'Öğrencilerin "Burayı anlamadım" dediği anlar. Zamana tıklayınca video oraya gider.';
-        document.getElementById('mark-btn').classList.add('hidden');
-      }
-      const q = me.isAdmin
-        ? query(collection(db, 'anlamadim'), where('video_id', '==', videoId))
-        : query(collection(db, 'anlamadim'), where('video_id', '==', videoId), where('student_email', '==', me.email));
-      onSnapshot(q, snap => {
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.zaman - b.zaman);
-        myMarkCount = list.length;
-        renderSteps();
-        document.getElementById('marks-count').textContent = list.length ? `· ${list.length}` : '';
-        document.getElementById('marks').innerHTML = list.length ? list.map(m => `
-          <li class="flex items-start gap-2.5 rounded-2xl bg-amber-50 px-3 py-2.5">
-            <button type="button" data-jump="${m.zaman}" class="shrink-0 px-2 py-1 rounded-lg bg-amber-200 text-amber-900 text-xs font-black tabular-nums hover:bg-amber-300">${fmtTime(m.zaman)}</button>
-            <div class="flex-1 min-w-0 text-sm">
-              ${me.isAdmin ? `<p class="font-extrabold text-slate-900">${esc(m.student_name || '')}</p>` : ''}
-              <p class="font-semibold text-slate-700 break-words">${m.not ? esc(m.not) : '<span class="text-slate-400">Not yok</span>'}</p>
-            </div>
-            <button type="button" data-del-mark="${esc(m.id)}" class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" aria-label="Bu kaydı sil">${icon('trash', 'w-4 h-4')}</button>
-          </li>`).join('') : `<li class="text-sm font-semibold text-slate-400">${me.isAdmin ? 'Henüz kimse işaretlemedi.' : 'Henüz kaydın yok.'}</li>`;
-        document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => { player.seek(Number(b.dataset.jump)); document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
-        document.querySelectorAll('[data-del-mark]').forEach(b => b.addEventListener('click', async () => {
-          try { await deleteDoc(doc(db, 'anlamadim', b.dataset.delMark)); } catch (err) { toast.error('Silinemedi: ' + err.message); }
-        }));
-      }, err => {
-        document.getElementById('marks').innerHTML = `<li class="text-sm font-bold text-red-600">Yüklenemedi: ${esc(err.message)}</li>`;
-      });
-    }
-
-    async function addMark() {
-      if (!player.canControl) { toast.error('Bu videoda an kaydı yapılamıyor.'); return; }
-      const t = Math.floor(player.time());
-      player.pause();
-      const note = prompt(`${fmtTime(t)} anını kaydediyorum. Neyi anlamadın? (isteğe bağlı)`, '');
-      if (note === null) return;
-      try {
-        await addDoc(collection(db, 'anlamadim'), {
-          video_id: videoId, video_title: video.title, zaman: t, not: note.trim().slice(0, 300),
-          student_email: me.email, student_name: me.name, createdAt: serverTimestamp(),
-        });
-        toast.success(`${fmtTime(t)} kaydedildi. Ömer Hoca da görecek.`);
-      } catch (err) { toast.error('Kaydedilemedi: ' + err.message); }
     }
 
     // ------------------------------------------------------------------

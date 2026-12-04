@@ -80,7 +80,9 @@
     .kt-yuz.arka { transform: rotateY(180deg); }
     .kt-isik { position: absolute; inset: 0; pointer-events: none; }
     .kt-golge { position: absolute; top: 0; pointer-events: none; }
-    @media (hover: none) { .kt-curl { --k: 40px; } }
+    /* Dokunmatik ekranda kıvrık köşeler gösterilmez; çevirme oklarla ya da el aracıyla kenardan sürükleyerek yapılır */
+    @media (hover: none) { .kt-curl { display: none; } }
+    @media (max-width: 640px) { #ders-tile { display: none; } }
     body.yakin .kt-curl { display: none; }
     .kt-flip { position: absolute; top: 50%; translate: 0 -50%; z-index: 8; width: 3rem; height: 4.5rem; display: grid; place-items: center; border-radius: 1rem; color: #FF7A45; transition: transform .15s, opacity .2s; }
     .kt-flip.next { right: .1rem; color: #2BB58F; } .kt-flip.prev { left: .1rem; }
