@@ -192,6 +192,9 @@ module.exports = async function handler(req, res) {
   try { return await isle(req, res); }
   catch (err) {
     console.error('otomatik-ekle beklenmeyen hata', err);
+    if (err?.code === 7 || /PERMISSION_DENIED/.test(err?.message || '')) {
+      return res.status(500).json({ message: 'Sunucunun Firestore izni yok. Google Cloud Console > IAM\'de Vercel\'deki hizmet hesabına "Cloud Datastore User" rolünü ver.' });
+    }
     return res.status(500).json({ message: 'Eşitleme yapılamadı: ' + (err?.message || 'bilinmeyen hata') });
   }
 };
