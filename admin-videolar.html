@@ -89,6 +89,10 @@
               <input id="v-tarih" type="date" class="field">
             </div>
           </div>
+          <div id="konu-kutu" class="hidden">
+            <label for="v-konu" class="block text-sm font-bold text-slate-700 mb-1.5">Konu <span class="font-semibold text-slate-400">(öğrenci Videolar sayfasında bu konunun altında görür)</span></label>
+            <select id="v-konu" class="field"></select>
+          </div>
           <div>
             <label for="v-desc" class="block text-sm font-bold text-slate-700 mb-1.5">Açıklama <span class="font-semibold text-slate-400">(isteğe bağlı, yapay zekâ soruları buna göre de hazırlar)</span></label>
             <textarea id="v-desc" rows="2" maxlength="1500" class="field" placeholder="Videoda neler anlatılıyor? Örn: Negatif üs, üslü sayılarda çarpma ve bölme, 10'un kuvvetleri..."></textarea>
@@ -285,6 +289,7 @@
     import { mountShell, ADMIN_NAV } from './kabuk.js';
     import { driveId } from './yazili-ortak.js';
     import { anahtarAraci, anahtarTemiz } from './cozum-admin.js';
+    import { sinifDersleri, konuBul } from './konular.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -615,7 +620,7 @@
 
     aiBtn.addEventListener('click', async () => {
       const title = document.getElementById('v-title').value.trim();
-      const konu = '';
+      const konu = konuBul(document.getElementById('v-konu').value)?.ad || '';
       if (!title) { setAiStatus('error', 'Önce videonun başlığını yaz.'); return; }
       aiBtn.disabled = true;
       setAiStatus('wait', 'Sorular hazırlanıyor... Bu 30-60 saniye sürebilir.');
@@ -792,8 +797,19 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     // ---------------------------------------------------------------
     // Kaydet / düzenle
     // ---------------------------------------------------------------
+    // Sınıfa göre konu seçenekleri
+    function konuSecenekleri(secili = '') {
+      const dersler = sinifDersleri(document.getElementById('v-grade').value);
+      document.getElementById('konu-kutu').classList.toggle('hidden', !dersler.length);
+      document.getElementById('v-konu').innerHTML = '<option value="">Konu seçilmedi</option>' + dersler.map(d => d.uniteler.map(u =>
+        `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}"${k.id === secili ? ' selected' : ''}>${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
+    }
+    document.getElementById('v-grade').addEventListener('change', () => konuSecenekleri(document.getElementById('v-konu').value));
+    konuSecenekleri();
+
     function resetForm() {
       form.reset();
+      konuSecenekleri();
       lastFetchedId = null; autoChapters = null;
       Object.keys(autoVals).forEach(k => delete autoVals[k]);
       autoNote.className = 'text-xs font-semibold text-slate-500 mt-1.5'; autoNote.textContent = AUTO_HINT;
@@ -818,6 +834,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       lastFetchedId = parseVideoUrl(v.url || '')?.id || null;   // düzenlerken otomatik doldurma yapma
       document.getElementById('v-title').value = v.title || '';
       document.getElementById('v-grade').value = v.grade || 'Tümü';
+      konuSecenekleri(v.konuId || '');
       document.getElementById('v-tarih').value = v.tarih || '';
       document.getElementById('v-desc').value = v.description || '';
       document.getElementById('v-siklik').value = v.siklik || 'orta';
@@ -856,12 +873,14 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       const data = {
         title, url,
         grade: document.getElementById('v-grade').value,
+        konuId: document.getElementById('v-konu').value || null,
         tarih: document.getElementById('v-tarih').value || null,
         description: document.getElementById('v-desc').value.trim(),
         siklik: document.getElementById('v-siklik').value,
         sorular, test, bolumler, pdfler,
         kind: p.kind, video_id: p.id,
       };
+      if (data.konuId) data.konu = konuBul(data.konuId)?.ad || '';
 
       submitBtn.disabled = true;
       const label = submitBtn.textContent;

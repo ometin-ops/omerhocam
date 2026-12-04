@@ -105,6 +105,51 @@
     .av-seg button[aria-pressed="true"] { background: #fff; color: var(--primary); box-shadow: 0 4px 12px -6px rgba(45,42,74,.5); }
     .lider-list { display: grid; gap: .35rem 1.25rem; }
     .lider-mini { display: grid; gap: .1rem; }
+    /* Konu listesi (Videolar) */
+    .kl-kart { background: #fff; border-radius: 1.5rem; padding: 1rem .85rem; box-shadow: 0 10px 30px -22px rgba(45,42,74,.45); }
+    .app-right .kl-kart { padding: 0; background: transparent; box-shadow: none; }
+    .kl-ara { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-radius: 1rem; background: var(--shell, #F6F3FF); color: var(--muted); margin-bottom: .6rem; }
+    .kl-ara input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-weight: 700; font-size: .85rem; color: var(--ink); }
+    .kl-tum { width: 100%; display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: 1rem; font-weight: 900; font-size: .85rem; color: var(--ink); margin-bottom: .35rem; }
+    .kl-tum em, .kl-konu em { margin-left: auto; font-style: normal; font-size: .7rem; font-weight: 900; color: var(--primary); background: var(--primary-50, #F0EDFF); border-radius: 9999px; padding: .1rem .45rem; }
+    .kl-tum:hover { background: var(--shell, #F6F3FF); } .kl-tum.is-on { background: #F4F1FF; box-shadow: inset 3px 0 0 var(--primary); }
+    .kl-unite { border-top: 1px solid #F0ECF8; }
+    .kl-ubas { width: 100%; display: flex; align-items: center; gap: .55rem; padding: .7rem .35rem; text-align: left; border-radius: .9rem; }
+    .kl-ubas:hover { background: #FBFAFF; }
+    .kl-ubas b { display: block; font-size: .86rem; font-weight: 900; color: var(--ink); line-height: 1.2; }
+    .kl-ubas small, .kl-konu small { display: block; font-size: .7rem; font-weight: 800; color: var(--muted); margin-top: .15rem; }
+    .kl-ok { color: var(--primary); transition: transform .2s ease; flex-shrink: 0; }
+    .kl-unite.acik .kl-ok { transform: rotate(90deg); }
+    .kl-konular { padding: 0 0 .5rem .4rem; display: grid; gap: .15rem; }
+    .kl-konu { position: relative; width: 100%; display: flex; align-items: center; gap: .6rem; padding: .5rem .55rem; border-radius: .9rem; text-align: left; transition: background .15s; }
+    .kl-konu:hover { background: #FBFAFF; }
+    .kl-konu b { display: block; font-size: .84rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .kl-konu.bos b { color: #7D7898; }
+    .kl-konu.is-on { background: #F4F1FF; }
+    .kl-konu.is-on::before { content: ''; position: absolute; left: -.4rem; top: .45rem; bottom: .45rem; width: 3px; border-radius: 3px; background: var(--primary); }
+    .kl-halka { flex-shrink: 0; }
+    .kl-tamam { flex-shrink: 0; display: grid; place-items: center; border-radius: 9999px; color: #fff; background: var(--mint, #2BB58F); }
+    .kl-geri { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .9rem; border-radius: 9999px; background: #fff; font-weight: 900; font-size: .82rem; color: var(--ink); box-shadow: 0 6px 16px -10px rgba(45,42,74,.5); }
+    .kl-geri:hover { color: var(--primary); }
+    .ks-vitrin { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 1.75rem; overflow: hidden; background: #2D2A4A; box-shadow: 0 24px 50px -28px rgba(45,42,74,.7); }
+    .ks-vitrin img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+    .ks-vitrin:hover img { transform: scale(1.03); }
+    .ks-perde { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,16,40,0) 45%, rgba(20,16,40,.78) 100%); }
+    .ks-oynat { position: absolute; left: 50%; top: 50%; width: 4.75rem; height: 4.75rem; margin: -2.375rem 0 0 -2.375rem; border-radius: 9999px; display: grid; place-items: center; background: rgba(255,255,255,.95); color: var(--primary); box-shadow: 0 12px 30px -8px rgba(0,0,0,.45); transition: transform .2s ease; }
+    .ks-vitrin:hover .ks-oynat { transform: scale(1.08); }
+    .ks-alt { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.2rem; color: #fff; }
+    .ks-alt b { display: block; font-family: 'Baloo 2', sans-serif; font-size: clamp(1.1rem, 2.2vw, 1.6rem); font-weight: 700; line-height: 1.15; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+    .ks-bar { position: absolute; left: 0; right: 0; bottom: 0; height: .35rem; background: rgba(255,255,255,.35); } .ks-bar i { display: block; height: 100%; background: var(--coral, #FF7A59); }
+    .ks-kutu { margin-top: 1.25rem; background: #fff; border-radius: 1.75rem; padding: 1.1rem 1.2rem 1.3rem; box-shadow: 0 10px 30px -22px rgba(45,42,74,.45); border: 2px solid #FFE6D6; }
+    .ks-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
+    .ks-kart { display: block; } .ks-kart b { display: block; margin-top: .5rem; font-size: .88rem; font-weight: 900; color: var(--ink); line-height: 1.3; }
+    .ks-kart:hover b { color: var(--primary); }
+    .ks-kapak { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden; background: var(--primary-50, #F0EDFF); }
+    .ks-kart.is-on .ks-kapak { box-shadow: 0 0 0 3px var(--primary); }
+    .ks-kapak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ks-mini { position: absolute; left: 50%; top: 50%; width: 2.4rem; height: 2.4rem; margin: -1.2rem 0 0 -1.2rem; border-radius: 9999px; display: grid; place-items: center; background: rgba(255,255,255,.95); color: var(--primary); }
+    .ks-ok { position: absolute; top: .4rem; right: .4rem; width: 1.5rem; height: 1.5rem; border-radius: 9999px; display: grid; place-items: center; background: var(--mint, #2BB58F); color: #fff; }
+    .ks-bos { background: #fff; border-radius: 1.75rem; padding: 2.5rem 1.5rem; text-align: center; box-shadow: 0 10px 30px -22px rgba(45,42,74,.45); }
     .lm-row { display: flex; align-items: center; gap: .55rem; padding: .3rem .4rem; margin: 0 -.4rem; border-radius: .9rem; }
     .lm-row.is-ben { background: #F4F1FF; box-shadow: inset 0 0 0 2px #DCD5FF; }
     .lm-row .lider-no { width: 1.5rem; height: 1.5rem; font-size: .72rem; }
@@ -226,6 +271,7 @@
               <span id="video-count" class="pill t-violet hidden sm:inline-flex"></span>
             </div>
           </div>
+          <div id="konu-ev" class="mb-5 empty:hidden"></div>
           <div id="video-topics" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-5"></div>
           <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-5">
             <div class="col-span-full soft p-6 text-center text-muted font-bold">Videolar yükleniyor...</div>
@@ -289,6 +335,7 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, query, where, getDocs, onSnapshot, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { parseVideoUrl } from './video.js';
+    import { sinifDersleri, konuListesi, videoKonusu } from './konular.js';
     import { avatarHtml, avatarUrl, SECENEK, cozAvatar, kodlaAvatar, rastgeleAvatar, ozelMi } from './avatar.js';
     import { createLessonPlan } from './dersplani.js';
     import { icon } from './ikon.js';
@@ -356,6 +403,12 @@
     }
     // Kütüphanedeyken sağ panelde ders listesi yerine salon sohbeti
     const wideMq = window.matchMedia('(min-width: 1280px)');
+    let seciliKonu;            // undefined: otomatik seç, null: tüm videolar, 'id': o konu
+    let konuAra = '';
+    const acikUnite = new Set();
+    const konuEl = document.createElement('section');
+    konuEl.className = 'kl';
+    konuEl.setAttribute('aria-label', 'Konular');
     // Yazılılar sekmesinde "Notların" kartı geniş ekranda sağ panelde, Aralık derslerinin üstünde durur
     let yazNotlar = null;
     function placeNotlar() {
@@ -366,8 +419,11 @@
       if (yazNotlar.notesEl.parentElement !== target) target.appendChild(yazNotlar.notesEl);
     }
     function syncRightDers() {
-      const yz = location.hash.slice(1) === 'yazililar';
-      document.querySelectorAll('[data-right-ders]').forEach(el => el.classList.toggle('hidden', yz));
+      const h = location.hash.slice(1);
+      const yz = h === 'yazililar', vd = h === 'videolar';
+      document.querySelectorAll('[data-right-ders]').forEach(el => el.classList.toggle('hidden', yz || vd));
+      document.querySelectorAll('[data-right-lider]').forEach(el => el.classList.toggle('hidden', vd));
+      placeKonular();
     }
     function syncRight() {
       placeNotlar();
@@ -899,7 +955,8 @@
         </div>
 
         <div data-yz-slot></div>
-        <section class="mb-7" aria-labelledby="lider-t">
+        <div data-konu-slot></div>
+        <section class="mb-7" aria-labelledby="lider-t" data-right-lider>
           <div class="flex items-end justify-between mb-2.5">
             <h3 id="lider-t" class="sec-title !text-lg"><b>Yıldız</b> <span>liderleri</span></h3>
             <span class="text-xs font-extrabold text-muted">İlk 10</span>
@@ -936,6 +993,142 @@
       placeNotlar();
     }
 
+    // ---------- Konu listesi (Videolar sayfası, Tonguç PRO tarzı) ----------
+    function placeKonular() {
+      const vd = location.hash.slice(1) === 'videolar';
+      const slot = document.querySelector('.app-right [data-konu-slot]');
+      const target = vd && wideMq.matches && slot ? slot : document.getElementById('konu-ev');
+      if (target && konuEl.parentElement !== target) target.appendChild(konuEl);
+    }
+    function konuVerisi() {
+      const ks = konuListesi(me.grade);
+      const m = new Map(ks.map(k => [k.id, []]));
+      videos.forEach(v => { const k = videoKonusu(v, ks); if (k) m.get(k.id).push(v); });
+      return { ks, m };
+    }
+    function konuDurum(list) {
+      let done = 0, total = 0;
+      list.forEach(v => { const st = stepsOf(v); done += st.done; total += st.total; });
+      const izlenen = list.filter(v => (prog[v.id]?.izleme_yuzde || 0) >= 90).length;
+      const testli = list.filter(v => (v.test || []).length);
+      const testBitti = testli.filter(v => prog[v.id]?.test_toplam).length;
+      return { oran: total ? done / total : 0, tamam: list.length > 0 && done === total, izlenen, testli: testli.length, testBitti, n: list.length };
+    }
+    const halka = (oran, tamam, cls = 'w-7 h-7') => tamam
+      ? `<span class="kl-tamam ${cls}">${icon('check', 'w-3.5 h-3.5', 3.2)}</span>`
+      : `<svg class="kl-halka ${cls}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#ECE8F6" stroke-width="4"/>${oran > 0 ? `<circle cx="18" cy="18" r="14" fill="none" stroke="#FF7A45" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(oran * 88).toFixed(1)} 88" transform="rotate(-90 18 18)"/>` : ''}</svg>`;
+
+    function renderKonular() {
+      const dersler = sinifDersleri(me.grade);
+      if (!dersler.length) {
+        konuEl.innerHTML = `<div class="kl-kart"><h3 class="sec-title !text-lg mb-1"><b>Konular</b></h3><p class="text-sm font-semibold text-muted">${esc(me.grade || 'Sınıfının')} konu listesi yakında eklenecek. Şimdilik tüm ders videoların burada.</p></div>`;
+        return;
+      }
+      if (!konuEl.querySelector('[data-kl-liste]')) {
+        konuEl.innerHTML = `<div class="kl-kart">
+          <div class="flex items-center justify-between mb-3"><h3 class="sec-title !text-lg"><b>${esc(dersler[0].ad)}</b> <span>konuları</span></h3><span class="text-xs font-extrabold text-muted" data-kl-say></span></div>
+          <label class="kl-ara">${icon('search', 'w-4 h-4')}<input type="search" placeholder="Konu ara" aria-label="Konu ara" data-kl-ara></label>
+          <div data-kl-liste></div></div>`;
+        konuEl.querySelector('[data-kl-ara]').addEventListener('input', e => { konuAra = e.target.value.trim().toLocaleLowerCase('tr-TR'); renderKonuListe(); });
+        konuEl.addEventListener('click', e => {
+          const u = e.target.closest('[data-unite]');
+          if (u) { const k = u.dataset.unite; acikUnite.has(k) ? acikUnite.delete(k) : acikUnite.add(k); renderKonuListe(); return; }
+          const b = e.target.closest('[data-konu]');
+          if (!b) return;
+          seciliKonu = b.dataset.konu || null;
+          renderKonuListe();
+          renderVideos();
+          if (!wideMq.matches) document.getElementById('video-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+      renderKonuListe();
+    }
+    function renderKonuListe() {
+      const kutu = konuEl.querySelector('[data-kl-liste]'); if (!kutu) return;
+      const { m } = konuVerisi();
+      const dersler = sinifDersleri(me.grade);
+      let tamamToplam = 0, konuToplam = 0;
+      const satir = k => {
+        const list = m.get(k.id) || [], d = konuDurum(list);
+        const alt = d.n ? `${d.izlenen}/${d.n} video${d.testli ? ` · ${d.testBitti}/${d.testli} test` : ''}` : 'Video yakında';
+        return `<li><button type="button" class="kl-konu${seciliKonu === k.id ? ' is-on' : ''}${d.n ? '' : ' bos'}" data-konu="${esc(k.id)}" aria-current="${seciliKonu === k.id}">
+          ${halka(d.oran, d.tamam)}<span class="min-w-0 flex-1"><b>${esc(k.ad)}</b><small>${alt}</small></span>${d.n ? `<em>${d.n}</em>` : ''}</button></li>`;
+      };
+      const html = dersler.map(dr => dr.uniteler.map(u => {
+        const ks = u.konular.filter(k => !konuAra || k.ad.toLocaleLowerCase('tr-TR').includes(konuAra));
+        if (!ks.length) return '';
+        const durumlar = u.konular.map(k => konuDurum(m.get(k.id) || []));
+        const biten = durumlar.filter(d => d.tamam).length;
+        tamamToplam += biten; konuToplam += u.konular.length;
+        const acik = konuAra || acikUnite.has(u.unite);
+        const oran = durumlar.reduce((a, d) => a + d.oran, 0) / u.konular.length;
+        return `<div class="kl-unite${acik ? ' acik' : ''}">
+          <button type="button" class="kl-ubas" data-unite="${esc(u.unite)}" aria-expanded="${!!acik}">
+            <span class="kl-ok">${icon('chevron-right', 'w-4 h-4', 2.6)}</span>
+            <span class="min-w-0 flex-1"><b>${esc(u.unite)}</b><small>${biten}/${u.konular.length} konu tamamlandı</small></span>${halka(oran, biten === u.konular.length && biten > 0, 'w-6 h-6')}
+          </button>
+          ${acik ? `<ul class="kl-konular">${ks.map(satir).join('')}</ul>` : ''}
+        </div>`;
+      }).join('')).join('');
+      kutu.innerHTML = `<button type="button" class="kl-tum${seciliKonu === null ? ' is-on' : ''}" data-konu="">${icon('clapperboard', 'w-4 h-4', 2.4)}Tüm videolar<em>${videos.length}</em></button>`
+        + (html || '<p class="text-sm font-semibold text-muted px-1 py-3">Bu adla bir konu yok.</p>');
+      const say = konuEl.querySelector('[data-kl-say]'); if (say) say.textContent = konuToplam ? `${tamamToplam}/${konuToplam} konu` : '';
+    }
+    // İlk açılışta: yarım kalan videonun konusu, yoksa bitmemiş ilk konu
+    function otomatikKonu() {
+      if (seciliKonu !== undefined || !videos.length || !sinifDersleri(me.grade).length) return;
+      const { ks, m } = konuVerisi();
+      const yarim = inProgress()[0];
+      const kYarim = yarim && videoKonusu(yarim, ks);
+      const k = kYarim || ks.find(x => (m.get(x.id) || []).length && !konuDurum(m.get(x.id)).tamam) || ks.find(x => (m.get(x.id) || []).length);
+      seciliKonu = k ? k.id : null;
+      if (k) acikUnite.add(k.unite);
+    }
+    function konuSayfasi(grid) {
+      const { ks, m } = konuVerisi();
+      const k = ks.find(x => x.id === seciliKonu);
+      if (!k) { seciliKonu = null; return false; }
+      const list = m.get(k.id) || [], d = konuDurum(list);
+      const ust = `<div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-muted">${esc(k.ders)} · ${esc(k.unite)}</p>
+          <h3 class="font-display text-3xl font-semibold text-ink leading-tight">${esc(k.ad)}</h3></div>
+          <button type="button" class="kl-geri" data-tum-video>${icon('layers', 'w-4 h-4', 2.4)}Tüm videolar</button></div>`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full">${ust}<div class="ks-bos"><span class="tile t-violet w-16 h-16 mx-auto mb-3">${icon('clapperboard', 'w-8 h-8')}</span><p class="font-display text-xl font-semibold text-ink">Bu konunun videosu yakında</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca bu konuya video eklediğinde burada olacak.</p></div></div>`;
+      } else {
+        const vitrin = list.find(v => !stepsOf(v).complete) || list[0];
+        const p = parseVideoUrl(vitrin.url) || {};
+        const st = stepsOf(vitrin), pct = prog[vitrin.id]?.izleme_yuzde || 0;
+        const qn = (vitrin.sorular || []).length + (vitrin.test || []).length;
+        const buyuk = p.kind === 'youtube' ? `https://i.ytimg.com/vi/${p.id}/maxresdefault.jpg` : thumbOf(vitrin);
+        grid.innerHTML = `<div class="col-span-full">${ust}
+          <a href="${lessonUrl(vitrin)}" class="ks-vitrin group">
+            ${buyuk ? `<img src="${esc(buyuk)}" alt="" data-yedek="${esc(p.thumbHq || thumbOf(vitrin) || '')}" onload="if(this.naturalWidth<200&&this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}" onerror="if(this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}">` : ''}
+            <span class="ks-perde"></span>
+            <span class="ks-oynat">${icon('play', 'w-8 h-8 ml-1', 2.6)}</span>
+            <span class="ks-alt">
+              <span class="flex flex-wrap gap-1.5 mb-2">${st.complete ? `<span class="pill bg-[var(--mint)] text-white">${icon('check', 'w-3.5 h-3.5', 3)}Tamamlandı</span>` : pct ? `<span class="pill bg-[var(--coral)] text-white">%${pct} izlendi</span>` : '<span class="pill bg-white/90 text-ink">Sıradaki video</span>'}${(vitrin.bolumler || []).length ? `<span class="pill bg-white/20 text-white">${vitrin.bolumler.length} bölüm</span>` : ''}${qn ? `<span class="pill bg-white/20 text-white">${qn} soru</span>` : ''}</span>
+              <b>${esc(vitrin.title)}</b>
+            </span>
+            ${pct && !st.complete ? `<span class="ks-bar"><i style="width:${pct}%"></i></span>` : ''}
+          </a>
+          <div class="ks-kutu">
+            <div class="flex items-center justify-between mb-3"><h4 class="flex items-center gap-2 font-display text-xl font-semibold text-ink"><span class="tile t-coral w-8 h-8">${icon('play', 'w-4 h-4', 2.6)}</span>Konu videoları</h4>
+              <span class="pill t-violet">${d.izlenen}/${d.n} izlendi${d.testli ? ` · ${d.testBitti}/${d.testli} test` : ''}</span></div>
+            <div class="ks-liste">${list.map(v => {
+              const s2 = stepsOf(v), p2 = prog[v.id]?.izleme_yuzde || 0, t2 = thumbOf(v);
+              return `<a href="${lessonUrl(v)}" class="ks-kart${v.id === vitrin.id ? ' is-on' : ''}">
+                <span class="ks-kapak">${t2 ? `<img src="${esc(t2)}" alt="" loading="lazy">` : ''}<span class="ks-mini">${icon('play', 'w-4 h-4 ml-0.5', 2.6)}</span>
+                  ${s2.complete ? `<span class="ks-ok">${icon('check', 'w-3.5 h-3.5', 3.2)}</span>` : ''}${p2 && !s2.complete ? `<span class="ks-bar"><i style="width:${p2}%"></i></span>` : ''}</span>
+                <b>${esc(v.title)}</b></a>`;
+            }).join('')}</div>
+          </div></div>`;
+      }
+      grid.querySelector('[data-tum-video]')?.addEventListener('click', () => { seciliKonu = null; renderKonuListe(); renderVideos(); });
+      return true;
+    }
+
     function renderVideos() {
       const grid = document.getElementById('video-grid');
       const topicsBox = document.getElementById('video-topics');
@@ -946,6 +1139,11 @@
         <button type="button" data-topic="${esc(t)}" class="topic-chip ${t === topic ? 'bg-[var(--primary)] text-white shadow-md' : 'bg-white text-ink hover:bg-[var(--primary-50)]'}">${esc(t)}</button>`).join('') : '';
       topicsBox.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { topic = b.dataset.topic; renderVideos(); }));
 
+      const konuVar = sinifDersleri(me.grade).length > 0;
+      if (konuVar) { topicsBox.innerHTML = ''; topic = 'Tümü'; }
+      otomatikKonu();
+      renderKonular();
+      placeKonular();
       document.getElementById('pdf-total').textContent = videos.reduce((a, v) => a + (v.pdfler || []).length, 0);
       document.querySelectorAll('[data-vtab]').forEach(b => { const on = b.dataset.vtab === vtab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
       topicsBox.classList.toggle('hidden', vtab === 'pdf');
@@ -960,6 +1158,7 @@
         grid.innerHTML = `<div class="col-span-full soft p-8 text-center"><span class="tile t-violet w-14 h-14 mx-auto mb-3">${icon('clapperboard', 'w-7 h-7')}</span><p class="font-extrabold text-ink">Henüz ders videosu eklenmedi.</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca yeni video eklediğinde burada görünecek.</p></div>`;
         return;
       }
+      if (konuVar && seciliKonu && !q && konuSayfasi(grid)) { document.getElementById('video-count').textContent = ''; document.getElementById('video-count').classList.remove('sm:inline-flex'); return; }
       if (!list.length) {
         grid.innerHTML = '<div class="col-span-full soft p-6 text-center text-muted font-bold">Aramana uygun video bulunamadı.</div>';
         return;
