@@ -36,8 +36,13 @@ function getAdminApp() {
 let mufredat = null;
 function konular() {
   if (mufredat) return mufredat;
+  // Dosya olduğu gibi (export'lu) ya da Vercel'in CommonJS'e çevirdiği haliyle gelebilir; ikisi de desteklenir
   const src = fs.readFileSync(path.join(process.cwd(), 'konular.js'), 'utf8').replace(/^export /gm, '');
-  mufredat = new Function(`${src}\nreturn { konuListesi, videoKonusu, konuBul };`)();
+  const mod = { exports: {} };
+  const sonuc = new Function('exports', 'module', 'require', `${src}
+return typeof konuListesi === 'function' ? { konuListesi, videoKonusu, konuBul } : null;`)(mod.exports, mod, require);
+  mufredat = sonuc || (mod.exports.konuListesi ? mod.exports : null);
+  if (!mufredat) throw new Error('Müfredat dosyası okunamadı.');
   return mufredat;
 }
 
