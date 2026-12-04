@@ -141,9 +141,17 @@ async function calistir(db, zorla) {
   return rapor;
 }
 
+let dbTek = null;
+function veritabani(app) {
+  if (dbTek) return dbTek;
+  dbTek = getFirestore(app);
+  dbTek.settings({ preferRest: true });   // sunucusuz ortamda gRPC bağlantısı takılabiliyor
+  return dbTek;
+}
+
 async function isle(req, res) {
   const app = getAdminApp();
-  const db = getFirestore(app);
+  const db = veritabani(app);
 
   // Günlük zamanlayıcı (Vercel Cron GET isteği atar)
   if (req.method === 'GET') {
