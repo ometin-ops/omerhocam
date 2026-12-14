@@ -125,6 +125,8 @@
     .kl-konu:hover { background: #FBFAFF; }
     .kl-konu b { display: block; font-size: .84rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
     .kl-konu.bos b { color: #7D7898; }
+    .kl-kod { display: inline-block; font-style: normal; font-size: .62rem; font-weight: 900; letter-spacing: .04em; color: var(--primary); background: #F0EDFF; border-radius: .4rem; padding: .05rem .35rem; margin-bottom: .2rem; }
+    .ks-kod { display: inline-block; vertical-align: middle; font-family: inherit; font-size: .8rem; font-weight: 900; letter-spacing: .05em; color: var(--primary); background: #F0EDFF; border-radius: .55rem; padding: .2rem .55rem; margin-right: .6rem; position: relative; top: -.2rem; }
     .kl-konu.is-on { background: #F4F1FF; }
     .kl-konu.is-on::before { content: ''; position: absolute; left: -.4rem; top: .45rem; bottom: .45rem; width: 3px; border-radius: 3px; background: var(--primary); }
     .kl-halka { flex-shrink: 0; }
@@ -1030,7 +1032,7 @@
       if (!konuEl.querySelector('[data-kl-liste]')) {
         konuEl.innerHTML = `<div class="kl-kart">
           <div class="flex items-center justify-between mb-3"><h3 class="sec-title !text-lg"><b>${esc(dersler[0].ad)}</b> <span>konuları</span></h3><span class="text-xs font-extrabold text-muted" data-kl-say></span></div>
-          <label class="kl-ara">${icon('search', 'w-4 h-4')}<input type="search" placeholder="Konu ara" aria-label="Konu ara" data-kl-ara></label>
+          <label class="kl-ara">${icon('search', 'w-4 h-4')}<input type="search" placeholder="Konu veya kod ara (6MAT1)" aria-label="Konu veya kod ara" data-kl-ara></label>
           <div data-kl-liste></div></div>`;
         konuEl.querySelector('[data-kl-ara]').addEventListener('input', e => { konuAra = e.target.value.trim().toLocaleLowerCase('tr-TR'); renderKonuListe(); });
         konuEl.addEventListener('click', e => {
@@ -1056,10 +1058,10 @@
         const list = m.get(k.id) || [], d = konuDurum(list);
         const alt = d.n ? `${d.izlenen}/${d.n} video${d.testli ? ` · ${d.testBitti}/${d.testli} test` : ''}` : 'Video yakında';
         return `<li><button type="button" class="kl-konu${seciliKonu === k.id ? ' is-on' : ''}${d.n ? '' : ' bos'}" data-konu="${esc(k.id)}" aria-current="${seciliKonu === k.id}">
-          ${halka(d.oran, d.tamam)}<span class="min-w-0 flex-1"><b>${esc(k.ad)}</b><small>${alt}</small></span>${d.n ? `<em>${d.n}</em>` : ''}</button></li>`;
+          ${halka(d.oran, d.tamam)}<span class="min-w-0 flex-1">${k.kod ? `<i class="kl-kod">${esc(k.kod)}</i>` : ''}<b>${esc(k.ad)}</b><small>${alt}</small></span>${d.n ? `<em>${d.n}</em>` : ''}</button></li>`;
       };
       const html = dersler.map(dr => dr.uniteler.map(u => {
-        const ks = u.konular.filter(k => !konuAra || k.ad.toLocaleLowerCase('tr-TR').includes(konuAra));
+        const ks = u.konular.filter(k => !konuAra || `${k.kod || ''} ${k.ad}`.toLocaleLowerCase('tr-TR').includes(konuAra));
         if (!ks.length) return '';
         const durumlar = u.konular.map(k => konuDurum(m.get(k.id) || []));
         const biten = durumlar.filter(d => d.tamam).length;
@@ -1096,7 +1098,7 @@
       const list = m.get(k.id) || [], d = konuDurum(list);
       const ust = `<div class="flex flex-wrap items-end justify-between gap-3 mb-4">
           <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-muted">${esc(k.ders)} · ${esc(k.unite)}</p>
-          <h3 class="font-display text-3xl font-semibold text-ink leading-tight">${esc(k.ad)}</h3></div></div>`;
+          <h3 class="font-display text-3xl font-semibold text-ink leading-tight">${k.kod ? `<span class="ks-kod">${esc(k.kod)}</span>` : ''}${esc(k.ad)}</h3></div></div>`;
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full">${ust}<div class="ks-bos"><span class="tile t-violet w-16 h-16 mx-auto mb-3">${icon('clapperboard', 'w-8 h-8')}</span><p class="font-display text-xl font-semibold text-ink">Bu konunun videosu yakında</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca bu konuya video eklediğinde burada olacak.</p></div></div>`;
       } else {

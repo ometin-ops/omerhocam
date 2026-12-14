@@ -6,12 +6,15 @@ const slug = s => String(s).toLocaleLowerCase('tr-TR')
   .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+// Her konuya sırasıyla bir kod verilir: 6. sınıfın 1. konusu "6MAT1", 2. konusu "6MAT2" ...
+// Video başlıklarında ve PDF adlarında bu kod kullanılır; sıra değişirse kodlar da kayar.
 function ders(onEk, ad, uniteler) {
+  let n = 0;
   return {
     ad,
     uniteler: uniteler.map(([unite, konular]) => ({
       unite,
-      konular: konular.map(k => ({ id: `${onEk}-${slug(k)}`, ad: k })),
+      konular: konular.map(k => ({ id: `${onEk}-${slug(k)}`, ad: k, kod: `${onEk.toUpperCase()}${++n}` })),
     })),
   };
 }

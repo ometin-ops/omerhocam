@@ -844,7 +844,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       const dersler = sinifDersleri(document.getElementById('v-grade').value);
       document.getElementById('konu-kutu').classList.toggle('hidden', !dersler.length);
       document.getElementById('v-konu').innerHTML = '<option value="">Konu seçilmedi</option>' + dersler.map(d => d.uniteler.map(u =>
-        `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}"${k.id === secili ? ' selected' : ''}>${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
+        `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}"${k.id === secili ? ' selected' : ''}>${k.kod ? `${esc(k.kod)} · ` : ''}${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
     }
     document.getElementById('v-grade').addEventListener('change', () => konuSecenekleri(document.getElementById('v-konu').value));
     konuSecenekleri();
@@ -1053,7 +1053,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     }
     function plKonuSec(grade, secili) {
       const dersler = sinifDersleri(grade);
-      return `<option value="">Konu seçilmedi</option>` + dersler.map(d => d.uniteler.map(u => `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}" ${k.id === secili ? 'selected' : ''}>${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
+      return `<option value="">Konu seçilmedi</option>` + dersler.map(d => d.uniteler.map(u => `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}" ${k.id === secili ? 'selected' : ''}>${k.kod ? `${esc(k.kod)} · ` : ''}${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
     }
     function plCiz() {
       const grade = document.getElementById('pl-grade').value;
