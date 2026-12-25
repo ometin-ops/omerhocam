@@ -51,6 +51,7 @@ export function setBadge(key, n) {
 // Yönetici menüsü (tüm yönetici sayfalarında aynı)
 export const ADMIN_NAV = [
   { key: 'ogrenciler', label: 'Öğrenciler', icon: 'users', href: '/admin-ogrenciler' },
+  { key: 'talepler', label: 'Talepler', icon: 'message-circle', href: '/admin-talepler' },
   { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: '/admin-videolar' },
   { key: 'yazililar', label: 'Yazılılar', icon: 'file-pen-line', href: '/admin-yazililar' },
   { key: 'kutuphane', label: 'Kütüphane', icon: 'library', href: '/kutuphane-admin' },

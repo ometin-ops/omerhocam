@@ -167,7 +167,8 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, onSnapshot, query, orderBy, limit, deleteDoc, doc, where, getDoc, getDocs, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { icon } from "./ikon.js";
-    import { mountShell, ADMIN_NAV } from "./kabuk.js";
+    import { mountShell, setBadge, ADMIN_NAV } from "./kabuk.js";
+    import { talepApi } from "./talep-ortak.js";
     import { parseVideoUrl } from "./video.js";
     import { attachPhoneMask } from "./telefon.js";
     import { avatarHtml } from "./avatar.js";
@@ -255,7 +256,11 @@
     onAuthStateChanged(auth, (user) => {
       if (!user) { window.location.href = '/giris'; return; }
       if (user.email !== ADMIN_EMAIL) { window.location.href = '/ogrenci-paneli'; return; }
-      if (!started) { started = true; startMaster(); }
+      if (!started) {
+        started = true; startMaster();
+        // Bekleyen özel ders / koçluk talebi sayısı menüde görünsün
+        user.getIdToken().then(t => talepApi({ islem: 'liste' }, t)).then(d => setBadge('talepler', d.talepler.filter(x => x.durum === 'yeni').length)).catch(() => {});
+      }
     });
 
     // ---------------------------------------------------------------

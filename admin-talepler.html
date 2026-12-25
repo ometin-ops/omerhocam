@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8MRFQRNX0W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8MRFQRNX0W');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÖmerHocam - Talepler</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="toast.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
+</head>
+<body class="min-h-screen">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
+          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="graduation-cap" class="w-4 h-4"></i>Yönetici</span>
+          <div class="flex-1"></div>
+          <span class="hidden sm:inline text-sm font-bold text-[#8B88A6]" id="today-date"></span>
+          <a href="#" class="logout-btn md:hidden icon-btn bg-white text-[#2D2A4A] shadow-sm" aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></a>
+        </div>
+
+        <div class="mb-5">
+          <h1 class="font-display text-3xl font-semibold tracking-tight">Talepler <span id="count" class="text-[#6C5CE7]"></span></h1>
+          <p class="text-slate-700 font-semibold mt-1">Öğrencilerin özel ders ve koçluk görüşmesi istekleri. İptal ettiğin ücretsiz görüşme, öğrencinin haftalık hakkına geri eklenir.</p>
+        </div>
+
+        <section class="card p-5 sm:p-6 mb-6" aria-labelledby="cihaz-baslik">
+          <h2 id="cihaz-baslik" class="sec-title">Bildirim gidecek telefonlar</h2>
+          <p class="text-sm font-semibold text-slate-600 mt-1">Yeni talep gelince bu telefonlara anında ücretsiz bildirim gider. Kendi telefonunu ve koçun telefonunu ayrı ayrı ekleyebilirsin.</p>
+          <ul id="cihazlar" class="space-y-2 mt-4"></ul>
+          <form id="cihaz-form" class="mt-4 rounded-[1.4rem] bg-[#F8F6FF] p-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end" novalidate>
+            <div><label for="c-ad" class="block text-sm font-bold text-slate-700 mb-1.5">Kimin telefonu?</label><input id="c-ad" class="field" maxlength="40" placeholder="Örn: Koç Ayşe"></div>
+            <fieldset class="flex flex-wrap gap-x-4 gap-y-1 py-3"><legend class="sr-only">Hangi talepler bildirilsin?</legend>
+              <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="tur" value="ozel-ders" checked class="w-4 h-4 accent-[#6C5CE7]">Özel ders</label>
+              <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="tur" value="kocluk" checked class="w-4 h-4 accent-[#6C5CE7]">Koçluk</label></fieldset>
+            <button type="submit" class="btn btn-primary">Bağlantı oluştur</button>
+          </form>
+          <div id="baglanti" class="hidden mt-3 rounded-[1.4rem] border-2 border-dashed border-[#CFC7FF] p-4"></div>
+        </section>
+
+        <ul id="liste" class="grid gap-3 lg:grid-cols-2 items-start"><li class="font-bold text-slate-500">Yükleniyor...</li></ul>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Menü"></nav>
+
+  <script type="module">
+    import { auth, signOut, onAuthStateChanged } from './firebase-config.js';
+    import { icon } from './ikon.js';
+    import { mountShell, setBadge, ADMIN_NAV } from './kabuk.js';
+    import { ADMIN_EMAIL } from './yonetici.js';
+    import { talepApi, talepCiz, esc, TUR } from './talep-ortak.js';
+    import { onay } from './onay.js';
+
+    const $ = s => document.getElementById(s);
+    async function logout() { await signOut(auth); location.href = '/giris'; }
+    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: logout }], active: 'talepler' });
+    document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); logout(); }));
+    $('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const api = async v => talepApi(v, await auth.currentUser.getIdToken());
+
+    async function yukle() {
+      try {
+        const d = await api({ islem: 'liste' });
+        const n = d.talepler.filter(t => t.durum === 'yeni').length;
+        $('count').textContent = n ? `(${n} yeni)` : '';
+        setBadge('talepler', n);
+        cihazCiz(d.cihazlar);
+        talepCiz($('liste'), d.talepler, async (id, durum) => { await api({ islem: 'guncelle', id, durum }); await yukle(); });
+      } catch (err) { $('liste').innerHTML = `<li class="font-bold text-[#B3331F]">Talepler yüklenemedi: ${esc(err.message)}</li>`; }
+    }
+    function cihazCiz(l) {
+      $('cihazlar').innerHTML = l.length ? l.map(c => `<li class="flex flex-wrap items-center gap-3 rounded-2xl bg-[#FBFAFF] border border-[#EEEAF7] px-4 py-3">
+          <span class="min-w-0 flex-1"><span class="block font-extrabold truncate">${esc(c.ad)}</span><span class="block text-xs font-bold text-slate-500">${c.turler.map(t => TUR[t].ad).join(', ')}</span></span>
+          <button type="button" class="btn btn-ghost !py-2 !px-3.5 text-sm" data-dene="${esc(c.id)}">Deneme gönder</button>
+          <button type="button" class="icon-btn !w-10 !h-10 text-slate-500 hover:bg-red-50 hover:text-red-600" data-sil="${esc(c.id)}" data-ad="${esc(c.ad)}" aria-label="${esc(c.ad)} telefonunu kaldır">${icon('trash', 'w-4 h-4', 2.3)}</button></li>`).join('')
+        : '<li class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-bold text-amber-800">Henüz telefon eklenmedi. Talepler bu sayfaya düşer ama kimseye bildirim gitmez.</li>';
+      $('cihazlar').querySelectorAll('[data-dene]').forEach(b => b.addEventListener('click', async () => {
+        b.disabled = true;
+        try { const r = await api({ islem: 'deneme', id: b.dataset.dene }); if (r.giden) toast.success('Gönderildi. Telefonu kontrol et.'); else { toast.error('Gitmedi. Telefon bildirimi kapatmış olabilir; yeniden ekle.'); yukle(); } }
+        catch (err) { toast.error(esc(err.message)); }
+        b.disabled = false;
+      }));
+      $('cihazlar').querySelectorAll('[data-sil]').forEach(b => b.addEventListener('click', async () => {
+        if (!await onay({ baslik: 'Telefon kaldırılsın mı?', metin: `${b.dataset.ad} artık bildirim almayacak ve talepleri göremeyecek.`, evet: 'Kaldır' })) return;
+        try { await api({ islem: 'cihaz-sil', id: b.dataset.sil }); yukle(); } catch (err) { toast.error(esc(err.message)); }
+      }));
+    }
+    $('cihaz-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, b = f.querySelector('[type=submit]');
+      const turler = [...f.querySelectorAll('[name=tur]:checked')].map(x => x.value);
+      if (!turler.length) { toast.error('Hangi taleplerin bildirileceğini seç.'); return; }
+      b.disabled = true;
+      try {
+        const { kod } = await api({ islem: 'cihaz-kod', ad: $('c-ad').value, turler });
+        const url = `${location.origin}/bildirim?kod=${kod}`;
+        const k = $('baglanti');
+        k.innerHTML = `<p class="font-extrabold">Bu bağlantıyı bildirim gidecek telefonda aç</p>
+          <p class="text-sm font-semibold text-slate-600 mt-0.5">Tek telefon içindir ve 24 saat geçerlidir. Bağlantıyı açan kişi seçtiğin talepleri ve öğrenci numaralarını görür; yalnızca koçuna gönder.</p>
+          <input class="field mt-3 text-sm" readonly value="${esc(url)}" aria-label="Bağlantı">
+          <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary !py-2.5 !px-4 text-sm" data-kopya>${icon('copy', 'w-4 h-4', 2.4)}Kopyala</button>
+          <a class="btn btn-ghost !py-2.5 !px-4 text-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Talep bildirimlerini açmak için bu bağlantıya dokun: ' + url)}">WhatsApp ile gönder</a>
+          <a class="btn btn-ghost !py-2.5 !px-4 text-sm" href="${esc(url)}">Bu cihazda aç</a></div>`;
+        k.classList.remove('hidden');
+        k.querySelector('[data-kopya]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); toast.success('Bağlantı kopyalandı.'); } catch { k.querySelector('input').select(); } });
+        f.reset();
+      } catch (err) { toast.error(esc(err.message)); }
+      b.disabled = false;
+    });
+
+    let started = false;
+    onAuthStateChanged(auth, user => {
+      if (!user) { location.href = '/giris'; return; }
+      if (user.email !== ADMIN_EMAIL) { location.href = '/ogrenci-paneli'; return; }
+      if (!started) { started = true; yukle(); }
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && started) yukle(); });
+  </script>
+</body>
+</html>

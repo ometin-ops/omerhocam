@@ -347,6 +347,7 @@
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
     import { mountDenemeler } from './denemeler.js';
+    import { mountDestek } from './destek.js';
     import { mevsimSahnesiHtml, calismaOdasiHtml } from './sahne.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
@@ -376,6 +377,10 @@
     document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', logout));
 
     let openAvatar = null;
+    let destek = null;   // sağ alttaki özel ders / koçluk düğmesi
+    // Kütüphanede sağ altta sohbet kutusu var; düğme onun üstünü kapatmasın
+    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane');
+    window.addEventListener('hashchange', destekGoster);
     let ypVeri = null, stu = null, sonYp = null;   // yıldız puan ve profil (bkz. YILDIZ PUAN + PROFİL)
     let me = { name: '', avatar: null, grade: '' };
 
@@ -480,6 +485,8 @@
         me: { email: student.email, name: me.name, grade: me.grade },
         onCount: () => {},
       });
+      destek = mountDestek({ auth, grade: me.grade });
+      destekGoster();
       mountDenemeler({
         root: document.getElementById('view-denemeler'), db,
         me: { uid: user.uid, email: user.email, grade: me.grade },

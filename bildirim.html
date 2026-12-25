@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ECE8FF">
+  <title>Talepler — Ömer Hoca</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
+  <link rel="apple-touch-icon" href="/fav1.png">
+  <link rel="manifest" href="/bildirim.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/toast.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
+</head>
+<body class="min-h-screen">
+  <main class="max-w-xl mx-auto px-4 py-6">
+    <h1 class="font-display text-3xl font-semibold tracking-tight">Talepler</h1>
+    <p id="alt" class="font-semibold text-[#5F5C7D] mt-1 mb-5">Yükleniyor...</p>
+    <section id="kur" class="hidden card p-5 mb-5"></section>
+    <ul id="liste" class="space-y-3"></ul>
+  </main>
+  <script type="module">
+    import { icon } from './ikon.js';
+    import { talepApi, talepCiz, esc } from './talep-ortak.js';
+
+    const ANAHTAR = 'omerhocam_bildirim_anahtar';
+    const $ = id => document.getElementById(id);
+    const kod = new URLSearchParams(location.search).get('kod');
+    const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const uygulama = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const destek = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    let anahtar = null;
+    try { anahtar = localStorage.getItem(ANAHTAR); } catch { /* gizli sekme */ }
+
+    function kur(html) { $('kur').innerHTML = html; $('kur').classList.toggle('hidden', !html); }
+    const b64 = s => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+
+    async function listele() {
+      try {
+        const d = await talepApi({ islem: 'cihaz-liste', anahtar });
+        const n = d.talepler.filter(t => t.durum === 'yeni').length;
+        $('alt').textContent = `${d.ad}: bildirimler açık. ${n ? `${n} yeni talep var.` : 'Bekleyen talep yok.'}`;
+        talepCiz($('liste'), d.talepler, async (id, durum) => { await talepApi({ islem: 'cihaz-guncelle', anahtar, id, durum }); await listele(); });
+      } catch (err) {
+        if (err.kod === 403) { try { localStorage.removeItem(ANAHTAR); } catch { /* yok */ } anahtar = null; $('liste').innerHTML = ''; basla(); return; }
+        $('alt').textContent = err.message;
+      }
+    }
+
+    function basla() {
+      if (anahtar && !kod) { kur(''); listele(); return; }
+      if (!kod) { $('alt').textContent = 'Bu telefon bildirim listesinde değil. Yönetici panelindeki Talepler sayfasından bir bağlantı oluşturup bu telefonda aç.'; return; }
+      if (iphone && !uygulama) {
+        $('alt').textContent = 'iPhone\'da bildirim almak için önce bu sayfayı ana ekrana ekle.';
+        kur(`<ol class="space-y-3 font-semibold list-decimal pl-5">
+          <li>Bu sayfa <b>Safari</b>'de açık olsun.</li>
+          <li>Paylaş düğmesine (kare ve yukarı ok) dokun.</li>
+          <li><b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>'ye dokun.</li>
+          <li>Ana ekranda oluşan <b>Talepler</b> simgesini aç ve bildirimlere izin ver.</li></ol>`);
+        return;
+      }
+      if (!destek) { $('alt').textContent = 'Bu tarayıcı bildirimleri desteklemiyor. Android\'de Chrome, iPhone\'da güncel Safari kullan.'; return; }
+      $('alt').textContent = 'Yeni özel ders ve koçluk talepleri bu telefona bildirim olarak gelsin.';
+      kur(`<button type="button" id="izin" class="btn btn-primary w-full">${icon('check-circle', 'w-5 h-5', 2.4)}Bu telefonda bildirimleri aç</button><p id="izin-hata" role="alert" class="text-sm font-bold text-[#B3331F] mt-3 empty:hidden"></p>`);
+      $('izin').addEventListener('click', ac);
+    }
+
+    async function ac() {
+      const b = $('izin'), h = $('izin-hata');
+      const yazi = b.innerHTML;
+      b.disabled = true; b.textContent = 'Açılıyor...'; h.textContent = '';
+      try {
+        if (await Notification.requestPermission() !== 'granted') throw new Error('Bildirim izni verilmedi. Telefonun ayarlarından bu site için bildirimlere izin verip tekrar dene.');
+        const reg = await navigator.serviceWorker.register('/bildirim-sw.js', { scope: '/bildirim' });
+        const { anahtar: acik } = await talepApi({ islem: 'anahtar' });
+        for (let i = 0; i < 50 && !reg.active; i++) await new Promise(r => setTimeout(r, 100));
+        const eski = await reg.pushManager.getSubscription();
+        if (eski) await eski.unsubscribe();
+        const abone = await Promise.race([
+          reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(acik) }),
+          new Promise((_, red) => setTimeout(() => red(new Error('Telefon bildirim sunucusuna bağlanamadı. İnternetini kontrol edip tekrar dene.')), 25000)),
+        ]);
+        const d = await talepApi({ islem: 'cihaz-ekle', kod, abone: abone.toJSON() });
+        anahtar = d.anahtar;
+        localStorage.setItem(ANAHTAR, anahtar);
+        history.replaceState(null, '', '/bildirim');
+        kur('');
+        window.toast.success('Bildirimler açıldı.');
+        listele();
+      } catch (err) { h.textContent = err.message; b.innerHTML = yazi; b.disabled = false; }
+    }
+
+    // iPhone ana ekran simgesi hep kodlu adresle açılır; telefon zaten kayıtlıysa doğrudan listeyi göster
+    if (anahtar && kod) {
+      talepApi({ islem: 'cihaz-liste', anahtar }).then(() => { kur(''); listele(); }, basla);
+    } else basla();
+    navigator.serviceWorker?.addEventListener('message', () => anahtar && listele());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && anahtar && $('kur').classList.contains('hidden')) listele(); });
+  </script>
+</body>
+</html>
