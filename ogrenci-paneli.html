@@ -261,6 +261,9 @@
           <div class="right-inline soft p-5" data-right></div>
         </section>
 
+        <!-- ============ PLANLAMA TAKVİMİ ============ -->
+        <section id="view-planlama" data-view="planlama" class="hidden" aria-label="Planlama takvimim"></section>
+
         <!-- ============ DERS VİDEOLARI ============ -->
         <section id="view-videolar" data-view="videolar" class="hidden" aria-labelledby="videolar-baslik">
           <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
@@ -296,7 +299,7 @@
         <section id="view-profil" data-view="profil" class="hidden" aria-label="Profilim"></section>
       </main>
 
-      <aside class="app-right"><div class="app-right-inner" data-right></div><div class="app-right-inner hidden" data-chat-side style="height: calc(100vh - 8rem)"></div></aside>
+      <aside class="app-right"><div class="app-right-inner" data-right></div><div class="app-right-inner hidden no-scrollbar" data-plan-side style="max-height: calc(100vh - 5.5rem); overflow-y: auto; padding: 0 .35rem; margin: 0 -.35rem"></div><div class="app-right-inner hidden" data-chat-side style="height: calc(100vh - 8rem)"></div></aside>
     </div>
   </div>
 
@@ -348,6 +351,7 @@
     import { mountYazililar } from './yazililar-panel.js';
     import { mountDenemeler } from './denemeler.js';
     import { mountDestek } from './destek.js';
+    import { mountPlanlama } from './planlama.js';
     import { mevsimSahnesiHtml, calismaOdasiHtml } from './sahne.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
@@ -360,7 +364,7 @@
     const takvim = mountTakvim(document.getElementById('takvim'));
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const VIEWS = ['plan', 'videolar', 'yazililar', 'denemeler', 'kutuphane', 'oyunlar', 'profil'];
+    const VIEWS = ['plan', 'planlama', 'videolar', 'yazililar', 'denemeler', 'kutuphane', 'oyunlar', 'profil'];
     let kutuphane = null;
     let oyunlar = null;
     let sohbet = null;
@@ -377,9 +381,10 @@
     document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', logout));
 
     let openAvatar = null;
+    let planlama = null, planFormu = false;   // Takvim sekmesi; formu sağ paneldeyken destek düğmesi gizlenir
     let destek = null;   // sağ alttaki özel ders / koçluk düğmesi
     // Kütüphanede sağ altta sohbet kutusu var; düğme onun üstünü kapatmasın
-    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane');
+    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane' && !planFormu);
     window.addEventListener('hashchange', destekGoster);
     let ypVeri = null, stu = null, sonYp = null;   // yıldız puan ve profil (bkz. YILDIZ PUAN + PROFİL)
     let me = { name: '', avatar: null, grade: '' };
@@ -406,6 +411,7 @@
       setActive(name);
       if (name === 'kutuphane') kutuphane?.play();
       if (name === 'profil') renderProfil();
+      if (name === 'planlama') planlama?.goster(); else planlama?.gizle();
       if (name !== 'oyunlar') oyunlar?.leave();
       else oyunlar?.refresh();
       syncRight();
@@ -439,9 +445,10 @@
     function syncRight() {
       placeNotlar();
       syncRightDers();
-      const lib = (location.hash.slice(1) || 'plan') === 'kutuphane';
+      const lib = (location.hash.slice(1) || 'plan') === 'kutuphane', pln = location.hash === '#planlama';
       const side = document.querySelector('[data-chat-side]');
-      document.querySelector('.app-right [data-right]').classList.toggle('hidden', lib);
+      document.querySelector('.app-right [data-right]').classList.toggle('hidden', lib || pln);
+      document.querySelector('[data-plan-side]').classList.toggle('hidden', !pln);
       side.classList.toggle('hidden', !lib);
       if (!sohbet) return;
       const target = wideMq.matches ? side : document.querySelector('[data-chat-inline]');
@@ -487,6 +494,11 @@
       });
       destek = mountDestek({ auth, grade: me.grade });
       destekGoster();
+      planlama = mountPlanlama({
+        root: document.getElementById('view-planlama'), yan: document.querySelector('[data-plan-side]'), auth, grade: me.grade,
+        videolar: () => videos, izlendi: v => (prog[v.id]?.izleme_yuzde || 0) >= 90,
+        onForm: acik => { planFormu = acik; destekGoster(); },
+      });
       mountDenemeler({
         root: document.getElementById('view-denemeler'), db,
         me: { uid: user.uid, email: user.email, grade: me.grade },
@@ -1232,6 +1244,7 @@
       renderHero();
       renderWeek();
       renderRight();
+      planlama?.yenile();
       renderVideos();
     }
 

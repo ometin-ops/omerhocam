@@ -67,6 +67,14 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink
 .side-link:hover .side-av { transform: rotate(-4deg) scale(1.06); box-shadow: 0 0 0 3px #fff; }
 .side-link.is-on .side-av { box-shadow: 0 0 0 3px var(--primary); }
 
+/* Alçak ekranlarda (küçük dizüstü) menünün tamamı sığsın */
+@media (min-width: 768px) and (max-height: 840px) {
+  .side { padding: .8rem 0; gap: .25rem; overflow-y: auto; scrollbar-width: none; } .side::-webkit-scrollbar { display: none; }
+  .side > * { flex-shrink: 0; } .side > .side-spacer { flex-shrink: 1; } .side > * { gap: .1rem !important; }
+  .side-logo { width: 46px; height: 46px; margin-bottom: .35rem; } .side-logo img { width: 34px; }
+  .side-link { padding: .4rem 0 .35rem; gap: .15rem; } .side-link > svg { width: 1.3rem; height: 1.3rem; } .side-av { width: 2.1rem; height: 2.1rem; }
+}
+
 /* ---------- Alt menü (telefon) ---------- */
 .bottom { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; background: var(--primary); border-radius: 1.6rem;
   box-shadow: 0 18px 40px -16px rgba(108,92,231,.9); display: flex; padding: .35rem; padding-bottom: calc(.35rem + env(safe-area-inset-bottom) * .5); }
@@ -82,7 +90,8 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink
 @media (max-width: 480px) { .anlatim > * { font-size: .84rem; } }
 .bottom a, .bottom button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .55rem .2rem .45rem; border-radius: 1.2rem;
   color: rgba(255,255,255,.8); font-weight: 800; font-size: .68rem; position: relative; }
-@media (max-width: 480px) { .bottom a, .bottom button { min-width: 0; padding-left: 0; padding-right: 0; font-size: .6rem; letter-spacing: -.01em; white-space: nowrap; } }
+@media (max-width: 480px) { .bottom a, .bottom button { flex: 1 1 auto; min-width: 0; padding-left: 0; padding-right: 0; font-size: .6rem; letter-spacing: -.01em; white-space: nowrap; } }
+@media (max-width: 350px) { .bottom a, .bottom button { font-size: .52rem; } }
 .bottom .is-on { background: #fff; color: var(--primary); }
 .bottom .side-badge { position: absolute; top: .25rem; right: calc(50% - 1.35rem); min-width: 1.05rem; height: 1.05rem; padding: 0 .2rem; border-radius: 9999px;
   background: var(--coral); color: #fff; font-size: .6rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }

@@ -61,6 +61,7 @@ export const ADMIN_NAV = [
 // Öğrenci menüsü. Panel içinde base = '' (#plan), diğer sayfalarda base = '/ogrenci-paneli'
 export const studentNav = (base = '') => [
   { key: 'plan', label: 'Ana sayfa', icon: 'home', href: `${base}#plan` },
+  { key: 'planlama', label: 'Takvim', icon: 'calendar-days', href: `${base}#planlama` },
   { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: `${base}#videolar` },
   { key: 'yazililar', label: 'Yazılılar', icon: 'file-pen-line', href: `${base}#yazililar` },
   { key: 'denemeler', label: 'Denemeler', icon: 'chart-line', href: `${base}#denemeler` },
