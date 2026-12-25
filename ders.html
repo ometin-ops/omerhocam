@@ -85,6 +85,7 @@
         </div>
 
         <div class="bg-white rounded-[2rem] p-2 sm:p-3 shadow-xl shadow-[#2D2A4A]/10">
+          <div id="anlatim" class="anlatim" role="group" aria-label="Kimden dinlemek istersin?"></div>
           <div id="stage" class="relative w-full rounded-[1.5rem] overflow-hidden bg-[#2D2A4A]" style="aspect-ratio:16/9"></div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 pb-1">
@@ -277,7 +278,29 @@
         } catch { progress = {}; }
       }
 
-      player = createLessonPlayer(document.getElementById('stage'), video, {
+      anlatimKur(new URLSearchParams(location.search).get('anlatim') === 'kalemo' && kalemoVar() ? 'kalemo' : 'ogretmen');
+      renderSteps();
+      startComments();
+      renderPrevNext();
+    }
+
+    // İki anlatım: öğretmenin videosu ve (varsa) aynı konunun Kalemo videosu.
+    // Video arası sorular öğretmen videosunun anlarına bağlı olduğu için yalnızca onda çıkar.
+    let anlatim = 'ogretmen';
+    const kalemoVar = () => !!parseVideoUrl(video.kalemo_url || '');
+    function anlatimKur(secim) {
+      anlatim = secim;
+      const btn = (k, ad, ik, var_) => `<button type="button" data-anlatim="${k}" class="${k === secim ? 'is-on' : ''} ${var_ ? '' : 'yok'}" aria-pressed="${k === secim}" ${var_ ? '' : 'disabled'}>${icon(ik, 'w-5 h-5', 2.3)}<span>${ad}${var_ ? '' : '<small>Yakında</small>'}</span></button>`;
+      const box = document.getElementById('anlatim');
+      box.innerHTML = btn('ogretmen', 'Öğretmenden dinle', 'graduation-cap', true) + btn('kalemo', "Kalemo'dan dinle", 'pencil', kalemoVar());
+      box.querySelectorAll('[data-anlatim]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.anlatim === anlatim) return;
+        anlatimKur(b.dataset.anlatim);
+        document.querySelector(`[data-anlatim="${anlatim}"]`).focus({ preventScroll: true });
+      }));
+      player?.destroy();
+      const kaynak = secim === 'kalemo' ? { ...video, url: video.kalemo_url, sorular: [], bolumler: video.kalemo_bolumler || [] } : video;
+      player = createLessonPlayer(document.getElementById('stage'), kaynak, {
         onTime: (t) => updateChapter(t),
         onProgress: (pct) => {
           saveProgress({ izleme_yuzde: Math.max(pct, progress.izleme_yuzde || 0) });
@@ -291,10 +314,7 @@
         },
       });
 
-      renderChapters();
-      renderSteps();
-      startComments();
-      renderPrevNext();
+      renderChapters(kaynak.bolumler);
     }
 
     function progressId() { return `${me.email}__${videoId}`; }
@@ -320,10 +340,16 @@
     // ------------------------------------------------------------------
     let chapters = [];
     let activeChapter = -1;
-    function renderChapters() {
-      chapters = (video.bolumler || []).filter(c => typeof c.zaman === 'number').sort((a, b) => a.zaman - b.zaman);
+    document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => {
+      const box = document.getElementById('chapters');
+      box.scrollBy({ left: Number(b.dataset.scroll) * box.clientWidth * 0.8, behavior: 'smooth' });
+    }));
+    function renderChapters(liste) {
+      chapters = (liste || []).filter(c => typeof c.zaman === 'number').sort((a, b) => a.zaman - b.zaman);
+      activeChapter = -1;
+      document.getElementById('now-chapter').textContent = '—';
+      document.getElementById('chapters-wrap').classList.toggle('hidden', !chapters.length);
       if (!chapters.length) return;
-      document.getElementById('chapters-wrap').classList.remove('hidden');
       document.getElementById('chapter-count').textContent = `· ${chapters.length}`;
       const box = document.getElementById('chapters');
       box.innerHTML = chapters.map((c, i) => `
@@ -334,9 +360,6 @@
       box.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
         player.seek(chapters[Number(b.dataset.ch)].zaman);
         document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }));
-      document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => {
-        box.scrollBy({ left: Number(b.dataset.scroll) * box.clientWidth * 0.8, behavior: 'smooth' });
       }));
     }
     function updateChapter(t) {
@@ -418,7 +441,10 @@
         const k = b.dataset.step;
         if (k === 'test') openTest();
         else if (k === 'pdf') document.getElementById('pdf-card').scrollIntoView({ behavior: 'smooth' });
-        else document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        else {
+          if (k === 'quiz' && anlatim !== 'ogretmen') anlatimKur('ogretmen');   // sorular öğretmen videosunda
+          document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }));
     }
 

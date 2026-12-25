@@ -1,4 +1,5 @@
 // Otomatik ekleme: yöneticinin kaydettiği YouTube oynatma listelerindeki yeni videoları siteye ekler,
+// başlığında "Kalemo" geçenleri ("6MAT1 Kalemo" gibi) aynı kodlu dersin ikinci anlatımı yapar,
 // Google Drive klasörlerindeki PDF'leri ("6MAT1.pdf" gibi) aynı kodlu videoya bağlar.
 //
 // Ne zaman çalışır?
@@ -47,6 +48,7 @@ return typeof konuListesi === 'function' ? { konuListesi, videoKonusu, konuBul }
 }
 
 const ytId = v => v.video_id || String(v.url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] || null;
+const kalemoMu = s => /kalemo/i.test(s || '');
 const kodBul = s => { const m = String(s || '').match(/(?:^|[^\d])(\d{1,2})\s*MAT\s*(\d{1,2})(?!\d)/i); return m ? `${Number(m[1])}MAT${Number(m[2])}` : null; };
 
 // Drive klasöründeki dosyalar: [{ id, ad }] (klasör "Bağlantıya sahip olan herkes" ile paylaşılmalı)
@@ -65,13 +67,14 @@ async function klasorOku(id) {
 async function esitle(db) {
   const ayar = (await db.doc('ayarlar/otomatik').get()).data() || {};
   const kaynaklar = ayar.kaynaklar || [];
-  const rapor = { eklenen: [], pdf: [], hatalar: [] };
+  const rapor = { eklenen: [], kalemo: [], pdf: [], hatalar: [] };
   if (!kaynaklar.length) return rapor;
   const { konuListesi, videoKonusu, konuBul } = konular();
 
   const snap = await db.collection('videolar').get();
   const videolar = snap.docs.map(d => ({ ref: d.ref, ...d.data() }));
-  const var_ = new Set(videolar.map(ytId).filter(Boolean));
+  const var_ = new Set(videolar.flatMap(v => [ytId(v), v.kalemo_id]).filter(Boolean));
+  const bekleyenKalemo = [];         // ders videoları eklendikten sonra bağlanır
 
   // 1) YouTube listelerindeki yeni videolar
   let kalan = TUR_BASI_EN_FAZLA;
@@ -81,6 +84,7 @@ async function esitle(db) {
     const ks = konuListesi(k.grade);
     for (const v of liste.videolar) {
       if (var_.has(v.id)) continue;
+      if (kalemoMu(v.title)) { bekleyenKalemo.push({ ...v, grade: k.grade }); continue; }
       if (kalan-- <= 0) break;
       let info = {};
       try { info = await videoBilgi(v.id); } catch { /* bilgisiz ekle */ }
@@ -98,6 +102,23 @@ async function esitle(db) {
       var_.add(v.id);
       rapor.eklenen.push(title);
     }
+  }
+
+  // 1b) Kalemo anlatımları -> aynı kodlu (yoksa aynı konulu) dersin ikinci videosu
+  for (const v of bekleyenKalemo) {
+    if (var_.has(v.id)) continue;
+    const kod = kodBul(v.title), ks = konuListesi(v.grade), konu = videoKonusu({ title: v.title }, ks);
+    const bos = videolar.filter(x => !x.kalemo_url);
+    const hedef = (kod && bos.find(x => kodBul(x.title) === kod))
+      || (konu && bos.find(x => x.konuId === konu.id || (!x.konuId && x.grade === v.grade && videoKonusu(x, ks)?.id === konu.id)));
+    if (!hedef) continue;             // dersi henüz yok (ya da zaten Kalemo anlatımı var); sonraki eşitlemede yine denenir
+    let info = {};
+    try { info = await videoBilgi(v.id); } catch { /* bölümsüz bağla */ }
+    const ek = { kalemo_url: `https://youtu.be/${v.id}`, kalemo_id: v.id, kalemo_bolumler: info.bolumler || [] };
+    await hedef.ref.update({ ...ek, updatedAt: FieldValue.serverTimestamp() });
+    Object.assign(hedef, ek);
+    var_.add(v.id);
+    rapor.kalemo.push(`${v.title} → ${hedef.title}`);
   }
 
   // 2) Drive klasörlerindeki PDF'ler -> aynı kodlu (yoksa aynı konulu ilk) video
@@ -141,7 +162,7 @@ async function calistir(db, zorla) {
   if (!(await sirayaAl(db, zorla))) return { atlandi: true };
   let rapor;
   try { rapor = await esitle(db); }
-  catch (err) { console.error('otomatik-ekle hata', err); rapor = { eklenen: [], pdf: [], hatalar: [err.message] }; }
+  catch (err) { console.error('otomatik-ekle hata', err); rapor = { eklenen: [], kalemo: [], pdf: [], hatalar: [err.message] }; }
   await db.doc('ayarlar/otomatik').set({ sonRapor: { ...rapor, zaman: Timestamp.now() } }, { merge: true });
   return rapor;
 }

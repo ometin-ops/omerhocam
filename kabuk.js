@@ -62,6 +62,7 @@ export const studentNav = (base = '') => [
   { key: 'plan', label: 'Ana sayfa', icon: 'home', href: `${base}#plan` },
   { key: 'videolar', label: 'Videolar', icon: 'play-circle', href: `${base}#videolar` },
   { key: 'yazililar', label: 'Yazılılar', icon: 'file-pen-line', href: `${base}#yazililar` },
+  { key: 'denemeler', label: 'Denemeler', icon: 'chart-line', href: `${base}#denemeler` },
   { key: 'kutuphane', label: 'Kütüphane', icon: 'library', href: `${base}#kutuphane` },
   { key: 'oyunlar', label: 'Oyunlar', icon: 'gamepad', href: `${base}#oyunlar` },
 ];

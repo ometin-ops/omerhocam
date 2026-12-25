@@ -283,6 +283,9 @@
         <!-- ============ YAZILILAR ============ -->
         <section id="view-yazililar" data-view="yazililar" class="hidden" aria-label="Yazılılar"></section>
 
+        <!-- ============ DENEMELER ============ -->
+        <section id="view-denemeler" data-view="denemeler" class="hidden" aria-label="Denemeler"></section>
+
         <!-- ============ KÜTÜPHANE ============ -->
         <section id="view-kutuphane" data-view="kutuphane" class="hidden" aria-label="Kütüphane"></section>
 
@@ -343,6 +346,7 @@
     import { icon } from './ikon.js';
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
+    import { mountDenemeler } from './denemeler.js';
     import { mevsimSahnesiHtml, calismaOdasiHtml } from './sahne.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
@@ -355,7 +359,7 @@
     const takvim = mountTakvim(document.getElementById('takvim'));
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const VIEWS = ['plan', 'videolar', 'yazililar', 'kutuphane', 'oyunlar', 'profil'];
+    const VIEWS = ['plan', 'videolar', 'yazililar', 'denemeler', 'kutuphane', 'oyunlar', 'profil'];
     let kutuphane = null;
     let oyunlar = null;
     let sohbet = null;
@@ -475,6 +479,17 @@
         root: document.getElementById('view-yazililar'), db,
         me: { email: student.email, name: me.name, grade: me.grade },
         onCount: () => {},
+      });
+      mountDenemeler({
+        root: document.getElementById('view-denemeler'), db,
+        me: { uid: user.uid, email: user.email, grade: me.grade },
+        onKonu: id => {
+          const k = konuListesi(me.grade).find(x => x.id === id); if (!k) return;
+          seciliKonu = id; konuAra = ''; acikUnite.add(k.unite);
+          document.getElementById('global-search').value = '';
+          location.hash = '#videolar';
+          renderVideos();
+        },
       });
       kutuphane = mountKutuphane({
         root: document.getElementById('view-kutuphane'), db,
@@ -1107,7 +1122,12 @@
         const st = stepsOf(vitrin), pct = prog[vitrin.id]?.izleme_yuzde || 0;
         const qn = (vitrin.sorular || []).length + (vitrin.test || []).length;
         const buyuk = p.kind === 'youtube' ? `https://i.ytimg.com/vi/${p.id}/maxresdefault.jpg` : thumbOf(vitrin);
+        const kalemo = !!parseVideoUrl(vitrin.kalemo_url || '');
         grid.innerHTML = `<div class="col-span-full">${ust}
+          <div class="anlatim" role="group" aria-label="Kimden dinlemek istersin?">
+            <a href="${lessonUrl(vitrin)}" class="is-on">${icon('graduation-cap', 'w-5 h-5', 2.3)}<span>Öğretmenden dinle</span></a>
+            ${kalemo ? `<a href="${lessonUrl(vitrin)}&anlatim=kalemo">${icon('pencil', 'w-5 h-5', 2.3)}<span>Kalemo'dan dinle</span></a>` : `<span class="yok">${icon('pencil', 'w-5 h-5', 2.3)}<span>Kalemo'dan dinle<small>Yakında</small></span></span>`}
+          </div>
           <a href="${lessonUrl(vitrin)}" class="ks-vitrin group">
             ${buyuk ? `<img src="${esc(buyuk)}" alt="" data-yedek="${esc(p.thumbHq || thumbOf(vitrin) || '')}" onload="if(this.naturalWidth<200&&this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}" onerror="if(this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}">` : ''}
             <span class="ks-perde"></span>
