@@ -381,7 +381,7 @@
     document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', logout));
 
     let openAvatar = null;
-    let planlama = null, planFormu = false;   // Takvim sekmesi; formu sağ paneldeyken destek düğmesi gizlenir
+    let kitaplar = [], planlama = null, planFormu = false;   // Takvim sekmesi; formu sağ paneldeyken destek düğmesi gizlenir
     let destek = null;   // sağ alttaki özel ders / koçluk düğmesi
     // Kütüphanede sağ altta sohbet kutusu var; düğme onun üstünü kapatmasın
     const destekGoster = () => destek?.goster(location.hash !== '#kutuphane' && !planFormu);
@@ -494,9 +494,13 @@
       });
       destek = mountDestek({ auth, grade: me.grade });
       destekGoster();
+      // Akıllı planlamanın kullanacağı kitaplar: kütüphanede bu sınıfa eklenen PDF'ler
+      getDocs(query(collection(db, 'library_pdfs'), where('category', '==', me.grade)))
+        .then(s => { kitaplar = s.docs.map(d => ({ id: d.id, ...d.data() })); planlama?.yenile(); })
+        .catch(e => console.error('Kitaplar okunamadı', e));
       planlama = mountPlanlama({
         root: document.getElementById('view-planlama'), yan: document.querySelector('[data-plan-side]'), auth, grade: me.grade,
-        videolar: () => videos, izlendi: v => (prog[v.id]?.izleme_yuzde || 0) >= 90,
+        videolar: () => videos, kitaplar: () => kitaplar, ilerleme: id => prog[id],
         onForm: acik => { planFormu = acik; destekGoster(); },
       });
       mountDenemeler({

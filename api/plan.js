@@ -1,9 +1,12 @@
-// Öğrencinin planlama takvimi. Her öğrencinin planı tek belgede durur: planlar/{uid} = { isler: { id: iş }, guncel }
+// Öğrencinin planlama takvimi. Her öğrencinin planı tek belgede durur: planlar/{uid} = { veri: '{ id: iş }' (JSON metni), guncel }
+// (Metin olarak saklanır; yüzlerce iş Firestore'un belge başına dizin sınırına takılmaz. Eski belgelerde isler alanı vardır.)
 //
 // İşlemler (POST, body.islem) — öğrenci yalnızca kendi planını okur ve yazar:
 //   liste                       -> { isler: [...] }
 //   kaydet   { is }             -> yeni iş ya da var olanı düzenleme (tamamlanan günler korunur)
 //   tamam    { id, tarih, deger }
+//   tasi     { id, tarih, hedef, bas, bit, yeniId } -> bir günkü işi başka güne/saate taşır (tekrarlananda yalnızca o gün)
+//   akilli   { bas, isler }     -> bas gününden sonraki yapılmamış akıllı plan işlerini yenileriyle değiştirir (boşsa kaldırır)
 //   sil      { id, kapsam: 'hepsi' | 'gun' | 'sonrasi', tarih }
 //
 // Yazma sunucuda yapıldığı için firestore.rules değişikliği gerekmez.
@@ -14,7 +17,7 @@ const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 const TURLER = ['ders', 'tekrar', 'soru', 'odev', 'sinav', 'diger'];
 const TEKRARLAR = ['yok', 'gun', 'haftaici', 'hafta'];
-const EN_FAZLA = 500;
+const EN_FAZLA = 1500, AKILLI_EN_FAZLA = 400, BOYUT = 900000;
 
 class Hata extends Error { constructor(kod, mesaj) { super(mesaj); this.kod = kod; } }
 
@@ -58,6 +61,8 @@ function isDuzelt(g, eski) {
     tekrar: TEKRARLAR.includes(g.tekrar) ? g.tekrar : 'yok',
     son: gun(g.son, true),
     not: String(g.not ?? '').trim().slice(0, 300),
+    // Akıllı planın bağladığı video / kitap; öğrenci düzenlerse bağ kalır, iş artık öğrencinin sayılır
+    kaynak: eski ? eski.kaynak || '' : /^[vtpkr]:[\w:#-]{1,90}$/.test(g.kaynak || '') ? g.kaynak : '', oto: false,
     tamam: eski?.tamam || [], haric: eski?.haric || [],
   };
   if (!x.baslik) throw new Hata(400, 'Ne yapacağını yaz.');
@@ -78,13 +83,16 @@ async function isle(req) {
   if (s.empty) throw new Hata(403, 'Bu işlem için yetkin yok.');
 
   const ref = db.doc('planlar/' + u.uid);
-  if (body.islem === 'liste') return { isler: Object.values((await ref.get()).data()?.isler || {}) };
+  const oku = d => d?.veri ? JSON.parse(d.veri) : { ...(d?.isler || {}) };
+  if (body.islem === 'liste') return { isler: Object.values(oku((await ref.get()).data())) };
 
   // Yazmalar: oku, değiştir, yaz (iki cihazdan aynı anda yazılsa da kayıp olmaz)
   const degistir = f => db.runTransaction(async tx => {
-    const isler = { ...((await tx.get(ref)).data()?.isler || {}) };
+    const isler = oku((await tx.get(ref)).data());
     const sonuc = f(isler) || { ok: true };
-    tx.set(ref, { isler, guncel: FieldValue.serverTimestamp() });
+    const veri = JSON.stringify(isler);
+    if (Buffer.byteLength(veri) > BOYUT) throw new Hata(400, 'Takvimin doldu. Eski işlerden bazılarını sil.');
+    tx.set(ref, { veri, guncel: FieldValue.serverTimestamp() });
     return sonuc;
   });
   const bul = (isler, id) => { const x = Object.hasOwn(isler, kimlik(id)) && isler[id]; if (!x) throw new Hata(404, 'Bu iş bulunamadı. Sayfayı yenile.'); return x; };
@@ -99,6 +107,27 @@ async function isle(req) {
     const x = bul(isler, body.id), t = gun(body.tarih), k = x.tamam.filter(d => d !== t);
     isler[x.id] = { ...x, tamam: body.deger ? [...k, t].slice(-400) : k };
   });
+  if (body.islem === 'tasi') return degistir(isler => {
+    const x = bul(isler, body.id), t = gun(body.tarih), hedef = gun(body.hedef), bas = saat(body.bas), bit = bas ? saat(body.bit) : '';
+    if (bit && bit <= bas) throw new Hata(400, 'Bitiş saati başlangıçtan sonra olmalı.');
+    const yeni = { ...x, tarih: hedef, bas, bit, tekrar: 'yok', son: '', haric: [], tamam: x.tamam.includes(t) ? [hedef] : [], oto: false };
+    if (x.tekrar === 'yok') { isler[x.id] = yeni; return; }
+    yeni.id = kimlik(body.yeniId);
+    if (Object.hasOwn(isler, yeni.id)) throw new Hata(400, 'Geçersiz kayıt.');
+    isler[x.id] = { ...x, tamam: x.tamam.filter(d => d !== t), haric: [...x.haric.filter(d => d !== t), t].slice(-400) };
+    isler[yeni.id] = yeni;
+  });
+  if (body.islem === 'akilli') {
+    if (!Array.isArray(body.isler) || body.isler.length > AKILLI_EN_FAZLA) throw new Hata(400, 'Plan çok uzun.');
+    const bas = gun(body.bas), yeniler = body.isler.map(g => ({ ...isDuzelt({ ...g, tekrar: 'yok' }), oto: true }));
+    return degistir(isler => {
+      // Yapılmamış eski akıllı işler: bugünden sonrakiler yenisiyle değişir, bir aydan eskiler temizlenir
+      const eskiSinir = new Date(Date.parse(bas + 'T00:00:00Z') - 30 * 864e5).toISOString().slice(0, 10);
+      for (const x of Object.values(isler)) if (x.oto && !x.tamam.length && (x.tarih >= bas || x.tarih < eskiSinir)) delete isler[x.id];
+      for (const x of yeniler) { if (Object.hasOwn(isler, x.id)) throw new Hata(400, 'Geçersiz kayıt.'); isler[x.id] = x; }
+      if (Object.keys(isler).length > EN_FAZLA) throw new Hata(400, 'Takvimin doldu. Eski işlerden bazılarını sil.');
+    });
+  }
   if (body.islem === 'sil') return degistir(isler => {
     const x = bul(isler, body.id);
     if (x.tekrar === 'yok' || body.kapsam === 'hepsi') { delete isler[x.id]; return; }

@@ -92,7 +92,7 @@ async function esitle(db) {
       const konu = videoKonusu({ title }, ks);
       const data = {
         title, url: `https://youtu.be/${v.id}`, grade: k.grade,
-        konuId: konu?.id || null, tarih: info.tarih || null, description: (info.description || '').slice(0, 1500),
+        konuId: konu?.id || null, tarih: info.tarih || null, sure: info.sure || null, description: (info.description || '').slice(0, 1500),
         siklik: 'orta', sorular: [], test: [], bolumler: info.bolumler || [], pdfler: [], kind: 'youtube', video_id: v.id,
         otomatik: true, kaynak: k.id, createdAt: FieldValue.serverTimestamp(),
       };

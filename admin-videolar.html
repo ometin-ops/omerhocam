@@ -1160,7 +1160,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         } catch { /* bilgisiz ekle */ }
         const data = {
           title: (info.title || v.title).slice(0, 120), url: `https://youtu.be/${v.id}`, grade,
-          konuId: v.konuId || null, tarih: info.tarih || null, description: (info.description || '').slice(0, 1500),
+          konuId: v.konuId || null, tarih: info.tarih || null, sure: info.sure || null, description: (info.description || '').slice(0, 1500),
           siklik: 'orta', sorular: [], test: [], bolumler: info.bolumler || [], pdfler: [], kind: 'youtube', video_id: v.id,
         };
         if (data.konuId) data.konu = konuBul(data.konuId)?.ad || '';

@@ -262,6 +262,18 @@
                 <p class="text-[11px] text-slate-400 mt-1">Google Drive, Dropbox, Vercel Blob veya doğrudan PDF bağlantısı girebilirsiniz.</p>
               </div>
 
+              <!-- Akıllı planlama bilgileri -->
+              <div class="p-4 rounded-2xl bg-[#6b46ff]/5 border border-[#6b46ff]/20">
+                <label for="form-sayfa" class="block text-xs font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">Sayfa Sayısı (Akıllı Planlama)</label>
+                <input type="number" id="form-sayfa" min="1" max="2000" inputmode="numeric" placeholder="Örn: 240" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]" />
+                <p class="text-xs text-slate-600 mt-1.5">Sayfa sayısını yazarsan öğrencilerin akıllı planı bu kitabı günlere böler. Boş bırakırsan plana girmez.</p>
+                <details id="form-konular" class="mt-3 hidden">
+                  <summary class="cursor-pointer text-sm font-extrabold text-[#6b46ff]">Konuların başladığı sayfalar (isteğe bağlı)</summary>
+                  <p class="text-xs text-slate-600 mt-2 mb-2">Yazarsan kitap, aynı konunun videosundan hemen sonra planlanır. Kitapta olmayan konuyu boş bırak.</p>
+                  <div id="form-konu-liste" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+                </details>
+              </div>
+
               <!-- 5. Özel Etiket (Opsiyonel) -->
               <div>
                 <label class="block text-xs font-extrabold text-slate-700 mb-1.5 uppercase tracking-wider">
@@ -343,6 +355,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { auth, googleProvider, signInWithPopup, signOut, onAuthStateChanged, db } from './firebase-config.js';
+    import { konuListesi } from './konular.js';
     import { 
       collection, 
       addDoc, 
@@ -356,6 +369,23 @@
     } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
+
+    // Akıllı planlama alanları
+    const htmlKacis = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function konuAlanlari(deger = {}) {
+      const ks = konuListesi(document.getElementById('form-category').value);
+      document.getElementById('form-konular').classList.toggle('hidden', !ks.length);
+      document.getElementById('form-konu-liste').innerHTML = ks.map(k => `<label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><span class="flex-1">${htmlKacis(k.ad)}</span><input type="number" min="1" max="2000" data-konu-sayfa="${htmlKacis(k.id)}" value="${Number(deger[k.id]) || ''}" placeholder="Sayfa" class="w-20 px-2 py-2 bg-white border border-slate-200 rounded-xl text-sm text-center focus:outline-none focus:ring-2 focus:ring-[#6b46ff]"></label>`).join('');
+    }
+    function planBilgisi() {
+      const sayfa = Number(document.getElementById('form-sayfa').value) || null, konuSayfa = {};
+      document.querySelectorAll('[data-konu-sayfa]').forEach(i => { if (Number(i.value) > 0) konuSayfa[i.dataset.konuSayfa] = Number(i.value); });
+      if (Object.keys(konuSayfa).length && !sayfa) throw new Error('Konu sayfalarını yazdıysan kitabın sayfa sayısını da yaz.');
+      if (Object.values(konuSayfa).some(n => n > sayfa)) throw new Error('Konunun başladığı sayfa, kitabın sayfa sayısından büyük olamaz.');
+      return { sayfa, konuSayfa };
+    }
+    document.getElementById('form-category').addEventListener('change', () => konuAlanlari());
+    konuAlanlari();
 
     let editingPdfId = null;
     let loadedPdfsMap = new Map();
@@ -433,6 +463,8 @@
         const theme = document.getElementById('form-theme').value;
         const fileUrl = document.getElementById('form-file-url').value.trim();
         const customBadge = document.getElementById('form-custom-badge').value.trim();
+        let planAlan;
+        try { planAlan = planBilgisi(); } catch (err) { toast.error(err.message); return; }
 
         if (!title || !fileUrl) {
           toast.error("Lütfen başlık ve dosya linkini eksiksiz doldurun.");
@@ -453,6 +485,7 @@
               fileUrl: fileUrl,
               customBadge: customBadge,
               isFeatured: Boolean(customBadge),
+              ...planAlan,
               updatedAt: serverTimestamp()
             });
 
@@ -467,6 +500,7 @@
               fileUrl: fileUrl,
               customBadge: customBadge,
               isFeatured: Boolean(customBadge),
+              ...planAlan,
               views: 0,
               createdAt: serverTimestamp()
             });
@@ -475,6 +509,7 @@
             pdfForm.reset();
             document.getElementById('form-custom-badge').value = "";
             document.getElementById('form-category').value = "8. Sınıf";
+            konuAlanlari();
           }
         } catch (error) {
           console.error("İşlem hatası:", error);
@@ -584,6 +619,8 @@
       document.getElementById('form-theme').value = item.theme || 'blue';
       document.getElementById('form-file-url').value = item.fileUrl || '';
       document.getElementById('form-custom-badge').value = item.customBadge || (item.isFeatured ? 'Tavsiye' : '');
+      document.getElementById('form-sayfa').value = item.sayfa || '';
+      konuAlanlari(item.konuSayfa || {});
 
       // Arayüzü Düzenleme Moduna Çevir
       document.getElementById('form-heading').textContent = "PDF Dokümanını Düzenle";
@@ -611,6 +648,7 @@
       pdfForm.reset();
       document.getElementById('form-custom-badge').value = "";
       document.getElementById('form-category').value = "8. Sınıf";
+      konuAlanlari();
 
       document.getElementById('form-heading').textContent = "Yeni PDF Dokümanı Ekle";
       document.getElementById('form-subheading').textContent = "Kütüphanede anında yayına alınır";
