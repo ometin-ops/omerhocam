@@ -506,7 +506,7 @@
     // ------------------------------------------------------------------
     async function renderPrevNext() {
       try {
-        const snap = await getDocs(collection(db, 'videolar'));
+        const snap = await getDocs(me.isAdmin ? collection(db, 'videolar') : query(collection(db, 'videolar'), where('grade', 'in', [...new Set([me.grade || '', 'Tümü', ''])])));
         const all = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .filter(v => me.isAdmin || !v.grade || v.grade === 'Tümü' || v.grade === me.grade)
           .sort((a, b) => (a.konu || '').localeCompare(b.konu || '', 'tr') || ((a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0)));

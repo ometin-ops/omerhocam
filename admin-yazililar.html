@@ -278,7 +278,10 @@
       }
     });
     function startList() {
-      onSnapshot(collection(db, 'yazililar'), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderList(); },
+      onSnapshot(collection(db, 'yazililar'), snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderList();
+        // Sınıfı yazılmamış eski kayıtlar öğrencilerin sınıf sorgusunda kaybolmasın
+        items.filter(y => y.grade == null).forEach(y => updateDoc(doc(db, 'yazililar', y.id), { grade: 'Tümü' }).catch(() => {}));
+      },
         err => { $('list').innerHTML = `<div class="col-span-full soft p-6 text-center text-red-600 font-bold">Yazılılar yüklenemedi: ${esc(err.message)}</div>`; });
     }
   </script>

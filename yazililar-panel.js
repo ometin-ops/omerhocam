@@ -291,7 +291,7 @@ export function mountYazililar({ root, db, me, onCount }) {
     }
     render();
   }, err => console.warn('Notlar okunamadı', err.message));
-  onSnapshot(collection(db, 'yazililar'), snap => {
+  onSnapshot(query(collection(db, 'yazililar'), where('grade', 'in', [...new Set([me.grade || '', 'Tümü', ''])])), snap => {
     kagitlar = snap.docs.map(d => ({ id: d.id, ...d.data() })); render();
   }, err => {
     console.warn('Yazılılar okunamadı', err.message);

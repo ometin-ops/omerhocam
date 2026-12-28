@@ -89,7 +89,7 @@ async function cocukOzeti(app, db, ogr) {
   const benim = c => db.collection(c).where('student_email', '==', ogr.email).get().then(s => s.docs.map(d => d.data()));
   const uid = await getAuth(app).getUserByEmail(ogr.email).then(u => u.uid, () => null);
   const [videoS, izleme, cozum, notlar, deneme, isaret, puan, plan] = await Promise.all([
-    db.collection('videolar').select('title', 'grade').get(),
+    db.collection('videolar').where('grade', 'in', [...new Set([ogr.grade || '', 'Tümü', ''])]).select('title', 'grade').get(),
     benim('izleme'), benim('cozumler'), benim('notlar'), benim('denemeler'), benim('anlamadim'),
     db.doc('puanlar/' + ogr.email).get(),
     uid ? db.doc('planlar/' + uid).get() : null,

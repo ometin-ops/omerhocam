@@ -4,7 +4,7 @@
 //
 // Ne zaman çalışır?
 //  - Her gün bir kez Vercel zamanlayıcısı ile (vercel.json > crons)
-//  - Öğrenci ya da yönetici paneli açıldığında (en fazla 2 dakikada bir)
+//  - Öğrenci ya da yönetici paneli açıldığında (en fazla 15 dakikada bir)
 //  - Yönetici "Şimdi eşitle"ye bastığında (hemen)
 //
 // İşlemler (POST, body.islem):
@@ -22,7 +22,7 @@ const { ADMIN_EMAIL } = require('./ogrenci-hesap.js');
 const { listeOku } = require('./oynatma-listesi.js');
 const { videoBilgi } = require('./video-bilgi.js');
 
-const BEKLE_MS = 2 * 60 * 1000;    // panel açılışlarında en sık eşitleme aralığı
+const BEKLE_MS = 15 * 60 * 1000;   // panel açılışlarında en sık eşitleme aralığı
 const TUR_BASI_EN_FAZLA = 20;      // bir eşitlemede en fazla bu kadar yeni video (kalanı sonrakinde)
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
@@ -73,6 +73,8 @@ async function esitle(db) {
 
   const snap = await db.collection('videolar').get();
   const videolar = snap.docs.map(d => ({ ref: d.ref, ...d.data() }));
+  // Öğrenciler videoları sınıfa göre sorgular; sınıfı hiç yazılmamış eski kayıtlar "Tümü" olsun ki kaybolmasın
+  for (const v of videolar.filter(v => v.grade == null)) { await v.ref.update({ grade: 'Tümü' }); v.grade = 'Tümü'; }
   const var_ = new Set(videolar.flatMap(v => [ytId(v), v.kalemo_id]).filter(Boolean));
   const bekleyenKalemo = [];         // ders videoları eklendikten sonra bağlanır
 
@@ -145,7 +147,7 @@ async function esitle(db) {
   return rapor;
 }
 
-// Aynı anda iki eşitleme olmasın, panel açılışlarında 2 dakikada bir
+// Aynı anda iki eşitleme olmasın, panel açılışlarında 15 dakikada bir
 async function sirayaAl(db, zorla) {
   const ref = db.doc('ayarlar/otomatik');
   return db.runTransaction(async tx => {
@@ -181,7 +183,7 @@ async function isle(req, res) {
 
   // Günlük zamanlayıcı (Vercel Cron GET isteği atar)
   if (req.method === 'GET') {
-    // CRON_SECRET tanımlıysa ve doğruysa beklemeden; değilse en fazla 2 dakikada bir (dışarıdan çağrılara karşı)
+    // CRON_SECRET tanımlıysa ve doğruysa beklemeden; değilse en fazla 15 dakikada bir (dışarıdan çağrılara karşı)
     const gizli = process.env.CRON_SECRET;
     const r = await calistir(db, !!gizli && req.headers.authorization === `Bearer ${gizli}`);
     return res.status(200).json({ atlandi: !!r.atlandi, eklenen: r.eklenen?.length || 0, pdf: r.pdf?.length || 0, hata: r.hatalar?.length || 0 });
