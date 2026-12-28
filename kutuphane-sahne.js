@@ -27,20 +27,19 @@ export const SKINS = {
 };
 
 // Açık hava sahnelerinde masa yok: avatarlar çatılarda, çimende, iskelede yuvarlak rozetler olarak durur.
-// İlk iki nokta Raku'nun yanı (ilki her zaman "sen").
 export const SPOTS = {
-  koy: { // her rozet bir evin çatısında (ortadaki kameriye boş kalır); Raku ve sen orta sıradaki iki evde
-    raku: [325, 390], me: [875, 390],
-    others: [[329, 179], [779, 185], [119, 382], [1081, 382], [129, 188], [975, 188], [325, 610], [875, 610], [135, 602], [1065, 602]],
+  koy: { // her rozet bir evin çatısında (ortadaki kameriye boş kalır); sen orta sıradaki evdesin
+    me: [875, 390],
+    others: [[325, 390], [329, 179], [779, 185], [119, 382], [1081, 382], [129, 188], [975, 188], [325, 610], [875, 610], [135, 602], [1065, 602]],
   },
-  sehir: { // her rozet bir rezidansın çatısında; Raku ve sen en büyük kulenin terasında
-    raku: [600, 268], me: [514, 268],
-    others: [[686, 268], [176, 238], [318, 238], [882, 238], [1024, 238], [174, 655], [314, 655], [886, 655], [1026, 655], [430, 66], [600, 66], [770, 66]],
+  sehir: { // her rozet bir rezidansın çatısında; sen en büyük kulenin terasındasın
+    me: [514, 268],
+    others: [[600, 268], [686, 268], [176, 238], [318, 238], [882, 238], [1024, 238], [174, 655], [314, 655], [886, 655], [1026, 655], [430, 66], [600, 66], [770, 66]],
   },
 };
 
 export const PLACE_TEXT = {
-  kutuphane: { title: 'KÜTÜPHANE', sub: 'Raku seni bekliyordu', hud: 'Sessiz çalışma salonu' },
+  kutuphane: { title: 'KÜTÜPHANE', sub: 'Yerin hazır, hoş geldin', hud: 'Sessiz çalışma salonu' },
   koy: { title: 'NEHİR KÖYÜ', sub: 'Su sesi eşliğinde çalış', hud: 'Nehir köyünde' },
   sehir: { title: 'METROPOL', sub: 'Şehrin ortasında odaklan', hud: 'Şehrin kalbinde' },
 };

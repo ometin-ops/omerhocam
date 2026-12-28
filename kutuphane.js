@@ -1,6 +1,6 @@
 // Öğrenci paneli > Kütüphane: sinematik, ortak bir çalışma salonu.
 // Mekân seçilebilir: kütüphane salonu, nehirli köy ya da metropol (köy ve şehirde mevsim + gündüz/gece).
-// Masaya oturan öğrencilerin avatarları sandalyelerde görünür; Raku her zaman orada ders çalışır.
+// Masaya oturan öğrencilerin avatarları sandalyelerde görünür.
 // Firestore: kutuphane/{auth uid} = { ad, avatar, grade, ders, basladi, hedefDk, sonGorulme }
 // (Belge kimliği e-posta değil uid: öğrencilerin telefon numaraları başkalarına görünmesin.)
 import { ypGunluk } from './puan.js';
@@ -35,14 +35,14 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Stri
 const TABLES = [
   { x: 150, y: 250, w: 320, h: 66, seats: [230, 310, 390] },
   { x: 730, y: 250, w: 320, h: 66, seats: [810, 890, 970] },
-  { x: 390, y: 446, w: 420, h: 72, seats: [470, 560, 760], raku: 662 },
+  { x: 390, y: 446, w: 420, h: 72, seats: [470, 560, 760, 662] },
   { x: 120, y: 620, w: 330, h: 66, seats: [200, 285, 370] },
   { x: 750, y: 620, w: 330, h: 66, seats: [830, 915, 1000] },
 ];
 const SEATS = TABLES.flatMap((t, ti) => t.seats.map((x, si) => ({ x, y: t.y, t: ti, key: `${ti}-${si}` })));
 const S = key => SEATS.find(s => s.key === key);
-const ME_SEAT = S('2-1'); // Raku'nun hemen yanı her zaman senin
-const SEAT_ORDER = ['2-0', '2-2', '0-1', '1-1', '3-1', '4-1', '0-0', '1-2', '0-2', '1-0', '3-0', '4-2', '3-2', '4-0'].map(S);
+const ME_SEAT = S('2-1'); // her zaman senin yerin
+const SEAT_ORDER = ['2-3', '2-0', '2-2', '0-1', '1-1', '3-1', '4-1', '0-0', '1-2', '0-2', '1-0', '3-0', '4-2', '3-2', '4-0'].map(S);
 const SWEATERS = ['#7C6CF0', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#FFC94D', '#9B8CF5', '#5CC9B0'];
 
 function injectStyles() {
@@ -218,7 +218,7 @@ function table(t) {
     <rect x="${t.x + 6}" y="${t.y + 4}" width="${t.w - 12}" height="2" rx="1" fill="${SKIN.shine}" opacity=".5"/>`;
 }
 // Sade karakter: her avatar aynı boyda yuvarlak bir rozette durur (yüz ya da tam boy emoji fark etmez),
-// altında düz renkli omuzlar. Raku'nun rozetiyle aynı dil.
+// altında düz renkli omuzlar.
 const TINTS = { '#7C6CF0': '#ECE8FF', '#FF8A6B': '#FFE6DE', '#3CC9A6': '#DDF6EE', '#4DB5F0': '#DDF0FC', '#FF7EB3': '#FFE3EF', '#FFC94D': '#FFF1CC', '#9B8CF5': '#EEEAFF', '#5CC9B0': '#DDF5EF' };
 function token(x, y, p, i, isMe, fresh) {
   const url = avatarUrl(p.avatar);
@@ -235,18 +235,6 @@ function token(x, y, p, i, isMe, fresh) {
         ${inner}
         <circle cx="0" cy="-52" r="39" fill="none" stroke="${col}" stroke-width="3.5"/>
       </g>
-    </g>
-  </g>`;
-}
-function rakuToken(x, y) {
-  // Raku: aynı sade dil, biraz daha büyük; başı yuvarlak bir çerçevede
-  return `<g transform="translate(${x} ${y})"><title>Raku · her zaman burada</title>
-    <defs><clipPath id="ktRakuClip"><circle cx="0" cy="-54" r="42"/></clipPath></defs>
-    <g class="kt-tok">
-      <ellipse cx="0" cy="-8" rx="46" ry="21" fill="#6C5CE7"/>
-      <circle cx="0" cy="-52" r="45" fill="#FFE9C7"/>
-      <g clip-path="url(#ktRakuClip)"><image href="/img/raku.webp" x="-72" y="-104" width="144" height="210" preserveAspectRatio="xMidYMid meet"/></g>
-      <circle cx="0" cy="-52" r="44" fill="none" stroke="#FFC94D" stroke-width="3.5"/>
     </g>
   </g>`;
 }
@@ -269,17 +257,6 @@ function pin(x, y, p, i, isMe, fresh) {
     </g>
   </g>`;
 }
-function rakuPin(x, y) {
-  return `<g transform="translate(${x} ${y})"><title>Raku · her zaman burada</title>
-    <defs><clipPath id="ktRakuPin"><circle r="37"/></clipPath></defs>
-    <ellipse cx="7" cy="34" rx="34" ry="11" fill="#000" opacity=".22"/>
-    <g class="kt-tok">
-      <circle r="40" fill="#FFE9C7" stroke="#fff" stroke-width="6"/>
-      <g clip-path="url(#ktRakuPin)"><image href="/img/raku.webp" x="-64" y="-46" width="128" height="186" preserveAspectRatio="xMidYMid meet"/></g>
-      <circle r="40" fill="none" stroke="#FFC94D" stroke-width="3.5"/>
-    </g>
-  </g>`;
-}
 
 function openBook(x, y, me, flip = false) {
   const c = me ? '#EEEAFF' : '#F6EBD6';
@@ -299,13 +276,6 @@ function card(x, y, title, sub, me, attrs = '') {
 }
 function bookStack(x, y) {
   return `<g transform="translate(${x} ${y + 14})" opacity=".9"><rect x="-16" y="0" width="30" height="20" rx="2" fill="#2F5D62"/><rect x="-12" y="3" width="30" height="18" rx="2" fill="#7A2E3A"/></g>`;
-}
-function rakuDesk(x, y) {
-  return `${openBook(x, y, false, true)}
-    <g transform="translate(${x - 52} ${y + 22})"><circle r="11" fill="#E86A5A"/><circle r="7.5" fill="#5A2A1A"/><rect x="9" y="-3" width="7" height="6" rx="3" fill="#E86A5A"/>
-      <path class="kt-steam" d="M-2 -10 q-5 -6 0 -12 q5 -6 0 -12" fill="none" stroke="#FFF" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></g>
-    <g transform="translate(${x + 56} ${y + 22})"><rect x="-16" y="-8" width="32" height="16" rx="8" fill="#1F6B4A"/><rect x="-14" y="-6" width="28" height="4" rx="2" fill="#5FBF8F" opacity=".6"/></g>
-    ${card(x, y, 'Raku', 'Hep burada', false)}`;
 }
 
 // ---- Işık ve sinema efektleri ----
@@ -401,8 +371,8 @@ export function mountKutuphane({ root, db, me, onCount }) {
       </div>
       <div class="kt-shade"></div>
       <div class="kt-bar top"></div><div class="kt-bar bot"></div>
-      <div class="kt-title" aria-hidden="true"><b data-title>KÜTÜPHANE</b><span data-title-sub>Raku seni bekliyordu</span></div>
-      <span class="kt-hud" style="left:1rem; top:calc(5% + .6rem)"><span class="kt-live"></span><span data-hud>Raku çalışıyor</span></span>
+      <div class="kt-title" aria-hidden="true"><b data-title>KÜTÜPHANE</b><span data-title-sub>Yerin hazır, hoş geldin</span></div>
+      <span class="kt-hud" style="left:1rem; top:calc(5% + .6rem)"><span class="kt-live"></span><span data-hud>Masalar hazır</span></span>
       <span class="kt-hud kt-wide" style="right:3.9rem; top:calc(5% + .6rem)"><span data-place-ic>${icon('library', 'w-3.5 h-3.5', 2.4)}</span> <span data-place-hud>Sessiz çalışma salonu</span></span>
       <button type="button" class="kt-hud !p-2" data-full style="right:1rem; top:calc(5% + .45rem)" aria-label="Tam ekran"></button>
       <span class="kt-hud hidden" data-more style="right:1rem; bottom:calc(5% + .7rem)"></span>
@@ -571,8 +541,8 @@ export function mountKutuphane({ root, db, me, onCount }) {
     if (sig !== lastSig) { lastSig = sig; paintScene(sat); }
     updateMins();
     const n = sat.length;
-    $('[data-hud]').textContent = n ? `${n} kişi + Raku çalışıyor` : 'Raku çalışıyor · masalar boş';
-    $('[data-count]').textContent = `${n + 1} kişi`;
+    $('[data-hud]').textContent = n ? `${n} kişi çalışıyor` : 'Masalar boş, ilk sen otur';
+    $('[data-count]').textContent = `${n} kişi`;
     const more = others.length - capacity();
     $('[data-more]').classList.toggle('hidden', more <= 0);
     if (more > 0) $('[data-more]').textContent = `+${more} kişi daha çalışıyor`;
@@ -589,16 +559,16 @@ export function mountKutuphane({ root, db, me, onCount }) {
     let i = 0;
     const out = TABLES.map((t, ti) => {
       const seats = SEATS.filter(s => s.t === ti);
-      const front = seats.map(s => chairFront(s.x, t.y + t.h)).join('') + (t.raku ? chairFront(t.raku, t.y + t.h) : '');
+      const front = seats.map(s => chairFront(s.x, t.y + t.h)).join('');
       const backs = seats.map(s => {
         const x = at.get(s.key);
         return chairBack(s.x, t.y) + (x ? token(s.x, t.y, x.p, i++, x.me, fresh(x.p.id)) : '');
-      }).join('') + (t.raku ? chairBack(t.raku, t.y) + rakuToken(t.raku, t.y) : '');
+      }).join('');
       const props = seats.map(s => {
         const x = at.get(s.key);
         if (!x) return bookStack(s.x, t.y);
         return openBook(s.x, t.y, x.me) + card(s.x, t.y, x.me ? 'Sen' : x.p.ad, x.p.ders || '', x.me, `data-mins="${x.p.basladi || 0}" data-ders="${esc(x.p.ders || '')}"`);
-      }).join('') + (t.raku ? rakuDesk(t.raku, t.y) : '');
+      }).join('');
       return front + backs + table(t) + props;
     }).join('');
     $('[data-scene] [data-g]').innerHTML = out;
@@ -608,8 +578,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     const fresh = id => { const f = !seen.has(id); seen.add(id); return f; };
     const placed = sat.map((x, i) => ({ ...x, at: x.me ? sp.me : sp.others[sat.filter(y => !y.me).indexOf(x)] })).filter(x => x.at);
     // yukarıdakiler önce çizilsin (aşağıdakinin kartı üstte kalsın)
-    const items = [...placed.map((x, i) => ({ y: x.at[1], svg: pin(x.at[0], x.at[1], x.p, i, x.me, fresh(x.p.id)) + card(x.at[0], x.at[1] + 5, x.me ? 'Sen' : x.p.ad, x.p.ders || '', x.me, `data-mins="${x.p.basladi || 0}" data-ders="${esc(x.p.ders || '')}"`) })),
-      { y: sp.raku[1], svg: rakuPin(sp.raku[0], sp.raku[1]) + card(sp.raku[0], sp.raku[1] + 5, 'Raku', 'Hep burada', false) }];
+    const items = [...placed.map((x, i) => ({ y: x.at[1], svg: pin(x.at[0], x.at[1], x.p, i, x.me, fresh(x.p.id)) + card(x.at[0], x.at[1] + 5, x.me ? 'Sen' : x.p.ad, x.p.ders || '', x.me, `data-mins="${x.p.basladi || 0}" data-ders="${esc(x.p.ders || '')}"`) }))];
     $('[data-scene] [data-g]').innerHTML = items.sort((a, b) => a.y - b.y).map(x => x.svg).join('');
   }
   function updateMins() {
@@ -622,10 +591,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
   function paintList(sat) {
     const now = Date.now();
     const rows = [
-      `<li class="flex items-center gap-3 p-2 rounded-2xl bg-[var(--shell)]">
-        <span class="w-10 h-10 rounded-xl overflow-hidden bg-[#2A1D3A] shrink-0"><img src="/img/raku.webp" alt="" class="w-full h-full object-cover object-top"></span>
-        <span class="flex-1 min-w-0"><span class="block font-extrabold leading-tight">Raku</span><span class="block text-xs font-bold text-muted">Her zaman burada · kitap okuyor</span></span>
-      </li>`,
+      ...(sat.length ? [] : ['<li class="p-3 rounded-2xl bg-[var(--shell)] text-sm font-bold text-muted">Şu an salonda kimse yok. İlk oturan sen ol!</li>']),
       ...sat.map(x => `
         <li class="flex items-center gap-3 p-2 rounded-2xl ${x.me ? 'bg-[var(--primary-50)]' : ''}">
           ${avatarHtml(x.p.avatar, x.p.ad, 'w-10 h-10 text-sm', '!rounded-xl')}
@@ -658,7 +624,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
           <div class="flex-1 text-center sm:text-left">
             <p class="text-xs font-extrabold uppercase tracking-wider text-muted">Masadasın</p>
             <p class="font-display text-2xl font-semibold text-ink leading-tight mt-1">${esc(oturum.ders)}</p>
-            <p class="text-sm font-semibold text-muted mt-1">${oturum.hedefDk ? `${oturum.hedefDk} dakikalık odak turu.` : 'Süresiz çalışma: istediğin zaman kalkabilirsin.'} Telefonu bırak, Raku da seninle çalışıyor.</p>
+            <p class="text-sm font-semibold text-muted mt-1">${oturum.hedefDk ? `${oturum.hedefDk} dakikalık odak turu.` : 'Süresiz çalışma: istediğin zaman kalkabilirsin.'} Telefonu bırak, sadece dersine odaklan.</p>
             <button type="button" data-stop class="btn btn-ghost mt-4">${icon('log-out', 'w-4 h-4', 2.5)} Masadan kalk</button>
           </div>
         </div>`;
@@ -669,7 +635,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
     panel.innerHTML = `
       ${sonBitis ? `<div class="flex items-center gap-3 rounded-2xl bg-[#E4F8EF] px-4 py-3 mb-5">
           <span class="tile t-mint w-11 h-11 shrink-0">${icon('trophy', 'w-5 h-5', 2.2)}</span>
-          <p class="font-bold text-ink text-sm">Tebrikler! <b>${sonBitis.dk} dakika</b> ${esc(sonBitis.ders)} çalıştın. Raku seninle gurur duyuyor. Bir tur daha?</p>
+          <p class="font-bold text-ink text-sm">Tebrikler! <b>${sonBitis.dk} dakika</b> ${esc(sonBitis.ders)} çalıştın. Bir tur daha?</p>
         </div>` : ''}
       <p class="font-display text-xl font-semibold text-ink mb-4">Masaya otur</p>
       <label class="block text-sm font-bold text-slate-700 mb-1.5" for="kt-ders">Ne çalışacaksın?</label>

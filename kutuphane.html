@@ -15,7 +15,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kütüphane - Ömer Hoca Özel Ders & Dijital Arşiv</title>
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="/fav1.png">
+  <link rel="icon" type="image/png" href="/logo-simge.png">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -48,12 +48,12 @@
   <!-- ========================================================================= -->
   <!-- 1. SOL KENAR ÇUBUĞU (Sidebar - Sade & Sadece Ana Sayfa, Kütüphane, Profil) -->
   <!-- ========================================================================= -->
-  <aside class="w-full md:w-20 lg:w-20 bg-[#d4ff00] md:bg-white border-b-0 md:border-r border-slate-200/80 flex md:flex-col justify-between items-center py-3 md:py-6 px-4 md:px-0 z-30 flex-shrink-0">
+  <aside class="w-full md:w-20 lg:w-20 bg-[#FFC629] md:bg-white border-b-0 md:border-r border-slate-200/80 flex md:flex-col justify-between items-center py-3 md:py-6 px-4 md:px-0 z-30 flex-shrink-0">
     
-    <!-- Üst: Rakun Logosu -->
+    <!-- Üst: Logo -->
     <div class="flex flex-col items-center gap-2">
       <a href="/" class="p-2 rounded-2xl hover:bg-black/10 md:hover:bg-slate-100 transition-all group flex items-center justify-center" title="Ana Sayfaya Dön">
-        <img src="/b25.png" alt="Rakun Logo" class="h-10 w-auto object-contain transform group-hover:scale-105 transition-transform" />
+        <img src="/logo-kare.png" alt="Ömer Hoca" class="h-10 w-10 object-contain transform group-hover:scale-105 transition-transform" />
       </a>
       <div class="hidden md:block w-8 h-[1px] bg-slate-100 my-2"></div>
     </div>
@@ -61,7 +61,7 @@
     <!-- Orta: Sadece Ana Sayfa ve Kütüphane İkonları -->
     <nav class="flex md:flex-col items-center gap-2 md:gap-4">
       <!-- Ana Sayfa Linki -->
-      <a href="/" class="p-3 rounded-2xl text-slate-800 md:text-slate-400 hover:text-slate-950 md:hover:text-[#6b46ff] hover:bg-black/10 md:hover:bg-purple-50 transition-all flex items-center justify-center group relative" title="Ana Sayfa">
+      <a href="/" class="p-3 rounded-2xl text-slate-800 md:text-slate-400 hover:text-slate-950 md:hover:text-[#B5500B] hover:bg-black/10 md:hover:bg-[#FFF1C7] transition-all flex items-center justify-center group relative" title="Ana Sayfa">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
         </svg>
@@ -69,7 +69,7 @@
       </a>
 
       <!-- Kütüphane (Aktif Sayfa) -->
-      <a href="kutuphane.html" class="p-3 rounded-2xl bg-[#6b46ff] text-white shadow-lg shadow-purple-950/25 transition-all flex items-center justify-center group relative" title="Kütüphane">
+      <a href="kutuphane.html" class="p-3 rounded-2xl bg-[#2D2A4A] text-white shadow-lg shadow-amber-900/25 transition-all flex items-center justify-center group relative" title="Kütüphane">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
         </svg>
@@ -77,7 +77,7 @@
       </a>
 
       <!-- Oyun Dükkanı -->
-      <a href="/oyun-dukkani" class="p-3 rounded-2xl text-slate-800 md:text-slate-400 hover:text-slate-950 md:hover:text-[#6b46ff] hover:bg-black/10 md:hover:bg-purple-50 transition-all flex items-center justify-center group relative" title="Oyun Dükkanı">
+      <a href="/oyun-dukkani" class="p-3 rounded-2xl text-slate-800 md:text-slate-400 hover:text-slate-950 md:hover:text-[#B5500B] hover:bg-black/10 md:hover:bg-[#FFF1C7] transition-all flex items-center justify-center group relative" title="Oyun Dükkanı">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
           <line x1="6" y1="12" x2="10" y2="12"></line>
           <line x1="8" y1="10" x2="8" y2="14"></line>
@@ -108,7 +108,7 @@
   <main class="flex-1 bg-slate-50 flex flex-col h-full overflow-hidden">
     
     <!-- Üst Arama Çubuğu (Mobilde Canlı Fıstık Yeşili & rounded-b-[2.5rem] Kavisli) -->
-    <header class="px-5 md:px-8 pt-2 md:pt-6 pb-6 md:pb-6 bg-[#d4ff00] md:bg-slate-50/80 backdrop-blur-md border-b-0 md:border-b border-slate-200/60 rounded-b-[2.5rem] md:rounded-none shadow-lg md:shadow-none flex-shrink-0 z-10">
+    <header class="px-5 md:px-8 pt-2 md:pt-6 pb-6 md:pb-6 bg-[#FFC629] md:bg-slate-50/80 backdrop-blur-md border-b-0 md:border-b border-slate-200/60 rounded-b-[2.5rem] md:rounded-none shadow-lg md:shadow-none flex-shrink-0 z-10">
       <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
         
         <!-- Arama Çubuğu (Geniş & Modern) -->
@@ -123,7 +123,7 @@
             id="search-input"
             oninput="window.handleSearch()"
             placeholder="PDF veya konu ara..." 
-            class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200/80 rounded-2xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6b46ff]/30 focus:border-[#6b46ff] transition-all shadow-sm"
+            class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200/80 rounded-2xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E39A00]/30 focus:border-[#E39A00] transition-all shadow-sm"
           />
         </div>
 
@@ -139,7 +139,7 @@
       <div class="mt-3 flex items-center justify-between lg:hidden">
         <span id="mobile-doc-count" class="text-xs font-bold text-slate-900/80">Yükleniyor...</span>
         <button onclick="window.toggleFilterDrawer()" class="px-4 py-2 bg-slate-950 text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-md active:scale-95 transition-all">
-          <svg class="w-4 h-4 text-[#d4ff00]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-[#FFC629]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
           </svg>
           Sınıf Seç & Filtrele
@@ -190,7 +190,7 @@
   <!-- ========================================================================= -->
   <!-- 3. SAĞ PANEL (Filtreleme & Günün Tavsiyesi - Fıstık Yeşili Arka Plan) -->
   <!-- ========================================================================= -->
-  <aside id="filter-sidebar" class="w-full lg:w-80 xl:w-96 bg-[#d4ff00] text-slate-900 flex flex-col justify-between p-6 md:p-8 flex-shrink-0 z-20 overflow-y-auto hidden lg:flex border-l border-black/10">
+  <aside id="filter-sidebar" class="w-full lg:w-80 xl:w-96 bg-[#FFC629] text-slate-900 flex flex-col justify-between p-6 md:p-8 flex-shrink-0 z-20 overflow-y-auto hidden lg:flex border-l border-black/10">
     
     <div>
       <!-- Sağ Panel Başlık -->
@@ -209,9 +209,9 @@
       <!-- Sınıf Seviyesi Filtre Butonları Listesi (5. Sınıftan 12. Sınıfa) -->
       <div class="space-y-2 mb-8">
         <!-- Tüm PDF'ler -->
-        <button onclick="window.filterCategory('all')" id="filter-btn-all" class="filter-btn w-full text-left px-4 py-3 rounded-2xl bg-[#6b46ff] text-white font-extrabold text-xs flex items-center justify-between shadow-md shadow-purple-950/20 transition-all">
+        <button onclick="window.filterCategory('all')" id="filter-btn-all" class="filter-btn w-full text-left px-4 py-3 rounded-2xl bg-[#2D2A4A] text-white font-extrabold text-xs flex items-center justify-between shadow-md shadow-amber-900/20 transition-all">
           <span class="flex items-center gap-2.5">
-            <span class="w-2 h-2 rounded-full bg-[#d4ff00]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#FFC629]"></span>
             Tüm PDF'ler
           </span>
           <span id="counter-all" class="text-[11px] bg-white/20 px-2 py-0.5 rounded-md font-bold">0</span>
@@ -294,7 +294,7 @@
       <div id="featured-card-container" class="bg-white rounded-3xl p-5 shadow-xl border border-slate-100 relative overflow-hidden">
         <!-- Rozet -->
         <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 bg-[#d4ff00] text-slate-950 text-xs font-black rounded-full flex items-center gap-1.5 shadow-sm">
+          <span class="px-3 py-1 bg-[#FFC629] text-slate-950 text-xs font-black rounded-full flex items-center gap-1.5 shadow-sm">
             <span>⭐</span> Günün Tavsiyesi
           </span>
           <span class="text-xs font-bold text-slate-400">#ÖmerHoca</span>
@@ -305,8 +305,8 @@
         </h3>
 
         <!-- Öne Çıkan PDF Butonu -->
-        <button id="featured-btn" class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-black py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-purple-950/20 active:scale-[0.98]">
-          <svg class="w-4 h-4 text-[#d4ff00]" fill="currentColor" viewBox="0 0 24 24">
+        <button id="featured-btn" class="w-full bg-[#2D2A4A] hover:bg-[#45406E] text-white font-black py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-900/20 active:scale-[0.98]">
+          <svg class="w-4 h-4 text-[#FFC629]" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
           </svg>
           Tavsiye PDF'i İncele
@@ -317,7 +317,7 @@
 
     <!-- Alt Not / Destek -->
     <div class="pt-4 mt-4 border-t border-black/10 text-center">
-      <a href="/#iletisim" class="text-xs font-extrabold text-slate-950 underline hover:text-[#6b46ff] transition-colors inline-block">
+      <a href="/#iletisim" class="text-xs font-extrabold text-slate-950 underline hover:text-[#B5500B] transition-colors inline-block">
         Ömer Hoca ile İletişime Geçin
       </a>
     </div>
@@ -329,7 +329,7 @@
   <!-- MOBİL İÇİN FİLTRE DRAWER (Bottom Sheet / Modal) -->
   <!-- ========================================================================= -->
   <div id="mobile-filter-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden transition-opacity" onclick="window.toggleFilterDrawer()"></div>
-  <div id="mobile-filter-drawer" class="fixed bottom-0 left-0 right-0 bg-[#d4ff00] rounded-t-[2.5rem] p-6 text-slate-950 z-50 transform translate-y-full transition-transform duration-300 max-h-[85vh] overflow-y-auto lg:hidden">
+  <div id="mobile-filter-drawer" class="fixed bottom-0 left-0 right-0 bg-[#FFC629] rounded-t-[2.5rem] p-6 text-slate-950 z-50 transform translate-y-full transition-transform duration-300 max-h-[85vh] overflow-y-auto lg:hidden">
     <div class="w-12 h-1 bg-black/20 rounded-full mx-auto mb-5"></div>
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-black">Sınıf Seviyesi Seçin</h2>
@@ -340,7 +340,7 @@
     
     <!-- Sınıf Butonları Grid (Mobil) -->
     <div class="grid grid-cols-3 gap-2 mb-6">
-      <button onclick="window.filterCategory('all'); window.toggleFilterDrawer();" class="p-3 bg-[#6b46ff] text-white font-bold rounded-2xl text-xs text-center col-span-3 shadow-md shadow-purple-950/20">Tüm PDF'ler</button>
+      <button onclick="window.filterCategory('all'); window.toggleFilterDrawer();" class="p-3 bg-[#2D2A4A] text-white font-bold rounded-2xl text-xs text-center col-span-3 shadow-md shadow-amber-900/20">Tüm PDF'ler</button>
       <button onclick="window.filterCategory('5. Sınıf'); window.toggleFilterDrawer();" class="p-2.5 bg-black/10 font-bold rounded-2xl text-xs text-center">5. Sınıf</button>
       <button onclick="window.filterCategory('6. Sınıf'); window.toggleFilterDrawer();" class="p-2.5 bg-black/10 font-bold rounded-2xl text-xs text-center">6. Sınıf</button>
       <button onclick="window.filterCategory('7. Sınıf'); window.toggleFilterDrawer();" class="p-2.5 bg-black/10 font-bold rounded-2xl text-xs text-center">7. Sınıf</button>
@@ -353,9 +353,9 @@
 
     <!-- Günün Tavsiyesi (Mobil) -->
     <div class="bg-white rounded-3xl p-5 shadow-lg">
-      <span class="px-2.5 py-1 bg-[#d4ff00] text-slate-950 text-[11px] font-black rounded-full mb-2 inline-block">⭐ Günün Tavsiyesi</span>
+      <span class="px-2.5 py-1 bg-[#FFC629] text-slate-950 text-[11px] font-black rounded-full mb-2 inline-block">⭐ Günün Tavsiyesi</span>
       <h3 id="mobile-featured-title" class="font-extrabold text-sm text-slate-900 mb-3">8. Sınıf Üslü Sayılar Çalışma Kağıdı</h3>
-      <button id="mobile-featured-btn" class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center shadow-md">Tavsiye PDF'i İncele</button>
+      <button id="mobile-featured-btn" class="w-full bg-[#2D2A4A] hover:bg-[#45406E] text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center shadow-md">Tavsiye PDF'i İncele</button>
     </div>
   </div>
 
@@ -425,6 +425,8 @@
   <!-- FIRESTORE REAL-TIME DOKÜMAN ENTEGRASYONU & CANLI VIEW SAYACI -->
   <!-- ========================================================================= -->
   <script type="module">
+    import { canliBasla } from '/canli.js';
+    canliBasla();
     import { db } from './firebase-config.js';
     import { 
       collection, 
@@ -613,7 +615,7 @@
         const themeGradients = {
           'blue': 'bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-800 shadow-indigo-500/20',
           'emerald': 'bg-gradient-to-br from-emerald-500 via-teal-600 to-teal-800 shadow-teal-500/20',
-          'violet': 'bg-gradient-to-br from-violet-600 via-purple-600 to-purple-900 shadow-purple-500/20',
+          'violet': 'bg-gradient-to-br from-violet-600 via-purple-600 to-purple-900 shadow-amber-900/20',
           'rose': 'bg-gradient-to-br from-rose-500 via-pink-600 to-rose-700 shadow-rose-500/20',
           'amber': 'bg-gradient-to-br from-amber-500 via-orange-500 to-orange-700 shadow-orange-500/20',
           'cyan': 'bg-gradient-to-br from-cyan-500 via-blue-600 to-blue-800 shadow-cyan-500/20'
@@ -624,7 +626,7 @@
           '6. Sınıf': 'bg-gradient-to-br from-teal-400 via-emerald-500 to-teal-700 shadow-emerald-500/20',
           '7. Sınıf': 'bg-gradient-to-br from-cyan-500 via-sky-600 to-blue-700 shadow-sky-500/20',
           '8. Sınıf': 'bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-800 shadow-blue-500/20',
-          '9. Sınıf': 'bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-800 shadow-purple-500/20',
+          '9. Sınıf': 'bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-800 shadow-amber-900/20',
           '10. Sınıf': 'bg-gradient-to-br from-fuchsia-500 via-pink-600 to-rose-700 shadow-pink-500/20',
           '11. Sınıf': 'bg-gradient-to-br from-rose-500 via-red-600 to-orange-600 shadow-rose-500/20',
           '12. Sınıf': 'bg-gradient-to-br from-indigo-600 via-blue-700 to-slate-900 shadow-indigo-500/20'
@@ -785,7 +787,7 @@
 
       const filterButtons = document.querySelectorAll('.filter-btn');
       filterButtons.forEach(btn => {
-        btn.classList.remove('bg-[#6b46ff]', 'text-white', 'shadow-md', 'shadow-purple-950/20', 'bg-slate-950');
+        btn.classList.remove('bg-[#2D2A4A]', 'text-white', 'shadow-md', 'shadow-amber-900/20', 'bg-slate-950');
         btn.classList.add('bg-black/5', 'hover:bg-black/10', 'text-slate-950', 'border', 'border-black/5');
       });
 
@@ -800,7 +802,7 @@
       const activeBtn = document.getElementById(btnId);
       if (activeBtn) {
         activeBtn.classList.remove('bg-black/5', 'hover:bg-black/10', 'border', 'border-black/5', 'bg-yellow-300/80', 'text-slate-950');
-        activeBtn.classList.add('bg-[#6b46ff]', 'text-white', 'shadow-md', 'shadow-purple-950/20');
+        activeBtn.classList.add('bg-[#2D2A4A]', 'text-white', 'shadow-md', 'shadow-amber-900/20');
       }
 
       const titleElement = document.getElementById('active-category-title');

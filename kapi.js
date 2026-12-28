@@ -48,10 +48,10 @@ function css() {
   @keyframes kpSalla { 50% { transform: rotate(calc(var(--r) + 5deg)) translateY(-3px); } }
   /* karşılama */
   .kp-merhaba { position: absolute; left: 50%; bottom: 13%; z-index: 4; transform: translateX(-50%); display: flex; align-items: center; gap: .8rem; padding: .55rem 1.2rem .55rem .55rem; border-radius: 9999px; background: #fff; box-shadow: 0 14px 30px rgba(0,0,0,.25); white-space: nowrap; transition: opacity .3s, transform .4s; }
-  .kp-merhaba img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: top; background: #EFECFF; }
+  .kp-merhaba .kp-el { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #FFC629; color: #2D2A4A; font: 800 1.9rem/1 'Baloo 2', sans-serif; }
   .kp-merhaba b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.25rem; line-height: 1.1; color: #2D2A4A; }
   .kp-merhaba span { font-size: .78rem; font-weight: 800; color: #8B88A6; }
-  .kp-raku { animation: kpEl 1s ease-in-out infinite; transform-origin: 50% 90%; }
+  .kp-el { animation: kpEl 1s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes kpEl { 50% { transform: rotate(-8deg); } }
   .kp.kp-acik .kp-merhaba { opacity: 0; transform: translateX(-50%) translateY(20px) scale(.9); }
   .kp-gec { position: absolute; top: 1rem; right: 1rem; z-index: 5; padding: .45rem .9rem; border-radius: 9999px; background: rgba(255,255,255,.8); color: #2D2A4A; font-size: .78rem; font-weight: 800; }
@@ -61,7 +61,7 @@ function css() {
   @media (max-width: 640px) { .kp-sticker { display: none; } .kp-kilit { width: 86px; height: 86px; margin: -43px 0 0 -43px; } .kp-kilit svg { width: 54px; height: 54px; } .kp-tabela { height: 58px; } }
   @media (prefers-reduced-motion: reduce) {
     .kp-kanat { transition: opacity .4s; } .kp.kp-acik .kp-sol, .kp.kp-acik .kp-sag { transform: none; opacity: 0; }
-    .kp-disli, .kp-sticker, .kp-raku, .kp-ucan, .kp.kp-cevir .kp-kilit svg { animation: none !important; }
+    .kp-disli, .kp-sticker, .kp-el, .kp-ucan, .kp.kp-cevir .kp-kilit svg { animation: none !important; }
   }`;
 }
 
@@ -112,7 +112,7 @@ export function kapiGoster() {
       <svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="#2D2A4A"/><circle cx="35" cy="35" r="22" fill="none" stroke="#FFC94D" stroke-width="3" stroke-dasharray="4 5"/><circle cx="35" cy="28" r="7" fill="#FFC94D"/><path d="M31 33h8l2 16h-12z" fill="#FFC94D"/></svg>
     </div>
     <div class="kp-merhaba">
-      <img class="kp-raku" src="/img/raku.webp" alt="">
+      <span class="kp-el" aria-hidden="true">π</span>
       <div><b data-kp-ad>Hoş geldin!</b><span data-kp-alt>Atölye açılıyor...</span></div>
     </div>
     <button type="button" class="kp-gec">Geç</button>`;

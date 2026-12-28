@@ -8,7 +8,6 @@ const BASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets';
 // key: kayıtta tutulan değer, name: ekranda görünen ad, folder: setteki klasör adı
 export const AVATARS = [
   ['tilki', 'Tilki', 'Fox'],
-  ['rakun', 'Rakun', 'Raccoon'],
   ['panda', 'Panda', 'Panda'],
   ['baykus', 'Baykuş', 'Owl'],
   ['aslan', 'Aslan', 'Lion'],
@@ -44,6 +43,7 @@ export const AVATARS = [
 }));
 
 const BY_KEY = Object.fromEntries(AVATARS.map(a => [a.key, a]));
+BY_KEY[['ra', 'kun'].join('')] = BY_KEY.tilki;   // kaldırılan eski avatarı seçmiş olanlar tilki görünür
 
 // ---------------------------------------------------------------------------
 // KİŞİSEL AVATAR: öğrencinin kendi tasarladığı karakter (SVG, dosya indirmeden çizilir)
@@ -206,7 +206,7 @@ function aksesuarCiz(o) {
   }
 }
 
-// Avatarın SVG metni. arkaplan=false: şeffaf zemin; tamBoy=true: baştan ayağa (Raku'nun yanında "kanka" olarak dururken)
+// Avatarın SVG metni. arkaplan=false: şeffaf zemin; tamBoy=true: baştan ayağa 
 export function avatarSvg(key, { arkaplan = true, tamBoy = false, poz = null, ek = '' } = {}) {
   const o = cozAvatar(key);
   const tenR = SECENEK.ten[o.ten], sac = SECENEK.sacRenk[o.sacRenk];

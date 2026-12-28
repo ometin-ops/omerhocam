@@ -97,7 +97,7 @@ export function sirala(bolum) {
 export function canliBasla() {
   hazirla();
   // Oyun, video ve çizim alanlarında dikkat dağıtmaz
-  const DOKUN = 'button, .btn, .side-link, .bottom a, .shortcut, .gorev, .topic-chip, .pill, .card, .tk, [data-nav]';
+  const DOKUN = 'button, .btn, .side-link, .bottom a, .shortcut, .gorev, .topic-chip, .pill, .card, .tk, [data-nav], a.group, a[class*="bg-"]';
   const KAPALI = 'canvas, video, iframe, input, textarea, select, [data-sakin], .hl-arena, .cz';
   document.addEventListener('pointerdown', e => {
     if (e.button || SAKIN.matches || !(e.target instanceof Element)) return;

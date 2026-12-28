@@ -17,7 +17,7 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
     : `<button type="button" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span></button>`;
   if (side) {
     side.innerHTML = `
-      <a href="${esc(logoHref)}" class="side-logo" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo"></a>
+      <a href="${esc(logoHref)}" class="side-logo" aria-label="Ana sayfa"><img src="/logo-kare.png" alt="Ömer Hoca"></a>
       <nav class="flex flex-col items-center gap-1.5" aria-label="Menü">${items.map(it => link(it, 'side-link')).join('')}</nav>
       <div class="side-spacer"></div>
       <div class="flex flex-col items-center gap-1.5">${footer.map(it => link(it, 'side-link')).join('')}</div>`;

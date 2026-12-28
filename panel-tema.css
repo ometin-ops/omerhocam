@@ -24,7 +24,7 @@
 }
 
 html, body { background: var(--bg); }
-html:not(.yonetim) .app-main { background-image: url("%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23F2B705' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.26'%3E%3Cpath d='M34 40h24M46 28v24M150 30l18 18M168 30l-18 18M214 96h26M36 132h26M49 119v.1M49 145v.1M112 100h24M112 112h24M196 170l22 34h-44zM60 214a14 14 0 1 0 .1 0M128 190c8-8 24-6 30-10M136 188v26M150 186v26'/%3E%3C/svg%3E") !important; }
+html:not(.yonetim) .app-main { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23F2B705' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.15'%3E%3Cpath d='M34 40h24M46 28v24M150 30l18 18M168 30l-18 18M214 96h26M36 132h26M49 119v.1M49 145v.1M112 100h24M112 112h24M196 170l22 34h-44zM60 214a14 14 0 1 0 .1 0M128 190c8-8 24-6 30-10M136 188v26M150 186v26'/%3E%3C/svg%3E") !important; }
 body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink); }
 .font-display { font-family: 'Baloo 2', 'Plus Jakarta Sans', sans-serif; }
 .text-ink { color: var(--ink); }

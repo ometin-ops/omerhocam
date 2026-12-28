@@ -3,7 +3,7 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data.json(); } catch { /* boş bildirim */ }
   e.waitUntil(Promise.all([
-    self.registration.showNotification(m.baslik || 'Yeni talep', { body: m.metin || '', icon: '/fav1.png', badge: '/fav1.png', lang: 'tr', data: { url: '/bildirim' } }),
+    self.registration.showNotification(m.baslik || 'Yeni talep', { body: m.metin || '', icon: '/logo-simge.png', badge: '/logo-simge.png', lang: 'tr', data: { url: '/bildirim' } }),
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage('yenile'))),
   ]));
 });

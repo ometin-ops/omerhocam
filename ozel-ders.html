@@ -15,7 +15,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Özel Ders — Ömer Hoca ile Yeni Nesil Matematik</title>
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="/fav1.png">
+  <link rel="icon" type="image/png" href="/logo-simge.png">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Caveat, Plus Jakarta Sans & Inter -->
@@ -35,7 +35,7 @@
     }
     @keyframes blink-caret {
       from, to { border-color: transparent; }
-      50% { border-color: #6b46ff; }
+      50% { border-color: #2D2A4A; }
     }
     @keyframes hide-caret {
       to { border-right-color: transparent; }
@@ -45,7 +45,7 @@
       overflow: hidden;
       white-space: nowrap;
       width: 0;
-      border-right: 3px solid #6b46ff;
+      border-right: 3px solid #2D2A4A;
       animation: typing 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards,
                  blink-caret 0.7s step-end infinite,
                  hide-caret 0.1s 2.9s forwards;
@@ -71,15 +71,15 @@
     })();
   </script>
 </head>
-<body class="bg-[#d4ff00] text-slate-900 min-h-screen flex flex-col antialiased selection:bg-[#6b46ff] selection:text-[#d4ff00]">
+<body class="bg-[#FFC629] text-slate-900 min-h-screen flex flex-col antialiased selection:bg-[#2D2A4A] selection:text-[#FFC629]">
 
   <!-- ========================================================================= -->
   <!-- 1. SLIDER BÖLÜMÜ (Ekranı Kaplayan Karusel Kapsayıcısı) -->
   <!-- ========================================================================= -->
-  <section class="min-h-[calc(100vh-60px)] md:min-h-screen flex flex-col justify-between relative overflow-hidden bg-[#d4ff00]">
+  <section class="min-h-[calc(100vh-60px)] md:min-h-screen flex flex-col justify-between relative overflow-hidden bg-[#FFC629]">
     
     <!-- Üst Navigasyon Çubuğu (Header) -->
-    <header class="flex-shrink-0 bg-[#d4ff00]/95 backdrop-blur-md border-b border-black/10 py-3 px-4 md:px-8 z-40">
+    <header class="flex-shrink-0 bg-[#FFC629]/95 backdrop-blur-md border-b border-black/10 py-3 px-4 md:px-8 z-40">
       <div class="max-w-6xl mx-auto flex items-center justify-between">
         
         <!-- Sol: Geri Dön Butonu -->
@@ -94,15 +94,15 @@
 
         <!-- Orta: Logo & Başlık -->
         <a href="/" class="flex items-center gap-2 group" title="Ömer Hoca Ana Sayfası">
-          <img src="/b25.png" alt="Rakun Logo" class="h-8 md:h-9 w-auto object-contain transform group-hover:scale-105 transition-transform" />
+          <img src="/logo.png" alt="Ömer Hoca" class="h-5 sm:h-7 md:h-9 w-auto object-contain transform group-hover:scale-105 transition-transform" />
           <span class="font-black text-slate-950 text-sm md:text-base tracking-tight hidden sm:inline-block">
-            Ömer Hoca <span class="text-purple-700">•</span> Özel Ders
+            Ömer Hoca <span class="text-[#B5500B]">•</span> Özel Ders
           </span>
         </a>
 
         <!-- Sağ: Bilgi Al (İletişim Çekmecesi) -->
         <button onclick="openContactDrawer()" 
-           class="inline-flex items-center gap-2 bg-[#6b46ff] hover:bg-purple-700 text-white font-black px-3.5 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer">
+           class="inline-flex items-center gap-2 bg-[#2D2A4A] hover:bg-[#45406E] text-white font-black px-3.5 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
           </svg>
@@ -116,7 +116,7 @@
     <div class="w-full flex justify-center pt-8 pb-3 z-10 select-none px-4">
       <div class="relative inline-block -rotate-2">
         <h1 class="handwriting-anim text-2xl sm:text-3xl md:text-5xl font-bold font-handwriting text-slate-900 tracking-wide pb-1">
-          Ömer Hoca <span class="text-[#6b46ff]">- Matematik Öğretmeni</span>
+          Ömer Hoca <span class="text-[#B5500B]">- Matematik Öğretmeni</span>
         </h1>
         <!-- Animasyonlu El Çizimi Alt Çizgi (Hand-drawn squiggly underline) -->
         <svg class="absolute -bottom-2 sm:-bottom-3 left-0 w-full h-3 sm:h-4 text-slate-900 overflow-visible pointer-events-none" viewBox="0 0 350 18" fill="none" preserveAspectRatio="none">
@@ -135,7 +135,7 @@
 
       <!-- Sol Yön Oku -->
       <button onclick="prevSlide()" 
-              class="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-slate-950/80 hover:bg-slate-950 text-[#d4ff00] backdrop-blur-md flex items-center justify-center shadow-xl active:scale-90 transition-all border border-white/10" 
+              class="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-slate-950/80 hover:bg-slate-950 text-[#FFC629] backdrop-blur-md flex items-center justify-center shadow-xl active:scale-90 transition-all border border-white/10" 
               title="Önceki Özellik"
               aria-label="Önceki">
         <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
@@ -145,7 +145,7 @@
 
       <!-- Sağ Yön Oku -->
       <button onclick="nextSlide()" 
-              class="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-slate-950/80 hover:bg-slate-950 text-[#d4ff00] backdrop-blur-md flex items-center justify-center shadow-xl active:scale-90 transition-all border border-white/10" 
+              class="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-slate-950/80 hover:bg-slate-950 text-[#FFC629] backdrop-blur-md flex items-center justify-center shadow-xl active:scale-90 transition-all border border-white/10" 
               title="Sonraki Özellik"
               aria-label="Sonraki">
         <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
@@ -163,7 +163,7 @@
               <img src="/z1.png" alt="Öğrenciye Özel PDF'ler" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 01 • ÖĞRENCİYE ÖZEL PDF'LER
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -183,7 +183,7 @@
               <img src="/z2.png" alt="7/24 Soru Sorabilme" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 02 • 7/24 SORU SORABİLME
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -203,7 +203,7 @@
               <img src="/z3.png" alt="Akıllı Deneme Analizi" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 03 • AKILLI DENEME ANALİZİ
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -223,7 +223,7 @@
               <img src="/z4.png" alt="Konu ve Genel Denemeleri" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 04 • KONU VE GENEL DENEMELERİ
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -243,7 +243,7 @@
               <img src="/z5.png" alt="Kaynak ve Kitap Desteği" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 05 • KAYNAK VE KİTAP DESTEĞİ
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -263,7 +263,7 @@
               <img src="/z6.png" alt="Online Kütüphanede Ders Çalışma" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 06 • ONLİNE KÜTÜPHANEDE DERS ÇALIŞMA
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -283,7 +283,7 @@
               <img src="/z7.png" alt="Öğrenci Takibi ve Planlama" class="max-h-[35vh] sm:max-h-[42vh] md:max-h-[58vh] w-auto object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.32)] select-none hover:scale-105 transition-transform duration-500" />
             </div>
             <div class="w-full md:w-1/2 flex flex-col justify-center text-center md:text-left px-2">
-              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#d4ff00] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
+              <span class="inline-block w-fit px-3 py-1 bg-slate-950 text-[#FFC629] text-xs font-black rounded-lg uppercase tracking-wider mb-2 md:mb-3 shadow-sm mx-auto md:mx-0">
                 07 • ÖĞRENCİ TAKİBİ VE PLANLAMA
               </span>
               <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 md:mb-4 leading-tight">
@@ -294,7 +294,7 @@
               </p>
               <div>
                 <a href="#paketler" 
-                   class="inline-flex items-center gap-2 bg-[#6b46ff] hover:bg-purple-700 text-white font-black px-6 py-2.5 rounded-full text-sm shadow-md hover:scale-105 active:scale-95 transition-all">
+                   class="inline-flex items-center gap-2 bg-[#2D2A4A] hover:bg-[#45406E] text-white font-black px-6 py-2.5 rounded-full text-sm shadow-md hover:scale-105 active:scale-95 transition-all">
                   <span>Paketleri ve Fiyatları Gör</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
                 </a>
@@ -307,7 +307,7 @@
     </div>
 
     <!-- Alt Navigasyon Barı: Sayaç, Noktalar ve 'Tüm Paketleri İncele' Butonu -->
-    <div class="flex-shrink-0 bg-[#d4ff00]/95 backdrop-blur-md border-t border-black/10 py-3.5 px-6 z-40">
+    <div class="flex-shrink-0 bg-[#FFC629]/95 backdrop-blur-md border-t border-black/10 py-3.5 px-6 z-40">
       <div class="max-w-6xl mx-auto flex items-center justify-between">
         
         <!-- Sol: Sayaç -->
@@ -322,7 +322,7 @@
 
         <!-- Sağ: Yumuşak Kaydırma (Smooth Scroll) ile Paketlere İnen Buton -->
         <a href="#paketler" 
-           class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900 hover:text-purple-700 transition-all group cursor-pointer bg-black/5 hover:bg-black/10 px-3.5 py-1.5 rounded-full border border-black/5">
+           class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900 hover:text-[#8A3C06] transition-all group cursor-pointer bg-black/5 hover:bg-black/10 px-3.5 py-1.5 rounded-full border border-black/5">
           <span>Tüm Paketleri İncele</span>
           <svg class="w-3.5 h-3.5 transform group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -337,12 +337,12 @@
   <!-- ========================================================================= -->
   <!-- 2. FİYATLANDIRMA / PAKETLER BÖLÜMÜ (#paketler) -->
   <!-- ========================================================================= -->
-  <section id="paketler" class="bg-[#d4ff00] text-slate-900 py-16 md:py-24 border-t border-black/10 relative overflow-hidden">
+  <section id="paketler" class="bg-[#FFC629] text-slate-900 py-16 md:py-24 border-t border-black/10 relative overflow-hidden">
     <div class="max-w-6xl mx-auto px-0 sm:px-6">
 
       <!-- Bölüm Başlığı & Açıklama -->
       <div class="text-center max-w-3xl mx-auto mb-12 md:mb-16 px-4">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950 text-[#d4ff00] text-xs md:text-sm font-black tracking-wider uppercase mb-4 shadow-md">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950 text-[#FFC629] text-xs md:text-sm font-black tracking-wider uppercase mb-4 shadow-md">
           🎯 Sana Özel Başarı Programları
         </div>
         <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
@@ -357,11 +357,11 @@
       <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 px-4 pb-8 md:grid md:grid-cols-3 md:overflow-visible md:px-0 items-stretch scroll-smooth">
 
         <!-- 1. KART: LGS ÖZEL DERS -->
-        <div class="w-[85vw] max-w-md shrink-0 snap-center overflow-hidden md:w-auto bg-white border-t-4 border-slate-900 rounded-3xl shadow-2xl hover:shadow-purple-950/20 hover:-translate-y-2 transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between relative border border-slate-100">
+        <div class="w-[85vw] max-w-md shrink-0 snap-center overflow-hidden md:w-auto bg-white border-t-4 border-slate-900 rounded-3xl shadow-2xl hover:shadow-amber-900/20 hover:-translate-y-2 transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between relative border border-slate-100">
           <div>
             <!-- Rozet -->
             <div class="flex items-center justify-between mb-4">
-              <span class="inline-flex items-center gap-1 bg-[#6b46ff] text-white px-3.5 py-1 rounded-full text-xs font-black shadow-sm">
+              <span class="inline-flex items-center gap-1 bg-[#2D2A4A] text-white px-3.5 py-1 rounded-full text-xs font-black shadow-sm">
                 🔥 En Çok Seçilen
               </span>
               <span class="text-xs font-bold text-slate-500">8. Sınıf & LGS</span>
@@ -373,7 +373,7 @@
 
             <!-- Görsel / Önizleme Placeholder -->
             <div class="mb-5 w-full rounded-2xl overflow-hidden relative border border-slate-100 shadow-inner group">
-              <img src="/lgs1.png" alt="LGS Özel Ders Kapağı" class="w-full h-auto object-cover rounded-xl group-hover:scale-105 transition-transform duration-500" />
+              <img src="/lgs2.png" alt="LGS Özel Ders Kapağı" class="w-full h-auto object-cover rounded-xl group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute inset-0 bg-black/10 flex items-center justify-center pointer-events-none">
                 <span class="px-3 py-1 bg-slate-950/80 text-white text-xs font-bold rounded-full backdrop-blur-sm">LGS Hazırlık</span>
               </div>
@@ -393,35 +393,35 @@
             <p class="text-[11px] font-black text-slate-400 tracking-wider uppercase mb-3">PAKET İÇERİĞİ</p>
             <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 font-medium mb-8">
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
-                <span>Rakun App'e sınırsız erişim</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
+                <span>Öğrenci paneline sınırsız erişim</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Öğrenciye özel PDF'ler</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Kitap ve doküman desteği</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Düzenli deneme ve takibi</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Online kütüphane ile beraber ders çalışma</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Öğrenciye Özel Eksik Konu Analizi</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>7/24 soru sorabilme</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Ücretsiz tanışma dersi</span>
               </li>
             </ul>
@@ -430,13 +430,13 @@
           <!-- Buton -->
           <button type="button"
              onclick="openContactDrawer()"
-             class="w-full block text-center bg-[#6b46ff] hover:bg-[#5835ea] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-sm cursor-pointer">
+             class="w-full block text-center bg-[#2D2A4A] hover:bg-[#45406E] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-sm cursor-pointer">
             Ücretsiz Tanışma Dersine Başla
           </button>
         </div>
 
         <!-- 2. KART: YKS ÖZEL DERS (Öne Çıkan) -->
-        <div class="w-[85vw] max-w-md shrink-0 snap-center overflow-hidden md:w-auto bg-white border-t-4 border-slate-900 rounded-3xl shadow-2xl hover:shadow-purple-950/20 hover:-translate-y-2 transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between relative border border-slate-100">
+        <div class="w-[85vw] max-w-md shrink-0 snap-center overflow-hidden md:w-auto bg-white border-t-4 border-slate-900 rounded-3xl shadow-2xl hover:shadow-amber-900/20 hover:-translate-y-2 transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between relative border border-slate-100">
           <div>
             <!-- Rozet -->
             <div class="flex items-center justify-end mb-4">
@@ -449,7 +449,7 @@
 
             <!-- Görsel / Önizleme Placeholder -->
             <div class="mb-5 w-full rounded-2xl overflow-hidden relative border border-slate-100 shadow-inner group">
-              <img src="/yks1.png" alt="YKS Özel Ders Kapağı" class="w-full h-auto object-cover rounded-xl group-hover:scale-105 transition-transform duration-500" />
+              <img src="/yks2.png" alt="YKS Özel Ders Kapağı" class="w-full h-auto object-cover rounded-xl group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute inset-0 bg-black/10 flex items-center justify-center pointer-events-none">
                 <span class="px-3 py-1 bg-slate-950/80 text-white text-xs font-bold rounded-full backdrop-blur-sm">YKS Hazırlık</span>
               </div>
@@ -469,35 +469,35 @@
             <p class="text-[11px] font-black text-slate-400 tracking-wider uppercase mb-3">PAKET İÇERİĞİ</p>
             <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 font-medium mb-8">
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
-                <span>Rakun App'e sınırsız erişim</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
+                <span>Öğrenci paneline sınırsız erişim</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Öğrenciye özel PDF'ler</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Kitap ve doküman desteği</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Düzenli deneme ve takibi</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Online kütüphane ile beraber ders çalışma</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Öğrenciye Özel Eksik Konu Analizi</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>7/24 soru sorabilme</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Ücretsiz tanışma dersi</span>
               </li>
             </ul>
@@ -506,17 +506,17 @@
           <!-- Buton -->
           <button type="button"
              onclick="openContactDrawer()"
-             class="w-full block text-center bg-[#6b46ff] hover:bg-[#5835ea] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-sm cursor-pointer">
+             class="w-full block text-center bg-[#2D2A4A] hover:bg-[#45406E] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-sm cursor-pointer">
             Ücretsiz Tanışma Dersine Başla
           </button>
         </div>
 
         <!-- 3. KART: ARA SINIF ÖZEL DERS -->
-        <div class="w-[85vw] max-w-md shrink-0 snap-center overflow-hidden md:w-auto bg-white border-t-4 border-slate-900 rounded-3xl shadow-2xl hover:shadow-purple-950/20 hover:-translate-y-2 transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between relative border border-slate-100">
+        <div class="w-[85vw] max-w-md shrink-0 snap-center overflow-hidden md:w-auto bg-white border-t-4 border-slate-900 rounded-3xl shadow-2xl hover:shadow-amber-900/20 hover:-translate-y-2 transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between relative border border-slate-100">
           <div>
             <!-- Rozet -->
             <div class="flex items-center justify-between mb-4">
-              <span class="inline-flex items-center gap-1 bg-[#6b46ff]/10 text-[#6b46ff] px-3 py-1 rounded-full text-xs font-bold border border-[#6b46ff]/20">
+              <span class="inline-flex items-center gap-1 bg-[#FFC629]/30 text-[#B5500B] px-3 py-1 rounded-full text-xs font-bold border border-[#E39A00]/20">
                 ⭐ Temelden Zirveye
               </span>
               <span class="text-xs font-bold text-slate-500">5, 6, 7, 9, 10, 11. Sınıf</span>
@@ -528,7 +528,7 @@
 
             <!-- Görsel / Önizleme Placeholder -->
             <div class="mb-5 w-full rounded-2xl overflow-hidden relative border border-slate-100 shadow-inner group">
-              <img src="/arasınıf1.png" alt="Ara Sınıf Özel Ders Kapağı" class="w-full h-auto object-cover rounded-xl group-hover:scale-105 transition-transform duration-500" />
+              <img src="/arasinif2.png" alt="Ara Sınıf Özel Ders Kapağı" class="w-full h-auto object-cover rounded-xl group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute inset-0 bg-black/10 flex items-center justify-center pointer-events-none">
                 <span class="px-3 py-1 bg-slate-950/80 text-white text-xs font-bold rounded-full backdrop-blur-sm">Okul & Temel</span>
               </div>
@@ -548,31 +548,31 @@
             <p class="text-[11px] font-black text-slate-400 tracking-wider uppercase mb-3">PAKET İÇERİĞİ</p>
             <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 font-medium mb-8">
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
-                <span>Rakun App'e sınırsız erişim</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
+                <span>Öğrenci paneline sınırsız erişim</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Maarif modele uygun PDF'ler</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Yazılılara özel kamplar</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Kitap ve doküman desteği</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Düzenli deneme ve takibi</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Online kütüphane ile beraber ders çalışma</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <span class="text-[#6b46ff] font-extrabold mt-0.5">✓</span>
+                <span class="text-[#B5500B] font-extrabold mt-0.5">✓</span>
                 <span>Öğrenciye Özel Eksik Konu Analizi</span>
               </li>
             </ul>
@@ -581,7 +581,7 @@
           <!-- Buton -->
           <button type="button"
              onclick="openContactDrawer()"
-             class="w-full block text-center bg-[#6b46ff] hover:bg-[#5835ea] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-sm cursor-pointer">
+             class="w-full block text-center bg-[#2D2A4A] hover:bg-[#45406E] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-sm cursor-pointer">
             Ücretsiz Tanışma Dersine Başla
           </button>
         </div>
@@ -594,11 +594,11 @@
   <!-- ========================================================================= -->
   <!-- 3. ÖĞRENCİ VE VELİ YORUMLARI (TESTIMONIALS) -->
   <!-- ========================================================================= -->
-  <section class="bg-[#d4ff00] text-slate-900 py-16 md:py-24 border-t border-black/10 relative overflow-hidden">
+  <section class="bg-[#FFC629] text-slate-900 py-16 md:py-24 border-t border-black/10 relative overflow-hidden">
     <div class="w-full">
       <!-- Bölüm Başlığı -->
       <div class="text-center max-w-3xl mx-auto mb-8 px-4">
-        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#6b46ff]/10 text-[#6b46ff] text-xs md:text-sm font-semibold mb-3 border border-[#6b46ff]/20">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFC629]/30 text-[#B5500B] text-xs md:text-sm font-semibold mb-3 border border-[#E39A00]/20">
           ✨ Memnuniyet Oranımız %100
         </div>
         <h2 class="text-slate-900 text-3xl md:text-4xl font-bold text-center">
@@ -607,12 +607,12 @@
       </div>
 
       <!-- Yorum Kartları (Hem Mobilde Hem Masaüstünde Yatay Kaydırma / Carousel) -->
-      <div class="flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-6 px-4 md:px-8 pb-8 w-full max-w-full scroll-smooth cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-black/5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#6b46ff]/60 hover:[&::-webkit-scrollbar-thumb]:bg-[#6b46ff] [&::-webkit-scrollbar-thumb]:rounded-full">
+      <div class="flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-6 px-4 md:px-8 pb-8 w-full max-w-full scroll-smooth cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-black/5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#2D2A4A]/60 hover:[&::-webkit-scrollbar-thumb]:bg-[#2D2A4A] [&::-webkit-scrollbar-thumb]:rounded-full">
         
         <!-- 1. Yorum (LGS Velisi) -->
         <div class="shrink-0 snap-center w-[85vw] md:w-[400px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 p-6 md:p-8 flex flex-col justify-between border border-slate-100 whitespace-normal break-words">
           <div class="whitespace-normal break-words">
-            <svg class="w-8 h-8 text-[#6b46ff] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-8 h-8 text-[#B5500B] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
             <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-normal whitespace-normal break-words">
@@ -622,7 +622,7 @@
           <div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Merve T.</h3>
-              <span class="inline-block bg-[#6b46ff] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
+              <span class="inline-block bg-[#2D2A4A] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
                 8. Sınıf Velisi
               </span>
             </div>
@@ -639,7 +639,7 @@
         <!-- 2. Yorum (YKS Öğrencisi) -->
         <div class="shrink-0 snap-center w-[85vw] md:w-[400px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 p-6 md:p-8 flex flex-col justify-between border border-slate-100 whitespace-normal break-words">
           <div class="whitespace-normal break-words">
-            <svg class="w-8 h-8 text-[#6b46ff] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-8 h-8 text-[#B5500B] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
             <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-normal whitespace-normal break-words">
@@ -649,7 +649,7 @@
           <div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Burak</h3>
-              <span class="inline-block bg-[#6b46ff] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
+              <span class="inline-block bg-[#2D2A4A] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
                 12. Sınıf (YKS)
               </span>
             </div>
@@ -666,7 +666,7 @@
         <!-- 3. Yorum (Ara Sınıf Öğrencisi) -->
         <div class="shrink-0 snap-center w-[85vw] md:w-[400px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 p-6 md:p-8 flex flex-col justify-between border border-slate-100 whitespace-normal break-words">
           <div class="whitespace-normal break-words">
-            <svg class="w-8 h-8 text-[#6b46ff] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-8 h-8 text-[#B5500B] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
             <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-normal whitespace-normal break-words">
@@ -676,7 +676,7 @@
           <div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Elif Su</h3>
-              <span class="inline-block bg-[#6b46ff] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
+              <span class="inline-block bg-[#2D2A4A] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
                 7. Sınıf Öğrencisi
               </span>
             </div>
@@ -693,7 +693,7 @@
         <!-- 4. Yorum (Lise Velisi) -->
         <div class="shrink-0 snap-center w-[85vw] md:w-[400px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 p-6 md:p-8 flex flex-col justify-between border border-slate-100 whitespace-normal break-words">
           <div class="whitespace-normal break-words">
-            <svg class="w-8 h-8 text-[#6b46ff] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-8 h-8 text-[#B5500B] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
             <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-normal whitespace-normal break-words">
@@ -703,7 +703,7 @@
           <div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Hakan Bey</h3>
-              <span class="inline-block bg-[#6b46ff] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
+              <span class="inline-block bg-[#2D2A4A] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
                 11. Sınıf Velisi
               </span>
             </div>
@@ -720,7 +720,7 @@
         <!-- 5. Yorum (YKS Mezun Öğrencisi) -->
         <div class="shrink-0 snap-center w-[85vw] md:w-[400px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 p-6 md:p-8 flex flex-col justify-between border border-slate-100 whitespace-normal break-words">
           <div class="whitespace-normal break-words">
-            <svg class="w-8 h-8 text-[#6b46ff] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-8 h-8 text-[#B5500B] opacity-50 mb-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
             </svg>
             <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-normal whitespace-normal break-words">
@@ -730,7 +730,7 @@
           <div class="mt-6 pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Zeynep</h3>
-              <span class="inline-block bg-[#6b46ff] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
+              <span class="inline-block bg-[#2D2A4A] text-white text-xs px-2.5 py-0.5 rounded-full font-bold mt-1 shadow-sm">
                 Mezun Öğrenci
               </span>
             </div>
@@ -751,10 +751,10 @@
   <!-- ========================================================================= -->
   <!-- 4. ALT BİLGİ (Footer) -->
   <!-- ========================================================================= -->
-  <footer class="bg-[#d4ff00] border-t border-black/10 py-8 px-6 text-center text-xs md:text-sm font-semibold text-slate-800">
+  <footer class="bg-[#FFC629] border-t border-black/10 py-8 px-6 text-center text-xs md:text-sm font-semibold text-slate-800">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2">
-        <img src="/b25.png" alt="Rakun Logo" class="h-6 w-auto object-contain" />
+        <img src="/logo.png" alt="Ömer Hoca" class="h-6 w-auto object-contain" />
         <span>© 2026 Ömer Hoca Özel Ders & Kampüs. Tüm hakları saklıdır.</span>
       </div>
       <div class="flex items-center gap-4 text-slate-900 font-bold">
@@ -959,10 +959,10 @@
   <div id="contact-drawer" class="fixed top-0 right-0 h-full w-full md:w-96 z-[9999] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
     
     <!-- Drawer Başlık -->
-    <div class="flex items-center justify-between px-6 py-5 bg-[#6b46ff] text-white flex-shrink-0">
+    <div class="flex items-center justify-between px-6 py-5 bg-[#2D2A4A] text-white flex-shrink-0">
       <div>
         <h2 class="text-xl font-black tracking-tight">İletişim Formu</h2>
-        <p class="text-purple-100 text-sm mt-0.5">Size en kısa sürede dönüş yapacağız.</p>
+        <p class="text-[#FFE9A3] text-sm mt-0.5">Size en kısa sürede dönüş yapacağız.</p>
       </div>
       <button onclick="closeDrawer()" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors focus:outline-none cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -986,7 +986,7 @@
         <div>
           <label for="d-adsoyad" class="block text-sm font-bold text-gray-700 mb-1.5">Ad ve Soyad</label>
           <input type="text" id="d-adsoyad" name="AdSoyad" placeholder="Örn: Ahmet Yılmaz" required
-            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#6b46ff] focus:ring-2 focus:ring-[#6b46ff]/20 transition-all font-medium text-gray-900">
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#E39A00] focus:ring-2 focus:ring-[#E39A00]/20 transition-all font-medium text-gray-900">
         </div>
 
         <!-- Öğrenci / Veli -->
@@ -994,11 +994,11 @@
           <label class="block text-sm font-bold text-gray-700 mb-2">Öğrenci misiniz, Veli misiniz?</label>
           <div class="flex gap-6">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="d-rol" value="Öğrenci" class="w-4 h-4 accent-[#6b46ff]" checked>
+              <input type="radio" name="d-rol" value="Öğrenci" class="w-4 h-4 accent-[#E39A00]" checked>
               <span class="text-sm font-medium text-gray-700">Öğrenci</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="d-rol" value="Veli" class="w-4 h-4 accent-[#6b46ff]">
+              <input type="radio" name="d-rol" value="Veli" class="w-4 h-4 accent-[#E39A00]">
               <span class="text-sm font-medium text-gray-700">Veli</span>
             </label>
           </div>
@@ -1008,14 +1008,14 @@
         <div>
           <label for="d-telefon" class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
           <input type="tel" id="d-telefon" name="Telefon" placeholder="0 (5__) ___ __ __" required
-            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#6b46ff] focus:ring-2 focus:ring-[#6b46ff]/20 transition-all font-medium text-gray-900">
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#E39A00] focus:ring-2 focus:ring-[#E39A00]/20 transition-all font-medium text-gray-900">
         </div>
 
         <!-- Açıklama -->
         <div>
           <label for="d-aciklama" class="block text-sm font-bold text-gray-700 mb-1.5">Açıklama</label>
           <textarea id="d-aciklama" name="Aciklama" rows="5" placeholder="Mesajınızı buraya yazabilirsiniz..." required
-            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#6b46ff] focus:ring-2 focus:ring-[#6b46ff]/20 transition-all font-medium text-gray-900 resize-none"></textarea>
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:border-[#E39A00] focus:ring-2 focus:ring-[#E39A00]/20 transition-all font-medium text-gray-900 resize-none"></textarea>
         </div>
 
       </form>
@@ -1023,7 +1023,7 @@
 
     <!-- Gönder Butonu (Sabit Alt) -->
     <div id="drawer-btn-container" class="px-6 py-5 border-t border-gray-100 flex-shrink-0">
-      <button type="button" id="submit-btn" onclick="sendDrawerEmail(event)" class="w-full bg-slate-950 text-[#d4ff00] hover:bg-slate-800 py-4 rounded-xl font-black text-lg active:scale-[0.98] transition-all shadow-lg shadow-black/20 cursor-pointer">
+      <button type="button" id="submit-btn" onclick="sendDrawerEmail(event)" class="w-full bg-slate-950 text-[#FFC629] hover:bg-slate-800 py-4 rounded-xl font-black text-lg active:scale-[0.98] transition-all shadow-lg shadow-black/20 cursor-pointer">
         Gönder
       </button>
     </div>
@@ -1041,16 +1041,16 @@
     >
       <!-- Yavaş ve Zarif Dışa Yayılan Dalga (3s Ping & Pulse Efektleri) -->
       <span
-        class="absolute -inset-2 rounded-full bg-[#6b46ff] opacity-40 animate-ping pointer-events-none"
+        class="absolute -inset-2 rounded-full bg-[#2D2A4A] opacity-40 animate-ping pointer-events-none"
         style="animation-duration: 3s; animation-timing-function: cubic-bezier(0, 0, 0.2, 1);"
       ></span>
       <span
-        class="absolute -inset-3.5 rounded-full bg-[#6b46ff]/20 animate-pulse pointer-events-none"
+        class="absolute -inset-3.5 rounded-full bg-[#FFC629]/30 animate-pulse pointer-events-none"
         style="animation-duration: 3s;"
       ></span>
 
       <!-- Dairesel Mor Buton -->
-      <div class="relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-[#6b46ff] hover:bg-[#5835ea] active:scale-95 text-[#d4ff00] shadow-2xl shadow-purple-950/50 border-2 border-white flex items-center justify-center transition-all duration-300 group-hover:scale-110">
+      <div class="relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-[#2D2A4A] hover:bg-[#45406E] active:scale-95 text-[#FFC629] shadow-2xl shadow-amber-900/50 border-2 border-white flex items-center justify-center transition-all duration-300 group-hover:scale-110">
         <svg
           class="w-7 h-7 md:w-8 md:h-8 fill-none stroke-current stroke-[2.2] transform group-hover:rotate-12 transition-transform duration-300"
           viewBox="0 0 24 24"
@@ -1064,11 +1064,15 @@
       </div>
 
       <!-- Hover Tooltip (Bilgi Al) -->
-      <span class="absolute right-full mr-3.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-slate-950 text-[#d4ff00] font-black text-xs shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap hidden sm:block">
+      <span class="absolute right-full mr-3.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-slate-950 text-[#FFC629] font-black text-xs shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap hidden sm:block">
         Bilgi Al 🚀
       </span>
     </button>
   </div>
 
+  <script type="module">
+    import { canliBasla } from '/canli.js';
+    canliBasla();
+  </script>
 </body>
 </html>
