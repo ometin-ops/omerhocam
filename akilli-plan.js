@@ -6,7 +6,7 @@
 // Konusu belirtilmemiş kitaplar araya serpiştirilir. İzlenmiş / yapılmış içerik ve öğretmenin tarihi gelmemiş dersler konmaz.
 // kaynak: 'v:video' · 't:video' (test) · 'p:video:sıra' (PDF) · 'k:kitap:ilk-son' (sayfa) · 'r:konu' (tekrar); bölünenlerin ara parçası '#1' ile biter
 import { icon } from './ikon.js';
-import { videoKonusu } from './konular.js';
+import { videoKonusu, videoDersi, VIDEO_DERSLERI } from './konular.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const iki = n => String(n).padStart(2, '0');
@@ -37,7 +37,7 @@ export function planUret({ bas, gunSayisi, saatler, basla, simdi = 0, videolar, 
   const zaman = v => v.tarih || (v.createdAt?.toMillis ? new Date(v.createdAt.toMillis()).toISOString().slice(0, 10) : '9999');
   const sirali = [...videolar].sort((a, b) => zaman(a).localeCompare(zaman(b)) || a.id.localeCompare(b.id));
   const videoIsleri = v => {
-    const p = ilerleme(v.id) || {}, l = [], ek = { enErken: v.tarih || '', ders: 'Matematik' }, ad = v.title || 'Ders videosu', iz = p.izleme_yuzde || 0;
+    const p = ilerleme(v.id) || {}, l = [], ek = { enErken: v.tarih || '', ders: VIDEO_DERSLERI.find(d => d.id === videoDersi(v)).ad }, ad = v.title || 'Ders videosu', iz = p.izleme_yuzde || 0;
     if (iz < 90 && !var_.has('v:' + v.id)) l.push({ ...ek, kaynak: 'v:' + v.id, tur: 'ders', baslik: ad, sure: besle(videoDk(v) * (1 - iz / 100) * 1.2) });
     const n = (v.test || []).length;
     if (n && !p.test_toplam && !var_.has('t:' + v.id)) l.push({ ...ek, kaynak: 't:' + v.id, tur: 'soru', baslik: `Konu testi: ${ad}`, sure: Math.min(50, besle(n * 2)) });

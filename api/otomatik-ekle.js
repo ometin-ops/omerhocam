@@ -41,7 +41,7 @@ function konular() {
   const src = fs.readFileSync(path.join(process.cwd(), 'konular.js'), 'utf8').replace(/^export /gm, '');
   const mod = { exports: {} };
   const sonuc = new Function('exports', 'module', 'require', `${src}
-return typeof konuListesi === 'function' ? { konuListesi, videoKonusu, konuBul } : null;`)(mod.exports, mod, require);
+return typeof konuListesi === 'function' ? { konuListesi, videoKonusu, konuBul, videoDersi } : null;`)(mod.exports, mod, require);
   mufredat = sonuc || (mod.exports.konuListesi ? mod.exports : null);
   if (!mufredat) throw new Error('Müfredat dosyası okunamadı.');
   return mufredat;
@@ -49,7 +49,9 @@ return typeof konuListesi === 'function' ? { konuListesi, videoKonusu, konuBul }
 
 const ytId = v => v.video_id || String(v.url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] || null;
 const kalemoMu = s => /kalemo/i.test(s || '');
-const kodBul = s => { const m = String(s || '').match(/(?:^|[^\d])(\d{1,2})\s*MAT\s*(\d{1,2})(?!\d)/i); return m ? `${Number(m[1])}MAT${Number(m[2])}` : null; };
+// "6MAT1", "6 FEN 2", "6TÜR3" -> "6MAT1", "6FEN2", "6TUR3"
+const kodBul = s => { const m = String(s || '').match(/(?:^|[^\d])(\d{1,2})\s*(MAT|FEN|T[UÜ]R)\s*(\d{1,2})(?!\d)/i); return m ? `${Number(m[1])}${/^t/i.test(m[2]) ? 'TUR' : m[2].toUpperCase()}${Number(m[3])}` : null; };
+const DERSLER = ['matematik', 'turkce', 'fen'];
 
 // Drive klasöründeki dosyalar: [{ id, ad }] (klasör "Bağlantıya sahip olan herkes" ile paylaşılmalı)
 async function klasorOku(id) {
@@ -69,7 +71,7 @@ async function esitle(db) {
   const kaynaklar = ayar.kaynaklar || [];
   const rapor = { eklenen: [], kalemo: [], pdf: [], hatalar: [] };
   if (!kaynaklar.length) return rapor;
-  const { konuListesi, videoKonusu, konuBul } = konular();
+  const { konuListesi, videoKonusu, konuBul, videoDersi } = konular();
 
   const snap = await db.collection('videolar').get();
   const videolar = snap.docs.map(d => ({ ref: d.ref, ...d.data() }));
@@ -86,14 +88,15 @@ async function esitle(db) {
     const ks = konuListesi(k.grade);
     for (const v of liste.videolar) {
       if (var_.has(v.id)) continue;
-      if (kalemoMu(v.title)) { bekleyenKalemo.push({ ...v, grade: k.grade }); continue; }
+      if (kalemoMu(v.title)) { bekleyenKalemo.push({ ...v, grade: k.grade, ders: k.ders }); continue; }
       if (kalan-- <= 0) break;
       let info = {};
       try { info = await videoBilgi(v.id); } catch { /* bilgisiz ekle */ }
       const title = (info.title || v.title).slice(0, 120);
-      const konu = videoKonusu({ title }, ks);
+      const ders = videoDersi({ title, ders: k.ders });
+      const konu = videoKonusu({ title, ders }, ks);
       const data = {
-        title, url: `https://youtu.be/${v.id}`, grade: k.grade,
+        title, url: `https://youtu.be/${v.id}`, grade: k.grade, ders,
         konuId: konu?.id || null, tarih: info.tarih || null, sure: info.sure || null, description: (info.description || '').slice(0, 1500),
         siklik: 'orta', sorular: [], test: [], bolumler: info.bolumler || [], pdfler: [], kind: 'youtube', video_id: v.id,
         otomatik: true, kaynak: k.id, createdAt: FieldValue.serverTimestamp(),
@@ -109,7 +112,7 @@ async function esitle(db) {
   // 1b) Kalemo anlatımları -> aynı kodlu (yoksa aynı konulu) dersin ikinci videosu
   for (const v of bekleyenKalemo) {
     if (var_.has(v.id)) continue;
-    const kod = kodBul(v.title), ks = konuListesi(v.grade), konu = videoKonusu({ title: v.title }, ks);
+    const kod = kodBul(v.title), ks = konuListesi(v.grade), konu = videoKonusu({ title: v.title, ders: v.ders }, ks);
     const bos = videolar.filter(x => !x.kalemo_url);
     const hedef = (kod && bos.find(x => kodBul(x.title) === kod))
       || (konu && bos.find(x => x.konuId === konu.id || (!x.konuId && x.grade === v.grade && videoKonusu(x, ks)?.id === konu.id)));
@@ -133,7 +136,7 @@ async function esitle(db) {
       const kod = kodBul(f.ad);
       let hedef = kod ? videolar.find(v => kodBul(v.title) === kod) : null;
       if (!hedef) {
-        const konu = videoKonusu({ title: f.ad.replace(/\.pdf$/i, '') }, ks);
+        const konu = videoKonusu({ title: f.ad.replace(/\.pdf$/i, ''), ders: k.ders }, ks);
         if (konu) hedef = videolar.find(v => v.konuId === konu.id || (!v.konuId && videoKonusu(v, ks)?.id === konu.id));
       }
       if (!hedef) continue;   // videosu henüz yok; video gelince sonraki eşitlemede bağlanır
@@ -212,6 +215,7 @@ async function isle(req, res) {
         tur: k.tur === 'drive' ? 'drive' : 'youtube',
         id: String(k.id || ''),
         grade: String(k.grade || '').slice(0, 40),
+        ders: DERSLER.includes(k.ders) ? k.ders : 'matematik',
         baslik: String(k.baslik || '').slice(0, 120),
       })).filter(k => /^[\w-]{10,80}$/.test(k.id) && k.grade);
       await db.doc('ayarlar/otomatik').set({ kaynaklar }, { merge: true });

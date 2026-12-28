@@ -5,7 +5,7 @@
 
 import { kapiHazirla, kapiSesi } from './ses.js';
 
-const SEMBOL = ['+', '−', '×', '÷', '=', 'π', '√', '%', '∞', '²', '∑', '∠'];
+const SEMBOL = ['★', '●', '✦'];   // kapı açılınca saçılan yıldız ve konfetiler
 const RENK = ['#FFC94D', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#fff'];
 
 function css() {
@@ -44,7 +44,6 @@ function css() {
   .kp-ip { position: absolute; top: 0; width: 3px; height: 15%; background: #D98500; }
   .kp-sol .kp-ip { right: 80px; } .kp-sag .kp-ip { left: 80px; }
   /* çıkartmalar */
-  .kp-sticker { position: absolute; display: grid; place-items: center; border-radius: 1.1rem; font-family: 'Baloo 2', sans-serif; font-weight: 800; color: #2D2A4A; box-shadow: 0 6px 0 rgba(0,0,0,.14); transform: rotate(var(--r)); animation: kpSalla 2.6s ease-in-out infinite; }
   @keyframes kpSalla { 50% { transform: rotate(calc(var(--r) + 5deg)) translateY(-3px); } }
   /* karşılama */
   .kp-merhaba { position: absolute; left: 50%; bottom: 13%; z-index: 4; transform: translateX(-50%); display: flex; align-items: center; gap: .8rem; padding: .55rem 1.2rem .55rem .55rem; border-radius: 9999px; background: #fff; box-shadow: 0 14px 30px rgba(0,0,0,.25); white-space: nowrap; transition: opacity .3s, transform .4s; }
@@ -58,15 +57,14 @@ function css() {
   .kp.kp-acik .kp-gec { display: none; }
   .kp-ucan { position: absolute; left: 50%; top: 50%; z-index: 2; font-family: 'Baloo 2', sans-serif; font-weight: 800; pointer-events: none; animation: kpUc 1.2s cubic-bezier(.15,.7,.3,1) forwards; }
   @keyframes kpUc { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; } 70% { opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(var(--rr)); opacity: 0; } }
-  @media (max-width: 640px) { .kp-sticker { display: none; } .kp-kilit { width: 86px; height: 86px; margin: -43px 0 0 -43px; } .kp-kilit svg { width: 54px; height: 54px; } .kp-tabela { height: 58px; } }
+  @media (max-width: 640px) { .kp-kilit { width: 86px; height: 86px; margin: -43px 0 0 -43px; } .kp-kilit svg { width: 54px; height: 54px; } .kp-tabela { height: 58px; } }
   @media (prefers-reduced-motion: reduce) {
     .kp-kanat { transition: opacity .4s; } .kp.kp-acik .kp-sol, .kp.kp-acik .kp-sag { transform: none; opacity: 0; }
-    .kp-disli, .kp-sticker, .kp-el, .kp-ucan, .kp.kp-cevir .kp-kilit svg { animation: none !important; }
+    .kp-disli, .kp-el, .kp-ucan, .kp.kp-cevir .kp-kilit svg { animation: none !important; }
   }`;
 }
 
 const disli = (size, x, y, ters) => `<svg class="kp-disli ${ters ? 'ters' : ''}" style="width:${size}px;height:${size}px;${x}${y}" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M44 2h12l2 12a37 37 0 0 1 9 4l10-7 9 9-7 10a37 37 0 0 1 4 9l12 2v12l-12 2a37 37 0 0 1-4 9l7 10-9 9-10-7a37 37 0 0 1-9 4l-2 12H44l-2-12a37 37 0 0 1-9-4l-10 7-9-9 7-10a37 37 0 0 1-4-9L5 56V44l12-2a37 37 0 0 1 4-9l-7-10 9-9 10 7a37 37 0 0 1 9-4zM50 34a16 16 0 1 0 0 32 16 16 0 0 0 0-32z"/></svg>`;
-const sticker = (txt, bg, w, pos, r, d) => `<span class="kp-sticker" style="width:${w}px;height:${w}px;background:${bg};font-size:${w * .52}px;${pos};--r:${r}deg;animation-delay:-${d}s">${txt}</span>`;
 const pano = () => `<div class="kp-pano ust"><div class="kp-cizgi"></div></div><div class="kp-pano alt"><div class="kp-cizgi"></div></div>`;
 const civiler = side => [[6, 6], [6, 94], [94, 6], [94, 94], [50, 6], [50, 94]].map(([y, x]) => `<span class="kp-civi" style="top:calc(${y}% - 6px);${side === 'sol' ? 'left' : 'right'}:calc(${x === 50 ? 50 : x}% - 6px)"></span>`).join('');
 
@@ -93,9 +91,6 @@ export function kapiGoster() {
       ${disli(150, 'left:-40px;', 'bottom:-40px;')}${disli(80, 'left:70px;', 'bottom:70px;', true)}
       <span class="kp-ip"></span>
       <div class="kp-tabela">MATEMATİK&nbsp;</div>
-      ${sticker('π', '#FFC94D', 64, 'left:14%;top:44%', -10, 0)}
-      ${sticker('+', '#3CC9A6', 52, 'left:34%;top:62%', 8, .6)}
-      ${sticker('√', '#FF7EB3', 58, 'left:18%;bottom:16%', 6, 1.2)}
       <span class="kp-kol"></span>
     </div>
     <div class="kp-kanat kp-sag">
@@ -103,9 +98,6 @@ export function kapiGoster() {
       ${disli(170, 'right:-50px;', 'top:-50px;')}${disli(90, 'right:80px;', 'top:80px;', true)}
       <span class="kp-ip"></span>
       <div class="kp-tabela"><em>ATÖLYESİ</em></div>
-      ${sticker('×', '#4DB5F0', 56, 'right:16%;top:46%', 10, .3)}
-      ${sticker('%', '#FF8A6B', 60, 'right:32%;bottom:24%', -8, .9)}
-      ${sticker('∞', '#fff', 50, 'right:14%;bottom:12%', 4, 1.5)}
       <span class="kp-kol"></span>
     </div>
     <div class="kp-kilit" aria-hidden="true">

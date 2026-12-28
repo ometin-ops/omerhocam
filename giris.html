@@ -31,16 +31,12 @@
     .btn-g:hover { background: #FFF9E8; box-shadow: inset 0 0 0 2px #FFC629; } .btn-g:disabled { opacity: .6; cursor: not-allowed; }
     .alan { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
     .alan:focus { outline: none; box-shadow: 0 0 0 2px #FFC629; border-color: transparent; }
-    .gr-zemin span { position: absolute; font-family: 'Caveat', cursive; font-weight: 700; color: #fff; opacity: .75; animation: grSuz 7s ease-in-out infinite; }
-    @keyframes grSuz { 50% { transform: translateY(-22px) rotate(12deg); } }
-    @media (prefers-reduced-motion: reduce) { .gr-zemin span { animation: none; } }
     @keyframes draw-line { to { stroke-dashoffset: 0; } }
     .handwriting-underline { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw-line 1s cubic-bezier(0.4,0,0.2,1) .2s forwards; }
   </style>
 </head>
 <body class="bg-[#FFC629] min-h-screen flex flex-col text-slate-800 selection:bg-[#2D2A4A] selection:text-[#FFC629]">
 
-  <div class="gr-zemin fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true"><span style="left:6%;top:18%;font-size:5rem;animation-delay:0s">+</span><span style="left:14%;top:62%;font-size:6rem;animation-delay:-2s">÷</span><span style="left:84%;top:20%;font-size:6.5rem;animation-delay:-3.5s">π</span><span style="left:90%;top:66%;font-size:5rem;animation-delay:-1s">×</span><span style="left:78%;top:86%;font-size:4.5rem;animation-delay:-4.5s">√</span><span style="left:4%;top:88%;font-size:4.5rem;animation-delay:-5.5s">=</span></div>
 
   <header class="relative w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-center">
     <a href="/" aria-label="Ana Sayfa">

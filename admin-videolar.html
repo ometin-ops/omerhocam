@@ -57,11 +57,12 @@
         <h2 id="oto-baslik" class="font-black text-slate-900 flex items-center gap-2"><span class="w-8 h-8 rounded-xl bg-[#DDF5EC] text-[#159A7A] flex items-center justify-center"><i data-icon="rotate-ccw" class="w-4 h-4" data-stroke="2.5"></i></span>Otomatik ekleme</h2>
         <button type="button" id="oto-esitle" class="px-4 h-10 rounded-xl bg-[#2BB58F] hover:brightness-95 text-white text-sm font-extrabold shadow-md disabled:opacity-50">Şimdi eşitle</button>
       </div>
-      <p class="text-xs font-semibold text-slate-500 mb-3">Buraya eklediğin YouTube oynatma listelerindeki yeni videolar siteye kendiliğinden eklenir ve konusuna yerleşir. Başlığında <b>Kalemo</b> geçen video (ör. <b>6MAT1 Kalemo</b>), aynı kodlu dersin ikinci anlatımı olur. Drive klasörlerindeki PDF'ler adındaki koda göre (ör. <b>6MAT1.pdf</b>) aynı kodlu videoya bağlanır. Eşitleme her gün sabah, ayrıca öğrenciler ya da sen paneli açtığında en fazla 15 dakikada bir kendiliğinden yapılır. Liste "Liste dışı" ya da "Herkese açık", Drive klasörü "Bağlantıya sahip olan herkes" olmalı.</p>
+      <p class="text-xs font-semibold text-slate-500 mb-3">Buraya eklediğin YouTube oynatma listelerindeki yeni videolar siteye kendiliğinden eklenir ve konusuna yerleşir. Başlığında <b>Kalemo</b> geçen video (ör. <b>6MAT1 Kalemo</b>), aynı kodlu dersin ikinci anlatımı olur. Drive klasörlerindeki PDF'ler adındaki koda göre (ör. <b>6MAT1.pdf</b>) aynı kodlu videoya bağlanır. Fen için <b>6FEN1</b>, Türkçe için <b>6TUR1</b> biçimini kullan. Eşitleme her gün sabah, ayrıca öğrenciler ya da sen paneli açtığında en fazla 15 dakikada bir kendiliğinden yapılır. Liste "Liste dışı" ya da "Herkese açık", Drive klasörü "Bağlantıya sahip olan herkes" olmalı.</p>
       <ul id="oto-liste" class="space-y-2 mb-3"></ul>
-      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem_auto] gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_10rem_9.5rem_auto] gap-2.5">
         <input id="oto-url" type="url" class="field" placeholder="YouTube oynatma listesi ya da Drive klasörü bağlantısı" autocomplete="off" aria-label="Kaynak bağlantısı">
         <select id="oto-grade" class="field" aria-label="Sınıf"><option value="5. Sınıf">5. Sınıf</option><option value="6. Sınıf" selected>6. Sınıf</option><option value="7. Sınıf">7. Sınıf</option><option value="8. Sınıf (LGS)">8. Sınıf (LGS)</option><option value="9. Sınıf">9. Sınıf</option><option value="10. Sınıf">10. Sınıf</option><option value="11. Sınıf">11. Sınıf</option><option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option><option value="Tümü">Tüm öğrenciler</option></select>
+        <select id="oto-ders" class="field" aria-label="Ders"><option value="matematik">Matematik</option><option value="turkce">Türkçe</option><option value="fen">Fen Bilimleri</option></select>
         <button type="button" id="oto-ekle" class="px-5 h-12 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white font-extrabold shadow-md shadow-[#6C5CE7]/30 whitespace-nowrap disabled:opacity-50">Kaynak ekle</button>
       </div>
       <p id="oto-durum" class="text-sm font-bold mt-3 text-slate-500"></p>
@@ -74,12 +75,13 @@
         <div id="pl-kayitli" class="flex flex-wrap gap-1.5"></div>
       </div>
       <p class="text-xs font-semibold text-slate-500 mb-3">YouTube oynatma listesinin bağlantısını yapıştır. Listedeki videolar konularıyla eşleşir; siteye eklenmemiş olanları tek tuşla eklersin. Listeye yeni video ekledikçe buraya gelip "Listeyi getir"e basman yeter. Liste "Herkese açık" ya da "Liste dışı" olmalı.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem_auto] gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_10rem_9.5rem_auto] gap-2.5">
         <input id="pl-url" type="url" class="field" placeholder="https://www.youtube.com/playlist?list=..." autocomplete="off" aria-label="Oynatma listesi bağlantısı">
         <select id="pl-grade" class="field" aria-label="Sınıf">
           <option value="5. Sınıf">5. Sınıf</option><option value="6. Sınıf">6. Sınıf</option><option value="7. Sınıf">7. Sınıf</option><option value="8. Sınıf (LGS)">8. Sınıf (LGS)</option>
           <option value="9. Sınıf">9. Sınıf</option><option value="10. Sınıf">10. Sınıf</option><option value="11. Sınıf">11. Sınıf</option><option value="12. Sınıf (YKS)">12. Sınıf (YKS)</option><option value="Tümü">Tüm öğrenciler</option>
         </select>
+        <select id="pl-ders" class="field" aria-label="Ders"><option value="matematik">Matematik</option><option value="turkce">Türkçe</option><option value="fen">Fen Bilimleri</option></select>
         <button type="button" id="pl-getir" class="px-5 h-12 rounded-2xl bg-[#6C5CE7] hover:bg-[#5A4BD6] text-white font-extrabold shadow-md shadow-[#6C5CE7]/30 whitespace-nowrap">Listeyi getir</button>
       </div>
       <p id="pl-durum" class="hidden text-sm font-bold mt-3"></p>
@@ -116,7 +118,11 @@
             <label for="v-title" class="block text-sm font-bold text-slate-700 mb-1.5">Başlık</label>
             <input id="v-title" type="text" maxlength="120" class="field" placeholder="Örn: Üslü Sayılar — Konu Anlatımı 1">
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="v-ders" class="block text-sm font-bold text-slate-700 mb-1.5">Ders</label>
+              <select id="v-ders" class="field"><option value="matematik">Matematik</option><option value="turkce">Türkçe</option><option value="fen">Fen Bilimleri</option></select>
+            </div>
             <div>
               <label for="v-grade" class="block text-sm font-bold text-slate-700 mb-1.5">Kimler görsün?</label>
               <select id="v-grade" class="field">
@@ -336,7 +342,10 @@
     import { mountShell, ADMIN_NAV } from './kabuk.js';
     import { driveId } from './yazili-ortak.js';
     import { anahtarAraci, anahtarTemiz } from './cozum-admin.js';
-    import { sinifDersleri, konuBul, konuListesi, videoKonusu } from './konular.js';
+    import { sinifDersleri, konuBul, konuListesi, videoKonusu, videoDersi, VIDEO_DERSLERI } from './konular.js';
+    const dersAdi = id => VIDEO_DERSLERI.find(d => d.id === id)?.ad || 'Matematik';
+    // Sınıfın yalnızca seçilen dersteki konuları
+    const dersinKonulari = (grade, ders) => sinifDersleri(grade).filter(d => d.ad === dersAdi(ders));
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -846,12 +855,13 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     // ---------------------------------------------------------------
     // Sınıfa göre konu seçenekleri
     function konuSecenekleri(secili = '') {
-      const dersler = sinifDersleri(document.getElementById('v-grade').value);
+      const dersler = dersinKonulari(document.getElementById('v-grade').value, document.getElementById('v-ders').value);
       document.getElementById('konu-kutu').classList.toggle('hidden', !dersler.length);
       document.getElementById('v-konu').innerHTML = '<option value="">Konu seçilmedi</option>' + dersler.map(d => d.uniteler.map(u =>
         `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}"${k.id === secili ? ' selected' : ''}>${k.kod ? `${esc(k.kod)} · ` : ''}${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
     }
     document.getElementById('v-grade').addEventListener('change', () => konuSecenekleri(document.getElementById('v-konu').value));
+    document.getElementById('v-ders').addEventListener('change', () => konuSecenekleri());
     konuSecenekleri();
 
     function resetForm() {
@@ -882,6 +892,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       lastFetchedId = parseVideoUrl(v.url || '')?.id || null;   // düzenlerken otomatik doldurma yapma
       document.getElementById('v-title').value = v.title || '';
       document.getElementById('v-grade').value = v.grade || 'Tümü';
+      document.getElementById('v-ders').value = videoDersi(v);
       konuSecenekleri(v.konuId || '');
       document.getElementById('v-tarih').value = v.tarih || '';
       document.getElementById('v-desc').value = v.description || '';
@@ -925,6 +936,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       const data = {
         title, url,
         grade: document.getElementById('v-grade').value,
+        ders: document.getElementById('v-ders').value,
         konuId: document.getElementById('v-konu').value || null,
         tarih: document.getElementById('v-tarih').value || null,
         description: document.getElementById('v-desc').value.trim(),
@@ -944,6 +956,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         } catch { /* bölümsüz */ }
       }
       if (data.konuId) data.konu = konuBul(data.konuId)?.ad || '';
+      else if (eskiVideo?.konuId) data.konu = '';
 
       submitBtn.disabled = true;
       const label = submitBtn.textContent;
@@ -997,7 +1010,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         <li class="flex items-center gap-3 rounded-2xl bg-[#FBFAFF] border border-[#EEEAF7] px-3 py-2.5">
           <span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${k.tur === 'drive' ? 'bg-[#FFE9E2] text-[#E5603F]' : 'bg-[#F0EDFF] text-[#6C5CE7]'}">${icon(k.tur === 'drive' ? 'file-text' : 'list-video', 'w-4 h-4', 2.5)}</span>
           <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900 truncate">${esc(k.baslik || k.id)}</span>
-            <span class="block text-xs font-bold text-slate-500">${k.tur === 'drive' ? 'Drive PDF klasörü' : 'YouTube oynatma listesi'} · ${esc(k.grade)}</span></span>
+            <span class="block text-xs font-bold text-slate-500">${k.tur === 'drive' ? 'Drive PDF klasörü' : 'YouTube oynatma listesi'} · ${esc(k.grade)} · ${esc(dersAdi(k.ders))}</span></span>
           <button type="button" data-oto-sil="${i}" class="shrink-0 p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" aria-label="Kaynağı kaldır">${icon('trash', 'w-4 h-4')}</button>
         </li>`).join('') : '<li class="text-sm font-semibold text-slate-400">Henüz kaynak yok. Oynatma listesi ya da Drive klasörü bağlantısını aşağıya yapıştır.</li>';
       document.querySelectorAll('[data-oto-sil]').forEach(b => b.addEventListener('click', async () => {
@@ -1024,7 +1037,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     document.getElementById('oto-esitle').addEventListener('click', otoEsitle);
     document.getElementById('oto-ekle').addEventListener('click', async () => {
       const url = document.getElementById('oto-url').value.trim();
-      const grade = document.getElementById('oto-grade').value;
+      const grade = document.getElementById('oto-grade').value, ders = document.getElementById('oto-ders').value;
       const liste = url.match(/[?&]list=([\w-]+)/)?.[1];
       const klasor = url.match(/drive\.google\.com\/(?:drive\/(?:u\/\d+\/)?folders\/|open\?id=)([\w-]{10,})/)?.[1];
       if (!liste && !klasor) { otoDurum('hata', 'YouTube oynatma listesi (içinde "list=") ya da Google Drive klasörü bağlantısı yapıştır.'); return; }
@@ -1041,9 +1054,9 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
           if (!r.ok) throw new Error(j.message || 'Liste okunamadı.');
           baslik = j.baslik;
         } catch (err) { otoDurum('hata', esc(err.message)); b.disabled = false; return; }
-      } else baslik = `${grade} PDF klasörü`;
+      } else baslik = `${grade} ${dersAdi(ders)} PDF klasörü`;
       try {
-        otoKaynaklar = (await otoApi({ islem: 'kaydet', kaynaklar: [...otoKaynaklar, { tur: liste ? 'youtube' : 'drive', id, grade, baslik }] })).kaynaklar;
+        otoKaynaklar = (await otoApi({ islem: 'kaydet', kaynaklar: [...otoKaynaklar, { tur: liste ? 'youtube' : 'drive', id, grade, ders, baslik }] })).kaynaklar;
         document.getElementById('oto-url').value = '';
         otoCiz();
         await otoEsitle();
@@ -1065,6 +1078,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         const k = plKayitli()[Number(b.dataset.plK)];
         document.getElementById('pl-url').value = `https://www.youtube.com/playlist?list=${k.id}`;
         document.getElementById('pl-grade').value = k.grade;
+        document.getElementById('pl-ders').value = k.ders || 'matematik';
         plGetir();
       }));
     }
@@ -1074,15 +1088,15 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
       el.textContent = msg;
     }
     function plKonuSec(grade, secili) {
-      const dersler = sinifDersleri(grade);
+      const dersler = dersinKonulari(grade, document.getElementById('pl-ders').value);
       return `<option value="">Konu seçilmedi</option>` + dersler.map(d => d.uniteler.map(u => `<optgroup label="${esc(d.ad)} · ${esc(u.unite)}">${u.konular.map(k => `<option value="${esc(k.id)}" ${k.id === secili ? 'selected' : ''}>${k.kod ? `${esc(k.kod)} · ` : ''}${esc(k.ad)}</option>`).join('')}</optgroup>`).join('')).join('');
     }
     function plCiz() {
       const grade = document.getElementById('pl-grade').value;
       const ks = konuListesi(grade);
       const ekli = new Set(videos.flatMap(v => [v.video_id || parseVideoUrl(v.url)?.id, v.kalemo_id]).filter(Boolean));
-      plVideolar.forEach(v => { v.ekli = ekli.has(v.id); if (v.konuId === undefined) v.konuId = videoKonusu({ title: v.title }, ks)?.id || ''; });
-      const yeni = plVideolar.filter(v => !v.ekli);
+      plVideolar.forEach(v => { v.ekli = ekli.has(v.id); if (v.konuId === undefined) v.konuId = videoKonusu({ title: v.title, ders: document.getElementById('pl-ders').value }, ks)?.id || ''; });
+      const yeni = plVideolar.filter(v => !v.ekli), konulu = dersinKonulari(grade, document.getElementById('pl-ders').value).length > 0;
       document.getElementById('pl-ozet').textContent = `${plVideolar.length} video · ${plVideolar.length - yeni.length} zaten ekli · ${yeni.length} yeni`;
       document.getElementById('pl-liste').innerHTML = plVideolar.map((v, i) => `
         <li class="flex flex-wrap sm:flex-nowrap items-center gap-3 px-3 py-2.5 ${v.ekli ? 'bg-slate-50' : ''}">
@@ -1090,7 +1104,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
           <img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" class="w-20 aspect-video object-cover rounded-lg shrink-0" loading="lazy">
           <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900 leading-snug">${esc(v.title)}</span>
             <span class="block text-xs font-bold ${v.ekli ? 'text-emerald-600' : 'text-slate-400'}">${v.sira}. video${v.sure ? ` · ${esc(v.sure)}` : ''}${v.ekli ? ' · Sitede var' : ''}</span></span>
-          ${v.ekli ? '' : `<select data-pl-konu="${i}" class="field !h-10 !py-1 !text-sm w-full sm:w-60 ${v.konuId ? '' : '!border-amber-300'}" aria-label="Konu">${plKonuSec(grade, v.konuId)}</select>`}
+          ${v.ekli || !konulu ? '' : `<select data-pl-konu="${i}" class="field !h-10 !py-1 !text-sm w-full sm:w-60 ${v.konuId ? '' : '!border-amber-300'}" aria-label="Konu">${plKonuSec(grade, v.konuId)}</select>`}
         </li>`).join('');
       document.querySelectorAll('[data-pl-sec]').forEach(c => c.addEventListener('change', () => { plVideolar[Number(c.dataset.plSec)].sec = c.checked; plSay(); }));
       document.querySelectorAll('[data-pl-konu]').forEach(c => c.addEventListener('change', () => { plVideolar[Number(c.dataset.plKonu)].konuId = c.value; c.classList.toggle('!border-amber-300', !c.value); }));
@@ -1118,9 +1132,10 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
         const gSel = document.getElementById('pl-grade');
         const tahmin = n && [...gSel.options].find(o => o.value.startsWith(n + '.'));
         if (tahmin && !plKayitli().some(k => k.id === id)) gSel.value = tahmin.value;
+        if (!plKayitli().some(k => k.id === id) && videoDersi({ title: j.baslik }) !== 'matematik') document.getElementById('pl-ders').value = videoDersi({ title: j.baslik });
         plVideolar = j.videolar.map(v => ({ ...v, sec: true }));
         const liste = plKayitli().filter(k => k.id !== id);
-        liste.unshift({ id, baslik: j.baslik || id, grade: gSel.value });
+        liste.unshift({ id, baslik: j.baslik || id, grade: gSel.value, ders: document.getElementById('pl-ders').value });
         localStorage.setItem(PL_KEY, JSON.stringify(liste.slice(0, 12)));
         plKayitliCiz();
         document.getElementById('pl-sonuc').classList.remove('hidden');
@@ -1133,19 +1148,19 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
     }
     document.getElementById('pl-getir').addEventListener('click', plGetir);
     document.getElementById('pl-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); plGetir(); } });
-    document.getElementById('pl-grade').addEventListener('change', () => {
+    ['pl-grade', 'pl-ders'].forEach(id => document.getElementById(id).addEventListener('change', () => {
       if (!plVideolar.length) return;
       const ks = konuListesi(document.getElementById('pl-grade').value);
-      plVideolar.forEach(v => { v.konuId = videoKonusu({ title: v.title }, ks)?.id || ''; });
+      plVideolar.forEach(v => { v.konuId = videoKonusu({ title: v.title, ders: document.getElementById('pl-ders').value }, ks)?.id || ''; });
       plCiz();
-    });
+    }));
     document.getElementById('pl-hepsi').addEventListener('change', e => { plVideolar.forEach(v => { if (!v.ekli) v.sec = e.target.checked; }); plCiz(); });
     document.getElementById('pl-ekle').addEventListener('click', async () => {
       const secilen = plVideolar.filter(v => v.sec && !v.ekli);
       if (!secilen.length) return;
-      const konusuz = secilen.filter(v => !v.konuId).length;
+      const konusuz = dersinKonulari(document.getElementById('pl-grade').value, document.getElementById('pl-ders').value).length ? secilen.filter(v => !v.konuId).length : 0;
       if (konusuz && !confirm(`${konusuz} videonun konusu seçilmedi. Öğrenciler bunları "Diğer videolar"da görür. Yine de eklensin mi?`)) return;
-      const grade = document.getElementById('pl-grade').value;
+      const grade = document.getElementById('pl-grade').value, ders = document.getElementById('pl-ders').value;
       const btn = document.getElementById('pl-ekle');
       btn.disabled = true;
       let ok = 0, hata = 0;
@@ -1159,7 +1174,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
           if (r.ok) info = await r.json();
         } catch { /* bilgisiz ekle */ }
         const data = {
-          title: (info.title || v.title).slice(0, 120), url: `https://youtu.be/${v.id}`, grade,
+          title: (info.title || v.title).slice(0, 120), url: `https://youtu.be/${v.id}`, grade, ders,
           konuId: v.konuId || null, tarih: info.tarih || null, sure: info.sure || null, description: (info.description || '').slice(0, 1500),
           siklik: 'orta', sorular: [], test: [], bolumler: info.bolumler || [], pdfler: [], kind: 'youtube', video_id: v.id,
         };
@@ -1209,6 +1224,7 @@ Cevabını SADECE aşağıdaki biçimde, tek bir json kod bloğu olarak ver; ön
             <div class="p-4 flex-1 flex flex-col">
               <h3 class="font-black text-slate-900 leading-snug">${esc(v.title)}</h3>
               <div class="flex flex-wrap gap-1.5 mt-2">
+                <span class="px-2 py-0.5 rounded-full bg-[#FFF1C7] text-[#8A5A00] text-[11px] font-extrabold">${esc(dersAdi(videoDersi(v)))}</span>
                 ${v.konu ? `<span class="px-2 py-0.5 rounded-full bg-[#6C5CE7]/10 text-[#5A4BD6] text-[11px] font-extrabold">${esc(v.konu)}</span>` : ''}
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold">${esc(!v.grade || v.grade === 'Tümü' ? 'Tüm öğrenciler' : v.grade)}</span>
                 ${date ? `<span class="px-2 py-0.5 text-slate-500 text-[11px] font-bold">${esc(date)}</span>` : ''}

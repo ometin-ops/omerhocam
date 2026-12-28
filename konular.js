@@ -92,10 +92,29 @@ export function konuBul(id) {
   return null;
 }
 
+// Videolar sayfasındaki dersler (sıra ekrandaki sıradır)
+export const VIDEO_DERSLERI = [
+  { id: 'matematik', ad: 'Matematik' },
+  { id: 'turkce', ad: 'Türkçe' },
+  { id: 'fen', ad: 'Fen Bilimleri' },
+];
+// Videonun dersi: yönetici seçtiyse o; yoksa konu/başlıktaki kod ya da ders adı; hiçbiri yoksa matematik
+export function videoDersi(v) {
+  if (VIDEO_DERSLERI.some(d => d.id === v.ders)) return v.ders;
+  if (v.konuId) return 'matematik';
+  const t = `${v.title || ''} ${v.kod || ''}`.toLocaleLowerCase('tr-TR');
+  if (/\d\s*t[uü]r\s*\d/.test(t) || /türkçe/.test(t)) return 'turkce';
+  if (/\d\s*fen\s*\d/.test(t) || /fen bil/.test(t)) return 'fen';
+  return 'matematik';
+}
+
 const sade = s => ` ${String(s || '').toLocaleLowerCase('tr-TR').replace(/[^0-9a-zçğıöşü]+/gi, ' ').trim()} `;
 // Video bu konuya mı ait? Önce yöneticinin seçtiği konu, yoksa başlıkta konu adı geçiyor mu
 export function videoKonusu(v, konular) {
   if (v.konuId) return konular.find(k => k.id === v.konuId) || null;
+  // Başka dersin videosu bu dersin konusuna eşleşmesin
+  const dersAd = VIDEO_DERSLERI.find(d => d.id === videoDersi(v)).ad;
+  konular = konular.filter(k => k.ders === dersAd);
   // Başlıkta "6MAT1" gibi kod varsa: 6. sınıfın 1. konusu (konular müfredat sırasıyla numaralı)
   const kod = `${v.title || ''} ${v.kod || ''}`.match(/(?:^|[^\d])(\d{1,2})\s*MAT\s*(\d{1,2})(?!\d)/i);
   if (kod && konular[0]?.id.startsWith(`${kod[1]}mat-`)) { const k = konular[Number(kod[2]) - 1]; if (k) return k; }
