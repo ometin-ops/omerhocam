@@ -351,6 +351,7 @@
     import { mountYazililar } from './yazililar-panel.js';
     import { mountDenemeler } from './denemeler.js';
     import { girisApi } from './giris-ortak.js';
+    import { veliKart } from './veli-kart.js';
     import { SINIFLAR } from './yazili-ortak.js';
     import { mountDestek } from './destek.js';
     import { mountPlanlama } from './planlama.js';
@@ -412,6 +413,7 @@
       });
       setActive(name);
       if (name === 'kutuphane') kutuphane?.play();
+      kutuphaneDinle();
       if (name === 'profil') renderProfil();
       if (name === 'planlama') planlama?.goster(); else planlama?.gizle();
       if (name !== 'oyunlar') oyunlar?.leave();
@@ -419,6 +421,11 @@
       syncRight();
       if (h === 'plan-root') document.getElementById('plan-root').scrollIntoView({ behavior: 'smooth' });
       else window.scrollTo({ top: 0 });
+    }
+    // Salon ve sohbet yalnızca kütüphane sekmesi açıkken veri okur
+    function kutuphaneDinle() {
+      const f = location.hash === '#kutuphane' ? 'dinle' : 'birak';
+      kutuphane?.[f](); sohbet?.[f]();
     }
     // Kütüphanedeyken sağ panelde ders listesi yerine salon sohbeti
     const wideMq = window.matchMedia('(min-width: 1280px)');
@@ -526,6 +533,7 @@
       sohbet.el.style.height = '100%';
       syncRight();
       if (location.hash === '#kutuphane') kutuphane.play();
+      kutuphaneDinle();
       oyunlar = mountOyunlar({ root: document.getElementById('view-oyunlar'), db, me: { uid: user.uid, name: me.name, grade: me.grade }, dersler: () => videos });
     });
 
@@ -726,7 +734,8 @@
             ${pfDuzen ? `<div class="flex gap-2 mt-4"><button type="button" class="btn text-muted hover:bg-slate-100" data-pf-iptal>Vazgeç</button><button type="submit" class="btn btn-primary">${icon('check', 'w-4 h-4', 2.8)} Kaydet</button></div>` : ''}
           </form>
 
-          <section class="card p-5 sm:p-6">
+          ${tel ? '' : '<section class="card p-5 sm:p-6" data-veli-kart></section>'}
+          <section class="card p-5 sm:p-6 ${tel ? '' : '2xl:col-span-2'}">
             <h3 class="font-display text-2xl font-semibold text-ink">Yıldız puan nasıl kazanılır?</h3>
             <p class="text-sm font-semibold text-muted mt-1 mb-3">Sitede yaptığın her iş için ayrı ayrı YP kazanırsın. Puanların birikince seviyen yükselir.</p>
             <div>${YP_KURALLAR.map(r => `
@@ -740,6 +749,7 @@
               </div>`).join('')}</div>
           </section>
         </div>`;
+      const vk = root.querySelector('[data-veli-kart]'); if (vk) veliKart(vk, { auth, ad: me.name });
       paintLider();
       const form = root.querySelector('[data-pf-form]');
       root.querySelector('[data-pf-duzen]')?.addEventListener('click', () => { pfDuzen = true; renderProfil(); root.querySelector('#pf-okul')?.focus(); });

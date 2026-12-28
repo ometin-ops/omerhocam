@@ -4,7 +4,7 @@
 // Firestore: kutuphane/{auth uid} = { ad, avatar, grade, ders, basladi, hedefDk, sonGorulme }
 // (Belge kimliği e-posta değil uid: öğrencilerin telefon numaraları başkalarına görünmesin.)
 import { ypGunluk } from './puan.js';
-import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+import { collection, doc, setDoc, deleteDoc, onSnapshot, orderBy, limit, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { icon } from './ikon.js';
 import { avatarUrl, avatarHtml } from './avatar.js';
 import { derslerOf } from './yazili-ortak.js';
@@ -12,8 +12,8 @@ import { THEMES, getTheme } from './tema.js';
 import { PLACES, SKINS, SPOTS, PLACE_TEXT, SCENE_CSS, villageBack, villageFx, cityBack, cityFx, seasonFx, outdoorGrade } from './kutuphane-sahne.js';
 
 const W = 1200, H = 760;
-const STALE_MS = 3 * 60 * 1000;
-const HEARTBEAT_MS = 60 * 1000;
+const STALE_MS = 5 * 60 * 1000;
+const HEARTBEAT_MS = 2 * 60 * 1000;
 const MIN_DK = 5, MAX_DK = 300;          // öğrenci süreyi kendi belirler (hedefDk 0 = süresiz)
 const SURESIZ_TAVAN = 6 * 60 * 60000;     // süresiz oturum en fazla 6 saat açık kalır
 
@@ -480,7 +480,9 @@ export function mountKutuphane({ root, db, me, onCount }) {
     e.textContent = 'Masan şimdilik sadece sende görünüyor; arkadaşlarının görmesi için kütüphane izinleri güncellenmeli.';
     e.classList.remove('hidden');
   }
-  onSnapshot(collection(db, 'kutuphane'), snap => {
+  // Yalnızca kütüphane sekmesi açıkken dinlenir ve en son görülen 60 kişiyle sınırlıdır (kalabalıkta okuma sayısı patlamasın)
+  let birak = null;
+  const dinle = () => { birak ||= onSnapshot(query(collection(db, 'kutuphane'), orderBy('sonGorulme', 'desc'), limit(60)), snap => {
     const now = Date.now();
     others = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))
       .filter(p => p.id !== me.uid)
@@ -491,7 +493,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
       })
       .sort((a, b) => (a.basladi || 0) - (b.basladi || 0));
     render();
-  }, err => { console.warn('Kütüphane okunamadı', err.message); warnRules(err); });
+  }, err => { birak = null; console.warn('Kütüphane okunamadı', err.message); warnRules(err); }); };
 
   // ---- Oturum ----
   function start() {
@@ -759,6 +761,8 @@ export function mountKutuphane({ root, db, me, onCount }) {
   }
 
   return {
+    dinle,
+    birak() { birak?.(); birak = null; },
     // Görünüm açıldığında sinematik giriş + sahneyi ortala
     play() {
       replay();

@@ -61,9 +61,10 @@
     import { auth, signOut, onAuthStateChanged } from './firebase-config.js';
     import { icon } from './ikon.js';
     import { avatarHtml } from './avatar.js';
+    import { onay } from './onay.js';
     import { mountShell, setActive } from './kabuk.js';
     import { egitimYili, bant, dersStil } from './yazili-ortak.js';
-    import { girisApi, rolYaz } from './giris-ortak.js';
+    import { girisApi, kodYaz, kodOku, kodBicim } from './giris-ortak.js';
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sayi = (n, k = 1) => Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: k });
@@ -76,7 +77,7 @@
     const GORUNUM = ['ozet', 'dersler', 'sinavlar', 'takvim'];
 
     let D = null, sira = 0, yukleniyor = false;
-    async function cikis() { rolYaz('ogrenci'); await signOut(auth); location.href = '/giris'; }
+    async function cikis() { kodYaz(''); await signOut(auth); location.href = '/giris'; }
     document.querySelector('[data-cikis]').addEventListener('click', cikis);
     mountShell({
       items: [
@@ -163,8 +164,14 @@
         ${D.cocuklar.length > 1 ? `<div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Çocuk seç">${D.cocuklar.map((x, i) => `<button type="button" class="vp-cocuk" data-cocuk="${i}" aria-pressed="${i === D.sira}">${esc(x.ad)}</button>`).join('')}</div>` : ''}
         <div class="vp-hero flex items-center gap-4">${avatarHtml(c.avatar, c.ad, 'w-16 h-16 text-2xl', 'ring-4 ring-white/25 shrink-0')}
           <div class="min-w-0 flex-1"><h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">${esc(c.ad)}</h1><p class="font-bold text-white/90 text-sm">${esc(c.sinif)}${D.ozelDers ? ' · Özel ders öğrencisi' : ''}</p><p class="font-semibold text-white/90 text-sm mt-0.5">${son ? `Son çalışma: ${neZaman(son).toLocaleLowerCase('tr-TR')}` : 'Henüz çalışma yok'}</p></div></div>
+        ${D.google ? `<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost !py-2 !px-4 text-sm" data-cocuk-ekle>${icon('plus', 'w-4 h-4', 2.8)}Çocuk ekle</button><button type="button" class="btn !py-2 !px-4 text-sm text-muted hover:bg-[#F4F2FA]" data-cocuk-cikar>Bağı kaldır</button></div>` : ''}
         <div class="view-in">${({ ozet, dersler, sinavlar, takvim })[ad]()}</div>`;
       document.querySelectorAll('[data-cocuk]').forEach(b => b.addEventListener('click', () => { sira = Number(b.dataset.cocuk); yukle(); }));
+      document.querySelector('[data-cocuk-ekle]')?.addEventListener('click', () => bagForm());
+      document.querySelector('[data-cocuk-cikar]')?.addEventListener('click', async () => {
+        if (!await onay({ baslik: 'Bağ kaldırılsın mı?', metin: `${c.ad} adlı öğrencinin bilgilerini artık göremezsiniz. Yeniden bağlanmak için yeni bir kod gerekir.`, evet: 'Kaldır', hayir: 'Vazgeç', ikon: 'circle-alert', ton: 'red' })) return;
+        try { await girisApi(auth, { islem: 'cocuk-cikar', sira: D.sira }); sira = 0; D = null; yukle(); } catch (err) { await onay({ baslik: 'Kaldırılamadı', metin: err.message, evet: 'Tamam', hayir: 'Kapat', ikon: 'circle-alert', ton: 'red' }); }
+      });
       const bugun = D.takvim.filter(x => x.tarih === D.bugun), sonra = D.takvim.filter(x => x.tarih > D.bugun).slice(0, 4);
       document.querySelectorAll('[data-right]').forEach(el => {
         el.classList.toggle('hidden', ad === 'takvim' && el.classList.contains('right-inline'));
@@ -174,13 +181,56 @@
     }
     window.addEventListener('hashchange', () => { ciz(); window.scrollTo({ top: 0 }); });
 
+    // ---------- Çocuğa bağlanma (Google velisi)
+    function bagForm(neden = '') {
+      const ogrenci = neden === 'ogrenci', ilk = !D;
+      if (ilk) document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = ''; });
+      document.getElementById('icerik').innerHTML = `<div class="card p-6 sm:p-8 mt-4 max-w-xl mx-auto">
+        <span class="tile t-violet w-14 h-14 mb-4">${icon('users', 'w-7 h-7', 2.1)}</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">Çocuğunuza bağlanın</h1>
+        ${ogrenci ? `<div class="rounded-2xl bg-[#FFF5DA] text-[#6B4B00] p-4 mt-4 text-sm font-semibold leading-relaxed"><b>${esc(auth.currentUser?.email || 'Bu Gmail')}</b> sistemde öğrenci olarak kayıtlı. Bu hesap çocuğunuzunsa çıkıp kendi Google hesabınızla girin.<button type="button" class="btn btn-primary w-full mt-3" data-cik>Kendi hesabımla gir</button></div>` : ''}
+        <p class="font-semibold text-muted mt-4 leading-relaxed">Çocuğunuzun size gönderdiği 8 haneli kodu yazın. ${ilk ? 'Bunu bir kez yapmanız yeterli.' : ''}</p>
+        <form class="mt-4 space-y-4" data-bag novalidate>
+          <label class="block text-sm font-extrabold">Kod<input class="field mt-1.5 !text-2xl text-center tracking-[.15em] uppercase" name="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" value="${esc(kodBicim(kodOku()))}"></label>
+          ${ilk ? `<label class="flex items-start gap-3 text-sm font-semibold leading-relaxed cursor-pointer"><input type="checkbox" name="onay" class="mt-0.5 w-5 h-5 shrink-0 accent-[#6C5CE7]"><span>Bu öğrencinin velisiyim. <a href="/kullanim-kosullari" target="_blank" class="underline text-[#5A4BD6]">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="underline text-[#5A4BD6]">KVKK metnini</a> okudum.</span></label>` : ''}
+          <p class="hidden rounded-xl bg-[#FFE9E2] text-[#A8341A] text-sm font-bold px-4 py-3" data-hata role="alert"></p>
+          <button type="submit" class="btn ${ogrenci ? 'btn-ghost' : 'btn-primary'} w-full">Bağlan</button>
+          ${ilk ? '' : '<button type="button" class="btn w-full text-muted" data-geri>Vazgeç</button>'}
+        </form>
+        <div class="border-t border-[#F1EEF8] mt-6 pt-4 text-sm font-semibold text-muted leading-relaxed"><b class="text-ink">Kodu nereden bulacağım?</b> Çocuğunuz kendi hesabıyla girip <b class="text-ink">Profilim</b> sayfasında <b class="text-ink">Velimi ekle</b> düğmesine bassın. Oluşan bağlantıyı size WhatsApp'tan gönderebilir. Kod 24 saat geçerlidir.</div></div>`;
+      const f = document.querySelector('[data-bag]'), hata = m => { const h = f.querySelector('[data-hata]'); h.textContent = m; h.classList.remove('hidden'); };
+      document.querySelector('[data-cik]')?.addEventListener('click', async () => { await signOut(auth); location.href = '/giris#sistem-veli'; });
+      f.querySelector('[data-geri]')?.addEventListener('click', ciz);
+      f.kod.addEventListener('input', () => { if (f.kod.selectionStart === f.kod.value.length) f.kod.value = kodBicim(f.kod.value); });
+      const gonder = async donustur => {
+        const b = f.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Bağlanıyor...';
+        try {
+          const c = await girisApi(auth, { islem: 'veli-bagla', kod: f.kod.value, onay: !ilk || f.onay.checked, donustur });
+          kodYaz(''); sira = ilk ? 0 : D.cocuklar.length; D = null;
+          document.getElementById('icerik').innerHTML = `<p class="vp-bos py-20">${esc(c.ad)} bağlandı. Bilgileri getiriliyor...</p>`;
+          yukle(); return;
+        } catch (err) {
+          b.disabled = false; b.textContent = 'Bağlan';
+          if (err.neden === 'donustur' && await onay({ baslik: 'Veli hesabına çevrilsin mi?', metin: 'Bu Gmail öğrenci olarak kayıtlı ama hiç kullanılmamış. Yanlışlıkla öğrenci olarak kaydolduysanız çevirebilirsiniz.', evet: 'Çevir', hayir: 'Vazgeç', ikon: 'users', ton: 'violet' })) return gonder(true);
+          hata(err.message);
+        }
+      };
+      f.addEventListener('submit', e => {
+        e.preventDefault();
+        if (f.kod.value.replace(/[^A-Za-z0-9]/g, '').length !== 8) return hata('8 haneli kodu eksiksiz yazın.');
+        if (ilk && !f.onay.checked) return hata('Devam etmek için kutuyu işaretleyin.');
+        gonder(false);
+      });
+    }
+
     async function yukle() {
       if (yukleniyor) return;
       yukleniyor = true;
-      try { D = await girisApi(auth, { islem: 'veli-ozet', sira }); sira = D.sira; ciz(); }
+      try { D = await girisApi(auth, { islem: 'veli-ozet', sira }); sira = D.sira; ciz(); if (D.google && kodOku()) { bagForm(); kodYaz(''); } }
       catch (err) {
         if (D && ![401, 403, 404].includes(err.durum)) return;      // arka planda yenileme başarısız: eldeki bilgiler kalsın
         D = null;
+        if (['bagsiz', 'ogrenci'].includes(err.neden)) { bagForm(err.neden); return; }
         document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = ''; });
         document.getElementById('icerik').innerHTML = `<div class="card p-8 text-center mt-6"><p class="font-extrabold text-lg">${esc(err.message)}</p><div class="flex flex-wrap justify-center gap-2 mt-5"><button type="button" class="btn btn-primary" data-tekrar>Tekrar dene</button><button type="button" class="btn btn-ghost" data-cik>Başka hesapla gir</button></div></div>`;
         document.querySelector('[data-tekrar]').addEventListener('click', yukle);

@@ -1,4 +1,4 @@
-// Giriş ve veli sunucusuna (api/giris.js) istek + bu cihazda en son hangi panelin kullanıldığı
+// Giriş ve veli sunucusuna (api/giris.js) istek ve veli bağlama kodu
 export async function girisApi(auth, govde) {
   const token = await auth.currentUser?.getIdToken();
   if (!token) throw new Error('Oturum bulunamadı. Tekrar giriş yap.');
@@ -7,9 +7,10 @@ export async function girisApi(auth, govde) {
     res = await fetch('/api/giris', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(govde) });
   } catch { throw new Error('Bağlantı kurulamadı. İnternetini kontrol et.'); }
   const d = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(d.message || 'İşlem yapılamadı. Biraz sonra tekrar dene.'), { durum: res.status });
+  if (!res.ok) throw Object.assign(new Error(d.message || 'İşlem yapılamadı. Biraz sonra tekrar dene.'), { durum: res.status, neden: d.neden });
   return d;
 }
-// Veli, çocuğuyla aynı Gmail hesabını kullandığı için rol hesaptan anlaşılmaz; seçim cihazda tutulur
-export const rolYaz = r => { try { localStorage.setItem('giris-rol', r); } catch { /* gizli sekme */ } };
-export const rolOku = () => { try { return localStorage.getItem('giris-rol') === 'veli' ? 'veli' : 'ogrenci'; } catch { return 'ogrenci'; } };
+// Öğrencinin velisine gönderdiği bağlantıdaki kod (/giris#veli-ABCD2345), veli giriş yapana kadar bu sekmede tutulur
+export const kodYaz = k => { try { k ? sessionStorage.setItem('veli-kod', k) : sessionStorage.removeItem('veli-kod'); } catch { /* gizli sekme */ } };
+export const kodOku = () => { try { return sessionStorage.getItem('veli-kod') || ''; } catch { return ''; } };
+export const kodBicim = k => { const t = String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); return t.length > 4 ? t.slice(0, 4) + '-' + t.slice(4) : t; };

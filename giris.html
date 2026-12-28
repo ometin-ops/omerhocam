@@ -59,7 +59,7 @@
     import { attachPhoneMask } from './telefon.js';
     import { icon } from './ikon.js';
     import { SINIFLAR } from './yazili-ortak.js';
-    import { girisApi, rolYaz, rolOku } from './giris-ortak.js';
+    import { girisApi, kodYaz, kodOku } from './giris-ortak.js';
 
     // Sistemin adı belli olunca yalnızca burası değişecek
     const SISTEM_ADI = 'Sisteme Giriş';
@@ -74,16 +74,19 @@
         ['ozel-veli', 'Veli', 'Çocuğunuzun durumunu takip edin', 'users', '#FFEDE6', '#C9482A'] ] },
       sistem: { baslik: SISTEM_ADI, alt: 'Kim giriş yapıyor?', geri: '', sec: [
         ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'book-open', '#EFECFF', '#6b46ff'],
-        ['sistem-veli', 'Veli', 'Çocuğunuzun Gmail hesabıyla girin', 'users', '#FFEDE6', '#C9482A'] ] },
+        ['sistem-veli', 'Veli', 'Kendi Google hesabınızla girin', 'users', '#FFEDE6', '#C9482A'] ] },
       'ozel-ogrenci': { baslik: 'Öğrenci Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.', geri: 'ozel', telefon: '@ogrenci.omerhocam.com', not: 'Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.' },
       'ozel-veli': { baslik: 'Veli Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaranız ve size verilen şifre ile giriş yapın.', geri: 'ozel', telefon: '@veli.omerhocam.com', not: 'Hesabınız yok ya da şifrenizi unuttunuz mu? Ömer Hoca\'ya ulaşın.' },
       'sistem-ogrenci': { baslik: 'Öğrenci Girişi', ust: SISTEM_ADI, alt: 'Google hesabınla tek dokunuşla gir. İlk girişinde sınıfını seçeceksin.', geri: 'sistem', google: 'ogrenci' },
-      'sistem-veli': { baslik: 'Veli Girişi', ust: SISTEM_ADI, alt: 'Çocuğunuzun sisteme girdiği Gmail adresiyle giriş yapın. Kendi adresinizle girerseniz çocuğunuzun bilgileri görünmez.', geri: 'sistem', google: 'veli' },
+      'sistem-veli': { baslik: 'Veli Girişi', ust: SISTEM_ADI, alt: 'Kendi Google hesabınızla giriş yapın. İlk girişte çocuğunuzun size gönderdiği bağlantı ya da kod gerekir; onu Profilim sayfasındaki "Velimi ekle" düğmesiyle oluşturur.', geri: 'sistem', google: 'veli' },
     };
     const G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.5-4.8 7.200l7.7 6C44.4 38 47 31.8 47 24.500z"/><path fill="#FBBC05" d="M10.5 28.600a14.5 14.5 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.900l-8 6.200C6.5 42.6 14.6 48 24 48z"/></svg>';
 
     const ekran = document.getElementById('ekran');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Çocuğun gönderdiği bağlantı: kodu sakla, adresten sil, veli girişini aç
+    const davet = location.hash.match(/^#veli-([A-Za-z0-9]{8})$/);
+    if (davet) { kodYaz(davet[1].toUpperCase()); history.replaceState(null, '', '#sistem-veli'); }
     const adim = () => ADIM[location.hash.slice(1)] ? location.hash.slice(1) : '';
     let busy = false, kayitta = false;
 
@@ -107,7 +110,8 @@
 
     function ciz() {
       kayitta = false;
-      const a = ADIM[adim()];
+      const a = { ...ADIM[adim()] };
+      if (a.google === 'veli' && kodOku()) a.alt = 'Çocuğunuz sizi veli olarak ekledi. Bağlanmak için kendi Google hesabınızla giriş yapın.';
       if (a.sec) {
         ekran.innerHTML = bas(a) + `<div class="space-y-3">${a.sec.map(([h, ad, alt, ik, zemin, renk]) => `
           <a href="#${h}" class="secenek"><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="text-[#6b46ff]">${icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
@@ -139,13 +143,10 @@
     async function yonlendir(user, istek) {
       const d = await girisApi(auth, { islem: 'durum' });
       if (d.rol === 'yonetici') { location.href = '/admin-ogrenciler'; return true; }
-      if (d.rol === 'veli') { rolYaz('veli'); location.href = '/veli-paneli'; return true; }
-      if (d.rol === 'ogrenci') { rolYaz(istek); location.href = istek === 'veli' ? '/veli-paneli' : '/ogrenci-paneli'; return true; }
-      if (d.rol === 'yeni' && istek === 'veli') {
-        await signOut(auth);
-        showError('Bu Gmail adresiyle kayıtlı bir öğrenci yok. Çocuğunuzun sisteme girdiği Gmail hesabını seçin. Çocuğunuz henüz girmediyse önce "Öğrenci" seçeneğiyle kaydolmalı.');
-        return false;
-      }
+      if (d.rol === 'veli') { location.href = '/veli-paneli'; return true; }
+      if (d.rol === 'ogrenci' && istek !== 'veli') { location.href = '/ogrenci-paneli'; return true; }
+      // Öğrenci hesabı ya da ilk kez gelen veli: kod ekranı veli panelindedir
+      if (istek === 'veli' && ['yeni', 'ogrenci'].includes(d.rol)) { location.href = '/veli-paneli'; return true; }
       if (d.rol === 'yeni' && d.acik) { kayitFormu(user); return false; }
       await signOut(auth);
       showError(d.rol === 'yeni' ? 'Yeni kayıtlar şu an kapalı. Çok yakında açılacak.' : 'Bu hesabın giriş izni yok. Ömer Hoca\'ya ulaş.');
@@ -171,7 +172,7 @@
         if (!sinif) return showError('Sınıfını seç.');
         if (!onay) return showError('Devam etmek için koşulları onayla.');
         const b = e.target.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Hazırlanıyor...';
-        try { await girisApi(auth, { islem: 'kayit', ad, sinif, onay }); rolYaz('ogrenci'); location.href = '/ogrenci-paneli'; }
+        try { await girisApi(auth, { islem: 'kayit', ad, sinif, onay }); location.href = '/ogrenci-paneli'; }
         catch (err) { showError(err.message); b.disabled = false; b.textContent = 'Başla'; }
       });
     }
@@ -244,11 +245,11 @@
       } finally { busy = false; }
     });
 
-    // Zaten giriş yapmışsa en son kullandığı panele gönder
+    // Zaten giriş yapmışsa paneline gönder (davet bağlantısıyla gelen veli hesabını kendisi seçer)
     ciz();
     let ilk = true;
     onAuthStateChanged(auth, user => {
-      if (user && ilk && !busy) { busy = true; yonlendir(user, rolOku()).catch(() => {}).finally(() => { busy = false; }); }
+      if (user && ilk && !busy && !davet) { busy = true; yonlendir(user, 'ogrenci').catch(() => {}).finally(() => { busy = false; }); }
       ilk = false;
     });
   </script>

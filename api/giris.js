@@ -3,17 +3,25 @@
 // İki kapı vardır:
 //   Özel ders     -> öğrenci ve veli, öğretmenin tanımladığı telefon + şifreyle girer
 //                    (905XXXXXXXXX@ogrenci.omerhocam.com / 905XXXXXXXXX@veli.omerhocam.com)
-//   Sisteme giriş -> herkes Google hesabıyla girer; veli, çocuğunun Gmail hesabıyla veli panelini açar
+//   Sisteme giriş -> herkes kendi Google hesabıyla girer. Veli, çocuğunun gönderdiği tek kullanımlık
+//                    bağlantıyla (kodla) bir kez bağlanır; öğretmenin bir şey yapması gerekmez.
+//                    Bir hesap ya öğrencidir ya veli: ikisi birden olamaz.
 //
 // İşlemler (POST, body.islem):
 //   durum                      -> { rol: 'yonetici' | 'ogrenci' | 'veli' | 'yeni', acik }
 //   kayit   { ad, sinif, onay }  (Google hesabı)  -> sistem öğrencisi kaydı açar
 //   sinif   { sinif }            (sistem öğrencisi) -> sınıfını değiştirir
+//   veli-kod                     (sistem öğrencisi) -> { kod }: 24 saat geçerli, tek kullanımlık; öncekini geçersiz kılar
+//   velilerim / veli-cikar { id }  (sistem öğrencisi) -> bağlı velileri görür, bağı kaldırır
+//   veli-bagla { kod, onay, donustur? }  (Google hesabı) -> hesabı veli olarak çocuğa bağlar
+//   cocuk-cikar { sira }         (Google velisi) -> çocukla bağı kaldırır
 //   veli-ozet { sira }           (veli) -> çocuğun durumu (salt okunur özet)
 //   ayar { acik? } / veli-liste / veli-ekle / veli-sifre / veli-kaldir / veli-temizle   (yönetici)
 //
-// veliler ve ayarlar koleksiyonlarını yalnızca sunucu okur ve yazar; tarayıcıya kapalıdır.
+// Belgeler: veliler/{905XXXXXXXXX} (özel ders) · veliler/g_{uid} (Google velisi) · veli_kodlari/{kodun özeti}
+// veliler, veli_kodlari ve ayarlar koleksiyonlarını yalnızca sunucu okur ve yazar; tarayıcıya kapalıdır.
 
+const crypto = require('crypto');
 const { initializeApp, getApps, cert } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
@@ -21,9 +29,11 @@ const { ADMIN_EMAIL } = require('./ogrenci-hesap.js');
 
 const VELI_ALAN = '@veli.omerhocam.com';
 const SINIFLAR = ['5. Sınıf', '6. Sınıf', '7. Sınıf', '8. Sınıf (LGS)', '9. Sınıf', '10. Sınıf', '11. Sınıf', '12. Sınıf (YKS)'];
+const VELI_EN_FAZLA = 4, COCUK_EN_FAZLA = 6;      // bir öğrencinin velisi / bir velinin çocuğu
+const KOD_HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KOD_BOY = 8;   // karışan 0/O ve 1/I yok
 const TR_FARK = 3 * 60 * 60 * 1000, GUN = 864e5;
 
-class Hata extends Error { constructor(kod, mesaj) { super(mesaj); this.kod = kod; } }
+class Hata extends Error { constructor(kod, mesaj, neden) { super(mesaj); this.kod = kod; this.neden = neden; } }
 
 function getAdminApp() {
   if (getApps().length) return getApps()[0];
@@ -58,6 +68,11 @@ async function ogrenciBul(db, email) {
   const s = await db.collection('approved_students').where('email', '==', email).limit(1).get();
   return s.empty ? null : { ref: s.docs[0].ref, ...s.docs[0].data() };
 }
+const kodOzet = k => crypto.createHash('sha256').update(k).digest('hex');
+const googleVeli = u => 'veliler/g_' + u.uid;
+const bagliVeliler = async (db, email) => (await db.collection('veliler').where('ogrenciler', 'array-contains', email).get()).docs.map(d => ({ id: d.id, ...d.data() }));
+// "ayse.kaya@gmail.com" -> "ay…a@gmail.com"
+const gizle = e => { const [a, b] = String(e || '').split('@'); return b ? `${a.slice(0, 2)}…${a.slice(-1)}@${b}` : ''; };
 const ayarRef = db => db.doc('ayarlar/giris');
 const kayitAcik = async db => (await ayarRef(db).get()).data()?.acik === true;
 
@@ -120,20 +135,64 @@ async function cocukOzeti(app, db, ogr) {
 
 async function veliOzet(app, db, u, body) {
   const tel = veliTelefon(u);
-  let epostalar;
-  if (tel) {
-    const v = (await db.doc('veliler/' + tel).get()).data();
-    if (!v) throw new Hata(403, 'Veli girişin kapatılmış. Ömer Hoca\'ya ulaş.');
-    epostalar = v.ogrenciler || [];
-  } else if (googleMi(u)) epostalar = [u.email];
-  else throw new Hata(403, 'Bu işlem için yetkin yok.');
-  const cocuklar = (await Promise.all(epostalar.map(e => ogrenciBul(db, e)))).filter(Boolean);
-  if (!cocuklar.length) throw new Hata(404, tel ? 'Hesabına bağlı bir öğrenci yok. Ömer Hoca\'ya ulaş.' : 'Bu Gmail adresiyle kayıtlı bir öğrenci yok.');
+  if (!tel && !googleMi(u)) throw new Hata(403, 'Bu işlem için yetkin yok.');
+  const v = (await db.doc(tel ? 'veliler/' + tel : googleVeli(u)).get()).data();
+  if (!v && tel) throw new Hata(403, 'Veli girişin kapatılmış. Ömer Hoca\'ya ulaş.');
+  if (!v && await ogrenciBul(db, u.email)) throw new Hata(403, 'Bu Gmail bir öğrenci hesabı.', 'ogrenci');
+  const cocuklar = (await Promise.all((v?.ogrenciler || []).map(e => ogrenciBul(db, e)))).filter(Boolean);
+  if (!cocuklar.length) throw new Hata(404, tel ? 'Hesabına bağlı bir öğrenci yok. Ömer Hoca\'ya ulaş.' : 'Henüz bir çocuğa bağlı değilsiniz.', tel ? undefined : 'bagsiz');
   const sira = Number.isInteger(body.sira) && cocuklar[body.sira] ? body.sira : 0, c = cocuklar[sira];
   return {
     cocuklar: cocuklar.map(x => ({ ad: x.name || 'Öğrenci', sinif: x.grade || '', avatar: x.avatar || null })), sira,
-    ozelDers: !!c.phone, ...await cocukOzeti(app, db, c),
+    ozelDers: !!c.phone, google: !tel, ...await cocukOzeti(app, db, c),
   };
+}
+
+// ---------------------------------------------------------------- Veli bağlama (sistem)
+async function kodUret(db, u, ogr) {
+  if ((await bagliVeliler(db, ogr.email)).length >= VELI_EN_FAZLA) throw new Hata(409, `En fazla ${VELI_EN_FAZLA} veli bağlanabilir. Yenisini eklemek için birini kaldır.`);
+  const kol = db.collection('veli_kodlari');
+  const eski = await kol.where('ogrenci', '==', ogr.email).get();
+  await Promise.all(eski.docs.map(d => d.ref.delete()));
+  const kod = Array.from({ length: KOD_BOY }, () => KOD_HARF[crypto.randomInt(KOD_HARF.length)]).join('');
+  await kol.doc(kodOzet(kod)).set({ ogrenci: ogr.email, son: Date.now() + GUN });
+  return { kod };
+}
+// Yanlışlıkla öğrenci olarak açılmış, hiç kullanılmamış bir hesap mı?
+async function bosOgrenci(db, email) {
+  const l = await Promise.all(['izleme', 'cozumler', 'notlar', 'denemeler'].map(c => db.collection(c).where('student_email', '==', email).limit(1).get()));
+  return l.every(x => x.empty) && !(await bagliVeliler(db, email)).length;
+}
+async function veliBagla(db, u, body) {
+  if (!googleMi(u)) throw new Hata(403, 'Bağlanmak için kendi Google hesabınızla giriş yapın.');
+  if (body.onay !== true) throw new Hata(400, 'Devam etmek için koşulları onaylayın.');
+  const kod = String(body.kod || '').toLocaleUpperCase('en-US').replace(/[^A-Z0-9]/g, '');
+  const kodRef = kod.length === KOD_BOY ? db.doc('veli_kodlari/' + kodOzet(kod)) : null;
+  const yanlis = () => new Hata(404, 'Kod geçersiz ya da süresi dolmuş. Çocuğunuz profilinden yeni bir bağlantı göndersin.', 'kod');
+  const k = kodRef && (await kodRef.get()).data();
+  if (!k || k.son < Date.now()) throw yanlis();
+  if (k.ogrenci === u.email) throw new Hata(409, 'Bu, çocuğunuzun Gmail hesabı. Kendi Gmail hesabınızla giriş yapın.', 'ogrenci');
+  const cocuk = await ogrenciBul(db, k.ogrenci);
+  if (!cocuk) throw yanlis();
+  const kendi = await ogrenciBul(db, u.email);
+  if (kendi) {
+    if (kendi.phone || !await bosOgrenci(db, u.email)) throw new Hata(409, 'Bu Gmail bir öğrenci hesabı olarak kullanılıyor. Kendi Gmail hesabınızla giriş yapın.', 'ogrenci');
+    if (body.donustur !== true) throw new Hata(409, 'Bu Gmail sistemde öğrenci olarak kayıtlı ama hiç kullanılmamış.', 'donustur');
+  }
+  const ref = db.doc(googleVeli(u));
+  await db.runTransaction(async tx => {         // kod aynı anda iki kişi tarafından kullanılamasın
+    const [kd, vd] = [await tx.get(kodRef), await tx.get(ref)];
+    if (!kd.exists) throw yanlis();
+    const v = vd.data(), l = v?.ogrenciler || [];
+    if (!l.includes(cocuk.email) && l.length >= COCUK_EN_FAZLA) throw new Hata(409, `En fazla ${COCUK_EN_FAZLA} çocuk bağlanabilir.`);
+    tx.delete(kodRef);
+    if (kendi) tx.delete(kendi.ref);
+    tx.set(ref, {
+      ad: metin(u.name, 60), email: u.email, ogrenciler: l.includes(cocuk.email) ? l : [...l, cocuk.email],
+      ...(v ? {} : { onay: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp() }),
+    }, { merge: true });
+  });
+  return { ok: true, ad: cocuk.name || 'Öğrenci' };
 }
 
 // ---------------------------------------------------------------- Yönetici: özel ders velileri
@@ -151,6 +210,7 @@ async function veliAyir(auth, db, tel, ogrenci) {     // öğrenciyle bağını 
   if (!v) return;
   const kalan = (v.ogrenciler || []).filter(e => e !== ogrenci);
   if (kalan.length) { await ref.update({ ogrenciler: kalan }); return; }
+  if (tel.startsWith('g_')) { await ref.update({ ogrenciler: [] }); return; }   // Google velisi yeni kodla yeniden bağlanabilir
   await ref.delete();
   const h = await auth.getUserByEmail(tel + VELI_ALAN).catch(e => { if (e.code === 'auth/user-not-found') return null; throw e; });
   if (h) await auth.deleteUser(h.uid);
@@ -158,15 +218,15 @@ async function veliAyir(auth, db, tel, ogrenci) {     // öğrenciyle bağını 
 
 async function yonetici(app, db, body) {
   const auth = getAuth(app);
-  const bagli = async e => (await db.collection('veliler').where('ogrenciler', 'array-contains', e).get()).docs.map(d => ({ telefon: d.id, ...d.data() }));
   if (body.islem === 'ayar') {
     if (typeof body.acik === 'boolean') await ayarRef(db).set({ acik: body.acik }, { merge: true });
     return { acik: await kayitAcik(db) };
   }
   const ogrenci = metin(body.ogrenci, 120);
-  if (body.islem === 'veli-liste') return { veliler: (await bagli(ogrenci)).map(v => ({ telefon: v.telefon, ad: v.ad || '', cocuk: (v.ogrenciler || []).length })) };
-  if (body.islem === 'veli-temizle') { for (const v of await bagli(ogrenci)) await veliAyir(auth, db, v.telefon, ogrenci); return { ok: true }; }
+  if (body.islem === 'veli-liste') return { veliler: (await bagliVeliler(db, ogrenci)).map(v => ({ id: v.id, telefon: v.id.startsWith('g_') ? '' : v.id, email: v.email || '', ad: v.ad || '', cocuk: (v.ogrenciler || []).length })) };
+  if (body.islem === 'veli-temizle') { for (const v of await bagliVeliler(db, ogrenci)) await veliAyir(auth, db, v.id, ogrenci); return { ok: true }; }
 
+  if (body.islem === 'veli-kaldir' && /^g_[\w-]{1,128}$/.test(body.id || '')) { await veliAyir(auth, db, body.id, ogrenci); return { ok: true }; }
   const tel = telefonDuzelt(body.telefon);
   if (!tel) throw new Hata(400, 'Geçerli bir cep telefonu numarası gir (05XX XXX XX XX).');
   const ref = db.doc('veliler/' + tel);
@@ -202,12 +262,14 @@ async function isle(req) {
     const tel = veliTelefon(u);
     if (tel) return { rol: (await db.doc('veliler/' + tel).get()).exists ? 'veli' : 'yok' };
     if (await ogrenciBul(db, u.email)) return { rol: 'ogrenci' };
+    if (googleMi(u) && (await db.doc(googleVeli(u)).get()).exists) return { rol: 'veli' };
     return googleMi(u) ? { rol: 'yeni', acik: await kayitAcik(db) } : { rol: 'yok' };
   }
   if (body.islem === 'veli-ozet') return veliOzet(app, db, u, body);
   if (body.islem === 'kayit') {
     if (!googleMi(u) || admin) throw new Hata(403, 'Kayıt için Google hesabınla giriş yap.');
     if (await ogrenciBul(db, u.email)) return { ok: true };
+    if ((await db.doc(googleVeli(u)).get()).exists) throw new Hata(409, 'Bu Gmail bir veli hesabı. Öğrenci için başka bir Google hesabı kullan.');
     if (!await kayitAcik(db)) throw new Hata(403, 'Yeni kayıtlar şu an kapalı.');
     const ad = metin(body.ad, 60);
     if (ad.length < 2) throw new Hata(400, 'Adını ve soyadını yaz.');
@@ -225,6 +287,25 @@ async function isle(req) {
     await o.ref.update({ grade: body.sinif });
     return { ok: true };
   }
+  if (body.islem === 'veli-bagla' && !admin) return veliBagla(db, u, body);
+  if (body.islem === 'cocuk-cikar') {
+    const v = googleMi(u) && (await db.doc(googleVeli(u)).get()).data();
+    // sıra, veli-ozet'teki listeyle aynıdır (kaydı silinmiş çocuklar listede yoktur)
+    const e = (await Promise.all((v?.ogrenciler || []).map(x => ogrenciBul(db, x)))).filter(Boolean)[body.sira]?.email;
+    if (!e) throw new Hata(404, 'Bağlı çocuk bulunamadı.');
+    await db.doc(googleVeli(u)).update({ ogrenciler: v.ogrenciler.filter(x => x !== e) });
+    return { ok: true };
+  }
+  if (['veli-kod', 'velilerim', 'veli-cikar'].includes(body.islem) && !admin) {
+    const o = googleMi(u) ? await ogrenciBul(db, u.email) : null;
+    if (!o || o.phone) throw new Hata(403, 'Velini öğretmenin ekler.');
+    if (body.islem === 'veli-kod') return kodUret(db, u, o);
+    const l = (await bagliVeliler(db, o.email)).filter(v => v.id.startsWith('g_'));
+    if (body.islem === 'velilerim') return { veliler: l.map(v => ({ id: v.id, ad: v.ad || 'Veli', email: gizle(v.email) })) };
+    const v = l.find(x => x.id === body.id);
+    if (v) await veliAyir(getAuth(app), db, v.id, o.email);
+    return { ok: true };
+  }
   if (!admin) throw new Hata(403, 'Bu işlem için yetkin yok.');
   return yonetici(app, db, body);
 }
@@ -234,7 +315,7 @@ module.exports = async function handler(req, res) {
   res.setHeader?.('Cache-Control', 'no-store');
   try { return res.status(200).json(await isle(req)); }
   catch (err) {
-    if (err instanceof Hata) return res.status(err.kod).json({ message: err.message });
+    if (err instanceof Hata) return res.status(err.kod).json({ message: err.message, ...(err.neden ? { neden: err.neden } : {}) });
     console.error('giriş hatası', err);
     return res.status(500).json({ message: 'İşlem yapılamadı. Biraz sonra tekrar dene.' });
   }

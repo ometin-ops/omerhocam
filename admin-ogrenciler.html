@@ -76,12 +76,13 @@
 
       <div class="relative mb-5">
         <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg>
-        <input type="search" id="student-search" placeholder="İsim veya telefonla ara..." aria-label="Öğrenci ara" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white shadow-lg shadow-[#2D2A4A]/10 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">
+        <input type="search" id="student-search" placeholder="İsim, telefon veya Gmail ile ara..." aria-label="Öğrenci ara" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white shadow-lg shadow-[#2D2A4A]/10 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">
       </div>
 
       <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
         <div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Öğrenciler yükleniyor...</div>
       </div>
+      <div class="text-center mt-5 hidden" id="daha-kutu"><p class="text-sm font-semibold text-slate-600 mb-2" id="daha-yazi"></p><button type="button" class="btn btn-ghost" id="daha-btn">Daha fazla göster</button></div>
       <div class="right-inline mt-8" data-right></div>
     </div>
 
@@ -202,7 +203,7 @@
 
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
-    import { collection, onSnapshot, query, orderBy, limit, deleteDoc, doc, where, getDoc, getDocs, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { collection, onSnapshot, query, orderBy, limit, deleteDoc, doc, where, getDoc, getDocs, setDoc, serverTimestamp, getCountFromServer, startAt, endAt } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { icon } from "./ikon.js";
     import { mountShell, setBadge, ADMIN_NAV } from "./kabuk.js";
     import { talepApi } from "./talep-ortak.js";
@@ -395,6 +396,7 @@
     const studentsGrid = document.getElementById('students-grid');
     const searchInput = document.getElementById('student-search');
     let students = [], turSec = '';
+    const sayim = { toplam: 0, ozel: 0, sinif: {} };
     document.querySelectorAll('#tur-filtre button').forEach(b => b.addEventListener('click', () => {
       turSec = b.dataset.tur;
       document.querySelectorAll('#tur-filtre button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -403,13 +405,17 @@
     const progBy = {};        // email -> { watched, testSum, testCount }
 
     function renderStudents() {
-      document.getElementById('student-count').textContent = students.length ? `(${students.length})` : '';
+      document.getElementById('student-count').textContent = sayim.toplam ? `(${sayim.toplam.toLocaleString('tr-TR')})` : '';
       const q = searchInput.value.trim().toLocaleLowerCase('tr-TR');
       const qDigits = q.replace(/\D/g, '');
       const list = students.filter(s => (!turSec || (s.phone ? 'ozel' : 'sistem') === turSec)).filter(s => !q
         || (s.name || '').toLocaleLowerCase('tr-TR').includes(q)
+        || (!s.phone && (s.email || '').includes(q))
         || (qDigits && (s.phone || '').includes(qDigits.replace(/^0/, ''))));
 
+      const sistemVar = turSec !== 'ozel' && !q && sayim.toplam > students.length;
+      document.getElementById('daha-kutu').classList.toggle('hidden', !sistemVar);
+      document.getElementById('daha-yazi').textContent = `En son kaydolanlar gösteriliyor (${students.length} / ${sayim.toplam}). Diğerlerini arayarak bulabilirsin.`;
       if (!students.length) {
         studentsGrid.innerHTML = '<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Henüz öğrenci yok. "Öğrenci Ekle" ile başla.</div>';
         return;
@@ -453,10 +459,8 @@
           e.stopPropagation();
           if (!confirm(`"${student.name || 'Öğrenci'}" silinsin mi? ${student.phone ? 'Öğrenci ve velisi artık giriş yapamaz.' : 'Sisteme kayıt açıksa aynı Google hesabıyla yeniden kaydolabilir.'} (İlerleme kayıtları silinmez.)`)) return;
           try {
-            if (student.phone) {
-              await girisApi(auth, { islem: 'veli-temizle', ogrenci: student.email });
-              await studentAccountApi({ action: 'sil', phone: student.phone });
-            }
+            await girisApi(auth, { islem: 'veli-temizle', ogrenci: student.email });
+            if (student.phone) await studentAccountApi({ action: 'sil', phone: student.phone });
             await deleteDoc(doc(db, "approved_students", student.id));
             toast.success('Öğrenci silindi.');
           } catch (err) {
@@ -468,7 +472,8 @@
       });
     }
 
-    searchInput.addEventListener('input', renderStudents);
+    let araSay = null;
+    searchInput.addEventListener('input', () => { renderStudents(); clearTimeout(araSay); araSay = setTimeout(uzakAra, 400); });
 
     // ---------------------------------------------------------------
     // SAĞ PANEL
@@ -476,11 +481,7 @@
     let recentMarks = [];
     const TILE = ['t-violet', 't-coral', 't-mint', 't-sky', 't-sun', 't-pink'];
     function renderRight() {
-      const grades = {};
-      students.forEach(s => { const g = s.grade || 'Sınıf yok'; grades[g] = (grades[g] || 0) + 1; });
-      const gradeRows = Object.entries(grades).sort((a, b) => a[0].localeCompare(b[0], 'tr', { numeric: true }));
-      const watchedTotal = Object.values(progBy).reduce((n, p) => n + p.watched, 0);
-      const active = Object.values(progBy).filter(p => p.watched || p.testCount).length;
+      const gradeRows = Object.entries(sayim.sinif).filter(([, n]) => n);
       const ts = m => m.createdAt?.toDate ? m.createdAt.toDate().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : 'şimdi';
       const html = `
         <div class="text-center">
@@ -489,9 +490,9 @@
           <p class="text-sm font-semibold text-muted">Yönetici</p>
         </div>
         <div class="grid grid-cols-3 gap-2 mt-5">
-          <div class="rounded-2xl t-violet p-3 text-center"><p class="font-display text-2xl font-semibold">${students.length}</p><p class="text-[11px] font-extrabold">Öğrenci</p></div>
-          <div class="rounded-2xl t-mint p-3 text-center"><p class="font-display text-2xl font-semibold">${active}</p><p class="text-[11px] font-extrabold">Aktif</p></div>
-          <div class="rounded-2xl t-coral p-3 text-center"><p class="font-display text-2xl font-semibold">${watchedTotal}</p><p class="text-[11px] font-extrabold">Biten ders</p></div>
+          <div class="rounded-2xl t-violet p-3 text-center"><p class="font-display text-2xl font-semibold">${sayim.toplam.toLocaleString('tr-TR')}</p><p class="text-[11px] font-extrabold">Öğrenci</p></div>
+          <div class="rounded-2xl t-mint p-3 text-center"><p class="font-display text-2xl font-semibold">${sayim.ozel}</p><p class="text-[11px] font-extrabold">Özel ders</p></div>
+          <div class="rounded-2xl t-coral p-3 text-center"><p class="font-display text-2xl font-semibold">${(sayim.toplam - sayim.ozel).toLocaleString('tr-TR')}</p><p class="text-[11px] font-extrabold">Sistem</p></div>
         </div>
         <h3 class="sec-title !text-lg mt-7 mb-3"><b>Sınıflar</b></h3>
         <ul class="space-y-2">
@@ -520,33 +521,84 @@
     function fmtT(t) { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
 
     function startMaster() {
-      onSnapshot(query(collection(db, "approved_students"), orderBy("createdAt", "desc")), snap => {
-        students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderStudents();
-        renderRight();
-      }, err => {
-        console.error("Öğrenci okuma hatası:", err);
-        studentsGrid.innerHTML = `<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-red-600 font-bold">Öğrenciler yüklenemedi: ${esc(err.message)}</div>`;
-      });
+      dinle();
+      sayimYenile();
+      document.getElementById('daha-btn').addEventListener('click', () => { sinir += SAYFA; dinle(); });
 
       // Sağ panel: son "anlamadım" işaretleri
       onSnapshot(query(collection(db, "anlamadim"), orderBy("createdAt", "desc"), limit(6)), snap => {
         recentMarks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderRight();
       }, err => console.warn("İşaretler okunamadı:", err.message));
+    }
 
-      // Kartlardaki ilerleme özeti için tüm izleme kayıtları
-      onSnapshot(collection(db, "izleme"), snap => {
-        Object.keys(progBy).forEach(k => delete progBy[k]);
-        snap.docs.forEach(d => {
-          const x = d.data();
-          const p = progBy[x.student_email] ||= { watched: 0, testSum: 0, testCount: 0 };
-          if ((x.izleme_yuzde || 0) >= 90) p.watched++;
-          if (x.test_toplam) { p.testSum += Math.round(x.test_dogru / x.test_toplam * 100); p.testCount++; }
-        });
-        renderStudents();
-        renderRight();
-      }, err => console.warn("İlerleme özetleri okunamadı:", err.message));
+    // Binlerce öğrencide sayfa hızlı kalsın: özel ders öğrencilerinin hepsi + en son kaydolan sistem öğrencileri
+    // yüklenir; geri kalanı aramayla bulunur, sayılar sunucuda sayılır.
+    const SAYFA = 60, kol = () => collection(db, "approved_students");
+    let sinir = SAYFA, birak = [];
+    const kaynak = { ozel: [], son: [], ara: [] };
+    const satirlar = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    function birlestir() {
+      const m = new Map();
+      [...kaynak.ozel, ...kaynak.son, ...kaynak.ara].forEach(x => m.set(x.id, x));
+      const z = x => x.createdAt?.toMillis?.() || 0;
+      students = [...m.values()].sort((a, b) => z(b) - z(a));
+      renderStudents(); renderRight(); ozetGetir();
+    }
+    function dinle() {
+      birak.forEach(f => f());
+      const hata = err => {
+        console.error("Öğrenci okuma hatası:", err);
+        studentsGrid.innerHTML = `<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-red-600 font-bold">Öğrenciler yüklenemedi: ${esc(err.message)}</div>`;
+      };
+      birak = [
+        onSnapshot(query(kol(), where("phone", ">", "")), s => { kaynak.ozel = satirlar(s); sayim.ozel = s.docs.length; birlestir(); }, hata),
+        onSnapshot(query(kol(), orderBy("createdAt", "desc"), limit(sinir)), s => { kaynak.son = satirlar(s); birlestir(); sayimYenile(); }, hata),
+      ];
+    }
+    let sayimZaman = null;
+    function sayimYenile() {
+      clearTimeout(sayimZaman);
+      sayimZaman = setTimeout(async () => {
+        try {
+          const say = async q => (await getCountFromServer(q)).data().count;
+          const gs = [...document.querySelectorAll('#student-grade option')].map(o => o.value);
+          const [t, ...n] = await Promise.all([say(kol()), ...gs.map(g => say(query(kol(), where("grade", "==", g))))]);
+          sayim.toplam = t; sayim.sinif = Object.fromEntries(gs.map((g, i) => [g, n[i]]));
+        } catch (err) { console.warn("Sayım yapılamadı:", err.message); sayim.toplam = Math.max(sayim.toplam, students.length); }
+        renderStudents(); renderRight();
+      }, 300);
+    }
+    // Yüklenmemiş öğrenciler arasında ad ya da Gmail başlangıcına göre arama
+    let araNo = 0;
+    async function uzakAra() {
+      const ham = searchInput.value.trim(), no = ++araNo;
+      if (ham.length < 3 || /^[\d\s+]+$/.test(ham) || sayim.toplam <= students.length) return;
+      const ad = ham.toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, c => c.toLocaleUpperCase('tr-TR')), posta = ham.toLowerCase();
+      const bas = (alan, x) => getDocs(query(kol(), orderBy(alan), startAt(x), endAt(x + '\uf8ff'), limit(30)));
+      try {
+        const l = await Promise.all([...new Set([ad, ham])].map(x => bas("name", x)).concat(bas("email", posta)));
+        if (no !== araNo) return;
+        kaynak.ara = l.flatMap(satirlar);
+        birlestir();
+      } catch (err) { console.warn("Arama yapılamadı:", err.message); }
+    }
+    // Kartlardaki ilerleme özeti: yalnızca listelenen öğrenciler için, her biri bir kez okunur
+    const okunan = new Set();
+    async function ozetGetir() {
+      const yeni = students.map(s => s.email).filter(e => e && !okunan.has(e));
+      yeni.forEach(e => okunan.add(e));
+      for (let i = 0; i < yeni.length; i += 30) {
+        const grup = yeni.slice(i, i + 30);
+        try {
+          (await getDocs(query(collection(db, "izleme"), where("student_email", "in", grup)))).docs.forEach(d => {
+            const x = d.data(), p = progBy[x.student_email] ||= { watched: 0, testSum: 0, testCount: 0 };
+            if ((x.izleme_yuzde || 0) >= 90) p.watched++;
+            if (x.test_toplam) { p.testSum += Math.round(x.test_dogru / x.test_toplam * 100); p.testCount++; }
+          });
+          renderStudents();
+        } catch (err) { grup.forEach(e => okunan.delete(e)); console.warn("İlerleme özetleri okunamadı:", err.message); }
+      }
     }
 
     // ---------------------------------------------------------------
@@ -600,8 +652,7 @@
       veliList.innerHTML = '';
       document.getElementById('veli-aciklama').textContent = student.phone
         ? 'Veli, Giriş Yap > Özel Ders > Veli adımından buradaki telefon ve şifreyle girer.'
-        : 'Sistem öğrencisinin velisi, Giriş Yap > Sisteme Giriş > Veli adımından çocuğunun Gmail hesabıyla girer. Bir şey eklemen gerekmez.';
-      if (!student.phone) return;
+        : 'Sistem öğrencisi velisini kendi profilinden ekler; veli kendi Google hesabıyla bağlanır. Senin bir şey yapman gerekmez.';
       document.getElementById('veli-sifre').value = randomPassword();
       veliList.innerHTML = '<li class="text-sm font-semibold text-slate-600">Yükleniyor...</li>';
       let l;
@@ -609,8 +660,8 @@
       catch (err) { if (current === student) veliList.innerHTML = `<li class="text-sm font-bold text-red-700">${esc(err.message)}</li>`; return; }
       if (current !== student) return;
       veliList.innerHTML = l.length ? l.map((v, i) => `<li class="flex flex-wrap items-center gap-2 bg-slate-50 rounded-2xl px-4 py-2.5">
-          <span class="flex-1 min-w-[10rem]"><b class="block text-slate-900 font-extrabold">${esc(v.ad || 'Veli')}</b><span class="text-sm font-semibold text-slate-600">${esc(formatPhone(v.telefon))}${v.cocuk > 1 ? ` · ${v.cocuk} çocuğu kayıtlı` : ''}</span></span>
-          <button type="button" class="btn btn-ghost !py-2 !px-3 text-sm" data-vs="${i}">Şifre değiştir</button>
+          <span class="flex-1 min-w-[10rem]"><b class="block text-slate-900 font-extrabold">${esc(v.ad || 'Veli')}</b><span class="text-sm font-semibold text-slate-600">${esc(v.telefon ? formatPhone(v.telefon) : v.email)}${v.cocuk > 1 ? ` · ${v.cocuk} çocuğu kayıtlı` : ''}</span></span>
+          ${v.telefon ? `<button type="button" class="btn btn-ghost !py-2 !px-3 text-sm" data-vs="${i}">Şifre değiştir</button>` : ''}
           <button type="button" class="btn !py-2 !px-3 text-sm text-red-700 hover:bg-red-50" data-vk="${i}">Kaldır</button></li>`).join('') : '<li class="text-sm font-semibold text-slate-600">Henüz veli eklenmedi.</li>';
       veliList.querySelectorAll('[data-vs]').forEach(b => b.addEventListener('click', async () => {
         const v = l[b.dataset.vs], sifre = prompt(`"${v.ad || 'Veli'}" için yeni şifre (en az 6 karakter):`, randomPassword());
@@ -620,7 +671,7 @@
       veliList.querySelectorAll('[data-vk]').forEach(b => b.addEventListener('click', async () => {
         const v = l[b.dataset.vk];
         if (!confirm(`"${v.ad || 'Veli'}" bu öğrencinin velisi olmaktan çıkarılsın mı? Öğrencinin bilgilerini artık göremez.`)) return;
-        try { await girisApi(auth, { islem: 'veli-kaldir', telefon: v.telefon, ogrenci: student.email }); toast.success('Veli kaldırıldı.'); loadVeli(student); } catch (err) { toast.error(err.message); }
+        try { await girisApi(auth, { islem: 'veli-kaldir', id: v.id, telefon: v.telefon, ogrenci: student.email }); toast.success('Veli kaldırıldı.'); loadVeli(student); } catch (err) { toast.error(err.message); }
       }));
     }
     veliForm.addEventListener('submit', async e => {

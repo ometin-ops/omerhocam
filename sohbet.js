@@ -125,17 +125,19 @@ export function mountSohbet({ db, me }) {
   }
 
   const col = collection(db, 'kutuphane_sohbet');
-  onSnapshot(query(col, orderBy('createdAt', 'desc'), limit(60)), snap => {
+  let birak = null;       // yalnızca kütüphane sekmesi açıkken dinlenir
+  const dinle = () => { birak ||= onSnapshot(query(col, orderBy('createdAt', 'desc'), limit(60)), snap => {
     msgs = snap.docs.map(d => {
       const x = d.data({ serverTimestamps: 'estimate' });
       return { id: d.id, ...x, ms: x.createdAt?.toMillis?.() ?? Date.now() };
     }).sort((a, b) => a.ms - b.ms);
     paint();
   }, e => {
+    birak = null;
     console.warn('Sohbet okunamadı', e.message);
     list.innerHTML = '';
     err('Sohbet şu an açılamadı; sohbet izinleri güncellenince burada mesajlar görünecek.');
-  });
+  }); };
 
   async function send(raw) {
     const text = clean(String(raw || '').replace(/\s+/g, ' ').trim()).slice(0, MAX);
@@ -164,7 +166,8 @@ export function mountSohbet({ db, me }) {
   input.addEventListener('input', () => { if (input.value.length >= MAX) err(`En fazla ${MAX} karakter.`); else if ($('[data-sh-err]').textContent.startsWith('En fazla')) err(''); });
 
   return {
-    el,
+    el, dinle,
+    birak() { birak?.(); birak = null; },
     update(next) { Object.assign(me, next); paint(); },
   };
 }
