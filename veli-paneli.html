@@ -62,6 +62,7 @@
     import { icon } from './ikon.js';
     import { avatarHtml } from './avatar.js';
     import { onay } from './onay.js';
+    import { hesapSilAc } from './hesap-sil.js';
     import { mountShell, setActive } from './kabuk.js';
     import { egitimYili, bant, dersStil } from './yazili-ortak.js';
     import { girisApi, kodYaz, kodOku, kodBicim } from './giris-ortak.js';
@@ -156,6 +157,7 @@
         + (Object.keys(g).length ? Object.entries(g).map(([t, l]) => `<h3 class="vp-gun">${gunYaz(t, true)}${t === D.bugun ? ' <span>· Bugün</span>' : ''}</h3>${liste(l.map(isSatiri))}`).join('') : liste([], 'Bu iki hafta için plan yapılmamış.'));
     }
 
+    const SIL_DUGME = `<div class="text-center mt-8"><button type="button" class="btn !py-2 !px-4 text-sm text-[#A8341A] hover:bg-[#FFE9E2]" data-hesap-sil>${icon('trash', 'w-4 h-4', 2.4)}Veli hesabımı sil</button></div>`;
     function ciz() {
       if (!D) return;
       const ad = GORUNUM.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ozet', c = D.cocuklar[D.sira], son = sonCalisma();
@@ -165,7 +167,9 @@
         <div class="vp-hero flex items-center gap-4">${avatarHtml(c.avatar, c.ad, 'w-16 h-16 text-2xl', 'ring-4 ring-white/25 shrink-0')}
           <div class="min-w-0 flex-1"><h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">${esc(c.ad)}</h1><p class="font-bold text-white/90 text-sm">${esc(c.sinif)}${D.ozelDers ? ' · Özel ders öğrencisi' : ''}</p><p class="font-semibold text-white/90 text-sm mt-0.5">${son ? `Son çalışma: ${neZaman(son).toLocaleLowerCase('tr-TR')}` : 'Henüz çalışma yok'}</p></div></div>
         ${D.google ? `<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost !py-2 !px-4 text-sm" data-cocuk-ekle>${icon('plus', 'w-4 h-4', 2.8)}Çocuk ekle</button><button type="button" class="btn !py-2 !px-4 text-sm text-muted hover:bg-[#F4F2FA]" data-cocuk-cikar>Bağı kaldır</button></div>` : ''}
-        <div class="view-in">${({ ozet, dersler, sinavlar, takvim })[ad]()}</div>`;
+        <div class="view-in">${({ ozet, dersler, sinavlar, takvim })[ad]()}</div>
+        ${D.google && ad === 'ozet' ? SIL_DUGME : ''}`;
+      document.querySelector('[data-hesap-sil]')?.addEventListener('click', () => hesapSilAc({ auth, tur: 'veli' }));
       document.querySelectorAll('[data-cocuk]').forEach(b => b.addEventListener('click', () => { sira = Number(b.dataset.cocuk); yukle(); }));
       document.querySelector('[data-cocuk-ekle]')?.addEventListener('click', () => bagForm());
       document.querySelector('[data-cocuk-cikar]')?.addEventListener('click', async () => {
@@ -183,50 +187,54 @@
 
     // ---------- Çocuğa bağlanma (Google velisi)
     function bagForm(neden = '') {
-      const ogrenci = neden === 'ogrenci', ilk = !D;
+      const ogrenci = neden === 'ogrenci', ilk = !D, link = kodOku();   // link: çocuğun gönderdiği bağlantıyla geldi, kod yazmaz
       if (ilk) document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = ''; });
       document.getElementById('icerik').innerHTML = `<div class="card p-6 sm:p-8 mt-4 max-w-xl mx-auto">
         <span class="tile t-violet w-14 h-14 mb-4">${icon('users', 'w-7 h-7', 2.1)}</span>
         <h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">Çocuğunuza bağlanın</h1>
         ${ogrenci ? `<div class="rounded-2xl bg-[#FFF5DA] text-[#6B4B00] p-4 mt-4 text-sm font-semibold leading-relaxed"><b>${esc(auth.currentUser?.email || 'Bu Gmail')}</b> sistemde öğrenci olarak kayıtlı. Bu hesap çocuğunuzunsa çıkıp kendi Google hesabınızla girin.<button type="button" class="btn btn-primary w-full mt-3" data-cik>Kendi hesabımla gir</button></div>` : ''}
-        <p class="font-semibold text-muted mt-4 leading-relaxed">Çocuğunuzun size gönderdiği 8 haneli kodu yazın. ${ilk ? 'Bunu bir kez yapmanız yeterli.' : ''}</p>
+        <p class="font-semibold text-muted mt-4 leading-relaxed">${link ? 'Çocuğunuzun gönderdiği bağlantı hazır, kod yazmanız gerekmez.' : 'Çocuğunuzun ekranındaki 6 haneli kodu yazın.'} ${ilk ? 'Bunu bir kez yapmanız yeterli.' : ''}</p>
         <form class="mt-4 space-y-4" data-bag novalidate>
-          <label class="block text-sm font-extrabold">Kod<input class="field mt-1.5 !text-2xl text-center tracking-[.15em] uppercase" name="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" value="${esc(kodBicim(kodOku()))}"></label>
+          ${link ? '' : `<label class="block text-sm font-extrabold">6 haneli kod<input class="field mt-1.5 !text-3xl text-center tracking-[.18em]" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000"></label>`}
           ${ilk ? `<label class="flex items-start gap-3 text-sm font-semibold leading-relaxed cursor-pointer"><input type="checkbox" name="onay" class="mt-0.5 w-5 h-5 shrink-0 accent-[#6C5CE7]"><span>Bu öğrencinin velisiyim. <a href="/kullanim-kosullari" target="_blank" class="underline text-[#5A4BD6]">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="underline text-[#5A4BD6]">KVKK metnini</a> okudum.</span></label>` : ''}
           <p class="hidden rounded-xl bg-[#FFE9E2] text-[#A8341A] text-sm font-bold px-4 py-3" data-hata role="alert"></p>
           <button type="submit" class="btn ${ogrenci ? 'btn-ghost' : 'btn-primary'} w-full">Bağlan</button>
           ${ilk ? '' : '<button type="button" class="btn w-full text-muted" data-geri>Vazgeç</button>'}
         </form>
-        <div class="border-t border-[#F1EEF8] mt-6 pt-4 text-sm font-semibold text-muted leading-relaxed"><b class="text-ink">Kodu nereden bulacağım?</b> Çocuğunuz kendi hesabıyla girip <b class="text-ink">Profilim</b> sayfasında <b class="text-ink">Velimi ekle</b> düğmesine bassın. Oluşan bağlantıyı size WhatsApp'tan gönderebilir. Kod 24 saat geçerlidir.</div></div>`;
+        ${link ? '' : `<div class="border-t border-[#F1EEF8] mt-6 pt-4 text-sm font-semibold text-muted leading-relaxed"><b class="text-ink">Kodu nereden bulacağım?</b> Çocuğunuz kendi hesabıyla girip <b class="text-ink">Profilim</b> sayfasında <b class="text-ink">Velimi ekle</b> düğmesine bassın. Yanınızdaysa <b class="text-ink">6 haneli kodla bağla</b>'yı seçip kodu size göstersin, kod 15 dakika geçerlidir. Uzaktaysa WhatsApp'tan bağlantı göndersin.</div>`}</div>${neden === 'bagsiz' ? SIL_DUGME : ''}`;
+      document.querySelector('[data-hesap-sil]')?.addEventListener('click', () => hesapSilAc({ auth, tur: 'veli' }));
       const f = document.querySelector('[data-bag]'), hata = m => { const h = f.querySelector('[data-hata]'); h.textContent = m; h.classList.remove('hidden'); };
       document.querySelector('[data-cik]')?.addEventListener('click', async () => { await signOut(auth); location.href = '/giris#sistem-veli'; });
       f.querySelector('[data-geri]')?.addEventListener('click', ciz);
-      f.kod.addEventListener('input', () => { if (f.kod.selectionStart === f.kod.value.length) f.kod.value = kodBicim(f.kod.value); });
+      f.kod?.addEventListener('input', () => { if (f.kod.selectionStart === f.kod.value.length) f.kod.value = kodBicim(f.kod.value); });
       const gonder = async donustur => {
         const b = f.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Bağlanıyor...';
         try {
-          const c = await girisApi(auth, { islem: 'veli-bagla', kod: f.kod.value, onay: !ilk || f.onay.checked, donustur });
+          const c = await girisApi(auth, { islem: 'veli-bagla', kod: link || f.kod.value, onay: !ilk || f.onay.checked, donustur });
           kodYaz(''); sira = ilk ? 0 : D.cocuklar.length; D = null;
           document.getElementById('icerik').innerHTML = `<p class="vp-bos py-20">${esc(c.ad)} bağlandı. Bilgileri getiriliyor...</p>`;
           yukle(); return;
         } catch (err) {
           b.disabled = false; b.textContent = 'Bağlan';
           if (err.neden === 'donustur' && await onay({ baslik: 'Veli hesabına çevrilsin mi?', metin: 'Bu Gmail öğrenci olarak kayıtlı ama hiç kullanılmamış. Yanlışlıkla öğrenci olarak kaydolduysanız çevirebilirsiniz.', evet: 'Çevir', hayir: 'Vazgeç', ikon: 'users', ton: 'violet' })) return gonder(true);
+          // Bağlantının süresi dolmuş ya da kullanılmış: elle kod yazma alanını aç
+          if (link && err.neden === 'kod') { kodYaz(''); bagForm(neden); const h = document.querySelector('[data-hata]'); h.textContent = err.message; h.classList.remove('hidden'); return; }
           hata(err.message);
         }
       };
       f.addEventListener('submit', e => {
         e.preventDefault();
-        if (f.kod.value.replace(/[^A-Za-z0-9]/g, '').length !== 8) return hata('8 haneli kodu eksiksiz yazın.');
+        if (!link && f.kod.value.replace(/\D/g, '').length !== 6) return hata('6 haneli kodu eksiksiz yazın.');
         if (ilk && !f.onay.checked) return hata('Devam etmek için kutuyu işaretleyin.');
         gonder(false);
       });
+      if (link && !ilk) { kodYaz(''); gonder(false); }     // zaten veli hesabı: bağlantıya dokununca ikinci çocuk hemen bağlanır
     }
 
     async function yukle() {
       if (yukleniyor) return;
       yukleniyor = true;
-      try { D = await girisApi(auth, { islem: 'veli-ozet', sira }); sira = D.sira; ciz(); if (D.google && kodOku()) { bagForm(); kodYaz(''); } }
+      try { D = await girisApi(auth, { islem: 'veli-ozet', sira }); sira = D.sira; ciz(); if (D.google && kodOku()) bagForm(); }
       catch (err) {
         if (D && ![401, 403, 404].includes(err.durum)) return;      // arka planda yenileme başarısız: eldeki bilgiler kalsın
         D = null;

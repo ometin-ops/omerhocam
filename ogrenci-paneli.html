@@ -352,6 +352,8 @@
     import { mountDenemeler } from './denemeler.js';
     import { girisApi } from './giris-ortak.js';
     import { veliKart } from './veli-kart.js';
+    import { veliRehber, dugmeyiGoster } from './veli-rehber.js';
+    import { hesapSilAc } from './hesap-sil.js';
     import { SINIFLAR } from './yazili-ortak.js';
     import { mountDestek } from './destek.js';
     import { mountPlanlama } from './planlama.js';
@@ -491,6 +493,7 @@
       stu = student;
       startAvatar(student);
       startLessons(student);
+      ilkRehber(student);
       paintGorevler();
       ypDinle(v => { ypVeri = v; paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
@@ -546,6 +549,25 @@
       if (location.hash === '#profil') renderProfil();
       paintSahne();
       renderRight();
+    }
+
+    // Sistem öğrencisi ilk girdiğinde: açılış animasyonu ve avatar seçimi bitince veli ekleme rehberi (bir kez)
+    function ilkRehber(student) {
+      const anahtar = `veli-rehber-${auth.currentUser.uid}`;
+      let goruldu = student.rehber === true || !!telefonOf(student.email);
+      try { goruldu ||= !!localStorage.getItem(anahtar); } catch { /* gizli sekme */ }
+      if (goruldu) return;
+      let bos = 0;
+      const bekle = setInterval(async () => {
+        const mesgul = document.querySelector('.kp, dialog[open]') || document.hidden;
+        bos = mesgul ? 0 : bos + 1;
+        if (bos < 4) return;                        // ekran 1,2 sn boş kaldıysa
+        clearInterval(bekle);
+        const ekle = await veliRehber({ ad: me.name.split(/\s+/)[0] });
+        try { localStorage.setItem(anahtar, '1'); } catch { /* gizli sekme */ }
+        girisApi(auth, { islem: 'rehber' }).catch(() => {});
+        if (ekle) { location.hash = '#profil'; dugmeyiGoster(); }
+      }, 300);
     }
 
     function startAvatar(student) {
@@ -748,7 +770,12 @@
                 <span class="pill shrink-0" style="background:#FFF4D6;color:#B87500">+${esc(r.yp)}</span>
               </div>`).join('')}</div>
           </section>
+          ${tel ? '' : `<section class="card p-5 sm:p-6 2xl:col-span-2 flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0 flex-1 basis-60"><h3 class="font-display text-xl font-semibold text-ink">Hesabımı sil</h3><p class="text-sm font-semibold text-muted mt-0.5">Hesabın ve bütün bilgilerin kalıcı olarak silinir.</p></div>
+            <button type="button" class="btn text-sm text-[#A8341A] bg-[#FFF0EC] hover:bg-[#FFE0D8]" data-hesap-sil>${icon('trash', 'w-4 h-4', 2.4)} Hesabımı sil</button>
+          </section>`}
         </div>`;
+      root.querySelector('[data-hesap-sil]')?.addEventListener('click', () => hesapSilAc({ auth }));
       const vk = root.querySelector('[data-veli-kart]'); if (vk) veliKart(vk, { auth, ad: me.name });
       paintLider();
       const form = root.querySelector('[data-pf-form]');
