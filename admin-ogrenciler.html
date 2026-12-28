@@ -27,6 +27,8 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .field { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
     .field:focus { outline: none; box-shadow: 0 0 0 2px #6C5CE7; border-color: transparent; }
+    #tur-filtre button { padding: .5rem 1.05rem; border-radius: 9999px; background: #fff; font-weight: 800; font-size: .88rem; color: #2D2A4A; box-shadow: 0 1px 3px rgba(45,42,74,.1); }
+    #tur-filtre button[aria-pressed="true"] { background: #6C5CE7; color: #fff; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -56,6 +58,22 @@
         </button>
       </div>
 
+      <!-- Sisteme kayıt anahtarı -->
+      <div class="bg-white rounded-[1.75rem] p-4 sm:p-5 mb-4 shadow-lg shadow-[#2D2A4A]/10 flex flex-wrap items-center gap-4">
+        <span class="tile t-mint w-11 h-11"><i data-icon="users" class="w-6 h-6"></i></span>
+        <div class="flex-1 min-w-[12rem]">
+          <p class="font-extrabold text-slate-900">Sisteme yeni kayıt: <span id="kayit-durum">...</span></p>
+          <p class="text-sm font-semibold text-slate-600" id="kayit-aciklama">Açıkken herkes Google hesabıyla öğrenci olarak kaydolabilir.</p>
+        </div>
+        <button type="button" id="kayit-btn" class="btn btn-ghost" disabled>...</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Öğrenci türü" id="tur-filtre">
+        <button type="button" data-tur="" aria-pressed="true">Tümü</button>
+        <button type="button" data-tur="ozel" aria-pressed="false">Özel ders</button>
+        <button type="button" data-tur="sistem" aria-pressed="false">Sistem</button>
+      </div>
+
       <div class="relative mb-5">
         <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg>
         <input type="search" id="student-search" placeholder="İsim veya telefonla ara..." aria-label="Öğrenci ara" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white shadow-lg shadow-[#2D2A4A]/10 font-semibold focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">
@@ -82,6 +100,25 @@
         </div>
         <button type="button" id="detail-reset-password" class="self-start sm:self-auto bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-sm font-extrabold transition-colors">Şifre Değiştir</button>
       </div>
+
+      <!-- Veli girişi (özel ders) -->
+      <section aria-labelledby="veli-title" class="bg-white rounded-[1.75rem] p-5 mb-7 shadow-lg shadow-[#2D2A4A]/10">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="tile t-coral w-11 h-11"><i data-icon="users" class="w-6 h-6"></i></span>
+          <div>
+            <h2 id="veli-title" class="text-xl font-black text-slate-900 tracking-tight leading-tight">Veli girişi</h2>
+            <p class="text-slate-600 font-semibold text-sm" id="veli-aciklama"></p>
+          </div>
+        </div>
+        <ul id="veli-list" class="space-y-2"></ul>
+        <form id="veli-form" class="hidden grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-3 items-end" novalidate>
+          <label class="text-sm font-bold text-slate-700">Velinin adı<input id="veli-ad" class="field mt-1" maxlength="60" placeholder="Ayşe Yılmaz"></label>
+          <label class="text-sm font-bold text-slate-700">Telefonu<input id="veli-tel" type="tel" class="field mt-1" placeholder="05XX XXX XX XX"></label>
+          <label class="text-sm font-bold text-slate-700">Şifre<input id="veli-sifre" class="field mt-1" autocomplete="off" placeholder="En az 6 karakter"></label>
+          <button type="submit" class="btn btn-primary">Veli ekle</button>
+          <p id="veli-hata" class="hidden sm:col-span-4 text-sm font-semibold text-red-700 bg-red-50 rounded-xl px-4 py-3" role="alert"></p>
+        </form>
+      </section>
 
       <!-- Ders ilerlemesi -->
       <section aria-labelledby="prog-title">
@@ -122,7 +159,7 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Yeni Öğrenci</h2>
-          <p class="text-xs font-semibold text-slate-500 mt-0.5">Öğrenci /giris sayfasından bu telefon ve şifreyle girer.</p>
+          <p class="text-xs font-semibold text-slate-500 mt-0.5">Özel ders öğrencisi: Giriş Yap &gt; Özel Ders &gt; Öğrenci adımından bu telefon ve şifreyle girer.</p>
         </div>
         <button type="button" data-close class="p-2 -m-1 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100" aria-label="Kapat">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -172,6 +209,7 @@
     import { parseVideoUrl } from "./video.js";
     import { attachPhoneMask } from "./telefon.js";
     import { avatarHtml } from "./avatar.js";
+    import { girisApi } from "./giris-ortak.js";
     import { egitimYili, bant, dersStil } from "./yazili-ortak.js";
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
@@ -257,7 +295,7 @@
       if (!user) { window.location.href = '/giris'; return; }
       if (user.email !== ADMIN_EMAIL) { window.location.href = '/ogrenci-paneli'; return; }
       if (!started) {
-        started = true; startMaster();
+        started = true; startMaster(); kayitAyari();
         // Bekleyen özel ders / koçluk talebi sayısı menüde görünsün
         user.getIdToken().then(t => talepApi({ islem: 'liste' }, t)).then(d => setBadge('talepler', d.talepler.filter(x => x.durum === 'yeni').length)).catch(() => {});
       }
@@ -266,6 +304,25 @@
     // ---------------------------------------------------------------
     // ÖĞRENCİ EKLE
     // ---------------------------------------------------------------
+    // Sisteme kayıt açık mı (herkesin Google hesabıyla kaydolabilmesi)
+    let kayitAcik = false;
+    async function kayitAyari(acik) {
+      const b = document.getElementById('kayit-btn'), d = document.getElementById('kayit-durum');
+      b.disabled = true;
+      try {
+        kayitAcik = (await girisApi(auth, { islem: 'ayar', ...(acik === undefined ? {} : { acik }) })).acik;
+        d.textContent = kayitAcik ? 'Açık' : 'Kapalı'; d.style.color = kayitAcik ? '#0C6E56' : '#A8341A';
+        b.textContent = kayitAcik ? 'Kaydı kapat' : 'Kaydı aç';
+        if (acik !== undefined) toast.success(kayitAcik ? 'Sisteme kayıt açıldı.' : 'Sisteme kayıt kapatıldı. Kayıtlı öğrenciler girmeye devam eder.');
+      } catch (err) { d.textContent = 'okunamadı'; b.textContent = 'Yenile'; toast.error(err.message); }
+      b.disabled = false;
+    }
+    document.getElementById('kayit-btn').addEventListener('click', e => {
+      if (e.currentTarget.textContent === 'Yenile') { kayitAyari(); return; }
+      if (!kayitAcik && !confirm('Kaydı açmadan önce yeni firestore.rules dosyasını Firebase\'de yayınlamış olmalısın; yoksa eski kayıtlardaki öğrenci telefonları yeni kullanıcılara görünebilir.\n\nKuralları yayınladın mı? Kayıt açılsın mı?')) return;
+      kayitAyari(!kayitAcik);
+    });
+
     const addDialog = document.getElementById('add-student-dialog');
     const studentForm = document.getElementById('student-form');
     const submitBtn = document.getElementById('submit-student-btn');
@@ -337,14 +394,19 @@
     // ---------------------------------------------------------------
     const studentsGrid = document.getElementById('students-grid');
     const searchInput = document.getElementById('student-search');
-    let students = [];
+    let students = [], turSec = '';
+    document.querySelectorAll('#tur-filtre button').forEach(b => b.addEventListener('click', () => {
+      turSec = b.dataset.tur;
+      document.querySelectorAll('#tur-filtre button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      renderStudents();
+    }));
     const progBy = {};        // email -> { watched, testSum, testCount }
 
     function renderStudents() {
       document.getElementById('student-count').textContent = students.length ? `(${students.length})` : '';
       const q = searchInput.value.trim().toLocaleLowerCase('tr-TR');
       const qDigits = q.replace(/\D/g, '');
-      const list = students.filter(s => !q
+      const list = students.filter(s => (!turSec || (s.phone ? 'ozel' : 'sistem') === turSec)).filter(s => !q
         || (s.name || '').toLocaleLowerCase('tr-TR').includes(q)
         || (qDigits && (s.phone || '').includes(qDigits.replace(/^0/, ''))));
 
@@ -353,7 +415,7 @@
         return;
       }
       if (!list.length) {
-        studentsGrid.innerHTML = '<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">Aramaya uyan öğrenci bulunamadı.</div>';
+        studentsGrid.innerHTML = `<div class="col-span-full bg-white rounded-[2rem] p-8 text-center text-slate-700 font-bold">${q ? 'Aramaya uyan öğrenci bulunamadı.' : 'Bu grupta öğrenci yok.'}</div>`;
         return;
       }
 
@@ -369,7 +431,7 @@
             <div class="flex-1 min-w-0">
               <button type="button" class="open-btn text-left font-black text-slate-900 leading-tight truncate block w-full focus:outline-none">${esc(student.name || 'İsim yok')}</button>
               <p class="text-sm font-semibold text-slate-500 truncate">${student.phone ? esc(formatPhone(student.phone)) : esc(student.email || '')} · ${esc(student.grade || '')}</p>
-              ${student.phone ? '' : '<p class="text-xs font-bold text-amber-600 mt-1">Eski Google kaydı: telefonla giremez</p>'}
+              <span class="pill mt-1.5 ${student.phone ? 't-violet' : 't-mint'}">${student.phone ? 'Özel ders' : 'Sistem'}</span>
             </div>
             <button type="button" class="delete-btn p-2 -m-1 rounded-xl text-slate-300 hover:text-red-600 hover:bg-red-50 transition-colors" title="Öğrenciyi sil" aria-label="${esc(student.name)} öğrencisini sil">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -389,9 +451,12 @@
         card.addEventListener('click', () => openDetailView(student));
         card.querySelector('.delete-btn').addEventListener('click', async (e) => {
           e.stopPropagation();
-          if (!confirm(`"${student.name || 'Öğrenci'}" silinsin mi? Öğrenci artık giriş yapamaz. (İlerleme kayıtları silinmez.)`)) return;
+          if (!confirm(`"${student.name || 'Öğrenci'}" silinsin mi? ${student.phone ? 'Öğrenci ve velisi artık giriş yapamaz.' : 'Sisteme kayıt açıksa aynı Google hesabıyla yeniden kaydolabilir.'} (İlerleme kayıtları silinmez.)`)) return;
           try {
-            if (student.phone) await studentAccountApi({ action: 'sil', phone: student.phone });
+            if (student.phone) {
+              await girisApi(auth, { islem: 'veli-temizle', ogrenci: student.email });
+              await studentAccountApi({ action: 'sil', phone: student.phone });
+            }
             await deleteDoc(doc(db, "approved_students", student.id));
             toast.success('Öğrenci silindi.');
           } catch (err) {
@@ -523,7 +588,58 @@
 
       loadProgress(student);
       loadNotlar(student);
+      loadVeli(student);
     }
+
+    // Veliler: özel derste telefon + şifre, sistemde çocuğun Gmail hesabı
+    const veliForm = document.getElementById('veli-form'), veliList = document.getElementById('veli-list'), veliHata = document.getElementById('veli-hata');
+    attachPhoneMask(document.getElementById('veli-tel'));
+    async function loadVeli(student) {
+      veliForm.reset(); veliHata.classList.add('hidden');
+      veliForm.classList.toggle('hidden', !student.phone);
+      veliList.innerHTML = '';
+      document.getElementById('veli-aciklama').textContent = student.phone
+        ? 'Veli, Giriş Yap > Özel Ders > Veli adımından buradaki telefon ve şifreyle girer.'
+        : 'Sistem öğrencisinin velisi, Giriş Yap > Sisteme Giriş > Veli adımından çocuğunun Gmail hesabıyla girer. Bir şey eklemen gerekmez.';
+      if (!student.phone) return;
+      document.getElementById('veli-sifre').value = randomPassword();
+      veliList.innerHTML = '<li class="text-sm font-semibold text-slate-600">Yükleniyor...</li>';
+      let l;
+      try { l = (await girisApi(auth, { islem: 'veli-liste', ogrenci: student.email })).veliler; }
+      catch (err) { if (current === student) veliList.innerHTML = `<li class="text-sm font-bold text-red-700">${esc(err.message)}</li>`; return; }
+      if (current !== student) return;
+      veliList.innerHTML = l.length ? l.map((v, i) => `<li class="flex flex-wrap items-center gap-2 bg-slate-50 rounded-2xl px-4 py-2.5">
+          <span class="flex-1 min-w-[10rem]"><b class="block text-slate-900 font-extrabold">${esc(v.ad || 'Veli')}</b><span class="text-sm font-semibold text-slate-600">${esc(formatPhone(v.telefon))}${v.cocuk > 1 ? ` · ${v.cocuk} çocuğu kayıtlı` : ''}</span></span>
+          <button type="button" class="btn btn-ghost !py-2 !px-3 text-sm" data-vs="${i}">Şifre değiştir</button>
+          <button type="button" class="btn !py-2 !px-3 text-sm text-red-700 hover:bg-red-50" data-vk="${i}">Kaldır</button></li>`).join('') : '<li class="text-sm font-semibold text-slate-600">Henüz veli eklenmedi.</li>';
+      veliList.querySelectorAll('[data-vs]').forEach(b => b.addEventListener('click', async () => {
+        const v = l[b.dataset.vs], sifre = prompt(`"${v.ad || 'Veli'}" için yeni şifre (en az 6 karakter):`, randomPassword());
+        if (sifre === null) return;
+        try { await girisApi(auth, { islem: 'veli-sifre', telefon: v.telefon, sifre }); toast.success(`Şifre değişti. Yeni şifre: ${sifre}`); } catch (err) { toast.error(err.message); }
+      }));
+      veliList.querySelectorAll('[data-vk]').forEach(b => b.addEventListener('click', async () => {
+        const v = l[b.dataset.vk];
+        if (!confirm(`"${v.ad || 'Veli'}" bu öğrencinin velisi olmaktan çıkarılsın mı? Öğrencinin bilgilerini artık göremez.`)) return;
+        try { await girisApi(auth, { islem: 'veli-kaldir', telefon: v.telefon, ogrenci: student.email }); toast.success('Veli kaldırıldı.'); loadVeli(student); } catch (err) { toast.error(err.message); }
+      }));
+    }
+    veliForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const student = current, b = veliForm.querySelector('[type=submit]');
+      if (!student || b.disabled) return;
+      const hata = m => { veliHata.textContent = m; veliHata.classList.remove('hidden'); };
+      veliHata.classList.add('hidden');
+      const ad = document.getElementById('veli-ad').value.trim(), telefon = document.getElementById('veli-tel').value, sifre = document.getElementById('veli-sifre').value;
+      if (!normalizePhone(telefon)) return hata('Telefon numarasını 05XX XXX XX XX şeklinde yaz.');
+      if (sifre && sifre.length < 6) return hata('Şifre en az 6 karakter olmalı.');
+      b.disabled = true;
+      try {
+        const r = await girisApi(auth, { islem: 'veli-ekle', ogrenci: student.email, ad, telefon, sifre });
+        toast.success(r.eskiVeli && !sifre ? 'Veli bu öğrenciye de bağlandı. Eski şifresiyle girer.' : `Veli eklendi. Giriş bilgisi: ${formatPhone(r.telefon)} / ${sifre}`);
+        if (current === student) loadVeli(student);
+      } catch (err) { hata(err.message); }
+      b.disabled = false;
+    });
 
     async function loadProgress(student) {
       const list = document.getElementById('prog-list');

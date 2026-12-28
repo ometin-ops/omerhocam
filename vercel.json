@@ -47,6 +47,10 @@
       "destination": "/giris.html"
     },
     {
+      "source": "/veli-paneli",
+      "destination": "/veli-paneli.html"
+    },
+    {
       "source": "/cerez-politikasi",
       "destination": "/cerez-politikasi.html"
     },

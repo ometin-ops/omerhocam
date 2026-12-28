@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8MRFQRNX0W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8MRFQRNX0W');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Veli Paneli — Ömer Hoca</title>
+  <link rel="icon" type="image/png" href="/fav1.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
+  <style>
+    :root { --muted: #6B6888; }
+    .vp-hero { position: relative; overflow: hidden; border-radius: 2rem; padding: 1.4rem 1.5rem; color: #fff; background: radial-gradient(circle at 94% 8%, rgba(255,214,102,.55) 0 11%, transparent 12%), radial-gradient(circle at 80% 125%, rgba(255,138,107,.45) 0 24%, transparent 25%), linear-gradient(135deg, #7B6CF0, #5A4BD6); }
+    .vp-kutular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } @media (min-width: 900px) { .vp-kutular { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .vp-kutu { background: #fff; border-radius: 1.4rem; padding: 1rem; box-shadow: 0 8px 22px -16px rgba(45,42,74,.4); min-width: 0; }
+    .vp-kutu .t { font-size: .78rem; font-weight: 800; color: var(--muted); line-height: 1.25; } .vp-kutu b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.75rem; font-weight: 700; line-height: 1.15; margin-top: .3rem; } .vp-kutu .a { font-size: .75rem; font-weight: 600; color: var(--muted); line-height: 1.35; }
+    .vp-liste { background: #fff; border-radius: 1.6rem; box-shadow: 0 8px 22px -16px rgba(45,42,74,.4); padding: .35rem 1.1rem; }
+    .vp-satir { display: flex; align-items: center; gap: .85rem; padding: .85rem 0; border-top: 1px solid #F1EEF8; } .vp-satir:first-child { border: 0; }
+    .vp-satir .ad { font-weight: 800; font-size: .93rem; line-height: 1.35; overflow-wrap: anywhere; } .vp-satir .alt { font-size: .8rem; font-weight: 600; color: var(--muted); line-height: 1.4; }
+    .vp-bar { display: block; height: .5rem; border-radius: 9999px; background: #EFEBFB; overflow: hidden; margin-top: .4rem; } .vp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); } .vp-bar.tam i { background: #2BB58F; }
+    .vp-cocuk { padding: .5rem 1rem; border-radius: 9999px; background: #fff; font-weight: 800; font-size: .88rem; box-shadow: 0 1px 3px rgba(45,42,74,.1); } .vp-cocuk[aria-pressed="true"] { background: var(--primary); color: #fff; }
+    .vp-bos { text-align: center; padding: 1.8rem 1rem; font-weight: 600; font-size: .9rem; color: var(--muted); }
+    .vp-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem; margin: 1.1rem 0 .5rem; } .vp-gun span { color: var(--primary); }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #B9AEFF; outline-offset: 2px; }
+    details.vp-den summary { cursor: pointer; list-style: none; } details.vp-den summary::-webkit-details-marker { display: none; } details.vp-den[open] .ok { transform: rotate(90deg); } .ok { transition: transform .2s; color: #A7A3C0; flex-shrink: 0; }
+    .vp-tablo { width: 100%; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: .8rem; } .vp-tablo th { font-size: .74rem; color: var(--muted); text-align: right; padding: .3rem; } .vp-tablo td { text-align: right; padding: .4rem .3rem; border-top: 1px solid #F1EEF8; } .vp-tablo th:first-child, .vp-tablo td:first-child { text-align: left; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
+          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="users" class="w-4 h-4"></i>Veli paneli</span>
+          <div class="flex-1"></div>
+          <button type="button" class="md:hidden icon-btn bg-white shadow-sm" data-cikis aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></button>
+        </div>
+        <div id="icerik" aria-live="polite"><p class="vp-bos py-20">Yükleniyor...</p></div>
+        <div class="right-inline mt-8" data-right></div>
+      </main>
+      <aside class="app-right"><div class="app-right-inner" data-right></div></aside>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Menü"></nav>
+
+  <script type="module">
+    import { auth, signOut, onAuthStateChanged } from './firebase-config.js';
+    import { icon } from './ikon.js';
+    import { avatarHtml } from './avatar.js';
+    import { mountShell, setActive } from './kabuk.js';
+    import { egitimYili, bant, dersStil } from './yazili-ortak.js';
+    import { girisApi, rolYaz } from './giris-ortak.js';
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const sayi = (n, k = 1) => Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: k });
+    const tarihOf = iso => { const [y, m, d] = String(iso || '').split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
+    const gunYaz = (iso, uzun) => tarihOf(iso)?.toLocaleDateString('tr-TR', uzun ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' }) || '';
+    const isoOf = ms => new Date(ms + 108e5).toISOString().slice(0, 10);          // Türkiye günü
+    const gunFark = ms => Math.round((Date.parse(D.bugun) - Date.parse(isoOf(ms))) / 864e5);
+    const neZaman = ms => { if (!ms) return ''; const f = gunFark(ms); return f <= 0 ? 'Bugün' : f === 1 ? 'Dün' : f < 7 ? `${f} gün önce` : gunYaz(isoOf(ms)); };
+    const TUR = { ders: ['Ders', 't-violet', 'book-open'], tekrar: ['Tekrar', 't-sky', 'rotate-ccw'], soru: ['Soru çözümü', 't-mint', 'file-pen-line'], odev: ['Ödev', 't-sun', 'clipboard-list'], sinav: ['Sınav', 't-coral', 'flag'], diger: ['Diğer', 't-pink', 'star'] };
+    const GORUNUM = ['ozet', 'dersler', 'sinavlar', 'takvim'];
+
+    let D = null, sira = 0, yukleniyor = false;
+    async function cikis() { rolYaz('ogrenci'); await signOut(auth); location.href = '/giris'; }
+    document.querySelector('[data-cikis]').addEventListener('click', cikis);
+    mountShell({
+      items: [
+        { key: 'ozet', label: 'Özet', icon: 'home', href: '#ozet' },
+        { key: 'dersler', label: 'Dersler', icon: 'play-circle', href: '#dersler' },
+        { key: 'sinavlar', label: 'Sınavlar', icon: 'chart-line', href: '#sinavlar' },
+        { key: 'takvim', label: 'Takvim', icon: 'calendar-days', href: '#takvim' },
+      ],
+      footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: cikis }], active: 'ozet',
+    });
+
+    const baslik = (ad, alt = '') => `<div class="mt-7 mb-3"><h2 class="sec-title"><b>${ad}</b></h2>${alt ? `<p class="text-sm font-semibold text-muted">${alt}</p>` : ''}</div>`;
+    const kutu = (ad, deger, alt) => `<div class="vp-kutu"><p class="t">${ad}</p><b>${deger}</b><p class="a">${alt}</p></div>`;
+    const liste = (satirlar, bos) => `<div class="vp-liste">${satirlar.length ? satirlar.join('') : `<p class="vp-bos">${bos}</p>`}</div>`;
+    const satir = (ton, ik, ad, alt, sag = '', ek = '') => `<div class="vp-satir"><span class="tile ${ton} w-11 h-11 !rounded-xl">${icon(ik, 'w-5 h-5', 2.2)}</span><div class="flex-1 min-w-0"><p class="ad">${esc(ad)}</p><p class="alt">${alt}</p>${ek}</div>${sag}</div>`;
+    const oranPill = (d, t) => { const r = t ? d / t : 0; return `<span class="pill shrink-0" style="${r >= .7 ? 'background:#DDF7EF;color:#0C6E56' : r >= .5 ? 'background:#FFF5DA;color:#7A5600' : 'background:#FFE9E2;color:#A8341A'}">${d}/${t} doğru</span>`; };
+
+    const sonCalisma = () => Math.max(0, D.puan.zaman, ...D.dersler.map(x => x.zaman), ...D.testler.map(x => x.zaman));
+    const buHafta = x => x.zaman && isoOf(x.zaman) >= D.haftaBasi;
+    const testListesi = () => [...D.testler, ...D.dersler.filter(x => x.test).map(x => ({ baslik: x.baslik + ' · konu testi', dogru: x.test[0], soru: x.test[1], yanlis: null, zaman: x.zaman }))].sort((a, b) => b.zaman - a.zaman);
+    const isSatiri = x => { const t = TUR[x.tur] || TUR.diger, gecti = !x.bitti && x.tarih < D.bugun;
+      return satir(t[1], t[2], x.baslik, [x.bas ? `${x.bas}${x.bit ? '–' + x.bit : ''}` : '', t[0], esc(x.ders)].filter(Boolean).join(' · '),
+        x.bitti ? `<span class="pill shrink-0" style="background:#DDF7EF;color:#0C6E56">${icon('check', 'w-3.5 h-3.5', 3)}Yapıldı</span>` : gecti ? '<span class="pill shrink-0" style="background:#FFE9E2;color:#A8341A">Yapılmadı</span>' : ''); };
+
+    // ---------- Özet
+    function dikkat() {
+      const l = [], son = sonCalisma();
+      if (son && gunFark(son) >= 3) l.push(['t-coral', 'clock', `${gunFark(son)} gündür çalışma görünmüyor`, 'Kısa bir hatırlatma iyi gelebilir.']);
+      const gecen = D.takvim.filter(x => x.tarih < D.bugun && !x.bitti).length;
+      if (gecen) l.push(['t-sun', 'calendar-days', `Bu hafta takvimde ${gecen} iş yapılmadı`, 'Takvim sekmesinde hangileri olduğunu görebilirsiniz.']);
+      testListesi().filter(x => x.zaman && gunFark(x.zaman) <= 14 && x.soru && x.dogru / x.soru < .5).slice(0, 2).forEach(x => l.push(['t-coral', 'file-pen-line', x.baslik, `Bu testte ${x.soru} sorudan ${x.dogru} doğru yaptı. Konuyu tekrar etmesi faydalı olur.`]));
+      D.dersler.filter(x => x.takildi && x.zaman && gunFark(x.zaman) <= 14).slice(0, 2).forEach(x => l.push(['t-violet', 'flag', x.baslik, `Bu derste ${x.takildi} yeri "anlamadım" diye işaretledi.`]));
+      return l;
+    }
+    function ozet() {
+      const h = D.takvim.filter(x => x.tarih <= D.bugun), yapilan = h.filter(x => x.bitti).length, dun = isoOf(Date.now() - 864e5);
+      const seri = D.puan.seri && D.puan.seri.son.replace(/-/g, '') >= dun.replace(/-/g, '') ? D.puan.seri.n : 0;
+      const t = testListesi().filter(buHafta), dg = t.reduce((a, x) => a + x.dogru, 0), sr = t.reduce((a, x) => a + (x.soru || 0), 0), dk = dikkat();
+      const olay = [
+        ...D.dersler.filter(x => x.zaman).map(x => ({ z: x.zaman, h: satir('t-violet', 'play-circle', x.baslik, `Ders videosu · %${x.yuzde} izlendi · ${neZaman(x.zaman)}`) })),
+        ...D.testler.filter(x => x.zaman).map(x => ({ z: x.zaman, h: satir('t-mint', 'file-pen-line', x.baslik, `Test · ${neZaman(x.zaman)}`, oranPill(x.dogru, x.soru)) })),
+      ].sort((a, b) => b.z - a.z).slice(0, 6);
+      return `<div class="vp-kutular mt-5">
+          ${kutu('Çalıştığı ders', D.dersler.filter(buHafta).length, 'bu hafta' + (D.videoSayisi ? ` · toplam ${D.dersler.filter(x => x.sinif && x.yuzde >= 90).length}/${D.videoSayisi} ders bitti` : ''))}
+          ${kutu('Test başarısı', sr ? '%' + Math.round(dg / sr * 100) : '–', sr ? `bu hafta ${t.length} test, ${sr} soru` : 'bu hafta test çözmedi')}
+          ${kutu('Yapılan plan', h.length ? `${yapilan}/${h.length}` : '–', h.length ? 'bu hafta bugüne kadar' : 'bu hafta plan yok')}
+          ${kutu('Çalışma serisi', seri, seri ? 'gün art arda çalıştı' : 'şu an seri yok')}
+        </div>
+        ${dk.length ? baslik('Göz atmanız iyi olur') + liste(dk.map(x => satir(x[0], x[1], x[2], esc(x[3])))) : ''}
+        ${baslik('Son çalışmaları')}${liste(olay.map(x => x.h), 'Henüz bir çalışma yok. Çocuğunuz ders izledikçe ve test çözdükçe burada görünecek.')}`;
+    }
+    // ---------- Dersler
+    const dersler = () => baslik('İzlediği dersler', !D.videoSayisi ? 'Sınıfı için henüz ders eklenmedi' : `Sınıfındaki ${D.videoSayisi} dersten ${D.dersler.filter(x => x.sinif && x.yuzde >= 90).length} tanesini bitirdi`)
+      + liste(D.dersler.map(x => satir('t-violet', 'play-circle', x.baslik,
+        [neZaman(x.zaman), x.soru ? `Video soruları ${x.soru[0]}/${x.soru[1]}` : '', x.takildi ? `${x.takildi} yerde takıldı` : ''].filter(Boolean).join(' · '),
+        `<span class="shrink-0 font-extrabold text-sm tabular-nums">%${x.yuzde}</span>`, `<span class="vp-bar ${x.yuzde >= 90 ? 'tam' : ''}"><i style="width:${Math.min(100, x.yuzde)}%"></i></span>`)), 'Henüz izlenen ders yok.')
+      + baslik('Çözdüğü testler') + liste(testListesi().map(x => satir('t-mint', 'file-pen-line', x.baslik, [neZaman(x.zaman), x.yanlis != null ? `${x.yanlis} yanlış, ${x.bos} boş` : '', x.sure ? `${Math.max(1, Math.round(x.sure / 60))} dk` : ''].filter(Boolean).join(' · '), oranPill(x.dogru, x.soru))), 'Henüz çözülen test yok.');
+    // ---------- Sınavlar
+    function sinavlar() {
+      const by = {}; D.notlar.filter(n => n.yil === egitimYili()).forEach(n => (by[n.ders] ||= []).push(n));
+      const not = Object.entries(by).sort((a, b) => a[0].localeCompare(b[0], 'tr')).map(([ders, l]) => {
+        const [ton, ik] = dersStil(ders);
+        return satir(ton, ik, ders, l.sort((a, b) => a.donem * 10 + a.sinav - b.donem * 10 - b.sinav).map(n => `${n.donem}. dönem ${n.sinav}. yazılı: <b class="text-ink">${sayi(n.puan)}</b>`).join('<br>'),
+          `<span class="text-right shrink-0"><b class="font-display text-xl block leading-tight">${sayi(l.reduce((a, n) => a + n.puan, 0) / l.length)}</b><span class="alt">${bant(l.reduce((a, n) => a + n.puan, 0) / l.length).ad}</span></span>`);
+      });
+      const den = tur => { const l = D.denemeler.filter(d => tur === 'genel' ? d.tur === 'genel' : d.tur !== 'genel');
+        return liste(l.map(d => `<details class="vp-den border-t border-[#F1EEF8] first:border-0"><summary class="vp-satir !border-0"><span class="tile t-sky w-11 h-11 !rounded-xl">${icon('chart-line', 'w-5 h-5', 2.2)}</span><span class="flex-1 min-w-0"><span class="ad block">${esc(d.ad)}</span><span class="alt block">${gunYaz(d.tarih)}</span></span><span class="font-display text-xl font-bold shrink-0">${sayi(d.net, 2)} <small class="alt">net</small></span><span class="ok">${icon('chevron-right', 'w-5 h-5', 2.6)}</span></summary>
+          <table class="vp-tablo"><thead><tr><th>Ders</th><th>Doğru</th><th>Yanlış</th><th>Net</th></tr></thead><tbody>${d.dersler.map(s => `<tr><td>${esc(s.ad)}</td><td>${s.dogru}</td><td>${s.yanlis}</td><td>${sayi(s.net, 2)}</td></tr>`).join('')}</tbody></table></details>`), tur === 'genel' ? 'Henüz genel deneme girilmedi.' : 'Henüz branş denemesi girilmedi.'); };
+      return baslik('Yazılı notları', 'Öğrencinin girdiği notlar, bu eğitim yılı') + liste(not, 'Bu yıl için henüz not girilmedi.')
+        + baslik('Genel denemeler', 'Ders ders sonuç için denemeye dokunun') + den('genel') + baslik('Branş denemeleri') + den('brans');
+    }
+    // ---------- Takvim
+    function takvim() {
+      const g = {}; D.takvim.forEach(x => (g[x.tarih] ||= []).push(x));
+      return baslik('Çalışma takvimi', 'Bu hafta ve gelecek hafta. Planı çocuğunuz kendi panelinden düzenler.')
+        + (Object.keys(g).length ? Object.entries(g).map(([t, l]) => `<h3 class="vp-gun">${gunYaz(t, true)}${t === D.bugun ? ' <span>· Bugün</span>' : ''}</h3>${liste(l.map(isSatiri))}`).join('') : liste([], 'Bu iki hafta için plan yapılmamış.'));
+    }
+
+    function ciz() {
+      if (!D) return;
+      const ad = GORUNUM.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ozet', c = D.cocuklar[D.sira], son = sonCalisma();
+      setActive(ad);
+      document.getElementById('icerik').innerHTML = `
+        ${D.cocuklar.length > 1 ? `<div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Çocuk seç">${D.cocuklar.map((x, i) => `<button type="button" class="vp-cocuk" data-cocuk="${i}" aria-pressed="${i === D.sira}">${esc(x.ad)}</button>`).join('')}</div>` : ''}
+        <div class="vp-hero flex items-center gap-4">${avatarHtml(c.avatar, c.ad, 'w-16 h-16 text-2xl', 'ring-4 ring-white/25 shrink-0')}
+          <div class="min-w-0 flex-1"><h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">${esc(c.ad)}</h1><p class="font-bold text-white/90 text-sm">${esc(c.sinif)}${D.ozelDers ? ' · Özel ders öğrencisi' : ''}</p><p class="font-semibold text-white/90 text-sm mt-0.5">${son ? `Son çalışma: ${neZaman(son).toLocaleLowerCase('tr-TR')}` : 'Henüz çalışma yok'}</p></div></div>
+        <div class="view-in">${({ ozet, dersler, sinavlar, takvim })[ad]()}</div>`;
+      document.querySelectorAll('[data-cocuk]').forEach(b => b.addEventListener('click', () => { sira = Number(b.dataset.cocuk); yukle(); }));
+      const bugun = D.takvim.filter(x => x.tarih === D.bugun), sonra = D.takvim.filter(x => x.tarih > D.bugun).slice(0, 4);
+      document.querySelectorAll('[data-right]').forEach(el => {
+        el.classList.toggle('hidden', ad === 'takvim' && el.classList.contains('right-inline'));
+        el.innerHTML = `<h2 class="sec-title mb-2"><b>Bugünün planı</b></h2>${liste(bugun.map(isSatiri), 'Bugün için plan yok.')}
+        <h2 class="sec-title mt-6 mb-2"><b>Sırada</b></h2>${liste(sonra.map(x => { const t = TUR[x.tur] || TUR.diger; return satir(t[1], t[2], x.baslik, `${gunYaz(x.tarih, true)}${x.bas ? ' · ' + x.bas : ''}`); }), 'Önümüzdeki günler için plan yok.')}`;
+      });
+    }
+    window.addEventListener('hashchange', () => { ciz(); window.scrollTo({ top: 0 }); });
+
+    async function yukle() {
+      if (yukleniyor) return;
+      yukleniyor = true;
+      try { D = await girisApi(auth, { islem: 'veli-ozet', sira }); sira = D.sira; ciz(); }
+      catch (err) {
+        if (D && ![401, 403, 404].includes(err.durum)) return;      // arka planda yenileme başarısız: eldeki bilgiler kalsın
+        D = null;
+        document.querySelectorAll('[data-right]').forEach(el => { el.innerHTML = ''; });
+        document.getElementById('icerik').innerHTML = `<div class="card p-8 text-center mt-6"><p class="font-extrabold text-lg">${esc(err.message)}</p><div class="flex flex-wrap justify-center gap-2 mt-5"><button type="button" class="btn btn-primary" data-tekrar>Tekrar dene</button><button type="button" class="btn btn-ghost" data-cik>Başka hesapla gir</button></div></div>`;
+        document.querySelector('[data-tekrar]').addEventListener('click', yukle);
+        document.querySelector('[data-cik]').addEventListener('click', cikis);
+      } finally { yukleniyor = false; }
+    }
+    // Sekmeye dönünce bilgiler tazelensin (en fazla iki dakikada bir)
+    let sonYuk = 0;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && D && Date.now() - sonYuk > 12e4) { sonYuk = Date.now(); yukle(); } });
+    onAuthStateChanged(auth, user => { if (!user) { location.href = '/giris'; return; } sonYuk = Date.now(); yukle(); });
+  </script>
+</body>
+</html>

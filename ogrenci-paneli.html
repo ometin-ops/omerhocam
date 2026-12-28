@@ -350,6 +350,8 @@
     import { mountShell, setActive, setBadge, studentNav } from './kabuk.js';
     import { mountYazililar } from './yazililar-panel.js';
     import { mountDenemeler } from './denemeler.js';
+    import { girisApi } from './giris-ortak.js';
+    import { SINIFLAR } from './yazili-ortak.js';
     import { mountDestek } from './destek.js';
     import { mountPlanlama } from './planlama.js';
     import { mevsimSahnesiHtml, calismaOdasiHtml } from './sahne.js';
@@ -673,7 +675,7 @@
       const yp = ypVeri?.yp || 0, s = seviye(yp), k = ypVeri?.k || {};
       const tur = {};
       Object.entries(k).forEach(([key, n]) => { const t = turOf(key); (tur[t] ||= { yp: 0, n: 0 }); tur[t].yp += Number(n) || 0; tur[t].n++; });
-      const tel = telefonOf(stu.email);
+      const tel = telefonOf(stu.email), sinifSec = pfDuzen && !tel;   // sistem öğrencisi sınıfını kendi değiştirir
       const alan = (id, ad, ik, val, max, ph) => `<label class="pf-field"><span>${icon(ik, 'w-4 h-4', 2.4)}${ad}</span><input id="${id}" maxlength="${max}" value="${esc(val || '')}" placeholder="${esc(ph)}" ${pfDuzen ? '' : 'readonly'}></label>`;
       root.innerHTML = `
         <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
@@ -710,7 +712,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label class="pf-field"><span>${icon('user', 'w-4 h-4', 2.4)}Ad soyad</span><input value="${esc(me.name)}" readonly></label>
-              <label class="pf-field"><span>${icon('graduation-cap', 'w-4 h-4', 2.4)}Sınıf</span><input value="${esc(me.grade)}" readonly></label>
+              <label class="pf-field"><span>${icon('graduation-cap', 'w-4 h-4', 2.4)}Sınıf</span>${sinifSec ? `<select id="pf-sinif">${SINIFLAR.map(x => `<option ${x === me.grade ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : `<input value="${esc(me.grade)}" readonly>`}</label>
               ${tel ? `<label class="pf-field"><span>${icon('key', 'w-4 h-4', 2.4)}Giriş telefonu</span><input value="${esc(tel)}" readonly></label>` : ''}
               ${alan('pf-okul', 'Okulum', 'building', p.okul, 60, 'Örn: Atatürk Ortaokulu')}
               ${alan('pf-hedef', 'Hedefim', 'target', p.hedef, 60, 'Örn: Fen lisesi')}
@@ -719,7 +721,7 @@
               <label class="pf-field sm:col-span-2"><span>${icon('message-circle', 'w-4 h-4', 2.4)}Kendimi anlatayım</span>
                 <textarea id="pf-hakkinda" rows="3" maxlength="160" placeholder="Sevdiğin şeyler, hayallerin..." ${pfDuzen ? '' : 'readonly'}>${esc(p.hakkinda || '')}</textarea></label>
             </div>
-            <p class="text-xs font-semibold text-muted mt-3">Adını ve sınıfını öğretmenin değiştirebilir.</p>
+            <p class="text-xs font-semibold text-muted mt-3">${tel ? 'Adını ve sınıfını öğretmenin değiştirebilir.' : 'Sınıfını "Düzenle"ye basarak değiştirebilirsin.'}</p>
             <p data-pf-err class="hidden mt-3 text-sm font-semibold text-red-600 bg-red-50 rounded-xl px-4 py-3" role="alert"></p>
             ${pfDuzen ? `<div class="flex gap-2 mt-4"><button type="button" class="btn text-muted hover:bg-slate-100" data-pf-iptal>Vazgeç</button><button type="submit" class="btn btn-primary">${icon('check', 'w-4 h-4', 2.8)} Kaydet</button></div>` : ''}
           </form>
@@ -750,7 +752,9 @@
         const btn = form.querySelector('[type=submit]');
         btn.disabled = true;
         try {
+          const sinif = root.querySelector('#pf-sinif')?.value;
           await updateDoc(doc(db, 'approved_students', stu._docId), { profil });
+          if (sinif && sinif !== me.grade) { await girisApi(auth, { islem: 'sinif', sinif }); location.reload(); return; }   // dersler yeni sınıfa göre açılsın
           stu.profil = profil;
           pfDuzen = false;
           renderProfil();

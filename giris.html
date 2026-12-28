@@ -21,6 +21,16 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-handwriting { font-family: 'Caveat', cursive; }
+    .secenek { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.1rem 1.15rem; border-radius: 1.6rem; background: #F7F5FF; box-shadow: inset 0 0 0 2px #E9E4FB; text-align: left; transition: transform .15s, box-shadow .15s, background .15s; }
+    .secenek:hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 0 0 2px #6b46ff, 0 16px 28px -20px rgba(107,70,255,.8); }
+    .secenek:focus-visible, .geri:focus-visible, .btn-g:focus-visible { outline: 3px solid #6b46ff; outline-offset: 3px; }
+    .secenek .kutu { width: 3.4rem; height: 3.4rem; border-radius: 1.2rem; display: grid; place-items: center; flex-shrink: 0; }
+    .secenek b { display: block; font-size: 1.15rem; font-weight: 800; color: #1e1b3a; line-height: 1.2; }
+    .secenek small { display: block; font-size: .82rem; font-weight: 600; color: #5f5b7d; line-height: 1.4; margin-top: .2rem; }
+    .btn-g { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; padding: .95rem 1rem; border-radius: 1.1rem; background: #fff; box-shadow: inset 0 0 0 2px #dcd8ea; font-weight: 800; color: #1e1b3a; transition: background .15s, box-shadow .15s; }
+    .btn-g:hover { background: #F7F5FF; box-shadow: inset 0 0 0 2px #6b46ff; } .btn-g:disabled { opacity: .6; cursor: not-allowed; }
+    .alan { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
+    .alan:focus { outline: none; box-shadow: 0 0 0 2px #6b46ff; border-color: transparent; }
     @keyframes draw-line { to { stroke-dashoffset: 0; } }
     .handwriting-underline { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw-line 1s cubic-bezier(0.4,0,0.2,1) .2s forwards; }
   </style>
@@ -34,73 +44,156 @@
   </header>
 
   <main class="flex-1 flex items-center justify-center p-4 pb-12">
-  <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-md w-full shadow-2xl shadow-purple-950/20">
-    <div class="text-center">
-      <h1 class="font-handwriting text-[#6b46ff] text-5xl leading-none">Öğrenci Girişi</h1>
-      <svg class="w-40 h-3 text-[#6b46ff] mx-auto mt-1 mb-4" viewBox="0 0 100 12" fill="none" aria-hidden="true">
-        <path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
-      </svg>
-      <p class="text-sm font-semibold text-slate-500 mb-8 leading-relaxed">
-        Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.
-      </p>
-    </div>
-
-    <form id="login-form" class="space-y-4" novalidate>
-      <div>
-        <label for="phone" class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
-        <input type="tel" id="phone" autocomplete="tel" inputmode="tel" required
-          class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-slate-50"
-          placeholder="05XX XXX XX XX">
-      </div>
-      <div>
-        <label for="password" class="block text-sm font-bold text-gray-700 mb-1.5">Şifre</label>
-        <div class="relative">
-          <input type="password" id="password" autocomplete="current-password" required
-            class="w-full px-4 py-3 pr-20 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6b46ff] focus:border-transparent font-medium bg-slate-50"
-            placeholder="Şifren">
-          <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">Göster</button>
-        </div>
-      </div>
-
-      <p id="error-box" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>
-
-      <button id="login-btn" type="submit"
-        class="w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed">
-        Giriş Yap
-      </button>
-    </form>
-
-    <p class="text-xs text-slate-500 text-center mt-6 leading-relaxed">
-      Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.
-    </p>
-
-    <div class="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
-      <a href="/" class="text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors">← Ana Sayfa</a>
-      <button id="admin-login-btn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors">Yönetici girişi</button>
+  <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 md:p-10 max-w-md w-full shadow-2xl shadow-purple-950/20">
+    <div id="ekran" aria-live="polite"><p class="text-center font-bold text-slate-500 py-16">Yükleniyor...</p></div>
+    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+      <a href="/" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors py-1">← Ana Sayfa</a>
+      <button id="admin-login-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors py-1">Yönetici girişi</button>
     </div>
   </div>
   </main>
 
   <script type="module">
-    import { auth, googleProvider, signInWithPopup, onAuthStateChanged, db } from './firebase-config.js';
-    import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
-    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { auth, googleProvider, signInWithPopup, signOut, onAuthStateChanged } from './firebase-config.js';
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
     import { attachPhoneMask } from './telefon.js';
+    import { icon } from './ikon.js';
+    import { SINIFLAR } from './yazili-ortak.js';
+    import { girisApi, rolYaz, rolOku } from './giris-ortak.js';
 
-    const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
-    const STUDENT_EMAIL_DOMAIN = 'ogrenci.omerhocam.com';
+    // Sistemin adı belli olunca yalnızca burası değişecek
+    const SISTEM_ADI = 'Sisteme Giriş';
 
-    const form = document.getElementById('login-form');
-    const phoneInput = document.getElementById('phone');
-    attachPhoneMask(phoneInput);
-    const passwordInput = document.getElementById('password');
-    const loginBtn = document.getElementById('login-btn');
-    const errorBox = document.getElementById('error-box');
-    let busy = false;
+    // Adresteki # bölümü hangi adımda olunduğunu söyler; tarayıcının geri tuşu bir önceki adıma döner
+    const ADIM = {
+      '': { baslik: 'Giriş Yap', alt: 'Nereye girmek istiyorsun?', sec: [
+        ['ozel', 'Özel Ders', 'Ömer Hoca\'dan özel ders alan öğrenciler ve velileri', 'graduation-cap', '#EFECFF', '#6b46ff'],
+        ['sistem', SISTEM_ADI, 'Videolar, testler, yazılılar ve takvim. Herkese açık', 'play-circle', '#EAFBC4', '#4d6b00'] ] },
+      ozel: { baslik: 'Özel Ders', alt: 'Kim giriş yapıyor?', geri: '', sec: [
+        ['ozel-ogrenci', 'Öğrenci', 'Telefon numaran ve şifrenle gir', 'book-open', '#EFECFF', '#6b46ff'],
+        ['ozel-veli', 'Veli', 'Çocuğunuzun durumunu takip edin', 'users', '#FFEDE6', '#C9482A'] ] },
+      sistem: { baslik: SISTEM_ADI, alt: 'Kim giriş yapıyor?', geri: '', sec: [
+        ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'book-open', '#EFECFF', '#6b46ff'],
+        ['sistem-veli', 'Veli', 'Çocuğunuzun Gmail hesabıyla girin', 'users', '#FFEDE6', '#C9482A'] ] },
+      'ozel-ogrenci': { baslik: 'Öğrenci Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.', geri: 'ozel', telefon: '@ogrenci.omerhocam.com', not: 'Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.' },
+      'ozel-veli': { baslik: 'Veli Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaranız ve size verilen şifre ile giriş yapın.', geri: 'ozel', telefon: '@veli.omerhocam.com', not: 'Hesabınız yok ya da şifrenizi unuttunuz mu? Ömer Hoca\'ya ulaşın.' },
+      'sistem-ogrenci': { baslik: 'Öğrenci Girişi', ust: SISTEM_ADI, alt: 'Google hesabınla tek dokunuşla gir. İlk girişinde sınıfını seçeceksin.', geri: 'sistem', google: 'ogrenci' },
+      'sistem-veli': { baslik: 'Veli Girişi', ust: SISTEM_ADI, alt: 'Çocuğunuzun sisteme girdiği Gmail adresiyle giriş yapın. Kendi adresinizle girerseniz çocuğunuzun bilgileri görünmez.', geri: 'sistem', google: 'veli' },
+    };
+    const G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.5-4.8 7.200l7.7 6C44.4 38 47 31.8 47 24.500z"/><path fill="#FBBC05" d="M10.5 28.600a14.5 14.5 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.900l-8 6.200C6.5 42.6 14.6 48 24 48z"/></svg>';
+
+    const ekran = document.getElementById('ekran');
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const adim = () => ADIM[location.hash.slice(1)] ? location.hash.slice(1) : '';
+    let busy = false, kayitta = false;
+
+    const bas = (a) => `
+      ${a.geri !== undefined ? `<a href="#${a.geri}" class="geri inline-flex items-center gap-1.5 -ml-1 mb-3 px-2.5 py-1.5 rounded-full text-sm font-extrabold text-[#6b46ff] hover:bg-[#F1EDFF]">${icon('arrow-left', 'w-4 h-4', 2.6)}Geri</a>` : ''}
+      <div class="text-center">
+        ${a.ust ? `<p class="text-sm font-extrabold text-slate-500">${esc(a.ust)}</p>` : ''}
+        <h1 class="font-handwriting text-[#6b46ff] text-5xl leading-none" tabindex="-1">${esc(a.baslik)}</h1>
+        <svg class="w-40 h-3 text-[#6b46ff] mx-auto mt-1 mb-3" viewBox="0 0 100 12" fill="none" aria-hidden="true"><path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" /></svg>
+        <p class="text-sm font-semibold text-slate-600 mb-6 leading-relaxed">${esc(a.alt)}</p>
+      </div>`;
+    const HATA = '<p id="error-box" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>';
+    const ANA = 'w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed';
 
     function showError(msg) {
-      errorBox.textContent = msg;
-      errorBox.classList.remove('hidden');
+      let b = document.getElementById('error-box');
+      if (!b) { ekran.insertAdjacentHTML('beforeend', `<div class="mt-4">${HATA}</div>`); b = document.getElementById('error-box'); }
+      b.textContent = msg; b.classList.remove('hidden');
+    }
+    const hataSil = () => document.getElementById('error-box')?.classList.add('hidden');
+
+    function ciz() {
+      kayitta = false;
+      const a = ADIM[adim()];
+      if (a.sec) {
+        ekran.innerHTML = bas(a) + `<div class="space-y-3">${a.sec.map(([h, ad, alt, ik, zemin, renk]) => `
+          <a href="#${h}" class="secenek"><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="text-[#6b46ff]">${icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
+      } else if (a.telefon) {
+        ekran.innerHTML = bas(a) + `
+          <form id="login-form" class="space-y-4" novalidate>
+            <div><label for="phone" class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
+              <input type="tel" id="phone" autocomplete="username" inputmode="tel" required class="alan" placeholder="05XX XXX XX XX"></div>
+            <div><label for="password" class="block text-sm font-bold text-gray-700 mb-1.5">Şifre</label>
+              <div class="relative"><input type="password" id="password" autocomplete="current-password" required class="alan !pr-20" placeholder="Şifre">
+              <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2 py-1">Göster</button></div></div>
+            ${HATA}
+            <button id="login-btn" type="submit" class="${ANA}">Giriş Yap</button>
+          </form>
+          <p class="text-xs font-medium text-slate-600 text-center mt-5 leading-relaxed">${esc(a.not)}</p>`;
+        telefonForm(a);
+      } else {
+        ekran.innerHTML = bas(a) + `<div class="space-y-4">${HATA}<button type="button" id="google-btn" class="btn-g">${G}Google ile giriş yap</button></div>`;
+        document.getElementById('google-btn').addEventListener('click', () => googleGir(a.google));
+      }
+    }
+    window.addEventListener('hashchange', async () => {
+      if (kayitta) await signOut(auth);      // kayıt yarım bırakıldı
+      ciz();
+      ekran.querySelector('h1')?.focus({ preventScroll: true });
+    });
+
+    // Oturum açıldıktan sonra doğru panele gönderir. Dönen değer false ise kullanıcı bu sayfada kalır.
+    async function yonlendir(user, istek) {
+      const d = await girisApi(auth, { islem: 'durum' });
+      if (d.rol === 'yonetici') { location.href = '/admin-ogrenciler'; return true; }
+      if (d.rol === 'veli') { rolYaz('veli'); location.href = '/veli-paneli'; return true; }
+      if (d.rol === 'ogrenci') { rolYaz(istek); location.href = istek === 'veli' ? '/veli-paneli' : '/ogrenci-paneli'; return true; }
+      if (d.rol === 'yeni' && istek === 'veli') {
+        await signOut(auth);
+        showError('Bu Gmail adresiyle kayıtlı bir öğrenci yok. Çocuğunuzun sisteme girdiği Gmail hesabını seçin. Çocuğunuz henüz girmediyse önce "Öğrenci" seçeneğiyle kaydolmalı.');
+        return false;
+      }
+      if (d.rol === 'yeni' && d.acik) { kayitFormu(user); return false; }
+      await signOut(auth);
+      showError(d.rol === 'yeni' ? 'Yeni kayıtlar şu an kapalı. Çok yakında açılacak.' : 'Bu hesabın giriş izni yok. Ömer Hoca\'ya ulaş.');
+      return false;
+    }
+
+    function kayitFormu(user) {
+      ekran.innerHTML = bas({ baslik: 'Hoş geldin!', alt: 'Sana uygun dersleri gösterebilmemiz için iki bilgi yeterli.' }) + `
+        <form id="kayit-form" class="space-y-4" novalidate>
+          <div><label for="ad" class="block text-sm font-bold text-gray-700 mb-1.5">Öğrencinin adı soyadı</label><input id="ad" class="alan" maxlength="60" autocomplete="name" value="${esc(user.displayName || '')}"></div>
+          <div><label for="sinif" class="block text-sm font-bold text-gray-700 mb-1.5">Sınıf</label><select id="sinif" class="alan"><option value="">Sınıfını seç</option>${SINIFLAR.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
+          <label class="flex items-start gap-3 text-sm font-medium text-slate-700 leading-relaxed cursor-pointer"><input type="checkbox" id="onay" class="mt-1 w-5 h-5 shrink-0 accent-[#6b46ff]"><span><a href="/kullanim-kosullari" target="_blank" class="font-bold text-[#6b46ff] underline">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="font-bold text-[#6b46ff] underline">KVKK metnini</a> okudum. 18 yaşından küçüksem velimin izni var.</span></label>
+          ${HATA}
+          <button type="submit" class="${ANA}">Başla</button>
+          <button type="button" id="vazgec" class="w-full text-sm font-bold text-slate-600 hover:text-slate-900 py-1">Başka hesapla gir</button>
+        </form>`;
+      kayitta = true;
+      document.getElementById('vazgec').addEventListener('click', async () => { await signOut(auth); ciz(); });
+      document.getElementById('kayit-form').addEventListener('submit', async e => {
+        e.preventDefault(); hataSil();
+        const ad = document.getElementById('ad').value.trim(), sinif = document.getElementById('sinif').value, onay = document.getElementById('onay').checked;
+        if (ad.length < 2) return showError('Adını ve soyadını yaz.');
+        if (!sinif) return showError('Sınıfını seç.');
+        if (!onay) return showError('Devam etmek için koşulları onayla.');
+        const b = e.target.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Hazırlanıyor...';
+        try { await girisApi(auth, { islem: 'kayit', ad, sinif, onay }); rolYaz('ogrenci'); location.href = '/ogrenci-paneli'; }
+        catch (err) { showError(err.message); b.disabled = false; b.textContent = 'Başla'; }
+      });
+    }
+
+    async function googleGir(istek) {
+      if (busy) return;
+      busy = true; hataSil();
+      const b = document.getElementById('google-btn'); if (b) b.disabled = true;
+      let girdi = false;
+      try {
+        googleProvider.setCustomParameters?.({ prompt: 'select_account' });   // veli, çocuğunun hesabını seçebilsin
+        const cred = await signInWithPopup(auth, googleProvider);
+        girdi = true;
+        await yonlendir(cred.user, istek);
+      } catch (err) {
+        if (girdi) await signOut(auth).catch(() => {});
+        const k = err?.code || '';
+        if (k === 'auth/popup-blocked') showError('Tarayıcın Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.');
+        else if (k === 'auth/network-request-failed') showError('İnternet bağlantını kontrol et.');
+        else if (k === 'auth/operation-not-supported-in-this-environment' || k === 'auth/web-storage-unsupported') showError('Bu sayfayı Chrome ya da Safari\'de açıp tekrar dene.');
+        else if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(k)) showError(k ? 'Google girişi yapılamadı. Tekrar dene.' : err.message);
+      } finally { busy = false; if (b) b.disabled = false; }
     }
 
     // "0532 123 45 67", "+90 532...", "532..." → "905321234567"
@@ -110,88 +203,53 @@
       if (digits.length === 10) digits = '90' + digits;
       return /^905\d{9}$/.test(digits) ? digits : null;
     }
-
-    async function routeUser(user) {
-      if (user.email === ADMIN_EMAIL) {
-        window.location.href = '/admin-ogrenciler';
-        return;
-      }
-      // İzin listesinde mi?
-      const snap = await getDoc(doc(db, 'approved_students', user.email.toLowerCase()));
-      if (snap.exists()) {
-        window.location.href = '/ogrenci-paneli';
-      } else {
-        await signOut(auth);
-        showError('Bu hesabın giriş izni yok. Ömer Hocana ulaş.');
-      }
+    function telefonForm(a) {
+      const phoneInput = document.getElementById('phone'), passwordInput = document.getElementById('password'), loginBtn = document.getElementById('login-btn');
+      attachPhoneMask(phoneInput);
+      document.getElementById('toggle-password').addEventListener('click', e => {
+        const hidden = passwordInput.type === 'password';
+        passwordInput.type = hidden ? 'text' : 'password';
+        e.currentTarget.textContent = hidden ? 'Gizle' : 'Göster';
+      });
+      document.getElementById('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (busy) return;
+        hataSil();
+        const phone = normalizePhone(phoneInput.value);
+        if (!phone) { showError('Telefon numarasını 05XX XXX XX XX şeklinde yaz.'); phoneInput.focus(); return; }
+        if (!passwordInput.value) { showError('Şifreni yaz.'); passwordInput.focus(); return; }
+        busy = true; loginBtn.disabled = true; loginBtn.textContent = 'Giriş yapılıyor...';
+        try {
+          const cred = await signInWithEmailAndPassword(auth, phone + a.telefon, passwordInput.value);
+          await yonlendir(cred.user, 'ogrenci');
+        } catch (err) {
+          const code = err?.code || '';
+          if (code === 'auth/too-many-requests') showError('Çok fazla hatalı deneme yapıldı. Biraz bekleyip tekrar dene.');
+          else if (code === 'auth/network-request-failed') showError('İnternet bağlantını kontrol et.');
+          else if (code) showError('Telefon numarası veya şifre hatalı.');
+          else { await signOut(auth).catch(() => {}); showError(err.message); }
+        } finally { busy = false; loginBtn.disabled = false; loginBtn.textContent = 'Giriş Yap'; }
+      });
     }
 
-    // Zaten giriş yapmışsa doğrudan panele gönder
-    onAuthStateChanged(auth, (user) => {
-      if (user && !busy) routeUser(user).catch(() => {});
-    });
-
-    document.getElementById('toggle-password').addEventListener('click', (e) => {
-      const hidden = passwordInput.type === 'password';
-      passwordInput.type = hidden ? 'text' : 'password';
-      e.currentTarget.textContent = hidden ? 'Gizle' : 'Göster';
-    });
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (busy) return;
-      errorBox.classList.add('hidden');
-
-      const phone = normalizePhone(phoneInput.value);
-      if (!phone) {
-        showError('Telefon numaranı 05XX XXX XX XX şeklinde yaz.');
-        phoneInput.focus();
-        return;
-      }
-      if (!passwordInput.value) {
-        showError('Şifreni yaz.');
-        passwordInput.focus();
-        return;
-      }
-
-      busy = true;
-      loginBtn.disabled = true;
-      loginBtn.textContent = 'Giriş yapılıyor...';
-      try {
-        const cred = await signInWithEmailAndPassword(auth, `${phone}@${STUDENT_EMAIL_DOMAIN}`, passwordInput.value);
-        await routeUser(cred.user);
-      } catch (err) {
-        const code = err?.code || '';
-        if (code === 'auth/too-many-requests') {
-          showError('Çok fazla hatalı deneme yapıldı. Biraz bekleyip tekrar dene.');
-        } else if (code === 'auth/network-request-failed') {
-          showError('İnternet bağlantını kontrol et.');
-        } else {
-          showError('Telefon numarası veya şifre hatalı.');
-        }
-      } finally {
-        busy = false;
-        loginBtn.disabled = false;
-        loginBtn.textContent = 'Giriş Yap';
-      }
-    });
-
     document.getElementById('admin-login-btn').addEventListener('click', async () => {
-      errorBox.classList.add('hidden');
-      busy = true;
+      if (busy) return;
+      busy = true; hataSil();
       try {
         const cred = await signInWithPopup(auth, googleProvider);
-        if (cred.user.email !== ADMIN_EMAIL) {
-          await signOut(auth);
-          showError('Bu Google hesabı yönetici değil.');
-          return;
-        }
-        window.location.href = '/admin-ogrenciler';
+        if ((await girisApi(auth, { islem: 'durum' })).rol !== 'yonetici') { await signOut(auth); showError('Bu Google hesabı yönetici değil.'); return; }
+        location.href = '/admin-ogrenciler';
       } catch (err) {
-        if (err?.code !== 'auth/popup-closed-by-user') showError('Google girişi başarısız: ' + (err?.message || ''));
-      } finally {
-        busy = false;
-      }
+        if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(err?.code)) showError('Google girişi yapılamadı. Tekrar dene.');
+      } finally { busy = false; }
+    });
+
+    // Zaten giriş yapmışsa en son kullandığı panele gönder
+    ciz();
+    let ilk = true;
+    onAuthStateChanged(auth, user => {
+      if (user && ilk && !busy) { busy = true; yonlendir(user, rolOku()).catch(() => {}).finally(() => { busy = false; }); }
+      ilk = false;
     });
   </script>
 </body>

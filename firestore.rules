@@ -4,7 +4,8 @@
 // Mantık:
 //  - Admin (Google hesabın) her şeyi okuyup yazabilir.
 //  - Öğrenci = approved_students koleksiyonunda kendi e-posta kimliğiyle kaydı olan kişi.
-//    (Telefonla eklenen öğrencilerde bu "905XXXXXXXXX@ogrenci.omerhocam.com" şeklindedir.)
+//    (Özel ders öğrencisinde bu "905XXXXXXXXX@ogrenci.omerhocam.com", sistem öğrencisinde Gmail adresidir.)
+//  - Veli hiçbir belgeyi doğrudan okuyamaz; çocuğunun özetini api/giris.js verir.
 //  - Öğrenci sadece kendi verisini görür; listeden silinen öğrenci hiçbir şeye erişemez.
 //  - Kütüphane ve oyun dükkanı herkese açık okunur.
 
@@ -19,8 +20,10 @@ service cloud.firestore {
         && request.auth.token.email == 'omerfarukmetin037@gmail.com'
         && request.auth.token.email_verified == true;
     }
+    // Google hesabı (e-postası doğrulanmış) ya da öğretmenin açtığı telefonlu hesap
     function isStudent() {
       return signedIn()
+        && (request.auth.token.email_verified == true || myEmail().matches('.*@ogrenci[.]omerhocam[.]com'))
         && exists(/databases/$(database)/documents/approved_students/$(myEmail()));
     }
     function onlyChanges(fields) {
@@ -73,15 +76,9 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
     }
 
-    // Ders yorumları: tüm öğrenciler okur; herkes kendi adına yazar, öğretmen yorumu sadece admin'den
+    // Ders yorumları: api/yorum.js üzerinden okunur ve yazılır (yazarın e-postası / telefonu görünmesin diye)
     match /yorumlar/{id} {
-      allow read: if isAdmin() || isStudent();
-      allow create: if (isStudent()
-          && request.resource.data.author_email == myEmail()
-          && request.resource.data.is_teacher == false
-          && request.resource.data.text is string && request.resource.data.text.size() <= 800)
-        || (isAdmin() && request.resource.data.is_teacher == true);
-      allow delete: if isAdmin() || (isStudent() && resource.data.author_email == myEmail());
+      allow read, write: if isAdmin();
     }
 
     // Öğrenciye atanan PDF'ler
@@ -119,12 +116,10 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
 
-    // Haftalık takvim: öğrenciler dolu saatleri görebilsin diye hepsini okur, sadece kendi kaydını ekler/siler
+    // Eski haftalık takvim (artık kullanılmıyor): kayıtlarda öğrenci telefonu olduğu için herkes yalnızca kendininkini görür
     match /weekly_schedule/{id} {
-      allow read: if isAdmin() || isStudent();
-      allow create: if isAdmin() || (isStudent() && request.resource.data.student_email == myEmail());
-      allow delete: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
-      allow update: if isAdmin();
+      allow read: if isAdmin() || (isStudent() && resource.data.student_email == myEmail());
+      allow write: if isAdmin();
     }
 
     // Kütüphane: herkes okur, ziyaretçiler sadece görüntülenme sayısını artırabilir
