@@ -254,5 +254,5 @@ export function avatarHtml(key, name, sizeCls = 'w-11 h-11 text-lg', extra = '')
     return `<span class="${sizeCls} ${extra} rounded-2xl bg-gradient-to-br from-[#efe9ff] to-[#d9ccff] flex items-center justify-center shrink-0 overflow-hidden"><img src="${esc(url)}" alt="${esc(avatarName(key))} avatarı" class="w-[88%] h-[88%] object-contain drop-shadow-sm" loading="lazy"></span>`;
   }
   const initial = (String(name || '?').trim().charAt(0) || '?').toLocaleUpperCase('tr-TR');
-  return `<span class="${sizeCls} ${extra} rounded-2xl bg-[#6b46ff] text-[#d4ff00] flex items-center justify-center font-black shrink-0">${esc(initial)}</span>`;
+  return `<span class="${sizeCls} ${extra} rounded-2xl bg-[#2D2A4A] text-[#FFC94D] flex items-center justify-center font-black shrink-0">${esc(initial)}</span>`;
 }

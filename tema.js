@@ -633,7 +633,7 @@ function pickerStyles() {
   .tema-pick .tp:hover { color: var(--c); background: #F6F4FC; }
   .tema-pick .tp[aria-checked="true"] { background: var(--c); color: #fff; padding: 0 .95rem 0 .75rem; box-shadow: 0 8px 16px -10px var(--c); }
   .tema-pick .tp[aria-checked="true"] span { display: inline; }
-  .tema-pick .tp:focus-visible { outline: 3px solid var(--primary, #6C5CE7); outline-offset: 2px; }`;
+  .tema-pick .tp:focus-visible { outline: 3px solid var(--primary, #FFC629); outline-offset: 2px; }`;
   document.head.appendChild(st);
 }
 export function mountThemePicker(el) {

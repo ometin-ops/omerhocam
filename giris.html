@@ -21,39 +21,52 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-handwriting { font-family: 'Caveat', cursive; }
-    .secenek { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.1rem 1.15rem; border-radius: 1.6rem; background: #F7F5FF; box-shadow: inset 0 0 0 2px #E9E4FB; text-align: left; transition: transform .15s, box-shadow .15s, background .15s; }
-    .secenek:hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 0 0 2px #6b46ff, 0 16px 28px -20px rgba(107,70,255,.8); }
-    .secenek:focus-visible, .geri:focus-visible, .btn-g:focus-visible { outline: 3px solid #6b46ff; outline-offset: 3px; }
+    .secenek { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.1rem 1.15rem; border-radius: 1.6rem; background: #FFF9E8; box-shadow: inset 0 0 0 2px #FBE9BF; text-align: left; transition: transform .15s, box-shadow .15s, background .15s; }
+    .secenek:hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 0 0 2px #FFC629, 0 16px 28px -20px rgba(222,150,0,.8); }
+    .secenek:focus-visible, .geri:focus-visible, .btn-g:focus-visible { outline: 3px solid #FFC629; outline-offset: 3px; }
     .secenek .kutu { width: 3.4rem; height: 3.4rem; border-radius: 1.2rem; display: grid; place-items: center; flex-shrink: 0; }
     .secenek b { display: block; font-size: 1.15rem; font-weight: 800; color: #1e1b3a; line-height: 1.2; }
     .secenek small { display: block; font-size: .82rem; font-weight: 600; color: #5f5b7d; line-height: 1.4; margin-top: .2rem; }
-    .btn-g { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; padding: .95rem 1rem; border-radius: 1.1rem; background: #fff; box-shadow: inset 0 0 0 2px #dcd8ea; font-weight: 800; color: #1e1b3a; transition: background .15s, box-shadow .15s; }
-    .btn-g:hover { background: #F7F5FF; box-shadow: inset 0 0 0 2px #6b46ff; } .btn-g:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-g { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; padding: .95rem 1rem; border-radius: 1.1rem; background: #fff; box-shadow: inset 0 0 0 2px #EBDDBB; font-weight: 800; color: #1e1b3a; transition: background .15s, box-shadow .15s; }
+    .btn-g:hover { background: #FFF9E8; box-shadow: inset 0 0 0 2px #FFC629; } .btn-g:disabled { opacity: .6; cursor: not-allowed; }
     .alan { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
-    .alan:focus { outline: none; box-shadow: 0 0 0 2px #6b46ff; border-color: transparent; }
+    .alan:focus { outline: none; box-shadow: 0 0 0 2px #FFC629; border-color: transparent; }
+    /* Raku kartın arkasından çıkıp el sallar */
+    .gr-raku { position: absolute; left: 50%; bottom: calc(100% - 4.6rem); width: 8.6rem; height: auto; margin-left: -4.3rem; transform-origin: 50% 100%; clip-path: inset(0 0 0 0); animation: grCik .8s cubic-bezier(.2,1.5,.4,1) .15s both, grSalla 3.4s ease-in-out 1.1s infinite; }
+    @keyframes grCik { from { transform: translateY(75%); } }
+    @keyframes grSalla { 0%,60%,100% { transform: rotate(0); } 70%,90% { transform: rotate(-3.5deg); } 80% { transform: rotate(3.5deg); } }
+    .gr-zemin span { position: absolute; font-family: 'Caveat', cursive; font-weight: 700; color: #fff; opacity: .75; animation: grSuz 7s ease-in-out infinite; }
+    @keyframes grSuz { 50% { transform: translateY(-22px) rotate(12deg); } }
+    @media (prefers-reduced-motion: reduce) { .gr-raku, .gr-zemin span { animation: none; } }
     @keyframes draw-line { to { stroke-dashoffset: 0; } }
     .handwriting-underline { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw-line 1s cubic-bezier(0.4,0,0.2,1) .2s forwards; }
   </style>
 </head>
-<body class="bg-[#d4ff00] min-h-screen flex flex-col text-slate-800 selection:bg-[#6b46ff] selection:text-[#d4ff00]">
+<body class="bg-[#FFC629] min-h-screen flex flex-col text-slate-800 selection:bg-[#2D2A4A] selection:text-[#FFC629]">
 
-  <header class="w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-center">
+  <div class="gr-zemin fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true"><span style="left:6%;top:18%;font-size:5rem;animation-delay:0s">+</span><span style="left:14%;top:62%;font-size:6rem;animation-delay:-2s">÷</span><span style="left:84%;top:20%;font-size:6.5rem;animation-delay:-3.5s">π</span><span style="left:90%;top:66%;font-size:5rem;animation-delay:-1s">×</span><span style="left:78%;top:86%;font-size:4.5rem;animation-delay:-4.5s">√</span><span style="left:4%;top:88%;font-size:4.5rem;animation-delay:-5.5s">=</span></div>
+
+  <header class="relative w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-center">
     <a href="/" aria-label="Ana Sayfa">
       <img src="/b25.png" alt="Rakun Logo" class="h-8 sm:h-9 md:h-11 w-auto object-contain hover:scale-105 transition-transform" />
     </a>
   </header>
 
-  <main class="flex-1 flex items-center justify-center p-4 pb-12">
-  <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 md:p-10 max-w-md w-full shadow-2xl shadow-purple-950/20">
+  <main class="relative flex-1 flex items-center justify-center p-4 pb-12">
+  <div class="relative max-w-md w-full mt-24 sm:mt-28">
+  <img src="/img/raku.webp" alt="" class="gr-raku" width="560" height="816">
+  <div class="relative bg-white rounded-[2.5rem] p-6 sm:p-8 md:p-10 w-full shadow-2xl shadow-amber-900/20">
     <div id="ekran" aria-live="polite"><p class="text-center font-bold text-slate-500 py-16">Yükleniyor...</p></div>
     <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
       <a href="/" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors py-1">← Ana Sayfa</a>
       <button id="admin-login-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors py-1">Yönetici girişi</button>
     </div>
   </div>
+  </div>
   </main>
 
   <script type="module">
+    import { canliBasla } from './canli.js';
     import { auth, googleProvider, signInWithPopup, signOut, onAuthStateChanged } from './firebase-config.js';
     import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
     import { attachPhoneMask } from './telefon.js';
@@ -62,18 +75,19 @@
     import { girisApi, kodYaz, kodOku } from './giris-ortak.js';
 
     // Sistemin adı belli olunca yalnızca burası değişecek
+    canliBasla();
     const SISTEM_ADI = 'Sisteme Giriş';
 
     // Adresteki # bölümü hangi adımda olunduğunu söyler; tarayıcının geri tuşu bir önceki adıma döner
     const ADIM = {
       '': { baslik: 'Giriş Yap', alt: 'Nereye girmek istiyorsun?', sec: [
-        ['ozel', 'Özel Ders', 'Ömer Hoca\'dan özel ders alan öğrenciler ve velileri', 'graduation-cap', '#EFECFF', '#6b46ff'],
+        ['ozel', 'Özel Ders', 'Ömer Hoca\'dan özel ders alan öğrenciler ve velileri', 'graduation-cap', '#FFF1C7', '#B5500B'],
         ['sistem', SISTEM_ADI, 'Videolar, testler, yazılılar ve takvim. Herkese açık', 'play-circle', '#EAFBC4', '#4d6b00'] ] },
       ozel: { baslik: 'Özel Ders', alt: 'Kim giriş yapıyor?', geri: '', sec: [
-        ['ozel-ogrenci', 'Öğrenci', 'Telefon numaran ve şifrenle gir', 'book-open', '#EFECFF', '#6b46ff'],
+        ['ozel-ogrenci', 'Öğrenci', 'Telefon numaran ve şifrenle gir', 'book-open', '#FFF1C7', '#B5500B'],
         ['ozel-veli', 'Veli', 'Çocuğunuzun durumunu takip edin', 'users', '#FFEDE6', '#C9482A'] ] },
       sistem: { baslik: SISTEM_ADI, alt: 'Kim giriş yapıyor?', geri: '', sec: [
-        ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'book-open', '#EFECFF', '#6b46ff'],
+        ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'book-open', '#FFF1C7', '#B5500B'],
         ['sistem-veli', 'Veli', 'Kendi Google hesabınızla girin', 'users', '#FFEDE6', '#C9482A'] ] },
       'ozel-ogrenci': { baslik: 'Öğrenci Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.', geri: 'ozel', telefon: '@ogrenci.omerhocam.com', not: 'Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.' },
       'ozel-veli': { baslik: 'Veli Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaranız ve size verilen şifre ile giriş yapın.', geri: 'ozel', telefon: '@veli.omerhocam.com', not: 'Hesabınız yok ya da şifrenizi unuttunuz mu? Ömer Hoca\'ya ulaşın.' },
@@ -91,15 +105,15 @@
     let busy = false, kayitta = false;
 
     const bas = (a) => `
-      ${a.geri !== undefined ? `<a href="#${a.geri}" class="geri inline-flex items-center gap-1.5 -ml-1 mb-3 px-2.5 py-1.5 rounded-full text-sm font-extrabold text-[#6b46ff] hover:bg-[#F1EDFF]">${icon('arrow-left', 'w-4 h-4', 2.6)}Geri</a>` : ''}
+      ${a.geri !== undefined ? `<a href="#${a.geri}" class="geri inline-flex items-center gap-1.5 -ml-1 mb-3 px-2.5 py-1.5 rounded-full text-sm font-extrabold text-[var(--vurgu,#B5500B)] hover:bg-[#FFF3D1]">${icon('arrow-left', 'w-4 h-4', 2.6)}Geri</a>` : ''}
       <div class="text-center">
         ${a.ust ? `<p class="text-sm font-extrabold text-slate-500">${esc(a.ust)}</p>` : ''}
-        <h1 class="font-handwriting text-[#6b46ff] text-5xl leading-none" tabindex="-1">${esc(a.baslik)}</h1>
-        <svg class="w-40 h-3 text-[#6b46ff] mx-auto mt-1 mb-3" viewBox="0 0 100 12" fill="none" aria-hidden="true"><path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" /></svg>
+        <h1 class="font-handwriting text-[var(--vurgu,#B5500B)] text-5xl leading-none" tabindex="-1">${esc(a.baslik)}</h1>
+        <svg class="w-40 h-3 text-[var(--vurgu,#B5500B)] mx-auto mt-1 mb-3" viewBox="0 0 100 12" fill="none" aria-hidden="true"><path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" /></svg>
         <p class="text-sm font-semibold text-slate-600 mb-6 leading-relaxed">${esc(a.alt)}</p>
       </div>`;
     const HATA = '<p id="error-box" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>';
-    const ANA = 'w-full bg-[#6b46ff] hover:bg-[#5835ea] text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed';
+    const ANA = 'w-full bg-[#FFC629] hover:bg-[#FFB400] text-[#2D2A4A] font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed';
 
     function showError(msg) {
       let b = document.getElementById('error-box');
@@ -114,7 +128,7 @@
       if (a.google === 'veli' && kodOku()) a.alt = 'Çocuğunuz sizi veli olarak ekledi. Bağlanmak için kendi Google hesabınızla giriş yapın.';
       if (a.sec) {
         ekran.innerHTML = bas(a) + `<div class="space-y-3">${a.sec.map(([h, ad, alt, ik, zemin, renk]) => `
-          <a href="#${h}" class="secenek"><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="text-[#6b46ff]">${icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
+          <a href="#${h}" class="secenek"><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="text-[var(--vurgu,#B5500B)]">${icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
       } else if (a.telefon) {
         ekran.innerHTML = bas(a) + `
           <form id="login-form" class="space-y-4" novalidate>
@@ -163,7 +177,7 @@
         <form id="kayit-form" class="space-y-4" novalidate>
           <div><label for="ad" class="block text-sm font-bold text-gray-700 mb-1.5">Öğrencinin adı soyadı</label><input id="ad" class="alan" maxlength="60" autocomplete="name" value="${esc(user.displayName || '')}"></div>
           <div><label for="sinif" class="block text-sm font-bold text-gray-700 mb-1.5">Sınıf</label><select id="sinif" class="alan"><option value="">Sınıfını seç</option>${SINIFLAR.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
-          <label class="flex items-start gap-3 text-sm font-medium text-slate-700 leading-relaxed cursor-pointer"><input type="checkbox" id="onay" class="mt-1 w-5 h-5 shrink-0 accent-[#6b46ff]"><span><a href="/kullanim-kosullari" target="_blank" class="font-bold text-[#6b46ff] underline">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="font-bold text-[#6b46ff] underline">KVKK metnini</a> okudum. 18 yaşından küçüksem velimin izni var.</span></label>
+          <label class="flex items-start gap-3 text-sm font-medium text-slate-700 leading-relaxed cursor-pointer"><input type="checkbox" id="onay" class="mt-1 w-5 h-5 shrink-0 accent-[#FFC629]"><span><a href="/kullanim-kosullari" target="_blank" class="font-bold text-[var(--vurgu,#B5500B)] underline">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="font-bold text-[var(--vurgu,#B5500B)] underline">KVKK metnini</a> okudum. 18 yaşından küçüksem velimin izni var.</span></label>
           ${HATA}
           <button type="submit" class="${ANA}">Başla</button>
           <button type="button" id="vazgec" class="w-full text-sm font-bold text-slate-600 hover:text-slate-900 py-1">Başka hesapla gir</button>

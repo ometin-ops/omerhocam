@@ -16,8 +16,8 @@ function css() {
   .kp.kp-acik .kp-isik { animation: kpIsik 1.1s ease-out forwards; }
   @keyframes kpIsik { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
   .kp-kanat { position: absolute; top: 0; bottom: 0; width: 50.2%; overflow: hidden; transition: transform 1.05s cubic-bezier(.7,0,.25,1); will-change: transform; }
-  .kp-sol { left: 0; transform-origin: left center; background: linear-gradient(90deg, #5B4BD6, #7464F0 70%, #6C5CE7); border-right: 3px solid #3F31A8; }
-  .kp-sag { right: 0; transform-origin: right center; background: linear-gradient(270deg, #5B4BD6, #7464F0 70%, #6C5CE7); border-left: 3px solid #3F31A8; }
+  .kp-sol { left: 0; transform-origin: left center; background: linear-gradient(90deg, #FFA51F, #FFC629 70%, #FFB61F); border-right: 3px solid #D98500; }
+  .kp-sag { right: 0; transform-origin: right center; background: linear-gradient(270deg, #FFA51F, #FFC629 70%, #FFB61F); border-left: 3px solid #D98500; }
   .kp.kp-acik .kp-sol { transform: translateX(-102%) rotateY(14deg); }
   .kp.kp-acik .kp-sag { transform: translateX(102%) rotateY(-14deg); }
   /* tahta panolar */
@@ -40,8 +40,8 @@ function css() {
   .kp-tabela { position: absolute; top: 15%; height: 72px; display: flex; align-items: center; background: #fff; box-shadow: 0 8px 0 rgba(0,0,0,.12); font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: clamp(1.2rem, 3.4vw, 2rem); letter-spacing: .04em; color: #2D2A4A; white-space: nowrap; }
   .kp-sol .kp-tabela { right: 0; padding: 0 18px 0 26px; border-radius: 1.2rem 0 0 1.2rem; justify-content: flex-end; }
   .kp-sag .kp-tabela { left: 0; padding: 0 26px 0 18px; border-radius: 0 1.2rem 1.2rem 0; }
-  .kp-tabela em { font-style: normal; color: #6C5CE7; }
-  .kp-ip { position: absolute; top: 0; width: 3px; height: 15%; background: #3F31A8; }
+  .kp-tabela em { font-style: normal; color: var(--vurgu, #B5500B); }
+  .kp-ip { position: absolute; top: 0; width: 3px; height: 15%; background: #D98500; }
   .kp-sol .kp-ip { right: 80px; } .kp-sag .kp-ip { left: 80px; }
   /* çıkartmalar */
   .kp-sticker { position: absolute; display: grid; place-items: center; border-radius: 1.1rem; font-family: 'Baloo 2', sans-serif; font-weight: 800; color: #2D2A4A; box-shadow: 0 6px 0 rgba(0,0,0,.14); transform: rotate(var(--r)); animation: kpSalla 2.6s ease-in-out infinite; }
@@ -54,7 +54,7 @@ function css() {
   .kp-raku { animation: kpEl 1s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes kpEl { 50% { transform: rotate(-8deg); } }
   .kp.kp-acik .kp-merhaba { opacity: 0; transform: translateX(-50%) translateY(20px) scale(.9); }
-  .kp-gec { position: absolute; top: 1rem; right: 1rem; z-index: 5; padding: .45rem .9rem; border-radius: 9999px; background: rgba(255,255,255,.14); color: #fff; font-size: .78rem; font-weight: 800; }
+  .kp-gec { position: absolute; top: 1rem; right: 1rem; z-index: 5; padding: .45rem .9rem; border-radius: 9999px; background: rgba(255,255,255,.8); color: #2D2A4A; font-size: .78rem; font-weight: 800; }
   .kp.kp-acik .kp-gec { display: none; }
   .kp-ucan { position: absolute; left: 50%; top: 50%; z-index: 2; font-family: 'Baloo 2', sans-serif; font-weight: 800; pointer-events: none; animation: kpUc 1.2s cubic-bezier(.15,.7,.3,1) forwards; }
   @keyframes kpUc { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; } 70% { opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(var(--rr)); opacity: 0; } }

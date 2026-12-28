@@ -9,7 +9,7 @@ const CSS = `
   .vr[open] { animation: vrAc .4s cubic-bezier(.3,1.4,.5,1) both; }
   .vr::backdrop { background: rgba(45,42,74,.55); backdrop-filter: blur(4px); }
   @keyframes vrAc { from { opacity: 0; transform: translateY(24px) scale(.94); } }
-  .vr-sahne { position: relative; height: 262px; overflow: hidden; background: linear-gradient(160deg, #7C6CF0, #5B4BD6); }
+  .vr-sahne { position: relative; height: 262px; overflow: hidden; background: linear-gradient(160deg, #FFD63D, #FF9A3D); }
   .vr-sahne::before, .vr-sahne::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); }
   .vr-sahne::before { width: 240px; height: 240px; left: -80px; bottom: -110px; } .vr-sahne::after { width: 180px; height: 180px; right: -50px; top: -70px; background: rgba(255,201,77,.22); }
   .vr-kapat { position: absolute; right: .4rem; top: .4rem; z-index: 5; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.18); }
@@ -18,14 +18,14 @@ const CSS = `
   .vr-tel::before { content: ''; position: absolute; left: 50%; top: 4px; width: 34px; height: 5px; margin-left: -17px; border-radius: 9px; background: #2D2A4A; }
   .vr-tel.sol { left: calc(50% - 172px); } .vr-tel.sag { left: calc(50% + 44px); } .vr-tel.orta { left: calc(50% - 82px); width: 164px; }
   .vr-ust { display: block; margin: 4px 0 8px; font-size: 11px; }
-  .vr-dg { display: block; border-radius: 10px; background: #6C5CE7; color: #fff; padding: 8px 4px; font-size: 11px; }
-  .vr-kod { display: block; margin-top: 8px; border-radius: 12px; background: #F1EDFF; color: #6C5CE7; padding: 8px 2px; font: 700 17px 'Baloo 2', sans-serif; letter-spacing: .06em; }
+  .vr-dg { display: block; border-radius: 10px; background: #FFC629; color: var(--on, #2D2A4A); padding: 8px 4px; font-size: 11px; }
+  .vr-kod { display: block; margin-top: 8px; border-radius: 12px; background: #FFF3D1; color: var(--vurgu, #B5500B); padding: 8px 2px; font: 700 17px 'Baloo 2', sans-serif; letter-spacing: .06em; }
   .vr-yes { display: block; margin-top: 7px; border-radius: 10px; background: #2BB58F; color: #fff; padding: 7px 4px; font-size: 10px; }
   .vr-dok { position: absolute; z-index: 3; color: #2D2A4A; filter: drop-shadow(0 3px 5px rgba(0,0,0,.3)); } .vr-dok svg { fill: #fff; }
   .vr-ucus { position: absolute; z-index: 4; left: calc(50% - 26px); top: 104px; width: 52px; height: 52px; border-radius: 18px; background: #2BB58F; color: #fff; display: grid; place-items: center; box-shadow: 0 14px 22px -10px rgba(0,0,0,.5); }
-  .vr-balon { border-radius: 12px 12px 12px 3px; background: #DDF7EF; color: #11604C; padding: 8px; text-align: left; font-size: 10px; margin-top: 8px; } .vr-balon u { color: #4B3BC9; }
-  .vr-sec { display: flex; align-items: center; gap: 7px; margin-top: 8px; border: 2px solid #E6E0F7; border-radius: 12px; padding: 6px; text-align: left; font-size: 10px; } .vr-sec i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; flex: none; }
-  .vr-hane { display: flex; justify-content: center; gap: 3px; margin-top: 14px; } .vr-hane i { width: 15px; height: 24px; border-radius: 5px; background: #F1EDFF; display: grid; place-items: center; } .vr-hane b { font: 700 14px 'Baloo 2', sans-serif; color: #6C5CE7; }
+  .vr-balon { border-radius: 12px 12px 12px 3px; background: #DDF7EF; color: #11604C; padding: 8px; text-align: left; font-size: 10px; margin-top: 8px; } .vr-balon u { color: var(--vurgu, #B5500B); }
+  .vr-sec { display: flex; align-items: center; gap: 7px; margin-top: 8px; border: 2px solid #FAF2DD; border-radius: 12px; padding: 6px; text-align: left; font-size: 10px; } .vr-sec i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; flex: none; }
+  .vr-hane { display: flex; justify-content: center; gap: 3px; margin-top: 14px; } .vr-hane i { width: 15px; height: 24px; border-radius: 5px; background: #FFF3D1; display: grid; place-items: center; } .vr-hane b { font: 700 14px 'Baloo 2', sans-serif; color: var(--vurgu, #B5500B); }
   .vr-cubuk { display: flex; align-items: flex-end; justify-content: center; gap: 7px; height: 74px; margin-top: 8px; } .vr-cubuk i { width: 17px; border-radius: 6px 6px 3px 3px; transform-origin: bottom; }
   .vr-tik { display: grid; place-items: center; width: 34px; height: 34px; margin: 6px auto 4px; border-radius: 50%; background: #2BB58F; color: #fff; }
   .vr-yuz { display: grid; place-items: center; width: 46px; height: 46px; margin: 8px auto 6px; border-radius: 16px; }
@@ -33,8 +33,8 @@ const CSS = `
   .vr-kart { position: absolute; z-index: 3; left: calc(50% - 21px); top: 108px; width: 42px; height: 42px; border-radius: 14px; background: #FFC94D; color: #5C4300; display: grid; place-items: center; box-shadow: 0 10px 18px -8px rgba(0,0,0,.5); }
   .vr-alt { padding: 1.3rem 1.4rem 1.4rem; text-align: center; }
   .vr-alt h2 { font: 700 1.55rem/1.2 'Baloo 2', sans-serif; color: #2D2A4A; } .vr-alt p { margin-top: .4rem; font-weight: 600; font-size: .95rem; line-height: 1.5; color: #6B6888; min-height: 4.4em; }
-  .vr-nokta { display: flex; justify-content: center; gap: .4rem; margin: .9rem 0 1.1rem; } .vr-nokta i { width: .55rem; height: .55rem; border-radius: 9px; background: #DDD7F3; transition: width .25s, background .25s; } .vr-nokta i.on { width: 1.6rem; background: #6C5CE7; }
-  .vr-dgler { display: flex; gap: .55rem; } .vr-dgler button { flex: 1; min-height: 3rem; border-radius: 1.1rem; font-weight: 900; font-size: .95rem; background: #F4F2FA; color: #2D2A4A; } .vr-dgler button.ana { flex: 1.6; background: #6C5CE7; color: #fff; } .vr-dgler button:active { transform: scale(.97); }
+  .vr-nokta { display: flex; justify-content: center; gap: .4rem; margin: .9rem 0 1.1rem; } .vr-nokta i { width: .55rem; height: .55rem; border-radius: 9px; background: #F8EDD2; transition: width .25s, background .25s; } .vr-nokta i.on { width: 1.6rem; background: #FFC629; }
+  .vr-dgler { display: flex; gap: .55rem; } .vr-dgler button { flex: 1; min-height: 3rem; border-radius: 1.1rem; font-weight: 900; font-size: .95rem; background: #FAF4E6; color: #2D2A4A; } .vr-dgler button.ana { flex: 1.6; background: #FFC629; color: var(--on, #2D2A4A); } .vr-dgler button:active { transform: scale(.97); }
   .vr button:focus-visible { outline: 3px solid #FFC94D; outline-offset: 2px; }
   .vr-parla [data-veli-kart] [data-uret] { position: relative; z-index: 2; animation: vrParla 1.3s ease-out infinite; }
   .vr-parla [data-veli-kart] [data-uret]::after { content: 'Buraya dokun'; position: absolute; left: calc(100% + 12px); top: 50%; translate: 0 -50%; white-space: nowrap; background: #2D2A4A; color: #fff; font-size: .8rem; font-weight: 800; padding: .45rem .7rem; border-radius: .8rem; }
@@ -64,15 +64,15 @@ const cubuk = `<span class="vr-cubuk"><i style="height:45%;background:#FF8A6B"><
 
 const ADIMLAR = [
   { b: 'Velin de yanında olsun', m: 'Velin çalıştığın dersleri ve başarılarını kendi telefonundan görebilir. Eklemek bir dakika sürer, nasıl yapılacağını göstereyim.',
-    s: `<div class="vr-tel sol vr-sallan"><span class="vr-ust">Sen</span>${yuz('graduation-cap', '#EFECFF', '#6C5CE7')}Dersini bitirdin</div><span class="vr-cizgi"></span><span class="vr-kart">${icon('star', 'w-6 h-6', 2.4)}</span><div class="vr-tel sag vr-sallan"><span class="vr-ust">Velin</span>${yuz('users', '#DDF7EF', '#138A6C')}Başarını gördü</div>` },
+    s: `<div class="vr-tel sol vr-sallan"><span class="vr-ust">Sen</span>${yuz('graduation-cap', '#FFF1C7', '#B5500B')}Dersini bitirdin</div><span class="vr-cizgi"></span><span class="vr-kart">${icon('star', 'w-6 h-6', 2.4)}</span><div class="vr-tel sag vr-sallan"><span class="vr-ust">Velin</span>${yuz('users', '#DDF7EF', '#138A6C')}Başarını gördü</div>` },
   { b: '"Velimi ekle"ye dokun', m: 'Bu düğme Profilim sayfasındaki Velim kartında. Dokununca karşına iki yol çıkar.',
-    s: `<div class="vr-tel orta"><span class="vr-ust">Velim</span><span class="vr-dg vr-bas">+ Velimi ekle</span><span class="vr-sec vr-cik"><i style="background:#DDF7EF;color:#138A6C">${icon('send', 'w-4 h-4', 2.4)}</i>Bağlantı gönder</span><span class="vr-sec vr-cik iki"><i style="background:#EFECFF;color:#6C5CE7">${icon('key', 'w-4 h-4', 2.4)}</i>6 haneli kod</span></div>${dok('calc(50% + 8px)', '88px')}` },
+    s: `<div class="vr-tel orta"><span class="vr-ust">Velim</span><span class="vr-dg vr-bas">+ Velimi ekle</span><span class="vr-sec vr-cik"><i style="background:#DDF7EF;color:#138A6C">${icon('send', 'w-4 h-4', 2.4)}</i>Bağlantı gönder</span><span class="vr-sec vr-cik iki"><i style="background:#FFF1C7;color: #B5500B">${icon('key', 'w-4 h-4', 2.4)}</i>6 haneli kod</span></div>${dok('calc(50% + 8px)', '88px')}` },
   { b: 'Velin uzaktaysa bağlantı gönder', m: 'WhatsApp\'tan gönder düğmesi mesajı senin için hazırlar. Bağlantı 24 saat geçerlidir; yalnızca velinle paylaş.',
     s: `<div class="vr-tel sol"><span class="vr-ust">Sen</span>${yuz('send', '#DDF7EF', '#138A6C')}<span class="vr-yes vr-bas">WhatsApp'tan gönder</span></div>${dok('calc(50% - 112px)', '124px')}<span class="vr-ucus">${icon('send', 'w-6 h-6', 2.4)}</span><div class="vr-tel sag"><span class="vr-ust">Velin</span><div class="vr-balon vr-cik uc">Seni veli olarak ekledim. Bu bağlantıya dokun: <u>omerhocam.com</u></div></div>` },
   { b: 'Velin yanındaysa kodu göster', m: 'Ekranında 6 haneli bir kod çıkar. Velin bu kodu kendi telefonunda veli paneline yazar. Kod 15 dakika geçerlidir.',
     s: `<div class="vr-tel sol"><span class="vr-ust">Sen</span><span class="vr-kod" style="font-size:19px;padding:14px 2px">482 915</span><span style="display:block;margin-top:8px;color:#6B6888">14:32 kaldı</span></div><span class="vr-cizgi"></span><div class="vr-tel sag"><span class="vr-ust">Velin</span><span class="vr-hane">${[4, 8, 2, 9, 1, 5].map(x => `<i><b>${x}</b></i>`).join('')}</span><span class="vr-dg vr-cik uc" style="margin-top:12px">Bağlan</span></div>` },
   { b: 'Velin kendi Google hesabıyla girer', m: 'Senin hesabınla değil, kendi hesabıyla girmesi önemli. Bağlanınca derslerini görür ama hiçbir şeyi değiştiremez. Hepsi bu kadar!',
-    s: `<div class="vr-tel orta"><span class="vr-ust">Veli Girişi</span><span class="vr-dg vr-bas vr-git" style="background:#fff;color:#2D2A4A;border:2px solid #E3DEF5;position:absolute;left:9px;right:9px;top:44px">Google ile giriş yap</span><span class="vr-cik" style="display:block"><span class="vr-tik">${icon('check', 'w-5 h-5', 3.2)}</span>Bağlandı</span>${cubuk}</div>${dok('calc(50% + 8px)', '72px')}` },
+    s: `<div class="vr-tel orta"><span class="vr-ust">Veli Girişi</span><span class="vr-dg vr-bas vr-git" style="background:#fff;color:#2D2A4A;border:2px solid #F9F0DA;position:absolute;left:9px;right:9px;top:44px">Google ile giriş yap</span><span class="vr-cik" style="display:block"><span class="vr-tik">${icon('check', 'w-5 h-5', 3.2)}</span>Bağlandı</span>${cubuk}</div>${dok('calc(50% + 8px)', '72px')}` },
 ];
 
 function stil() {

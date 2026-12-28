@@ -53,27 +53,27 @@ const CSS = `
   .cz-dock { display: flex; align-items: center; justify-content: center; gap: .55rem; }
   .cz-g { display: flex; align-items: center; gap: .3rem; padding: .35rem; border-radius: 1.3rem; background: #fff; box-shadow: 0 10px 26px -16px rgba(70,50,20,.5); min-width: 0; }
   .cz-ib { width: 2.6rem; height: 2.6rem; border-radius: 1rem; display: grid; place-items: center; color: #6B6888; flex-shrink: 0; transition: background .15s, color .15s; }
-  .cz-ib:hover:not(:disabled) { background: #F4F2FA; color: #2D2A4A; } .cz-ib:disabled { opacity: .3; }
+  .cz-ib:hover:not(:disabled) { background: #FAF4E6; color: #2D2A4A; } .cz-ib:disabled { opacity: .3; }
   .cz-ib.on { background: #2D2A4A; color: #fff; }
   .cz-g.soru { flex: 0 1 auto; }
   .cz-pills { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; padding: .2rem; min-width: 0; scroll-behavior: smooth; }
   .cz-pills::-webkit-scrollbar { display: none; }
-  .cz-pill { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .8rem; font: 900 .8rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; background: #F4F2FA; transition: transform .12s, background .25s, color .25s, box-shadow .25s; }
+  .cz-pill { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .8rem; font: 900 .8rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; background: #FAF4E6; transition: transform .12s, background .25s, color .25s, box-shadow .25s; }
   .cz-pill:hover { transform: translateY(-1px); }
   .cz-pill.done { background: #2D2A4A; color: #fff; }
   .cz-pill.cur { box-shadow: 0 0 0 2.5px #FF7A45; color: #E5603F; background: #FFF4EE; }
   .cz-pill.done.cur { background: #2D2A4A; color: #fff; }
   .cz-pill.flag::after { content: ''; position: absolute; top: -3px; right: -3px; width: .62rem; height: .62rem; border-radius: 9999px; background: #FFC94D; border: 2px solid #fff; }
-  .cz-pill.ok { background: #2BB58F; color: #fff; } .cz-pill.no { background: #FF6B5A; color: #fff; } .cz-pill.bos { background: #EEEAF5; color: #A9A5C2; }
+  .cz-pill.ok { background: #2BB58F; color: #fff; } .cz-pill.no { background: #FF6B5A; color: #fff; } .cz-pill.bos { background: #F3EAD7; color: #A9A5C2; }
   .cz-pill.ok.cur, .cz-pill.no.cur, .cz-pill.bos.cur { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px #2D2A4A; }
   .cz-start { height: 2.6rem; padding: 0 1.1rem; border-radius: 1rem; background: #FF7A45; color: #fff; font-weight: 900; font-size: .9rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; box-shadow: 0 10px 20px -12px rgba(229,96,63,.9); }
   .cz-start:hover { background: #F2683A; }
-  .cz-time { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .65rem; height: 2.6rem; border-radius: 1rem; background: #F4F2FA; font: 800 .9rem 'Plus Jakarta Sans', sans-serif; color: #2D2A4A; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .cz-time { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .65rem; height: 2.6rem; border-radius: 1rem; background: #FAF4E6; font: 800 .9rem 'Plus Jakarta Sans', sans-serif; color: #2D2A4A; font-variant-numeric: tabular-nums; flex-shrink: 0; }
   .cz-finish { height: 2.6rem; padding: 0 1rem; border-radius: 1rem; background: #2D2A4A; color: #fff; font-weight: 900; font-size: .85rem; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; }
   .cz-finish:hover { background: #433C6B; }
   .cz-cur { display: flex; align-items: center; gap: .3rem; padding: 0 .2rem; }
-  .cz-optbtn { height: 2.6rem; padding: 0 .85rem; border-radius: 1rem; background: #F4F2FA; color: #2D2A4A; font-weight: 900; font-size: .8rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; }
-  .cz-optbtn:hover, .cz-optbtn.on { background: #EAE6F8; }
+  .cz-optbtn { height: 2.6rem; padding: 0 .85rem; border-radius: 1rem; background: #FAF4E6; color: #2D2A4A; font-weight: 900; font-size: .8rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+  .cz-optbtn:hover, .cz-optbtn.on { background: #F7EACB; }
   @media (max-width: 1100px) { .cz-optbtn span { display: none; } .cz-optbtn { padding: 0; width: 2.6rem; justify-content: center; } }
   @media (max-width: 900px) {
     .cz-dock { flex-wrap: wrap; gap: .4rem; }
@@ -85,7 +85,7 @@ const CSS = `
   @media (max-width: 640px) { .cz-g.cevap { flex: 1 1 100%; justify-content: space-between; } }
   @media (max-width: 520px) { .cz-g.arac [data-cz="buyut"] { display: none; } .cz-time { padding: 0 .45rem; font-size: .8rem; } .cz-finish, .cz-start { padding: 0 .7rem; font-size: .8rem; } }
 
-  .bub { width: 2.6rem; height: 2.6rem; border-radius: 9999px; border: 2.5px solid #D9D4EC; background: #fff; font: 900 .9rem 'Plus Jakarta Sans', sans-serif; color: #6B6888; display: inline-grid; place-items: center; transition: transform .12s, background .15s, border-color .15s; flex-shrink: 0; }
+  .bub { width: 2.6rem; height: 2.6rem; border-radius: 9999px; border: 2.5px solid #F6EACA; background: #fff; font: 900 .9rem 'Plus Jakarta Sans', sans-serif; color: #6B6888; display: inline-grid; place-items: center; transition: transform .12s, background .15s, border-color .15s; flex-shrink: 0; }
   .bub:hover:not(:disabled) { border-color: #2F6BFF; color: #2F6BFF; transform: scale(1.06); }
   .bub.on, .bub.on:hover:not(:disabled) { background: #2F6BFF; border-color: #2F6BFF; color: #fff; }
   .bub.on { animation: czBub .25s cubic-bezier(.3,1.8,.5,1); }
@@ -95,7 +95,7 @@ const CSS = `
   .bub.no { background: #FF6B5A; border-color: #FF6B5A; color: #fff; }
   .bub.key { border-color: #2BB58F; color: #138A6C; border-style: dashed; background: #F0FBF7; }
   .bub:disabled { cursor: default; }
-  .cz-open { height: 2.6rem; border-radius: 1rem; border: 2px solid #E3DEFF; background: #fff; padding: 0 .8rem; font-weight: 800; color: #2D2A4A; width: 9rem; }
+  .cz-open { height: 2.6rem; border-radius: 1rem; border: 2px solid #FFE59E; background: #fff; padding: 0 .8rem; font-weight: 800; color: #2D2A4A; width: 9rem; }
   .cz-open:focus { outline: none; border-color: #2F6BFF; }
   .cz-open.sm { height: auto; min-height: 2.6rem; width: 100%; border-radius: .8rem; font-size: .85rem; padding: .45rem .7rem; resize: vertical; display: block; }
   .cz-open.ok { border-color: #2BB58F; background: #F0FBF7; } .cz-open.no { border-color: #FF6B5A; background: #FFF4F1; }
@@ -127,27 +127,27 @@ const CSS = `
   .cz-zoom::backdrop { background: rgba(45,42,74,.6); backdrop-filter: blur(4px); }
   .cz-zoom canvas { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; background: #fff; border-radius: 1rem; }
   .cz-ztools { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; margin-bottom: .6rem; }
-  .cz-ztools .zt { width: 2.4rem; height: 2.4rem; border-radius: .85rem; display: grid; place-items: center; color: #6B6888; background: #F4F2FA; }
-  .cz-ztools .zt:hover { background: #EAE6F8; }
-  .cz-ztools .zt.on { background: #6C5CE7; color: #fff; box-shadow: 0 8px 18px -10px rgba(108,92,231,.9); }
+  .cz-ztools .zt { width: 2.4rem; height: 2.4rem; border-radius: .85rem; display: grid; place-items: center; color: #6B6888; background: #FAF4E6; }
+  .cz-ztools .zt:hover { background: #F7EACB; }
+  .cz-ztools .zt.on { background: #FFC629; color: var(--on, #2D2A4A); box-shadow: 0 8px 18px -10px rgba(222,150,0,.9); }
   .cz-ztools .zt:disabled { opacity: .35; }
-  .cz-ztools .zsw { width: 1.7rem; height: 1.7rem; border-radius: 9999px; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #E3DEFF; }
+  .cz-ztools .zsw { width: 1.7rem; height: 1.7rem; border-radius: 9999px; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #FFE59E; }
   .cz-ztools .zsw.on { box-shadow: 0 0 0 2.5px #2D2A4A; }
-  .cz-ztools .zsep { width: 1px; height: 1.6rem; background: #EEEAF7; margin: 0 .2rem; }
+  .cz-ztools .zsep { width: 1px; height: 1.6rem; background: #F6EEDC; margin: 0 .2rem; }
   .cz-zstage { position: relative; }
   .cz-zstage .cz-zink { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; touch-action: none; cursor: crosshair; max-height: none; }
   .cz-zoom.hand .cz-zink { touch-action: pan-x pan-y; cursor: grab; }
   .cz-zwrap.tam { max-height: 64vh; overflow-y: auto; }
   .cz-zwrap.tam canvas { max-height: none; }
-  .cz-zwrap { position: relative; padding: .5rem; background: #F4F2FA; border-radius: 1.2rem; box-shadow: inset 0 0 0 3px #9DBEFF; }
-  .cz-nav { width: 2.6rem; height: 2.6rem; border-radius: .95rem; display: grid; place-items: center; background: #F4F2FA; color: #2D2A4A; flex-shrink: 0; }
-  .cz-nav:hover:not(:disabled) { background: #EAE6F8; } .cz-nav:disabled { opacity: .35; }
+  .cz-zwrap { position: relative; padding: .5rem; background: #FAF4E6; border-radius: 1.2rem; box-shadow: inset 0 0 0 3px #9DBEFF; }
+  .cz-nav { width: 2.6rem; height: 2.6rem; border-radius: .95rem; display: grid; place-items: center; background: #FAF4E6; color: #2D2A4A; flex-shrink: 0; }
+  .cz-nav:hover:not(:disabled) { background: #F7EACB; } .cz-nav:disabled { opacity: .35; }
 
   .cz-res { width: min(860px, 96vw); max-height: 94vh; padding: 0; border-radius: 1.8rem; background: #FFFCF7; overflow: hidden; }
   .cz-res[open] { display: flex; flex-direction: column; animation: czIn .3s ease both; }
   .cz-res::backdrop { background: rgba(45,42,74,.55); backdrop-filter: blur(4px); }
   .cz-res-in { overflow-y: auto; padding: 1.4rem; }
-  .cz-ring { --p: 0; width: 8.2rem; height: 8.2rem; border-radius: 9999px; display: grid; place-items: center; flex-shrink: 0; background: conic-gradient(var(--c, #2BB58F) calc(var(--p) * 1%), #EEEAF5 0); }
+  .cz-ring { --p: 0; width: 8.2rem; height: 8.2rem; border-radius: 9999px; display: grid; place-items: center; flex-shrink: 0; background: conic-gradient(var(--c, #2BB58F) calc(var(--p) * 1%), #F3EAD7 0); }
   .cz-ring > div { width: 6.7rem; height: 6.7rem; border-radius: 9999px; background: #fff; display: grid; place-items: center; align-content: center; text-align: center; }
   .cz-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem; border-radius: 9999px; font-weight: 900; font-size: .8rem; }
   .cz-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .6rem; }
@@ -160,11 +160,11 @@ const CSS = `
   @media (max-width: 760px) { .cz-cols { grid-template-columns: 1fr; } }
   .cz-list { display: flex; flex-direction: column; gap: .3rem; max-height: 22rem; overflow-y: auto; }
   .cz-li { display: flex; align-items: center; gap: .5rem; padding: .35rem .45rem; border-radius: .9rem; }
-  .cz-li:hover { background: #F7F5FC; }
+  .cz-li:hover { background: #FDFBF4; }
   .cz-li .n { width: 2rem; height: 2rem; border-radius: .7rem; display: grid; place-items: center; font: 900 .78rem 'Plus Jakarta Sans', sans-serif; flex-shrink: 0; }
   .cz-li .txt { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: .8rem; }
-  .cz-incele { margin-left: auto; height: 2rem; padding: 0 .75rem; border-radius: .75rem; background: #F4F2FA; color: #2D2A4A; font-weight: 900; font-size: .75rem; display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; }
-  .cz-incele:hover { background: #EAE6F8; }
+  .cz-incele { margin-left: auto; height: 2rem; padding: 0 .75rem; border-radius: .75rem; background: #FAF4E6; color: #2D2A4A; font-weight: 900; font-size: .75rem; display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; }
+  .cz-incele:hover { background: #F7EACB; }
   .cz-bars { display: flex; align-items: flex-end; gap: 4px; height: 10rem; padding-top: 1.2rem; }
   .cz-bar { flex: 1; min-width: 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; cursor: pointer; }
   .cz-bar i { display: block; width: 100%; max-width: 1.6rem; border-radius: .45rem .45rem .2rem .2rem; min-height: 4px; animation: czBar .6s cubic-bezier(.2,.9,.3,1) both; transform-origin: bottom; }
@@ -286,7 +286,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
       </div>
       <div class="px-1 mb-3">
         <div class="flex justify-between text-xs font-extrabold text-muted mb-1"><span data-prog-t></span><span>${puanli ? `${N} soru` : 'Cevap anahtarı yok'}</span></div>
-        <div class="h-2 rounded-full bg-[#F1EEF8] overflow-hidden"><div data-prog class="h-full rounded-full bg-[#2F6BFF] transition-all" style="width:0"></div></div>
+        <div class="h-2 rounded-full bg-[#F5EDDB] overflow-hidden"><div data-prog class="h-full rounded-full bg-[#2F6BFF] transition-all" style="width:0"></div></div>
       </div>
       <div class="cz-optik" data-optik></div>
       <p class="hidden lg:block text-[11px] font-bold text-muted mt-3 px-1 leading-relaxed">Klavye: ← → ya da ↑ ↓ soru değiştir · A–E şık işaretle · Enter büyüt · Esc tüm sayfa · PgUp / PgDn sayfa çevir</p>
@@ -766,13 +766,13 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     const h = st.sonuc || hesap();
     const sure = st.sure, enUzun = Q.reduce((m, q) => (st.qs[q.i] || 0) > (st.qs[m.i] || 0) ? q : m, Q[0]);
     const cevapli = Q.filter(q => cevabi(q) !== '').length;
-    const renk = !puanli ? '#6C5CE7' : h.yuzde >= 70 ? '#2BB58F' : h.yuzde >= 50 ? '#F5A524' : '#FF6B5A';
+    const renk = !puanli ? '#FFC629' : h.yuzde >= 70 ? '#2BB58F' : h.yuzde >= 50 ? '#F5A524' : '#FF6B5A';
     const baslik = !puanli ? 'Test bitti' : h.yuzde === 100 ? 'Kusursuz! Hepsi doğru' : h.yuzde >= 70 ? 'Harika gidiyorsun!' : h.yuzde >= 50 ? 'Fena değil, biraz daha pratik' : 'Bu konuyu tazeleyelim';
     const alt = !puanli ? 'Bu testin cevap anahtarı eklenmemiş; cevaplarını öğretmeninle kontrol edebilirsin.'
       : h.y + h.b ? 'Yanlış ve boşlarını "İncele" ile tek tek açıp doğru cevabı kâğıdın üstünde görebilirsin.' : 'Tüm soruları doğru çözdün, tebrikler!';
     const enCok = Math.max(1, ...Q.map(q => st.qs[q.i] || 0));
-    const durumRenk = q => { const s = sonuc(q); return !q.a ? ['#EEEAF5', '#6B6888'] : s === true ? ['#DDF7EF', '#138A6C'] : s === false ? ['#FFE6E0', '#C2412A'] : ['#F1EEF8', '#A9A5C2']; };
-    const barRenk = q => { const s = sonuc(q); return !q.a ? '#B9B0F0' : s === true ? '#3CC9A6' : s === false ? '#FF8A7A' : '#D9D4EC'; };
+    const durumRenk = q => { const s = sonuc(q); return !q.a ? ['#F3EAD7', '#6B6888'] : s === true ? ['#DDF7EF', '#138A6C'] : s === false ? ['#FFE6E0', '#C2412A'] : ['#F5EDDB', '#A9A5C2']; };
+    const barRenk = q => { const s = sonuc(q); return !q.a ? '#B9B0F0' : s === true ? '#3CC9A6' : s === false ? '#FF8A7A' : '#F6EACA'; };
     const cevapGoster = (q, v, cls) => q.tur === 'sik' ? `<span class="bub sm ${cls}" style="pointer-events:none">${esc(v || '–')}</span>` : `<span class="txt ${cls === 'key' ? 'text-[#138A6C]' : 'text-ink'}" title="${esc(v)}">${esc(v || '–')}</span>`;
     res.innerHTML = `
       <div class="cz-res-in">
@@ -790,7 +790,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
             ${puanli ? `<div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
               <span class="cz-chip bg-[#DDF7EF] text-[#138A6C]">${icon('check', 'w-3.5 h-3.5', 3)} ${h.d} doğru</span>
               <span class="cz-chip bg-[#FFE6E0] text-[#C2412A]">${icon('x', 'w-3.5 h-3.5', 3)} ${h.y} yanlış</span>
-              <span class="cz-chip bg-[#F1EEF8] text-[#6B6888]">${h.b} boş</span></div>` : ''}
+              <span class="cz-chip bg-[#F5EDDB] text-[#6B6888]">${h.b} boş</span></div>` : ''}
           </div>
         </div>
         <div class="cz-cards mb-4">
@@ -824,7 +824,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
             ${puanli ? `<div class="flex flex-wrap gap-3 mt-3 text-[11px] font-bold text-muted">
               <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#3CC9A6]"></i>Doğru</span>
               <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#FF8A7A]"></i>Yanlış</span>
-              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#D9D4EC]"></i>Boş</span></div>` : ''}
+              <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-[#F6EACA]"></i>Boş</span></div>` : ''}
           </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-2 mt-5">
@@ -843,7 +843,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
   });
 
   function konfeti() {
-    const C = ['#6C5CE7', '#FF8A4C', '#FFC94D', '#3CC9A6', '#FF7EB3', '#4DB5F0'];
+    const C = ['#FFC629', '#FF8A4C', '#FFC94D', '#3CC9A6', '#FF7EB3', '#4DB5F0'];
     const el = document.createElement('div'); el.className = 'cz-confetti';
     el.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${C[Math.floor(Math.random() * C.length)]};--d:${2 + Math.random() * 2}s;--dl:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 200}px;--r:${360 + Math.random() * 720}deg"></i>`).join('');
     document.body.appendChild(el); setTimeout(() => el.remove(), 4800);
@@ -961,10 +961,10 @@ export async function ogretmenSonuclari(db, kaynakId, host) {
     const snap = await getDocs(query(collection(db, 'cozumler'), where('kaynak_id', '==', String(kaynakId))));
     const list = snap.docs.map(d => d.data()).sort((a, b) => (b.net || 0) - (a.net || 0));
     host.innerHTML = `
-      <div class="mt-4 pt-4 border-t border-[#F1EEF8]">
+      <div class="mt-4 pt-4 border-t border-[#F5EDDB]">
         <p class="font-display text-lg font-semibold text-ink mb-2">Öğrenci sonuçları <span class="text-muted text-base">(${list.length})</span></p>
         ${list.length ? `<div class="space-y-1.5 max-h-80 overflow-y-auto">${list.map(r => `
-          <div class="flex items-center gap-2 rounded-xl bg-[#FBFAFF] px-3 py-2 text-sm">
+          <div class="flex items-center gap-2 rounded-xl bg-[#FFFDF6] px-3 py-2 text-sm">
             <span class="flex-1 min-w-0 font-extrabold text-ink truncate">${esc(r.student_name || r.student_email)}</span>
             <span class="font-bold text-[#138A6C]">${r.dogru}D</span><span class="font-bold text-[#C2412A]">${r.yanlis}Y</span><span class="font-bold text-muted">${r.bos}B</span>
             <span class="pill t-violet">Net ${fmt(r.net || 0)}</span>

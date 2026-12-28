@@ -43,13 +43,13 @@ function ensureDialog() {
       <div class="grid grid-cols-2 gap-3 mb-4">
         <fieldset>
           <legend class="block text-sm font-bold text-slate-700 mb-1.5">Dönem</legend>
-          <div class="flex gap-1.5 bg-[#F4F2FA] rounded-2xl p-1" data-group="donem">
+          <div class="flex gap-1.5 bg-[#FAF4E6] rounded-2xl p-1" data-group="donem">
             <button type="button" data-v="1" class="seg">1. Dönem</button><button type="button" data-v="2" class="seg">2. Dönem</button>
           </div>
         </fieldset>
         <fieldset>
           <legend class="block text-sm font-bold text-slate-700 mb-1.5">Yazılı</legend>
-          <div class="flex gap-1.5 bg-[#F4F2FA] rounded-2xl p-1" data-group="sinav">
+          <div class="flex gap-1.5 bg-[#FAF4E6] rounded-2xl p-1" data-group="sinav">
             <button type="button" data-v="1" class="seg">1.</button><button type="button" data-v="2" class="seg">2.</button><button type="button" data-v="3" class="seg">3.</button>
           </div>
         </fieldset>
@@ -65,7 +65,7 @@ function ensureDialog() {
     </form>`;
   const st = document.createElement('style');
   st.textContent = `#not-dialog .seg { flex: 1; padding: .55rem .4rem; border-radius: .8rem; font-weight: 800; font-size: .85rem; color: #6B6888; transition: all .15s; }
-    #not-dialog .seg.is-on { background: #fff; color: #6C5CE7; box-shadow: 0 4px 10px -6px rgba(45,42,74,.4); }`;
+    #not-dialog .seg.is-on { background: #fff; color: var(--vurgu, #B5500B); box-shadow: 0 4px 10px -6px rgba(45,42,74,.4); }`;
   document.head.appendChild(st);
   document.body.appendChild(dlg);
   return dlg;

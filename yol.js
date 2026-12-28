@@ -311,9 +311,9 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
     const meta = `${date.getDate()} ${MON3[date.getMonth()]} · ${DAY3[date.getDay()]}`;
     let dot;
     if (isCur) {
-      dot = `<circle class="yl-pulse" r="27" fill="#6C5CE7" opacity=".25"/>
-        <circle r="23" fill="#6C5CE7" stroke="#fff" stroke-width="4"/>
-        <path d="M-5 -8 L9 0 L-5 8 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+      dot = `<circle class="yl-pulse" r="27" fill="#FFC629" opacity=".25"/>
+        <circle r="23" fill="#FFC629" stroke="#fff" stroke-width="4"/>
+        <path d="M-5 -8 L9 0 L-5 8 Z" fill="#2D2A4A" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
     } else if (st.complete) {
       dot = `<circle r="18" fill="#3CC9A6" stroke="#fff" stroke-width="4"/>
         <path d="M-7 0 L-2 5 L7 -5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -333,7 +333,7 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
           <rect x="${-lw / 2}" y="${ly - 14}" width="${lw}" height="${lines.length > 1 ? 54 : 38}" rx="12" fill="#fff" opacity=".88"/>
           <circle cx="${-(meta.length * 3.1) - 6}" cy="${ly - 3.5}" r="3.6" fill="${color}"/>
           <text y="${ly}" text-anchor="middle" font-size="11" font-weight="800" fill="${oz ? '#C00812' : '#8B88A6'}">${esc(oz ? `${date.getDate()} ${MON3[date.getMonth()]} · ${oz.kisa}` : meta)}${st.isToday ? ' · BUGÜN' : ''}</text>
-          ${lines.map((l, li) => `<text y="${ly + 16 + li * 16}" text-anchor="middle" font-size="${sp < 130 ? 12 : 13}" font-weight="800" fill="${li && lessons.length > 1 ? '#6C5CE7' : '#2D2A4A'}">${esc(l)}</text>`).join('')}
+          ${lines.map((l, li) => `<text y="${ly + 16 + li * 16}" text-anchor="middle" font-size="${sp < 130 ? 12 : 13}" font-weight="800" fill="${li && lessons.length > 1 ? '#B5500B' : '#2D2A4A'}">${esc(l)}</text>`).join('')}
         </g>
       </g></a>`;
   }).join('');
@@ -351,13 +351,13 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
       ? `<clipPath id="ylAv"><circle cx="${bx + 21}" cy="${by + 20}" r="15"/></clipPath>
          <circle cx="${bx + 21}" cy="${by + 20}" r="16" fill="#EFE9FF"/>
          <image href="${esc(me.avatarUrl)}" x="${bx + 6}" y="${by + 5}" width="30" height="30" clip-path="url(#ylAv)" preserveAspectRatio="xMidYMid meet"/>`
-      : `<circle cx="${bx + 21}" cy="${by + 20}" r="15" fill="#6b46ff"/><text x="${bx + 21}" y="${by + 25}" text-anchor="middle" font-size="14" font-weight="800" fill="#d4ff00">${esc((me?.name || '?').charAt(0).toLocaleUpperCase('tr-TR'))}</text>`;
+      : `<circle cx="${bx + 21}" cy="${by + 20}" r="15" fill="#FFC629"/><text x="${bx + 21}" y="${by + 25}" text-anchor="middle" font-size="14" font-weight="800" fill="#2D2A4A">${esc((me?.name || '?').charAt(0).toLocaleUpperCase('tr-TR'))}</text>`;
     here = `<g class="yl-here">
       <rect x="${bx}" y="${by + 3}" width="${bw}" height="${bh}" rx="20" fill="#2D2A4A" opacity=".12"/>
       <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="20" fill="#fff"/>
       <path d="M${x - 8} ${by + bh - 1} L${x} ${by + bh + 9} L${x + 8} ${by + bh - 1} Z" fill="#fff"/>
       ${av}
-      <text x="${bx + 44}" y="${by + 25}" font-size="13" font-weight="800" fill="#2D2A4A">Buradasın <tspan fill="#6C5CE7">· %${pct}</tspan></text>
+      <text x="${bx + 44}" y="${by + 25}" font-size="13" font-weight="800" fill="#2D2A4A">Buradasın <tspan fill="#B5500B">· %${pct}</tspan></text>
     </g>`;
   }
 
@@ -375,7 +375,7 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
     <path d="${roadD}" fill="none" stroke="${P.road}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
     ${season === 'kis' ? `<path d="${roadD}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="38" stroke-dasharray="3 26" stroke-linecap="round"/>` : ''}
     <path d="${roadD}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-dasharray="14 12"/>
-    ${traveled > 0 ? `<path d="${roadD}" fill="none" stroke="#6C5CE7" stroke-width="6" stroke-linecap="round" stroke-dasharray="${traveled.toFixed(1)} ${(total + 999).toFixed(0)}"/>` : ''}
+    ${traveled > 0 ? `<path d="${roadD}" fill="none" stroke="#FFB400" stroke-width="6" stroke-linecap="round" stroke-dasharray="${traveled.toFixed(1)} ${(total + 999).toFixed(0)}"/>` : ''}
     ${sign}${endX ? finish(endX + (last.ltr ? 10 : -10), last.y - 24) : ''}`}
     ${decor.join('')}
     ${anyLesson ? '' : `<g transform="translate(${W / 2} ${TOP - 52})">
@@ -394,7 +394,7 @@ export const ROAD_CSS = `
   .yl-node .yl-dot { transition: transform .18s; transform-box: fill-box; transform-origin: center; }
   .yl-node:hover .yl-dot, .yl-node:focus-visible .yl-dot { transform: scale(1.12); }
   .yl-node:focus-visible { outline: none; }
-  .yl-node:focus-visible .yl-label rect { stroke: #6C5CE7; stroke-width: 2; }
+  .yl-node:focus-visible .yl-label rect { stroke: #FFC629; stroke-width: 2; }
   .yl-pulse { transform-box: fill-box; transform-origin: center; animation: ylPulse 1.8s ease-out infinite; }
   @keyframes ylPulse { from { transform: scale(.8); opacity: .45; } to { transform: scale(1.6); opacity: 0; } }
   .yl-here { animation: ylBob 2.4s ease-in-out infinite; }

@@ -16,8 +16,8 @@ const CSS = `
   .ds[hidden] { display: none; }
   @media (min-width: 1440px) { .ds { right: calc((100vw - 1440px) / 2 + 1.75rem); } }
   @media (max-width: 767px) { .ds { right: 1rem; bottom: calc(6.1rem + env(safe-area-inset-bottom) * .5); } }
-  .ds-ana { width: 3.75rem; height: 3.75rem; border-radius: 1.35rem; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 16px 30px -12px rgba(108,92,231,.95); transition: transform .2s, background .2s; }
-  .ds-ana:hover { background: var(--primary-600); transform: translateY(-2px); }
+  .ds-ana { width: 3.75rem; height: 3.75rem; border-radius: 1.35rem; background: var(--primary); color: var(--on, #2D2A4A); display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 16px 30px -12px rgba(222,150,0,.95); transition: transform .2s, background .2s; }
+  .ds-ana:hover { background: var(--primary-600, #FFB400); transform: translateY(-2px); }
   .ds-ana:active { transform: scale(.95); }
   .ds-ana svg { transition: transform .25s; }
   .ds-ana .kapa { display: none; }
@@ -26,10 +26,10 @@ const CSS = `
   .ds-menu[hidden] { display: none; }
   .ds-menu p { font-size: .8rem; font-weight: 700; color: #6B6888; padding: .35rem .7rem .5rem; }
   .ds-sec { width: 100%; display: flex; align-items: center; gap: .8rem; text-align: left; padding: .7rem; border-radius: 1.2rem; transition: background .15s; }
-  .ds-sec:hover { background: #F6F4FF; }
+  .ds-sec:hover { background: #FDFBF4; }
   .ds-sec b { display: block; font-weight: 800; font-size: .95rem; line-height: 1.25; color: var(--ink); }
   .ds-sec small { display: block; font-size: .78rem; font-weight: 700; margin-top: .15rem; color: #6B6888; }
-  .ds-ana:focus-visible, .ds-sec:focus-visible, .ds-d button:focus-visible { outline: 3px solid #B7ADFF; outline-offset: 2px; }
+  .ds-ana:focus-visible, .ds-sec:focus-visible, .ds-d button:focus-visible { outline: 3px solid #FFB400; outline-offset: 2px; }
   @keyframes dsAc { from { opacity: 0; transform: scale(.85) translateY(12px); } to { opacity: 1; transform: none; } }
 
   .ds-d { width: min(560px, calc(100vw - 1rem)); max-height: min(92dvh, 820px); margin: auto; padding: 0; border: 0; border-radius: 1.9rem; background: #fff; color: var(--ink); box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); overflow: hidden; }
@@ -40,7 +40,7 @@ const CSS = `
   .ds-bas { display: flex; align-items: center; gap: .8rem; padding: 1.2rem 1.25rem .9rem; }
   .ds-bas h2 { flex: 1; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
   .ds-govde { overflow-y: auto; padding: 0 1.25rem 1.1rem; display: grid; gap: 1.15rem; }
-  .ds-alt { padding: .9rem 1.25rem; background: #FBFAFF; border-top: 1px solid var(--line); }
+  .ds-alt { padding: .9rem 1.25rem; background: #FFFDF6; border-top: 1px solid var(--line); }
   .ds-alt .btn { width: 100%; }
   .ds-alt .btn:disabled { opacity: .65; }
   .ds-hata { font-size: .85rem; font-weight: 700; color: #B3331F; margin-bottom: .6rem; }
@@ -52,8 +52,8 @@ const CSS = `
   .ds-et i { font-style: normal; font-weight: 600; color: #6B6888; }
   .ds-ip { font-size: .78rem; font-weight: 600; color: #6B6888; margin-top: .4rem; }
   .ds-cipler { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-  .ds-cip { min-height: 2.75rem; padding: .5rem .4rem; border-radius: 1rem; background: #F4F2FA; font-weight: 800; font-size: .86rem; color: var(--ink); border: 2px solid transparent; transition: background .15s, border-color .15s, color .15s; font-variant-numeric: tabular-nums; }
-  .ds-cip:hover { background: #EBE7F9; }
+  .ds-cip { min-height: 2.75rem; padding: .5rem .4rem; border-radius: 1rem; background: #FAF4E6; font-weight: 800; font-size: .86rem; color: var(--ink); border: 2px solid transparent; transition: background .15s, border-color .15s, color .15s; font-variant-numeric: tabular-nums; }
+  .ds-cip:hover { background: #FBF5E5; }
   .ds-cip[aria-pressed=true] { background: var(--primary-50); border-color: var(--primary); color: #4A3CC4; }
   .ds-gunler { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
   .ds-gunler .ds-cip { padding: .45rem 0; line-height: 1.2; font-size: .75rem; }
@@ -141,7 +141,7 @@ export function mountDestek({ auth, grade }) {
     d.innerHTML = `
       <form novalidate>
         <div class="ds-bas"><span class="tile ${ton} w-12 h-12">${icon(ikon, 'w-6 h-6', 2.2)}</span><h2 id="ds-baslik">${baslik}</h2>
-          <button type="button" class="icon-btn !w-10 !h-10 bg-[#F4F2FA]" data-kapat aria-label="Kapat">${icon('x', 'w-5 h-5', 2.5)}</button></div>
+          <button type="button" class="icon-btn !w-10 !h-10 bg-[#FAF4E6]" data-kapat aria-label="Kapat">${icon('x', 'w-5 h-5', 2.5)}</button></div>
         <div class="ds-govde">${govde}
           <div><label class="ds-et" for="ds-tel">Sana ulaşabileceğimiz numara</label><input id="ds-tel" type="tel" class="field" autocomplete="tel" placeholder="05XX XXX XX XX"></div>
           <div><label class="ds-et" for="ds-not">Eklemek istediğin bir şey var mı? <i>(isteğe bağlı)</i></label><textarea id="ds-not" class="field" rows="2" maxlength="300"></textarea></div>
@@ -176,7 +176,7 @@ export function mountDestek({ auth, grade }) {
     }
   }
   function basarili(d, baslik, alt) {
-    const renk = ['#6C5CE7', '#FF8A6B', '#FFC94D', '#3CC9A6', '#4DB5F0', '#FF7EB3'];
+    const renk = ['#FFC629', '#FF8A6B', '#FFC94D', '#3CC9A6', '#4DB5F0', '#FF7EB3'];
     d.innerHTML = `<div class="ds-ok" role="status">
       <div class="ds-tik" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;background:${renk[i % 6]}"></i>`).join('')}
         <svg viewBox="0 0 100 100"><circle class="daire" cx="50" cy="50" r="48"/><path class="cizgi" d="M30 52l14 14 27-30"/></svg></div>

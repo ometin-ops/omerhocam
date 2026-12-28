@@ -34,7 +34,7 @@ function injectStyles() {
   .sh-av { width: 2rem; flex-shrink: 0; }
   .sh-row.cont .sh-av { visibility: hidden; height: 0; }
   .sh-b { position: relative; max-width: 80%; padding: .5rem .75rem; border-radius: 1rem 1rem 1rem .35rem; background: #fff; color: var(--ink, #2D2A4A); font-size: .86rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; box-shadow: 0 1px 2px rgba(45,42,74,.06); }
-  .sh-row.me .sh-b { border-radius: 1rem 1rem .35rem 1rem; background: var(--primary, #6C5CE7); color: #fff; }
+  .sh-row.me .sh-b { border-radius: 1rem 1rem .35rem 1rem; background: var(--primary, #FFC629); color: var(--on, #2D2A4A); }
   .sh-meta { display: block; font-size: .68rem; font-weight: 800; color: var(--muted, #8B88A6); margin-bottom: .1rem; }
   .sh-row.me .sh-meta { text-align: right; }
   .sh-t { font-size: .62rem; font-weight: 700; opacity: .6; margin-left: .35rem; white-space: nowrap; }
@@ -43,11 +43,11 @@ function injectStyles() {
   .sh-day { text-align: center; margin: .9rem 0 .2rem; font-size: .66rem; font-weight: 900; letter-spacing: .12em; color: var(--muted, #8B88A6); }
   .sh-quick { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; padding: .5rem 0 .4rem; }
   .sh-quick::-webkit-scrollbar { display: none; }
-  .sh-quick button { flex-shrink: 0; padding: .35rem .7rem; border-radius: 9999px; background: #fff; font-size: .74rem; font-weight: 800; color: var(--primary, #6C5CE7); border: 1.5px solid var(--primary-50, #EFECFF); }
-  .sh-quick button:hover { border-color: var(--primary, #6C5CE7); }
+  .sh-quick button { flex-shrink: 0; padding: .35rem .7rem; border-radius: 9999px; background: #fff; font-size: .74rem; font-weight: 800; color: var(--vurgu, #B5500B); border: 1.5px solid var(--primary-50, #FFF1C7); }
+  .sh-quick button:hover { border-color: var(--primary, #FFC629); }
   .sh-form { display: flex; gap: .4rem; align-items: center; background: #fff; border-radius: 9999px; padding: .3rem .3rem .3rem .9rem; box-shadow: 0 1px 3px rgba(45,42,74,.08); }
   .sh-form input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: .88rem; font-weight: 600; color: var(--ink, #2D2A4A); }
-  .sh-form button { width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 9999px; background: var(--primary, #6C5CE7); color: #fff; display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
+  .sh-form button { width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 9999px; background: var(--primary, #FFC629); color: var(--on, #2D2A4A); display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
   .sh-form button:disabled { opacity: .45; }
   .sh-new { animation: shIn .35s cubic-bezier(.3,1.4,.5,1) both; }
   @keyframes shIn { from { transform: translateY(8px) scale(.96); opacity: 0; } }
@@ -100,7 +100,7 @@ export function mountSohbet({ db, me }) {
   function paint() {
     $('[data-sh-count]').textContent = `${msgs.length} mesaj`;
     if (!msgs.length) {
-      list.innerHTML = `<div class="py-8 text-center"><span class="mx-auto mb-2 w-11 h-11 rounded-2xl bg-[var(--primary-50,#EFECFF)] text-[var(--primary,#6C5CE7)] flex items-center justify-center">${icon('messages-square', 'w-5 h-5', 2.2)}</span><p class="text-sm font-bold text-muted">Henüz mesaj yok. İlk "kolay gelsin"i sen yaz!</p></div>`;
+      list.innerHTML = `<div class="py-8 text-center"><span class="mx-auto mb-2 w-11 h-11 rounded-2xl bg-[var(--primary-50,#FFF1C7)] text-[var(--vurgu,#B5500B)] flex items-center justify-center">${icon('messages-square', 'w-5 h-5', 2.2)}</span><p class="text-sm font-bold text-muted">Henüz mesaj yok. İlk "kolay gelsin"i sen yaz!</p></div>`;
       return;
     }
     const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;

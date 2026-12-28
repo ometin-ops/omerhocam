@@ -205,7 +205,7 @@ const STYLES = `
   .mk-side b { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 2.1rem; line-height: 1; display: inline-block; font-variant-numeric: tabular-nums; }
   .mk-side b.pop { animation: hlScorePop .45s cubic-bezier(.3,1.8,.5,1); }
   .mk-pips { display: flex; gap: .25rem; margin-top: .2rem; } .mk-side.B .mk-pips { justify-content: flex-end; }
-  .mk-pips i { width: .62rem; height: .62rem; border-radius: 9999px; background: #EEEAF5; transition: background .3s, transform .3s; }
+  .mk-pips i { width: .62rem; height: .62rem; border-radius: 9999px; background: #FBF4E4; transition: background .3s, transform .3s; }
   .mk-pips i.on { transform: scale(1.15); }
   .mk-mid { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .45rem .95rem; border-radius: 1.2rem; background: #2D2A4A; color: #fff; }
   .mk-mid small { font-size: .62rem; font-weight: 900; letter-spacing: .12em; opacity: .7; }
@@ -214,7 +214,7 @@ const STYLES = `
   .mk-banner > div { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1.3rem; border-radius: 9999px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: clamp(1.05rem, 2.6vw, 1.7rem); color: #fff;
     box-shadow: 0 14px 30px -12px rgba(30,20,60,.55); animation: mkBan 1.9s cubic-bezier(.3,1.5,.5,1) forwards; }
   @keyframes mkBan { 0% { transform: translateY(-14px) scale(.6); opacity: 0; } 12% { transform: none; opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
-  .mk-time { position: absolute; left: 1.25rem; right: 1.25rem; top: .55rem; height: .28rem; border-radius: 9999px; background: #F1EEF8; overflow: hidden; }
+  .mk-time { position: absolute; left: 1.25rem; right: 1.25rem; top: .55rem; height: .28rem; border-radius: 9999px; background: #FCF7EA; overflow: hidden; }
   .mk-time i { display: block; height: 100%; background: linear-gradient(90deg, #6C5CE7, #A59BFF); transform-origin: left; }
   .mk-lvl { position: relative; text-align: left; border-radius: 1.6rem; padding: 1.1rem; background: #fff; border: 3px solid transparent; box-shadow: 0 14px 30px -24px rgba(45,42,74,.5); transition: transform .2s, border-color .2s; }
   .mk-lvl:hover { transform: translateY(-3px); }
@@ -257,7 +257,7 @@ export function mountMendil({ root, me, dersler = () => [], Ses, onExit, volOn =
     root.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <button type="button" class="btn btn-ghost !py-2.5" data-mk="hub">${icon('arrow-left', 'w-4 h-4', 2.6)} Oyunlar</button>
-        <span class="hl-chip bg-[#EFECFF] text-[#4433B8]">${icon('book-open', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} · ${konular} konu</span>
+        <span class="hl-chip bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]">${icon('book-open', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} · ${konular} konu</span>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <article class="og-card lg:col-span-3">
@@ -280,7 +280,7 @@ export function mountMendil({ root, me, dersler = () => [], Ses, onExit, volOn =
               <span class="flex items-center gap-3">
                 <span class="w-12 h-12 rounded-2xl grid place-items-center shrink-0" style="background:${s.acik}">${faceBadge(rakip.id, 'B', 44, k === 'zor' ? 's' : k === 'kolay' ? 'n' : 'h')}</span>
                 <span class="min-w-0">
-                  <span class="flex items-center gap-2"><b class="font-display text-xl font-semibold text-ink">${s.ad}</b><span class="flex gap-0.5">${[1, 2, 3].map(n => `<i class="w-2 h-2 rounded-full" style="background:${n <= ['kolay', 'orta', 'zor'].indexOf(k) + 1 ? s.renk : '#EEEAF5'}"></i>`).join('')}</span></span>
+                  <span class="flex items-center gap-2"><b class="font-display text-xl font-semibold text-ink">${s.ad}</b><span class="flex gap-0.5">${[1, 2, 3].map(n => `<i class="w-2 h-2 rounded-full" style="background:${n <= ['kolay', 'orta', 'zor'].indexOf(k) + 1 ? s.renk : '#FBF4E4'}"></i>`).join('')}</span></span>
                   <span class="block text-sm font-semibold text-muted leading-snug">${s.metin}</span>
                 </span>
               </span>
@@ -318,7 +318,7 @@ export function mountMendil({ root, me, dersler = () => [], Ses, onExit, volOn =
       <div class="hl-q" data-qbox>
         <div class="mk-time" aria-hidden="true"><i data-time style="transform:scaleX(1)"></i></div>
         <div class="flex justify-center flex-wrap gap-2 mb-2 mt-1">
-          <span class="hl-chip bg-[#EFECFF] text-[#4433B8]" data-konu>${icon('book-open', 'w-3.5 h-3.5', 2.6)} Hazır ol</span>
+          <span class="hl-chip bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]" data-konu>${icon('book-open', 'w-3.5 h-3.5', 2.6)} Hazır ol</span>
         </div>
         <div class="hl-qtext" data-qtext>Ebe mendili kaldırıyor...</div>
         <div class="hl-ops" data-ops></div>
@@ -614,14 +614,14 @@ export function mountMendil({ root, me, dersler = () => [], Ses, onExit, volOn =
     const hiz = stats.hiz.length ? (Math.min(...stats.hiz) / 1000).toFixed(1).replace('.', ',') : '—';
     $('[data-result]').innerHTML = `
       <div class="hl-result">
-        <span class="mx-auto mb-2 w-14 h-14 rounded-2xl grid place-items-center ${kazandi ? 'bg-[#FFF4D6] text-[#E0A100]' : 'bg-[#EFECFF] text-[#6C5CE7]'}">${icon(kazandi ? 'trophy' : 'rotate-ccw', 'w-7 h-7', 2.2)}</span>
+        <span class="mx-auto mb-2 w-14 h-14 rounded-2xl grid place-items-center ${kazandi ? 'bg-[#FFF4D6] text-[#E0A100]' : 'bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]'}">${icon(kazandi ? 'trophy' : 'rotate-ccw', 'w-7 h-7', 2.2)}</span>
         <p class="font-display text-3xl font-semibold text-ink leading-tight">${kazandi ? 'Mendil senin!' : `${esc(rakip.ad)} kazandı`}</p>
         <p class="font-display text-5xl font-semibold mt-1"><span style="color:${TEAM.A.koyu}">${skor.A}</span><span class="text-muted mx-2">-</span><span style="color:${TEAM.B.koyu}">${skor.B}</span></p>
         <p class="text-sm font-semibold text-muted mt-1">${kazandi ? 'Hızlı düşündün, hızlı koştun. Harika yarıştın!' : 'Az kaldı! Biraz daha hızlı cevaplarsan mendili sen kaparsın.'}</p>
         <div class="grid grid-cols-3 gap-2 mt-4 text-center">
-          <div class="rounded-2xl bg-[#F6F4FF] p-2"><b class="block font-display text-2xl text-ink">%${isabet}</b><span class="text-[11px] font-bold text-muted">isabet</span></div>
-          <div class="rounded-2xl bg-[#F6F4FF] p-2"><b class="block font-display text-2xl text-ink">${hiz}${hiz === '—' ? '' : ' sn'}</b><span class="text-[11px] font-bold text-muted">en hızlı cevap</span></div>
-          <div class="rounded-2xl bg-[#F6F4FF] p-2"><b class="block font-display text-2xl text-ink">${stats.yakalama}</b><span class="text-[11px] font-bold text-muted">yakalama</span></div>
+          <div class="rounded-2xl bg-[#FDFBF4] p-2"><b class="block font-display text-2xl text-ink">%${isabet}</b><span class="text-[11px] font-bold text-muted">isabet</span></div>
+          <div class="rounded-2xl bg-[#FDFBF4] p-2"><b class="block font-display text-2xl text-ink">${hiz}${hiz === '—' ? '' : ' sn'}</b><span class="text-[11px] font-bold text-muted">en hızlı cevap</span></div>
+          <div class="rounded-2xl bg-[#FDFBF4] p-2"><b class="block font-display text-2xl text-ink">${stats.yakalama}</b><span class="text-[11px] font-bold text-muted">yakalama</span></div>
         </div>
         <div class="flex flex-wrap justify-center gap-2 mt-4">
           <button type="button" class="btn btn-primary" data-mk="basla">${icon('rotate-ccw', 'w-5 h-5', 2.4)} Tekrar oyna</button>

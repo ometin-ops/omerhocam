@@ -24,7 +24,7 @@ function injectStyles() {
   st.id = 'sahne-styles';
   st.textContent = `
   .ms { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; cursor: pointer; text-align: left; }
-  .ms:focus-visible { outline: 4px solid var(--primary, #6C5CE7); outline-offset: -4px; }
+  .ms:focus-visible { outline: 4px solid var(--primary, #FFC629); outline-offset: -4px; }
   .ms-kam { position: absolute; inset: 0; transform-origin: 50% 78%; }
   .ms-kam > svg { display: block; width: 100%; height: 100%; }
   @media (max-width: 560px) { .ms-kam > svg { position: absolute; bottom: 0; left: -30%; width: 160%; height: auto; } }

@@ -13,18 +13,18 @@ function stil() {
   st.id = 'takvim-styles';
   st.textContent = `
   .tk { position: relative; height: 100%; min-height: 15rem; border-radius: 1.5rem; padding: .6rem .4rem 2.1rem; cursor: pointer; overflow: hidden; isolation: isolate; background: transparent; }
-  .tk:focus-visible { outline: 4px solid var(--primary, #6C5CE7); outline-offset: 2px; }
+  .tk:focus-visible { outline: 4px solid var(--primary, #FFC629); outline-offset: 2px; }
   .tk-sahne { position: relative; height: 100%; max-width: 14.5rem; margin: 0 auto; perspective: 1100px; perspective-origin: 50% -20%; }
   .tk-govde { position: absolute; inset: .55rem 0 .7rem; border-radius: 1.1rem; background: linear-gradient(160deg, #4A3C86, #2E2558); box-shadow: 0 22px 30px -18px rgba(30,24,64,.75), 0 2px 0 rgba(255,255,255,.12) inset; }
   .tk-govde::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -.6rem; height: .6rem; border-radius: 0 0 1rem 1rem; background: linear-gradient(#2A2150, #1E1838); }
   .tk-yigin { position: absolute; left: 4%; right: 4%; top: 1.15rem; bottom: .95rem; }
-  .tk-yigin i { position: absolute; left: 0; right: 0; height: 100%; border-radius: .85rem; background: #EDE8F8; box-shadow: 0 1px 0 #D9D2EE; }
-  .tk-yigin i:nth-child(1) { transform: translateY(5px) scaleX(.985); background: #E3DDF3; }
+  .tk-yigin i { position: absolute; left: 0; right: 0; height: 100%; border-radius: .85rem; background: #FBF5E5; box-shadow: 0 1px 0 #F6EACA; }
+  .tk-yigin i:nth-child(1) { transform: translateY(5px) scaleX(.985); background: #F9EFD7; }
   .tk-yigin i:nth-child(2) { transform: translateY(2.5px) scaleX(.993); }
   .tk-sayfa { container-type: size; position: absolute; left: 4%; right: 4%; top: 1.15rem; bottom: .95rem; transform-origin: 50% -.55rem; transform-style: preserve-3d; will-change: transform; }
   .tk-yuz, .tk-arka { position: absolute; inset: 0; border-radius: .85rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
   .tk-yuz { background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 70%, #FBF7EE 100%); box-shadow: 0 1px 2px rgba(45,42,74,.12); display: flex; flex-direction: column; }
-  .tk-arka { transform: rotateX(180deg); background: repeating-linear-gradient(0deg, #F3EFFA 0 11px, #ECE6F7 11px 12px); }
+  .tk-arka { transform: rotateX(180deg); background: repeating-linear-gradient(0deg, #FCF8ED 0 11px, #FAF4E3 11px 12px); }
   .tk-bant { position: relative; flex: none; height: min(2.35rem, 19cqh); display: flex; align-items: flex-end; justify-content: center; padding-bottom: .4rem;
     background: linear-gradient(135deg, #FF8A65 0%, #FF6A7E 100%); color: #fff; font-weight: 900; font-size: .72rem; letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; }
   .tk-bant::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: radial-gradient(circle, #FFFDF8 1.2px, transparent 1.6px) 0 0 / 6px 2px repeat-x; }
@@ -33,15 +33,15 @@ function stil() {
   .tk-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; line-height: .82; font-size: min(5.2rem, 40cqh, 62cqw); letter-spacing: -.04em;
     background: linear-gradient(180deg, #3B3366 0%, #2D2A4A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .tk-hs .tk-gun { background-image: linear-gradient(180deg, #FF7A59, #E5484D); }
-  .tk-hg { margin-top: min(.35rem, 2cqh); font-size: min(.78rem, 7cqh); font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--primary, #6C5CE7); }
-  .tk-alt { flex: none; display: flex; justify-content: space-between; padding: .45rem .7rem .55rem; border-top: 1px dashed #E8E2F4; font-size: .66rem; font-weight: 800; color: #9A94B8; }
+  .tk-hg { margin-top: min(.35rem, 2cqh); font-size: min(.78rem, 7cqh); font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--vurgu, #B5500B); }
+  .tk-alt { flex: none; display: flex; justify-content: space-between; padding: .45rem .7rem .55rem; border-top: 1px dashed #F9F1DD; font-size: .66rem; font-weight: 800; color: #9A94B8; }
   .tk-golge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(30,24,64,.32), rgba(30,24,64,0) 70%); }
   .tk-isik { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.65) 50%, rgba(255,255,255,0) 100%); }
   .tk-halka { position: absolute; top: .05rem; width: .7rem; height: 1.6rem; border-radius: .5rem; z-index: 200;
     background: linear-gradient(90deg, #8E96AA 0%, #F7F8FB 42%, #C9CEDA 60%, #7D8599 100%); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
   .tk-halka::after { content: ''; position: absolute; left: 22%; top: 12%; width: 18%; height: 55%; border-radius: 9999px; background: rgba(255,255,255,.8); }
-  .tk-serit { position: absolute; right: -.35rem; top: 3.9rem; z-index: 210; padding: .28rem .6rem .28rem .7rem; border-radius: .6rem 0 0 .6rem; background: linear-gradient(135deg, #7C6CF0, #5B4BD8);
-    color: #fff; font-size: .68rem; font-weight: 900; letter-spacing: .04em; box-shadow: 0 8px 16px -8px rgba(91,75,216,.9); opacity: 0; transform: translateX(1rem); transition: opacity .5s ease, transform .6s cubic-bezier(.3,1.5,.5,1); }
+  .tk-serit { position: absolute; right: -.35rem; top: 3.9rem; z-index: 210; padding: .28rem .6rem .28rem .7rem; border-radius: .6rem 0 0 .6rem; background: linear-gradient(135deg, #FFD63D, #FFA51F);
+    color: var(--on, #2D2A4A); font-size: .68rem; font-weight: 900; letter-spacing: .04em; box-shadow: 0 8px 16px -8px rgba(91,75,216,.9); opacity: 0; transform: translateX(1rem); transition: opacity .5s ease, transform .6s cubic-bezier(.3,1.5,.5,1); }
   .tk-serit::after { content: ''; position: absolute; right: 0; bottom: -.35rem; border-width: .35rem .35rem 0 0; border-style: solid; border-color: #3E31A8 transparent transparent; }
   .tk-bitti .tk-serit { opacity: 1; transform: none; }
   .tk-ders { position: absolute; left: .9rem; right: .9rem; bottom: .55rem; z-index: 210; text-align: center; font-size: .7rem; font-weight: 800; color: var(--muted, #8A84A3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .6s ease .2s; }

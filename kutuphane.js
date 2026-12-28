@@ -120,12 +120,12 @@ function injectStyles() {
   .kt-seg { padding: .55rem 1rem; border-radius: 9999px; font-weight: 800; font-size: .85rem; color: var(--ink); background: #fff; transition: all .15s; }
   .kt-dur { display: inline-flex; align-items: center; gap: .15rem; padding: .25rem; border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(45,42,74,.08); transition: opacity .15s; }
   .kt-dur.is-off { opacity: .45; }
-  .kt-dur button { width: 2.2rem; height: 2.2rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: var(--primary); background: var(--primary-50, #EFECFF); }
+  .kt-dur button { width: 2.2rem; height: 2.2rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: var(--vurgu, #B5500B); background: var(--primary-50, #FFF1C7); }
   .kt-dur label { display: flex; align-items: baseline; gap: .2rem; padding: 0 .4rem; }
   .kt-dur input { width: 3.2rem; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--ink); background: transparent; outline: none; -moz-appearance: textfield; }
   .kt-dur input::-webkit-outer-spin-button, .kt-dur input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .kt-dur span { font-size: .8rem; font-weight: 800; color: var(--muted); }
-  .kt-seg[aria-pressed="true"] { background: var(--primary); color: #fff; box-shadow: 0 8px 16px -10px rgba(108,92,231,.9); }
+  .kt-seg[aria-pressed="true"] { background: var(--primary); color: var(--on, #2D2A4A); box-shadow: 0 8px 16px -10px rgba(222,150,0,.9); }
   @media (max-width: 767px) { .kt-wide { display: none !important; } .kt-watch { padding: .4rem .7rem .4rem .45rem; gap: .5rem; } .kt-watch b { font-size: 1.15rem; } .kt-watch-ic { width: 2rem; height: 2rem; } }
   @media (prefers-reduced-motion: reduce) {
     .kt-tok, .kt-page, .kt-steam, .kt-flicker, .kt-ray, .kt-dustbox i, .kt-intro .kt-shade, .kt-me-ring, .kt-arrive, .kt-intro .kt-cam, .kt-intro .kt-bar, .kt-intro .kt-title, .kt-live, .kt-watch-ic { animation: none !important; }
@@ -629,7 +629,7 @@ export function mountKutuphane({ root, db, me, onCount }) {
       ...sat.map(x => `
         <li class="flex items-center gap-3 p-2 rounded-2xl ${x.me ? 'bg-[var(--primary-50)]' : ''}">
           ${avatarHtml(x.p.avatar, x.p.ad, 'w-10 h-10 text-sm', '!rounded-xl')}
-          <span class="flex-1 min-w-0"><span class="block font-extrabold leading-tight truncate">${esc(x.p.ad)}${x.me ? ' <span class="text-[var(--primary)]">(sen)</span>' : ''}</span>
+          <span class="flex-1 min-w-0"><span class="block font-extrabold leading-tight truncate">${esc(x.p.ad)}${x.me ? ' <span class="text-[var(--vurgu,#B5500B)]">(sen)</span>' : ''}</span>
             <span class="block text-xs font-bold text-muted truncate">${esc(x.p.ders || '')} · ${dkOf(now - (x.p.basladi || now))} dk</span></span>
           <span class="w-2 h-2 rounded-full bg-[var(--mint)] shrink-0" title="Çalışıyor"></span>
         </li>`),

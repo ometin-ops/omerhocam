@@ -41,7 +41,7 @@ function injectStyles() {
   st.textContent = `
   .yz-top { display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
   @media (min-width: 1024px) { .yz-top { grid-template-columns: minmax(0,.9fr) minmax(0,1.5fr) minmax(0,1.5fr); } }
-  .yz-donem { grid-column: 1 / -1; display: flex; gap: .35rem; padding: .4rem; border-radius: 1.6rem; background: #EEEAF7; }
+  .yz-donem { grid-column: 1 / -1; display: flex; gap: .35rem; padding: .4rem; border-radius: 1.6rem; background: #F6EEDC; }
   @media (min-width: 1024px) { .yz-donem { grid-column: auto; flex-direction: column; } }
   .yz-dbtn { flex: 1; text-align: left; padding: .85rem 1.1rem; border-radius: 1.25rem; transition: background .2s, box-shadow .2s, transform .15s; color: #8B88A6; }
   .yz-dbtn b { display: flex; align-items: center; gap: .4rem; font-family: 'Baloo 2', sans-serif; font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
@@ -58,8 +58,8 @@ function injectStyles() {
   .yz-sinav h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.75rem; font-weight: 700; line-height: 1.05; color: #2D2A4A; position: relative; }
   .yz-sinav.is-soon h3 { color: #A9A5C2; }
   .yz-sinav .ay { position: relative; display: flex; align-items: center; gap: .35rem; font-weight: 800; color: #8B88A6; margin-top: .15rem; }
-  .yz-big { position: absolute; right: 1.2rem; bottom: -1.6rem; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 9rem; line-height: 1; color: #F3EFFB; pointer-events: none; user-select: none; }
-  .yz-sinav.is-on .yz-big { color: #EFEAFE; }
+  .yz-big { position: absolute; right: 1.2rem; bottom: -1.6rem; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 9rem; line-height: 1; color: #FCF8EE; pointer-events: none; user-select: none; }
+  .yz-sinav.is-on .yz-big { color: #FCF7EC; }
   .yz-sinav .alt { position: relative; margin-top: auto; padding-top: 1rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
   .yz-dots { display: flex; gap: .3rem; }
   .yz-dots i { width: .7rem; height: .7rem; border-radius: 9999px; border: 2px solid #D9D4E8; }
@@ -67,12 +67,12 @@ function injectStyles() {
   .yz-arrow { position: absolute; left: 50%; bottom: -12px; width: 20px; height: 20px; margin-left: -10px; background: #fff; border-right: 2.5px solid #2D2A4A; border-bottom: 2.5px solid #2D2A4A; transform: rotate(45deg); border-bottom-right-radius: 4px; }
   .yz-sinav.is-soon .yz-arrow { display: none; }
   .yz-row { display: grid; grid-template-columns: minmax(6.5rem, 9rem) minmax(0,1fr) auto; align-items: center; gap: 1rem; padding: .75rem .9rem; border-radius: 1.1rem; transition: background .2s; }
-  .yz-row:hover { background: #FAF8FF; }
+  .yz-row:hover { background: #FDFBF4; }
   .yz-row.is-low { background: #FFF4EF; }
-  .yz-bar { position: relative; height: .95rem; border-radius: 9999px; background: #F1EEF8; overflow: hidden; }
+  .yz-bar { position: relative; height: .95rem; border-radius: 9999px; background: #F5EDDB; overflow: hidden; }
   .yz-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 9999px; width: var(--w); min-width: 1.6rem; animation: yzBar .9s cubic-bezier(.3,1,.4,1) both; }
   @keyframes yzBar { from { width: 0; min-width: 0; } }
-  .yz-dash { height: 0; border-top: 3px dashed #E6E1F2; }
+  .yz-dash { height: 0; border-top: 3px dashed #F9F0DA; }
   .yz-score { position: relative; display: inline-grid; place-items: center; width: 4.1rem; height: 3.3rem; font-family: 'Caveat', 'Baloo 2', cursive; font-weight: 700; font-size: 2.3rem; line-height: 1; }
   .yz-score svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .yz-score path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; animation: yzRing .7s ease .25s forwards; }
@@ -221,7 +221,7 @@ export function mountYazililar({ root, db, me, onCount }) {
       $('[data-ozet]').innerHTML = `
         <div class="card p-5 flex items-center gap-4">
           <svg viewBox="0 0 80 80" class="w-20 h-20 shrink-0 -rotate-90" aria-hidden="true">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="#F1EEF8" stroke-width="9"></circle>
+            <circle cx="40" cy="40" r="34" fill="none" stroke="#F5EDDB" stroke-width="9"></circle>
             <circle cx="40" cy="40" r="34" fill="none" stroke="${b.renk}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${off}" style="transition: stroke-dashoffset .8s ease"></circle>
           </svg>
           <div class="min-w-0">
@@ -242,7 +242,7 @@ export function mountYazililar({ root, db, me, onCount }) {
     $('[data-tum]').textContent = tumKagitlar ? `Sadece ${sinav}. yazılı` : `Tüm kâğıtlar (${mine.length})`;
     $('[data-tum]').classList.toggle('hidden', !mine.length || mine.length === buSinav.length && !tumKagitlar);
     $('[data-filters]').innerHTML = dersList.length > 1 ? ['Tümü', ...dersList].map(d => `
-      <button type="button" data-f="${esc(d)}" class="topic-chip shrink-0 px-4 py-2 rounded-full text-sm font-extrabold ${d === filtre ? 'bg-[var(--primary)] text-white shadow-md' : 'bg-white text-ink hover:bg-[var(--primary-50)]'}">${esc(d)}</button>`).join('') : '';
+      <button type="button" data-f="${esc(d)}" class="topic-chip shrink-0 px-4 py-2 rounded-full text-sm font-extrabold ${d === filtre ? 'bg-[var(--primary)] text-[#2D2A4A] shadow-md' : 'bg-white text-ink hover:bg-[var(--primary-50)]'}">${esc(d)}</button>`).join('') : '';
     const list = havuz.filter(k => filtre === 'Tümü' || k.ders === filtre)
       .sort((a, b) => (b.donem * 10 + b.sinav) - (a.donem * 10 + a.sinav) || (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
     $('[data-papers]').innerHTML = list.length ? list.map(k => {

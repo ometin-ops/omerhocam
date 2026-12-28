@@ -22,20 +22,20 @@
   <link rel="stylesheet" href="/panel-tema.css">
   <style>
     :root { --muted: #6B6888; }
-    .vp-hero { position: relative; overflow: hidden; border-radius: 2rem; padding: 1.4rem 1.5rem; color: #fff; background: radial-gradient(circle at 94% 8%, rgba(255,214,102,.55) 0 11%, transparent 12%), radial-gradient(circle at 80% 125%, rgba(255,138,107,.45) 0 24%, transparent 25%), linear-gradient(135deg, #7B6CF0, #5A4BD6); }
+    .vp-hero { position: relative; overflow: hidden; border-radius: 2rem; padding: 1.4rem 1.5rem; color: var(--on, #2D2A4A); background: radial-gradient(circle at 94% 8%, rgba(255,214,102,.55) 0 11%, transparent 12%), radial-gradient(circle at 80% 125%, rgba(255,138,107,.45) 0 24%, transparent 25%), linear-gradient(135deg, #FFD63D, #FFA51F); }
     .vp-kutular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } @media (min-width: 900px) { .vp-kutular { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .vp-kutu { background: #fff; border-radius: 1.4rem; padding: 1rem; box-shadow: 0 8px 22px -16px rgba(45,42,74,.4); min-width: 0; }
     .vp-kutu .t { font-size: .78rem; font-weight: 800; color: var(--muted); line-height: 1.25; } .vp-kutu b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.75rem; font-weight: 700; line-height: 1.15; margin-top: .3rem; } .vp-kutu .a { font-size: .75rem; font-weight: 600; color: var(--muted); line-height: 1.35; }
     .vp-liste { background: #fff; border-radius: 1.6rem; box-shadow: 0 8px 22px -16px rgba(45,42,74,.4); padding: .35rem 1.1rem; }
-    .vp-satir { display: flex; align-items: center; gap: .85rem; padding: .85rem 0; border-top: 1px solid #F1EEF8; } .vp-satir:first-child { border: 0; }
+    .vp-satir { display: flex; align-items: center; gap: .85rem; padding: .85rem 0; border-top: 1px solid #F5EDDB; } .vp-satir:first-child { border: 0; }
     .vp-satir .ad { font-weight: 800; font-size: .93rem; line-height: 1.35; overflow-wrap: anywhere; } .vp-satir .alt { font-size: .8rem; font-weight: 600; color: var(--muted); line-height: 1.4; }
-    .vp-bar { display: block; height: .5rem; border-radius: 9999px; background: #EFEBFB; overflow: hidden; margin-top: .4rem; } .vp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); } .vp-bar.tam i { background: #2BB58F; }
-    .vp-cocuk { padding: .5rem 1rem; border-radius: 9999px; background: #fff; font-weight: 800; font-size: .88rem; box-shadow: 0 1px 3px rgba(45,42,74,.1); } .vp-cocuk[aria-pressed="true"] { background: var(--primary); color: #fff; }
+    .vp-bar { display: block; height: .5rem; border-radius: 9999px; background: #F8EDD2; overflow: hidden; margin-top: .4rem; } .vp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); } .vp-bar.tam i { background: #2BB58F; }
+    .vp-cocuk { padding: .5rem 1rem; border-radius: 9999px; background: #fff; font-weight: 800; font-size: .88rem; box-shadow: 0 1px 3px rgba(45,42,74,.1); } .vp-cocuk[aria-pressed="true"] { background: var(--primary); color: var(--on, #2D2A4A); }
     .vp-bos { text-align: center; padding: 1.8rem 1rem; font-weight: 600; font-size: .9rem; color: var(--muted); }
-    .vp-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem; margin: 1.1rem 0 .5rem; } .vp-gun span { color: var(--primary); }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #B9AEFF; outline-offset: 2px; }
+    .vp-gun { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem; margin: 1.1rem 0 .5rem; } .vp-gun span { color: var(--vurgu, #B5500B); }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #FFB400; outline-offset: 2px; }
     details.vp-den summary { cursor: pointer; list-style: none; } details.vp-den summary::-webkit-details-marker { display: none; } details.vp-den[open] .ok { transform: rotate(90deg); } .ok { transition: transform .2s; color: #A7A3C0; flex-shrink: 0; }
-    .vp-tablo { width: 100%; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: .8rem; } .vp-tablo th { font-size: .74rem; color: var(--muted); text-align: right; padding: .3rem; } .vp-tablo td { text-align: right; padding: .4rem .3rem; border-top: 1px solid #F1EEF8; } .vp-tablo th:first-child, .vp-tablo td:first-child { text-align: left; }
+    .vp-tablo { width: 100%; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: .8rem; } .vp-tablo th { font-size: .74rem; color: var(--muted); text-align: right; padding: .3rem; } .vp-tablo td { text-align: right; padding: .4rem .3rem; border-top: 1px solid #F5EDDB; } .vp-tablo th:first-child, .vp-tablo td:first-child { text-align: left; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -45,7 +45,7 @@
       <main class="app-main">
         <div class="topbar">
           <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
-          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="users" class="w-4 h-4"></i>Veli paneli</span>
+          <span class="pill bg-white text-[var(--vurgu,#B5500B)] shadow-sm h-11 !px-4 !text-sm"><i data-icon="users" class="w-4 h-4"></i>Veli paneli</span>
           <div class="flex-1"></div>
           <button type="button" class="md:hidden icon-btn bg-white shadow-sm" data-cikis aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></button>
         </div>
@@ -145,7 +145,7 @@
           `<span class="text-right shrink-0"><b class="font-display text-xl block leading-tight">${sayi(l.reduce((a, n) => a + n.puan, 0) / l.length)}</b><span class="alt">${bant(l.reduce((a, n) => a + n.puan, 0) / l.length).ad}</span></span>`);
       });
       const den = tur => { const l = D.denemeler.filter(d => tur === 'genel' ? d.tur === 'genel' : d.tur !== 'genel');
-        return liste(l.map(d => `<details class="vp-den border-t border-[#F1EEF8] first:border-0"><summary class="vp-satir !border-0"><span class="tile t-sky w-11 h-11 !rounded-xl">${icon('chart-line', 'w-5 h-5', 2.2)}</span><span class="flex-1 min-w-0"><span class="ad block">${esc(d.ad)}</span><span class="alt block">${gunYaz(d.tarih)}</span></span><span class="font-display text-xl font-bold shrink-0">${sayi(d.net, 2)} <small class="alt">net</small></span><span class="ok">${icon('chevron-right', 'w-5 h-5', 2.6)}</span></summary>
+        return liste(l.map(d => `<details class="vp-den border-t border-[#F5EDDB] first:border-0"><summary class="vp-satir !border-0"><span class="tile t-sky w-11 h-11 !rounded-xl">${icon('chart-line', 'w-5 h-5', 2.2)}</span><span class="flex-1 min-w-0"><span class="ad block">${esc(d.ad)}</span><span class="alt block">${gunYaz(d.tarih)}</span></span><span class="font-display text-xl font-bold shrink-0">${sayi(d.net, 2)} <small class="alt">net</small></span><span class="ok">${icon('chevron-right', 'w-5 h-5', 2.6)}</span></summary>
           <table class="vp-tablo"><thead><tr><th>Ders</th><th>Doğru</th><th>Yanlış</th><th>Net</th></tr></thead><tbody>${d.dersler.map(s => `<tr><td>${esc(s.ad)}</td><td>${s.dogru}</td><td>${s.yanlis}</td><td>${sayi(s.net, 2)}</td></tr>`).join('')}</tbody></table></details>`), tur === 'genel' ? 'Henüz genel deneme girilmedi.' : 'Henüz branş denemesi girilmedi.'); };
       return baslik('Yazılı notları', 'Öğrencinin girdiği notlar, bu eğitim yılı') + liste(not, 'Bu yıl için henüz not girilmedi.')
         + baslik('Genel denemeler', 'Ders ders sonuç için denemeye dokunun') + den('genel') + baslik('Branş denemeleri') + den('brans');
@@ -165,8 +165,8 @@
       document.getElementById('icerik').innerHTML = `
         ${D.cocuklar.length > 1 ? `<div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Çocuk seç">${D.cocuklar.map((x, i) => `<button type="button" class="vp-cocuk" data-cocuk="${i}" aria-pressed="${i === D.sira}">${esc(x.ad)}</button>`).join('')}</div>` : ''}
         <div class="vp-hero flex items-center gap-4">${avatarHtml(c.avatar, c.ad, 'w-16 h-16 text-2xl', 'ring-4 ring-white/25 shrink-0')}
-          <div class="min-w-0 flex-1"><h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">${esc(c.ad)}</h1><p class="font-bold text-white/90 text-sm">${esc(c.sinif)}${D.ozelDers ? ' · Özel ders öğrencisi' : ''}</p><p class="font-semibold text-white/90 text-sm mt-0.5">${son ? `Son çalışma: ${neZaman(son).toLocaleLowerCase('tr-TR')}` : 'Henüz çalışma yok'}</p></div></div>
-        ${D.google ? `<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost !py-2 !px-4 text-sm" data-cocuk-ekle>${icon('plus', 'w-4 h-4', 2.8)}Çocuk ekle</button><button type="button" class="btn !py-2 !px-4 text-sm text-muted hover:bg-[#F4F2FA]" data-cocuk-cikar>Bağı kaldır</button></div>` : ''}
+          <div class="min-w-0 flex-1"><h1 class="font-display text-2xl sm:text-3xl font-semibold leading-tight">${esc(c.ad)}</h1><p class="font-bold text-sm">${esc(c.sinif)}${D.ozelDers ? ' · Özel ders öğrencisi' : ''}</p><p class="font-semibold text-white/90 text-sm mt-0.5">${son ? `Son çalışma: ${neZaman(son).toLocaleLowerCase('tr-TR')}` : 'Henüz çalışma yok'}</p></div></div>
+        ${D.google ? `<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ghost !py-2 !px-4 text-sm" data-cocuk-ekle>${icon('plus', 'w-4 h-4', 2.8)}Çocuk ekle</button><button type="button" class="btn !py-2 !px-4 text-sm text-muted hover:bg-[#FAF4E6]" data-cocuk-cikar>Bağı kaldır</button></div>` : ''}
         <div class="view-in">${({ ozet, dersler, sinavlar, takvim })[ad]()}</div>
         ${D.google && ad === 'ozet' ? SIL_DUGME : ''}`;
       document.querySelector('[data-hesap-sil]')?.addEventListener('click', () => hesapSilAc({ auth, tur: 'veli' }));
@@ -196,12 +196,12 @@
         <p class="font-semibold text-muted mt-4 leading-relaxed">${link ? 'Çocuğunuzun gönderdiği bağlantı hazır, kod yazmanız gerekmez.' : 'Çocuğunuzun ekranındaki 6 haneli kodu yazın.'} ${ilk ? 'Bunu bir kez yapmanız yeterli.' : ''}</p>
         <form class="mt-4 space-y-4" data-bag novalidate>
           ${link ? '' : `<label class="block text-sm font-extrabold">6 haneli kod<input class="field mt-1.5 !text-3xl text-center tracking-[.18em]" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000"></label>`}
-          ${ilk ? `<label class="flex items-start gap-3 text-sm font-semibold leading-relaxed cursor-pointer"><input type="checkbox" name="onay" class="mt-0.5 w-5 h-5 shrink-0 accent-[#6C5CE7]"><span>Bu öğrencinin velisiyim. <a href="/kullanim-kosullari" target="_blank" class="underline text-[#5A4BD6]">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="underline text-[#5A4BD6]">KVKK metnini</a> okudum.</span></label>` : ''}
+          ${ilk ? `<label class="flex items-start gap-3 text-sm font-semibold leading-relaxed cursor-pointer"><input type="checkbox" name="onay" class="mt-0.5 w-5 h-5 shrink-0 accent-[#FFC629]"><span>Bu öğrencinin velisiyim. <a href="/kullanim-kosullari" target="_blank" class="underline text-[var(--vurgu,#B5500B)]">Kullanım koşullarını</a> ve <a href="/kvkk" target="_blank" class="underline text-[var(--vurgu,#B5500B)]">KVKK metnini</a> okudum.</span></label>` : ''}
           <p class="hidden rounded-xl bg-[#FFE9E2] text-[#A8341A] text-sm font-bold px-4 py-3" data-hata role="alert"></p>
           <button type="submit" class="btn ${ogrenci ? 'btn-ghost' : 'btn-primary'} w-full">Bağlan</button>
           ${ilk ? '' : '<button type="button" class="btn w-full text-muted" data-geri>Vazgeç</button>'}
         </form>
-        ${link ? '' : `<div class="border-t border-[#F1EEF8] mt-6 pt-4 text-sm font-semibold text-muted leading-relaxed"><b class="text-ink">Kodu nereden bulacağım?</b> Çocuğunuz kendi hesabıyla girip <b class="text-ink">Profilim</b> sayfasında <b class="text-ink">Velimi ekle</b> düğmesine bassın. Yanınızdaysa <b class="text-ink">6 haneli kodla bağla</b>'yı seçip kodu size göstersin, kod 15 dakika geçerlidir. Uzaktaysa WhatsApp'tan bağlantı göndersin.</div>`}</div>${neden === 'bagsiz' ? SIL_DUGME : ''}`;
+        ${link ? '' : `<div class="border-t border-[#F5EDDB] mt-6 pt-4 text-sm font-semibold text-muted leading-relaxed"><b class="text-ink">Kodu nereden bulacağım?</b> Çocuğunuz kendi hesabıyla girip <b class="text-ink">Profilim</b> sayfasında <b class="text-ink">Velimi ekle</b> düğmesine bassın. Yanınızdaysa <b class="text-ink">6 haneli kodla bağla</b>'yı seçip kodu size göstersin, kod 15 dakika geçerlidir. Uzaktaysa WhatsApp'tan bağlantı göndersin.</div>`}</div>${neden === 'bagsiz' ? SIL_DUGME : ''}`;
       document.querySelector('[data-hesap-sil]')?.addEventListener('click', () => hesapSilAc({ auth, tur: 'veli' }));
       const f = document.querySelector('[data-bag]'), hata = m => { const h = f.querySelector('[data-hata]'); h.textContent = m; h.classList.remove('hidden'); };
       document.querySelector('[data-cik]')?.addEventListener('click', async () => { await signOut(auth); location.href = '/giris#sistem-veli'; });

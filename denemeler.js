@@ -57,8 +57,8 @@ function stil() {
   st.textContent = `
   .dn-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.1rem; }
   .dn-cips { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .15rem; margin: 0 -.15rem; } .dn-cips::-webkit-scrollbar { display: none; }
-  .dn-cip { flex-shrink: 0; padding: .45rem .9rem; border-radius: 9999px; background: #F4F2FA; color: var(--ink); font-weight: 800; font-size: .8rem; transition: background .15s, color .15s; }
-  .dn-cip:hover { background: #E9E4FB; } .dn-cip[aria-pressed="true"] { background: var(--primary); color: #fff; }
+  .dn-cip { flex-shrink: 0; padding: .45rem .9rem; border-radius: 9999px; background: #FAF4E6; color: var(--ink); font-weight: 800; font-size: .8rem; transition: background .15s, color .15s; }
+  .dn-cip:hover { background: #FBE9BF; } .dn-cip[aria-pressed="true"] { background: var(--primary); color: var(--on, #2D2A4A); }
   .dn-cip small { opacity: .75; font-weight: 800; margin-left: .2rem; }
   .dn-kutular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
   @media (min-width: 900px) { .dn-kutular { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -73,7 +73,7 @@ function stil() {
   .dn-kart h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
   .dn-kart .alt { font-size: .82rem; font-weight: 600; color: #6B6888; line-height: 1.45; }
   .dn-grafik { position: relative; margin-top: .75rem; } .dn-grafik svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; border-radius: 1rem; }
-  .dn-grafik svg:focus-visible { outline: 3px solid #CFC7FF; outline-offset: 4px; }
+  .dn-grafik svg:focus-visible { outline: 3px solid #FFD56B; outline-offset: 4px; }
   .dn-grafik text { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 11.5px; fill: #7A7796; }
   .dn-grafik text.deger { font-weight: 800; font-size: 13px; fill: #2D2A4A; }
   .dn-ipucu { position: absolute; pointer-events: none; z-index: 5; background: #2D2A4A; color: #fff; border-radius: .9rem; padding: .5rem .75rem; font-size: .76rem; font-weight: 700; line-height: 1.4; max-width: 13rem; box-shadow: 0 14px 28px -14px rgba(45,42,74,.8); opacity: 0; transition: opacity .12s; }
@@ -81,34 +81,34 @@ function stil() {
   .dn-ipucu.acik { opacity: 1; }
   .dn-satir { background: #fff; border-radius: 1.3rem; box-shadow: 0 8px 22px -17px rgba(45,42,74,.4); overflow: hidden; }
   .dn-satir summary { display: flex; align-items: center; gap: .75rem; padding: .8rem .95rem; cursor: pointer; list-style: none; } .dn-satir summary::-webkit-details-marker { display: none; }
-  .dn-satir summary:focus-visible { outline: 3px solid #CFC7FF; outline-offset: -3px; border-radius: 1.3rem; }
-  .dn-gun { width: 3rem; flex-shrink: 0; text-align: center; border-radius: .9rem; background: var(--primary-50); color: var(--primary); padding: .3rem 0; line-height: 1.1; } .dn-gun b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.15rem; } .dn-gun small { font-size: .66rem; font-weight: 800; }
+  .dn-satir summary:focus-visible { outline: 3px solid #FFD56B; outline-offset: -3px; border-radius: 1.3rem; }
+  .dn-gun { width: 3rem; flex-shrink: 0; text-align: center; border-radius: .9rem; background: var(--primary-50); color: var(--vurgu, #B5500B); padding: .3rem 0; line-height: 1.1; } .dn-gun b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.15rem; } .dn-gun small { font-size: .66rem; font-weight: 800; }
   .dn-net { flex-shrink: 0; text-align: right; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--ink); line-height: 1.05; } .dn-net small { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .7rem; font-weight: 800; color: #6B6888; }
   .dn-satir .ok { color: #B3B0C8; transition: transform .2s; flex-shrink: 0; } .dn-satir[open] .ok { transform: rotate(90deg); }
   .dn-tablo { width: 100%; border-collapse: collapse; font-size: .82rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .dn-tablo th { font-size: .7rem; font-weight: 800; color: #6B6888; text-align: right; padding: .35rem .4rem; } .dn-tablo td { text-align: right; padding: .4rem; border-top: 1px solid #F1EEF8; }
+  .dn-tablo th { font-size: .7rem; font-weight: 800; color: #6B6888; text-align: right; padding: .35rem .4rem; } .dn-tablo td { text-align: right; padding: .4rem; border-top: 1px solid #F5EDDB; }
   .dn-tablo th:first-child, .dn-tablo td:first-child { text-align: left; }
   .dn-ozet { display: grid; gap: .75rem; margin-bottom: 1rem; } @media (min-width: 800px) { .dn-ozet { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .dn-ozet > div { border-radius: 1.5rem; padding: 1rem 1.1rem; color: var(--ink); } .dn-ozet span { display: flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 800; } .dn-ozet b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.35rem; font-weight: 700; line-height: 1.15; margin: .25rem 0 .1rem; } .dn-ozet p { font-size: .82rem; font-weight: 600; line-height: 1.45; }
   .dn-iki { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; } @media (min-width: 900px) { .dn-iki { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } } .dn-iki .dn-kart { margin: 0; }
   .dn-bar { margin-top: .8rem; } .dn-bar .b { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .84rem; font-weight: 800; color: var(--ink); margin-bottom: .3rem; } .dn-bar .b span { font-weight: 700; color: #6B6888; font-size: .76rem; white-space: nowrap; }
-  .dn-bar .r { display: flex; gap: 2px; height: .75rem; border-radius: .35rem; background: #F1EEF8; overflow: hidden; } .dn-bar .r i { display: block; height: 100%; border-radius: 0 4px 4px 0; } .dn-bar .r.uc { background: none; } .dn-bar .r.uc i { border-radius: 2px; }
+  .dn-bar .r { display: flex; gap: 2px; height: .75rem; border-radius: .35rem; background: #F5EDDB; overflow: hidden; } .dn-bar .r i { display: block; height: 100%; border-radius: 0 4px 4px 0; } .dn-bar .r.uc { background: none; } .dn-bar .r.uc i { border-radius: 2px; }
   .dn-ac { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .6rem; font-size: .76rem; font-weight: 800; color: #6B6888; } .dn-ac span { display: inline-flex; align-items: center; gap: .35rem; } .dn-ac i { width: .7rem; height: .7rem; border-radius: .2rem; }
-  .dn-konu { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-top: 1px solid #F1EEF8; } .dn-konu:first-child { border: 0; } .dn-konu b { display: block; font-size: .86rem; font-weight: 800; color: var(--ink); line-height: 1.3; } .dn-konu small { font-size: .74rem; font-weight: 700; color: #6B6888; }
-  .dn-konu button { flex-shrink: 0; } .dn-kod { flex-shrink: 0; font-size: .66rem; font-weight: 900; color: var(--primary); background: #F0EDFF; border-radius: .5rem; padding: .2rem .4rem; }
+  .dn-konu { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-top: 1px solid #F5EDDB; } .dn-konu:first-child { border: 0; } .dn-konu b { display: block; font-size: .86rem; font-weight: 800; color: var(--ink); line-height: 1.3; } .dn-konu small { font-size: .74rem; font-weight: 700; color: #6B6888; }
+  .dn-konu button { flex-shrink: 0; } .dn-kod { flex-shrink: 0; font-size: .66rem; font-weight: 900; color: var(--vurgu, #B5500B); background: #FFF3D1; border-radius: .5rem; padding: .2rem .4rem; }
   .dn-hesap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem; align-items: end; margin-top: .8rem; } .dn-hesap label, .dn-f label.l { font-size: .78rem; font-weight: 800; color: #6B6888; display: block; }
-  .dn-hesap input { margin-top: .3rem; text-align: center; font-size: 1.1rem; font-weight: 800; padding: .6rem; } .dn-hesap output { display: block; margin-top: .3rem; text-align: center; background: var(--primary); color: #fff; border-radius: 1rem; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.35rem; padding: .42rem; }
+  .dn-hesap input { margin-top: .3rem; text-align: center; font-size: 1.1rem; font-weight: 800; padding: .6rem; } .dn-hesap output { display: block; margin-top: .3rem; text-align: center; background: var(--primary); color: var(--on, #2D2A4A); border-radius: 1rem; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.35rem; padding: .42rem; }
   .dn-bos { text-align: center; background: #fff; border-radius: 1.75rem; padding: 2.4rem 1.4rem; box-shadow: 0 14px 34px -22px rgba(45,42,74,.45); } .dn-bos h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--ink); } .dn-bos p { font-size: .9rem; font-weight: 600; color: #6B6888; max-width: 26rem; margin: .25rem auto 1.1rem; line-height: 1.5; }
   .dn-d { width: min(620px, calc(100vw - 1rem)); max-height: min(92dvh, 860px); padding: 0; border: 0; border-radius: 1.9rem; background: #fff; box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); overflow: hidden; } .dn-d::backdrop { background: rgba(45,42,74,.45); backdrop-filter: blur(4px); }
   .dn-f { display: flex; flex-direction: column; max-height: min(92dvh, 860px); } .dn-f .govde { overflow-y: auto; padding: .25rem 1.25rem 1rem; flex: 1; min-height: 0; } .dn-f .bas { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.25rem .6rem; } .dn-f .bas h2 { font-family: 'Baloo 2', sans-serif; font-size: 1.45rem; font-weight: 700; color: var(--ink); }
-  .dn-f .son { display: flex; align-items: center; gap: .9rem; padding: .85rem 1.25rem; border-top: 1.5px solid #F1EEF8; background: #FBFAFF; } .dn-f .son .tn { flex: 1; font-size: .78rem; font-weight: 800; color: #6B6888; line-height: 1.15; } .dn-f .son .tn b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; color: var(--ink); line-height: 1; }
-  .dn-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3rem; padding: .3rem; border-radius: 1.1rem; background: #EEEAF7; } .dn-seg button { padding: .6rem; border-radius: .85rem; font-weight: 800; font-size: .88rem; color: #6B6888; } .dn-seg button[aria-pressed="true"] { background: #fff; color: var(--primary); box-shadow: 0 8px 18px -12px rgba(45,42,74,.6); }
+  .dn-f .son { display: flex; align-items: center; gap: .9rem; padding: .85rem 1.25rem; border-top: 1.5px solid #F5EDDB; background: #FFFDF6; } .dn-f .son .tn { flex: 1; font-size: .78rem; font-weight: 800; color: #6B6888; line-height: 1.15; } .dn-f .son .tn b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; color: var(--ink); line-height: 1; }
+  .dn-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3rem; padding: .3rem; border-radius: 1.1rem; background: #F6EEDC; } .dn-seg button { padding: .6rem; border-radius: .85rem; font-weight: 800; font-size: .88rem; color: #6B6888; } .dn-seg button[aria-pressed="true"] { background: #fff; color: var(--vurgu, #B5500B); box-shadow: 0 8px 18px -12px rgba(45,42,74,.6); }
   .dn-f .cift { display: grid; gap: .75rem; margin: .9rem 0; } @media (min-width: 560px) { .dn-f .cift { grid-template-columns: 1.4fr 1fr; } } .dn-f .cift .field { margin-top: .3rem; min-width: 0; }
-  .dn-g { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 4rem 3.2rem; gap: .5rem; align-items: center; padding: .5rem 0; border-top: 1px solid #F1EEF8; } .dn-g.h { border: 0; padding: .2rem 0; font-size: .72rem; font-weight: 800; color: #6B6888; text-align: center; } .dn-g.h span:first-child { text-align: left; }
-  .dn-g b { display: block; font-size: .88rem; font-weight: 800; color: var(--ink); line-height: 1.25; } .dn-g .sr { display: flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 700; color: #6B6888; } .dn-g .sr input { width: 2.3rem; text-align: center; border-radius: .45rem; background: #F4F2FA; font-weight: 800; padding: .12rem; color: var(--ink); }
-  .dn-g > input { width: 100%; min-width: 0; height: 2.8rem; text-align: center; border-radius: .9rem; border: 1.5px solid var(--line); background: #FBFAFF; font-weight: 800; font-size: 1.05rem; color: var(--ink); } .dn-g input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,92,231,.15); } .dn-g > output { text-align: center; font-weight: 800; color: var(--ink); font-size: .98rem; }
+  .dn-g { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 4rem 3.2rem; gap: .5rem; align-items: center; padding: .5rem 0; border-top: 1px solid #F5EDDB; } .dn-g.h { border: 0; padding: .2rem 0; font-size: .72rem; font-weight: 800; color: #6B6888; text-align: center; } .dn-g.h span:first-child { text-align: left; }
+  .dn-g b { display: block; font-size: .88rem; font-weight: 800; color: var(--ink); line-height: 1.25; } .dn-g .sr { display: flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 700; color: #6B6888; } .dn-g .sr input { width: 2.3rem; text-align: center; border-radius: .45rem; background: #FAF4E6; font-weight: 800; padding: .12rem; color: var(--ink); }
+  .dn-g > input { width: 100%; min-width: 0; height: 2.8rem; text-align: center; border-radius: .9rem; border: 1.5px solid var(--line); background: #FFFDF6; font-weight: 800; font-size: 1.05rem; color: var(--ink); } .dn-g input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(222,150,0,.15); } .dn-g > output { text-align: center; font-weight: 800; color: var(--ink); font-size: .98rem; }
   .dn-g.hata > input { border-color: #F0503D; background: #FFF3F0; } .dn-f input[type=number]::-webkit-inner-spin-button { display: none; } .dn-f input[type=number], .dn-hesap input { -moz-appearance: textfield; appearance: textfield; }
-  .dn-kp { margin-top: .8rem; border-radius: 1.2rem; background: #FBFAFF; box-shadow: inset 0 0 0 1.5px #EFEBFB; } .dn-kp summary { padding: .8rem 1rem; font-size: .86rem; font-weight: 800; color: var(--ink); cursor: pointer; } .dn-kp .ic { padding: 0 1rem 1rem; max-height: 15rem; overflow-y: auto; } .dn-kp h4 { font-size: .74rem; font-weight: 800; color: #6B6888; margin: .6rem 0 .35rem; } .dn-kp .dn-cip { background: #fff; box-shadow: inset 0 0 0 1.5px #E6E1F5; margin: 0 .3rem .35rem 0; text-align: left; } .dn-kp .dn-cip[aria-pressed="true"] { background: var(--primary); box-shadow: none; }
+  .dn-kp { margin-top: .8rem; border-radius: 1.2rem; background: #FFFDF6; box-shadow: inset 0 0 0 1.5px #F8EDD2; } .dn-kp summary { padding: .8rem 1rem; font-size: .86rem; font-weight: 800; color: var(--ink); cursor: pointer; } .dn-kp .ic { padding: 0 1rem 1rem; max-height: 15rem; overflow-y: auto; } .dn-kp h4 { font-size: .74rem; font-weight: 800; color: #6B6888; margin: .6rem 0 .35rem; } .dn-kp .dn-cip { background: #fff; box-shadow: inset 0 0 0 1.5px #E6E1F5; margin: 0 .3rem .35rem 0; text-align: left; } .dn-kp .dn-cip[aria-pressed="true"] { background: var(--primary); box-shadow: none; }
   .dn-hata { margin-top: .8rem; border-radius: 1rem; background: #FFE9E4; color: #B3331F; font-size: .84rem; font-weight: 700; padding: .65rem .9rem; }`;
   document.head.appendChild(st);
 }
@@ -130,19 +130,19 @@ function cizgi(kutu, pts, { hedef = null, tavan = 0, ad = 'Net' } = {}) {
   const x = i => pts.length === 1 ? (sol + W - sag) / 2 : sol + 10 + i * (W - sol - sag - 10) / (pts.length - 1);
   const y = v => ust + (hi - v) * (H - ust - alt) / (hi - lo);
   let izgara = '';
-  for (let v = lo; v <= hi + 1e-9; v += adim) izgara += `<line x1="${sol}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" stroke="#F0ECF8"/><text x="${sol - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  for (let v = lo; v <= hi + 1e-9; v += adim) izgara += `<line x1="${sol}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" stroke="#FBF6E9"/><text x="${sol - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
   const her = Math.ceil(pts.length / Math.max(2, Math.floor((W - sol) / 62)));
   const etiket = pts.map((p, i) => (pts.length - 1 - i) % her === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(kisaTarih(p.tarih))}</text>` : '').join('');
   const yol = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.deger).toFixed(1)}`).join('');
   const son = pts.length - 1, enIyi = ds.indexOf(Math.max(...ds));
   const yaz = i => `<text class="deger" x="${x(i)}" y="${y(ds[i]) - 13}" text-anchor="${i === son && son ? 'end' : 'middle'}" ${i === son && son ? 'dx="10"' : ''}>${fmt(ds[i])}</text>`;
   kutu.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" tabindex="0" role="img" aria-label="${esc(ad)} grafiği: ${pts.length} deneme, ilk ${fmt(ds[0])}, son ${fmt(ds[son])}, en yüksek ${fmt(ds[enIyi])}. Ayrıntılar aşağıdaki listede.">
-      <defs><linearGradient id="dn-dolgu" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6C5CE7" stop-opacity=".2"/><stop offset="1" stop-color="#6C5CE7" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="dn-dolgu" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFC629" stop-opacity=".2"/><stop offset="1" stop-color="#FFC629" stop-opacity="0"/></linearGradient></defs>
       ${izgara}${etiket}
       ${hedef != null ? `<line x1="${sol}" x2="${W - 4}" y1="${y(hedef)}" y2="${y(hedef)}" stroke="#C98F00" stroke-width="2" stroke-dasharray="5 5"/><text x="${sol + 4}" y="${y(hedef) - 6}" style="fill:#8A6200">Hedef ${fmt(hedef)}</text>` : ''}
-      ${son ? `<path d="${yol}L${x(son)} ${H - alt}L${x(0)} ${H - alt}Z" fill="url(#dn-dolgu)"/><path d="${yol}" fill="none" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-      <line data-c y1="${ust}" y2="${H - alt}" stroke="#CFC7FF" stroke-width="2" visibility="hidden"/>
-      ${pts.map((p, i) => `<circle data-n="${i}" cx="${x(i)}" cy="${y(p.deger)}" r="5" fill="#6C5CE7" stroke="#fff" stroke-width="2"/>`).join('')}
+      ${son ? `<path d="${yol}L${x(son)} ${H - alt}L${x(0)} ${H - alt}Z" fill="url(#dn-dolgu)"/><path d="${yol}" fill="none" stroke="#E06C00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      <line data-c y1="${ust}" y2="${H - alt}" stroke="#FFD56B" stroke-width="2" visibility="hidden"/>
+      ${pts.map((p, i) => `<circle data-n="${i}" cx="${x(i)}" cy="${y(p.deger)}" r="5" fill="#E06C00" stroke="#fff" stroke-width="2"/>`).join('')}
       ${yaz(son)}${enIyi !== son && Math.abs(x(enIyi) - x(son)) > 50 ? yaz(enIyi) : ''}
     </svg><div class="dn-ipucu" role="status"></div>`;
   const svg = kutu.firstElementChild, ip = kutu.lastElementChild, c = svg.querySelector('[data-c]');
@@ -346,7 +346,7 @@ export function mountDenemeler({ root, db, me, onKonu }) {
       </div>
       <div class="dn-iki">
         <section class="dn-kart"><h3>Ders başarın</h3><p class="alt">Netin soru sayısına oranı, dersin son 5 denemesinin ortalaması. Oklar önceki denemelere göre değişimi gösterir.</p>
-          ${dersler.map(d => `<div class="dn-bar"><div class="b">${esc(d.ad)}<span>${d.fark != null && Math.round(d.fark) ? `${d.fark > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d.fark))} puan · ` : ''}%${Math.round(d.basari)}</span></div><div class="r"><i style="width:${Math.min(100, d.basari).toFixed(1)}%;background:#6C5CE7"></i></div></div>`).join('')}
+          ${dersler.map(d => `<div class="dn-bar"><div class="b">${esc(d.ad)}<span>${d.fark != null && Math.round(d.fark) ? `${d.fark > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d.fark))} puan · ` : ''}%${Math.round(d.basari)}</span></div><div class="r"><i style="width:${Math.min(100, d.basari).toFixed(1)}%;background:#FFC629"></i></div></div>`).join('')}
         </section>
         <section class="dn-kart"><h3>Sorular nereye gidiyor?</h3><p class="alt">Deneme başına ortalama doğru, yanlış ve boş sayın.</p>
           <div class="dn-ac"><span><i style="background:${RENK.dogru}"></i>Doğru</span><span><i style="background:${RENK.yanlis}"></i>Yanlış</span><span><i style="background:${RENK.bos}"></i>Boş</span></div>
@@ -373,7 +373,7 @@ export function mountDenemeler({ root, db, me, onKonu }) {
     d.showModal();
     return d;
   }
-  const basHtml = t => `<div class="bas"><h2>${t}</h2><button type="button" class="icon-btn !w-10 !h-10 bg-[#F4F2FA] text-ink" data-kapat aria-label="Kapat">${icon('x', 'w-5 h-5', 2.4)}</button></div>`;
+  const basHtml = t => `<div class="bas"><h2>${t}</h2><button type="button" class="icon-btn !w-10 !h-10 bg-[#FAF4E6] text-ink" data-kapat aria-label="Kapat">${icon('x', 'w-5 h-5', 2.4)}</button></div>`;
 
   function hedefAc(anahtar, ad, simdi, tavan) {
     const d = pencere(`<form class="dn-f">${basHtml('Hedef netim')}<div class="govde"><label class="l" for="dn-hedef">${esc(ad)} için hedefin${tavan ? ` (en fazla ${tavan})` : ''}</label><input id="dn-hedef" class="field mt-1" type="number" inputmode="decimal" min="1" step="0.25" ${tavan ? `max="${tavan}"` : ''} value="${simdi ?? ''}"><p class="text-xs font-bold mt-2" style="color:#6B6888">Hedefin grafikte kesikli çizgiyle görünür ve bu cihazda saklanır.</p></div>

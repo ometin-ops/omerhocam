@@ -77,7 +77,7 @@ function injectStyles() {
   st.textContent = SAHNE_CSS + `
   .og-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 2rem; background: #fff; box-shadow: 0 18px 40px -24px rgba(45,42,74,.45); transition: transform .2s, box-shadow .2s; }
   .og-card:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -26px rgba(45,42,74,.55); }
-  .og-soon { border: 2.5px dashed #D9D5E8; background: transparent; box-shadow: none; }
+  .og-soon { border: 2.5px dashed #F6E9C7; background: transparent; box-shadow: none; }
   .og-soon:hover { transform: none; box-shadow: none; }
   .hl-wrap { position: relative; border-radius: 1.75rem; overflow: hidden; background: #BFE6FF; box-shadow: 0 30px 60px -34px rgba(30,20,60,.6); }
   .hl-wrap.shake { animation: hlShakeCam .5s cubic-bezier(.36,.07,.19,.97); }
@@ -91,7 +91,7 @@ function injectStyles() {
   .hl-score .faces { display: flex; margin-left: auto; }
   .hl-score.B .faces { margin-left: 0; margin-right: auto; flex-direction: row-reverse; }
   .hl-score .faces span { width: 1.9rem; height: 1.9rem; border-radius: 9999px; margin-left: -.45rem; border: 2px solid #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  .hl-timer { --p: 100%; position: relative; width: 4.6rem; height: 4.6rem; border-radius: 9999px; display: grid; place-items: center; background: conic-gradient(var(--tc, #FFC94D) var(--p), #E9E6F5 0); }
+  .hl-timer { --p: 100%; position: relative; width: 4.6rem; height: 4.6rem; border-radius: 9999px; display: grid; place-items: center; background: conic-gradient(var(--tc, #FFC94D) var(--p), #FAF3E1 0); }
   .hl-timer::before { content: ''; position: absolute; inset: 6px; border-radius: 9999px; background: #2D2A4A; }
   .hl-timer span { position: relative; color: #fff; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
   .hl-timer.low { --tc: #FF6B5A; animation: hlBeat 1s ease-in-out infinite; }
@@ -110,10 +110,10 @@ function injectStyles() {
   .hl-fr i:first-child { border-bottom: .09em solid currentColor; }
   .hl-ops { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem; margin-top: 1rem; }
   @media (min-width: 768px) { .hl-ops { grid-template-columns: repeat(4, minmax(0,1fr)); } }
-  .hl-op { position: relative; min-height: 3.7rem; padding: .4rem .6rem; border-radius: 1.1rem; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.4rem; line-height: 1.1; color: #2D2A4A; background: #F4F1FF; border: 2.5px solid transparent; box-shadow: 0 4px 0 #DCD5FB; transition: transform .1s, background .15s; font-variant-numeric: tabular-nums; }
+  .hl-op { position: relative; min-height: 3.7rem; padding: .4rem .6rem; border-radius: 1.1rem; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.4rem; line-height: 1.1; color: #2D2A4A; background: #FDFAF3; border: 2.5px solid transparent; box-shadow: 0 4px 0 #F9EFD7; transition: transform .1s, background .15s; font-variant-numeric: tabular-nums; }
   .hl-op kbd { position: absolute; top: .35rem; left: .45rem; font: 800 .62rem 'Plus Jakarta Sans', sans-serif; color: #A49FC0; }
-  .hl-op:hover:not(:disabled) { background: #ECE7FF; transform: translateY(-1px); }
-  .hl-op:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #DCD5FB; }
+  .hl-op:hover:not(:disabled) { background: #FCF7EA; transform: translateY(-1px); }
+  .hl-op:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #F9EFD7; }
   .hl-op.ok { background: #DDF7EF; border-color: #3CC9A6; box-shadow: 0 4px 0 #9FE3CF; color: #138A6C; animation: hlOk .35s cubic-bezier(.3,1.8,.5,1); }
   .hl-op.no { background: #FFE6E0; border-color: #FF8A6B; box-shadow: 0 4px 0 #FFC3B3; color: #C2412A; animation: hlShake .35s; }
   .hl-op:disabled { cursor: default; }
@@ -191,23 +191,23 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
         <article class="og-card">
           <div class="relative">
             <svg viewBox="0 0 ${AW} ${AH}" class="hl-svg" aria-hidden="true">${arenaBack()}<g transform="translate(0 0)">${rigSvg(demoTeams(), me.uid, 's')}</g></svg>
-            <span class="absolute top-3 left-3 hl-chip bg-white text-[#4433B8] shadow-sm">${icon('users', 'w-3.5 h-3.5', 2.6)} 1'e 1 · 6'ya 6</span>
+            <span class="absolute top-3 left-3 hl-chip bg-white text-[var(--vurgu,#B5500B)] shadow-sm">${icon('users', 'w-3.5 h-3.5', 2.6)} 1'e 1 · 6'ya 6</span>
           </div>
           <div class="p-5 flex flex-col gap-3 flex-1">
             <div>
               <h3 class="font-display text-2xl font-semibold text-ink leading-tight">Halat Çekme</h3>
               <p class="text-sm font-semibold text-muted mt-1">İki takım aynı anda soru çözer. Her doğru cevap halatı senin takımına çeker. Kırmızı kurdeleyi kendi bölgene ilk getiren takım kazanır.</p>
               <div class="flex flex-wrap gap-2 mt-3">
-                <span class="hl-chip bg-[#EFECFF] text-[#4433B8]">${icon('graduation-cap', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} konuları</span>
+                <span class="hl-chip bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]">${icon('graduation-cap', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} konuları</span>
                 <span class="hl-chip bg-[#DDF7EF] text-[#138A6C]">${icon('book-open', 'w-3.5 h-3.5', 2.6)} Bugüne kadar işlenen ${konular} konu</span>
                 <span class="hl-chip bg-[#FFF4D6] text-[#9A6B00]">${icon('timer', 'w-3.5 h-3.5', 2.6)} ${SURE} saniye</span>
               </div>
             </div>
-            <details class="rounded-2xl bg-[#F8F6FF] px-4 py-3">
+            <details class="rounded-2xl bg-[#FDFBF4] px-4 py-3">
               <summary class="cursor-pointer font-extrabold text-sm text-ink">Nasıl oynanır?</summary>
               <ol class="space-y-2.5 text-sm font-semibold text-muted mt-3">
                 ${[['users', 'Takımını seç ya da sistem seni az kişili tarafa koysun.'], ['circle-help', 'Ekrana gelen soruyu çöz. 1-4 tuşlarıyla da seçebilirsin.'], ['flame', 'Her doğru cevap halatı çeker. Seri yaptıkça takımın coşar.'], ['trophy', 'Kurdeleyi kendi bölgene getir ya da süre bitince önde ol.']]
-                  .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#EFECFF] text-[#4433B8]', 'bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
+                  .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]', 'bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
               </ol>
             </details>
             <div class="flex flex-wrap gap-2 mt-auto">
@@ -226,7 +226,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
               <h3 class="font-display text-2xl font-semibold text-ink leading-tight">Mendil Kapmaca</h3>
               <p class="text-sm font-semibold text-muted mt-1">Ebe mendili havada tutuyor. Soruyu ilk doğru cevaplayan koşar, mendili kapar ve çizgisine döner. Rakibin peşine düşüp yakalarsa puan onun olur!</p>
               <div class="flex flex-wrap gap-2 mt-3">
-                <span class="hl-chip bg-[#EFECFF] text-[#4433B8]">${icon('graduation-cap', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} konuları</span>
+                <span class="hl-chip bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]">${icon('graduation-cap', 'w-3.5 h-3.5', 2.6)} ${esc(me.grade || 'Sınıfın')} konuları</span>
                 <span class="hl-chip bg-[#FFF4D6] text-[#9A6B00]">${icon('trophy', 'w-3.5 h-3.5', 2.6)} İlk 5 puan kazanır</span>
                 <span class="hl-chip bg-[#FFE6E0] text-[#C2412A]">${icon('target', 'w-3.5 h-3.5', 2.6)} Kolay · Orta · Zor</span>
               </div>
@@ -235,7 +235,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
               <summary class="cursor-pointer font-extrabold text-sm text-ink">Nasıl oynanır?</summary>
               <ol class="space-y-2.5 text-sm font-semibold text-muted mt-3">
                 ${[['circle-help', 'Ebe düdüğü çalınca soru gelir. 1-4 tuşlarıyla da cevaplayabilirsin.'], ['play', 'İlk doğru cevaplayan koşar ve mendili kapar.'], ['target', 'Mendili kapan çizgisine döner. Rakip doğru cevaplarsa peşine düşer.'], ['trophy', 'Çizgiye varırsan ya da rakibi yakalarsan 1 puan. İlk 5 puan kazanır.']]
-                  .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#EFECFF] text-[#4433B8]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
+                  .map(([ic, t], i) => `<li class="flex gap-3 items-start"><span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${['bg-[#E3F3FF] text-[#2B7BB9]', 'bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]', 'bg-[#FFF0E6] text-[#D9551F]', 'bg-[#FFF4D6] text-[#9A6B00]'][i]}">${icon(ic, 'w-4 h-4', 2.5)}</span><span class="pt-1">${t}</span></li>`).join('')}
               </ol>
             </details>
             <div class="flex flex-wrap gap-2 mt-auto">
@@ -451,7 +451,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
       <div class="hl-q" data-qbox>
         <span class="hl-streak hl-chip bg-[#FFF0E6] text-[#D9551F] hidden" data-seri></span>
         <div class="flex justify-center flex-wrap gap-2 mb-2">
-          <span class="hl-chip bg-[#EFECFF] text-[#4433B8]" data-konu>${icon('book-open', 'w-3.5 h-3.5', 2.6)} Hazır ol</span>
+          <span class="hl-chip bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]" data-konu>${icon('book-open', 'w-3.5 h-3.5', 2.6)} Hazır ol</span>
         </div>
         <div class="hl-qtext" data-qtext>Halatı sıkı tut!</div>
         <div class="hl-ops" data-ops></div>
@@ -639,7 +639,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
     $('[data-result]').classList.add('on');
     $('[data-result]').innerHTML = `
       <div class="hl-result">
-        <span class="mx-auto mb-2 w-14 h-14 rounded-2xl flex items-center justify-center" style="background:${kazanan === 'berabere' ? '#F1EEF8' : TEAM[kazanan].acik};color:${kazanan === 'berabere' ? '#2D2A4A' : TEAM[kazanan].koyu}">${icon(kazanan === 'berabere' ? 'hand' : 'trophy', 'w-7 h-7', 2.2)}</span>
+        <span class="mx-auto mb-2 w-14 h-14 rounded-2xl flex items-center justify-center" style="background:${kazanan === 'berabere' ? '#FCF7EA' : TEAM[kazanan].acik};color:${kazanan === 'berabere' ? '#2D2A4A' : TEAM[kazanan].koyu}">${icon(kazanan === 'berabere' ? 'hand' : 'trophy', 'w-7 h-7', 2.2)}</span>
         <p class="font-display text-3xl font-semibold text-ink leading-tight">${baslik}</p>
         <p class="text-sm font-bold text-muted mt-1">${kazanan === 'berabere' ? 'Halat ortada kaldı. Bir rövanş?' : kazandim ? 'Takımınla halatı kendi bölgene çektin. Harika!' : 'Bu sefer olmadı, bir dahakine halatı sıkı tut!'}</p>
         <div class="flex justify-center gap-2 mt-4 text-sm font-extrabold">
@@ -649,7 +649,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
         <div class="grid grid-cols-3 gap-2 mt-4">
           <div class="rounded-2xl bg-[#DDF7EF] py-2"><p class="font-display text-xl font-bold text-[#138A6C] leading-none">${benim.dogru}</p><p class="text-[11px] font-extrabold text-[#138A6C] mt-1">doğru</p></div>
           <div class="rounded-2xl bg-[#FFE6E0] py-2"><p class="font-display text-xl font-bold text-[#C2412A] leading-none">${benim.yanlis}</p><p class="text-[11px] font-extrabold text-[#C2412A] mt-1">yanlış</p></div>
-          <div class="rounded-2xl bg-[#EFECFF] py-2"><p class="font-display text-xl font-bold text-[#4433B8] leading-none">${top ? Math.round(benim.dogru / top * 100) : 0}%</p><p class="text-[11px] font-extrabold text-[#4433B8] mt-1">isabet</p></div>
+          <div class="rounded-2xl bg-[#FFF1C7] py-2"><p class="font-display text-xl font-bold text-[var(--vurgu,#B5500B)] leading-none">${top ? Math.round(benim.dogru / top * 100) : 0}%</p><p class="text-[11px] font-extrabold text-[var(--vurgu,#B5500B)] mt-1">isabet</p></div>
         </div>
         ${yildiz && yildiz.n ? `<p class="text-xs font-extrabold text-muted mt-3 flex items-center justify-center gap-1.5">${icon('star', 'w-3.5 h-3.5', 2.6)} Maçın yıldızı: <span class="text-ink">${esc(yildiz.ad)}</span> (${yildiz.n} doğru)</p>` : ''}
         <div class="flex flex-wrap justify-center gap-2 mt-4">

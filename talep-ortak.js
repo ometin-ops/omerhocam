@@ -26,7 +26,7 @@ function kart(t) {
         <p class="font-extrabold leading-snug break-words">${esc(t.ad)} <span class="font-semibold text-[#6B6888]">${esc(t.grade)}</span></p>
         <p class="text-sm font-bold text-[#6B6888]">${k.ad}${t.zaman ? ` · ${new Date(t.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}</p>
       </div>
-      ${t.durum === 'yeni' ? '<span class="pill bg-[#EFECFF] text-[#5A4BD6]">Yeni</span>' : t.durum === 'tamam' ? '<span class="pill bg-[#DDF7EF] text-[#0B6B53]">Görüşüldü</span>' : '<span class="pill bg-[#F1EFF7] text-[#6B6888]">İptal</span>'}
+      ${t.durum === 'yeni' ? '<span class="pill bg-[#FFF1C7] text-[var(--vurgu,#B5500B)]">Yeni</span>' : t.durum === 'tamam' ? '<span class="pill bg-[#DDF7EF] text-[#0B6B53]">Görüşüldü</span>' : '<span class="pill bg-[#F1EFF7] text-[#6B6888]">İptal</span>'}
     </div>
     <dl class="mt-3 space-y-1.5 text-sm font-semibold">
       ${t.konu ? `<div><dt class="inline text-[#6B6888]">Konu:</dt> <dd class="inline">${esc(t.konu)}</dd></div>` : ''}

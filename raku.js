@@ -13,7 +13,7 @@ function injectStyles() {
   st.textContent = `
   .rk { position: relative; display: block; width: 100%; height: 13.5rem; border-radius: 1.75rem; overflow: hidden; text-align: left;
     background: radial-gradient(120% 90% at 20% 0%, #FFFFFF 0%, rgba(255,255,255,0) 55%), linear-gradient(160deg, #E9E4FF 0%, #DDF1FF 60%, #E4F8EF 100%); }
-  .rk:focus-visible { outline: 4px solid var(--primary, #6C5CE7); outline-offset: 2px; }
+  .rk:focus-visible { outline: 4px solid var(--primary, #FFC629); outline-offset: 2px; }
   .rk-sun { position: absolute; right: -1.5rem; top: -1.5rem; width: 6rem; height: 6rem; border-radius: 9999px; background: #FFE7A3; opacity: .7; }
   .rk-ground { position: absolute; left: -10%; right: -10%; bottom: -2.6rem; height: 4.2rem; border-radius: 50%; background: #CFEFD9; }
   .rk-raku { position: absolute; left: -.4rem; bottom: -2.2rem; height: 15rem; aspect-ratio: 560 / 816; transform-origin: 40% 100%; animation: rkSway 5s ease-in-out infinite;
@@ -47,11 +47,11 @@ function injectStyles() {
   .rk-shadow { position: absolute; right: 1.9rem; bottom: .55rem; width: 4.4rem; height: .7rem; border-radius: 50%; background: rgba(45,42,74,.16); animation: rkShadow 2.6s cubic-bezier(.45,0,.55,1) infinite; }
   @keyframes rkHop { 0%,55%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-14px) rotate(-5deg); } 40% { transform: translateY(0) rotate(0) scale(1.04, .96); } }
   @keyframes rkShadow { 0%,55%,100% { transform: scale(1); opacity: 1; } 25% { transform: scale(.7); opacity: .6; } }
-  .rk-empty { position: absolute; right: 1.2rem; bottom: 1.2rem; width: 5.6rem; height: 5.6rem; border-radius: 1.6rem; border: 3px dashed rgba(108,92,231,.45);
-    display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--primary, #6C5CE7); background: rgba(255,255,255,.6); }
+  .rk-empty { position: absolute; right: 1.2rem; bottom: 1.2rem; width: 5.6rem; height: 5.6rem; border-radius: 1.6rem; border: 3px dashed rgba(222,150,0,.45);
+    display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--vurgu, #B5500B); background: rgba(255,255,255,.6); }
   .rk-bubble { position: absolute; right: .8rem; top: .9rem; max-width: 9.2rem; padding: .55rem .75rem; border-radius: 1rem 1rem 1rem .3rem; background: #fff;
     font-size: .74rem; font-weight: 800; line-height: 1.25; color: var(--ink, #2D2A4A); box-shadow: 0 8px 18px -10px rgba(45,42,74,.5); animation: rkPop .5s cubic-bezier(.3,1.6,.5,1) .3s both; }
-  .rk-bubble b { color: var(--primary, #6C5CE7); }
+  .rk-bubble b { color: var(--vurgu, #B5500B); }
   @keyframes rkPop { from { opacity: 0; transform: scale(.5) translateY(8px); } to { opacity: 1; transform: none; } }
   .rk-heart { position: absolute; left: 52%; bottom: 4.6rem; width: 1.4rem; color: #FF7EB3; animation: rkHeart 2.6s ease-in-out infinite; }
   @keyframes rkHeart { 0%,100% { transform: translateY(0) scale(.9); opacity: .0; } 30% { opacity: 1; } 60% { transform: translateY(-16px) scale(1.1); opacity: 1; } 90% { opacity: 0; } }

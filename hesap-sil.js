@@ -29,7 +29,7 @@ export function hesapSilAc({ auth, tur = 'ogrenci' }) {
     <p data-hata class="hidden mt-3 text-sm font-semibold text-red-700 bg-red-50 rounded-xl px-4 py-3" role="alert"></p>
     <div class="flex flex-col gap-2 mt-5">
       <button type="submit" class="btn w-full text-white bg-[#D9412E] disabled:opacity-40 disabled:cursor-not-allowed" disabled>${m.evet}</button>
-      <button type="button" class="btn w-full bg-[#F4F2FA] text-ink" data-vazgec>Vazgeç</button>
+      <button type="button" class="btn w-full bg-[#FAF4E6] text-ink" data-vazgec>Vazgeç</button>
     </div></form>`;
   if (tur === 'veli') d.querySelector('#hs-b').textContent = 'Hesabınızı silmek üzeresiniz';
   document.body.appendChild(d);

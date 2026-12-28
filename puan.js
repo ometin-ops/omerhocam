@@ -11,6 +11,7 @@
 import { auth, db } from './firebase-config.js';
 import { doc, getDoc, setDoc, onSnapshot, runTransaction, collection, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { ADMIN_EMAIL } from './yonetici.js';
+import { kutla } from './canli.js';
 
 export const YP_KURALLAR = [
   { tur: 'gun', ikon: 'play', ad: 'Her gün "Derse başla"ya bas (günde 1 kez)', yp: '5' },
@@ -186,8 +187,8 @@ const CSS = `
   .yp-tost b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.25rem; line-height: 1; color: #E59A00; }
   .yp-tost .yp-yazi { min-width: 0; }
   .yp-tost small { display: block; font-size: .82rem; font-weight: 700; color: #6B6888; margin-top: .2rem; line-height: 1.3; }
-  .yp-tost.sv .yp-yildiz { background: linear-gradient(135deg, #A99BFF, #6C5CE7); }
-  .yp-tost.sv b { color: #6C5CE7; }
+  .yp-tost.sv .yp-yildiz { background: linear-gradient(135deg, #FF9A3D, #FF5E7E); }
+  .yp-tost.sv b { color: var(--vurgu, #B5500B); }
   @keyframes ypIn { from { opacity: 0; transform: translateY(16px) scale(.9); } }
   @keyframes ypOut { to { opacity: 0; transform: translateY(10px) scale(.96); } }
   @keyframes ypDon { from { transform: rotate(-120deg) scale(.4); } }
@@ -209,5 +210,5 @@ function bildir(yp, mesaj, yeniSv) {
     setTimeout(() => { el.classList.add('git'); setTimeout(() => { el.remove(); res(); }, 300); }, cls ? 3600 : 2600);
   });
   kuyruk = kuyruk.then(() => goster('', `+${yp} YP`, mesaj || 'Yıldız puan kazandın'));
-  if (yeniSv) kuyruk = kuyruk.then(() => goster('sv', `Seviye ${yeniSv.sv}!`, `Tebrikler, artık "${yeniSv.unvan}" oldun.`));
+  if (yeniSv) kuyruk = kuyruk.then(() => (kutla(), goster('sv', `Seviye ${yeniSv.sv}!`, `Tebrikler, artık "${yeniSv.unvan}" oldun.`)));
 }

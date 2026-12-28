@@ -23,16 +23,16 @@
     .tools { position: sticky; top: .75rem; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .45rem; background: #fff; border-radius: 1.3rem;
       box-shadow: 0 14px 30px -18px rgba(45,42,74,.55); }
     .tool { width: 44px; height: 44px; border-radius: .95rem; display: flex; align-items: center; justify-content: center; color: #6B6888; transition: background .15s, color .15s; position: relative; }
-    .tool:hover { background: #F4F2FA; color: #2D2A4A; }
-    .tool.is-on { background: var(--primary); color: #fff; box-shadow: 0 8px 16px -8px rgba(108,92,231,.9); }
+    .tool:hover { background: #FAF4E6; color: #2D2A4A; }
+    .tool.is-on { background: var(--primary); color: var(--on, #2D2A4A); box-shadow: 0 8px 16px -8px rgba(222,150,0,.9); }
     .tool:disabled { opacity: .35; pointer-events: none; }
     .tool-label { font-size: .6rem; font-weight: 800; position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; line-height: 1; }
-    .sep { width: 1px; height: 28px; background: #EEEAF5; margin: 0 .15rem; }
-    .swatch { width: 30px; height: 30px; border-radius: 9999px; border: 3px solid #fff; box-shadow: 0 0 0 2px #EEEAF5; transition: transform .15s, box-shadow .15s; }
+    .sep { width: 1px; height: 28px; background: #F3EAD7; margin: 0 .15rem; }
+    .swatch { width: 30px; height: 30px; border-radius: 9999px; border: 3px solid #fff; box-shadow: 0 0 0 2px #F3EAD7; transition: transform .15s, box-shadow .15s; }
     .swatch.is-on { box-shadow: 0 0 0 2px var(--ink); transform: scale(1.08); }
     .size { width: 36px; height: 36px; border-radius: .8rem; display: flex; align-items: center; justify-content: center; }
     .size span { display: block; border-radius: 9999px; background: #2D2A4A; }
-    .size.is-on { background: #EFECFF; }
+    .size.is-on { background: #FFF1C7; }
     .page { position: relative; margin: 0 auto 1.25rem; background: #fff; border-radius: .6rem; box-shadow: 0 18px 40px -24px rgba(45,42,74,.55); overflow: hidden; }
     .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .page .ink { touch-action: none; cursor: crosshair; }
@@ -99,7 +99,7 @@
     body.kitap #cz-aside:not(.open) { display: none; }
     @media (max-width: 1279px) { body.kitap #cz-aside { width: auto; } body.kitap #cz-aside:not(.open) { display: block; } }
     @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
-    .skeleton { background: linear-gradient(90deg, #F4F2FA 0, #FBFAFF 50%, #F4F2FA 100%); background-size: 800px 100%; animation: shimmer 1.3s linear infinite; }
+    .skeleton { background: linear-gradient(90deg, #FAF4E6 0, #FFFDF6 50%, #FAF4E6 100%); background-size: 800px 100%; animation: shimmer 1.3s linear infinite; }
   </style>
 </head>
 <body class="min-h-screen mode-pen">
@@ -109,7 +109,7 @@
       <main class="app-main">
         <div class="topbar">
           <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/b25.png" alt="Rakun Logo" class="w-8 h-auto"></a>
-          <a id="back-link" href="/ogrenci-paneli#yazililar" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#EFECFF] px-4 h-11 rounded-2xl text-sm font-extrabold text-[#2D2A4A] shadow-sm transition-colors">
+          <a id="back-link" href="/ogrenci-paneli#yazililar" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF1C7] px-4 h-11 rounded-2xl text-sm font-extrabold text-[#2D2A4A] shadow-sm transition-colors">
             <i data-icon="arrow-left" class="w-4 h-4" data-stroke="2.5"></i> Yazılılar
           </a>
           <div class="flex-1"></div>

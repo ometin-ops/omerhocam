@@ -14,7 +14,7 @@ const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli se
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const DAYS = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
-const COLORS = ['#6C5CE7', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#F5A524', '#8E7CFF', '#2BB3C0', '#F2706B', '#59B85C'];
+const COLORS = ['#FFC629', '#FF8A6B', '#3CC9A6', '#4DB5F0', '#FF7EB3', '#F5A524', '#8E7CFF', '#2BB3C0', '#F2706B', '#59B85C'];
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,12 +51,12 @@ function injectStyles() {
     .tk-body { position: relative; flex: 1; min-width: 0; padding: .85rem 1rem .85rem 1.2rem; display: flex; flex-direction: column; }
     .tk.is-today .tk-body { background: linear-gradient(180deg, #fff, #FFF4EF); }
     .tk.is-done .tk-body { background: linear-gradient(180deg, #fff, #EEFBF6); }
-    .tk-btn { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .45rem .9rem; white-space: nowrap; border-radius: 9999px; border: 2px solid var(--primary, #6C5CE7); color: var(--primary, #6C5CE7); font-weight: 900; font-size: .85rem; transition: all .15s; }
-    .tk:hover .tk-btn { background: var(--primary, #6C5CE7); color: #fff; }
+    .tk-btn { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .45rem .9rem; white-space: nowrap; border-radius: 9999px; border: 2px solid var(--primary, #FFC629); color: var(--vurgu, #B5500B); font-weight: 900; font-size: .85rem; transition: all .15s; }
+    .tk:hover .tk-btn { background: var(--primary, #FFC629); color: var(--on, #2D2A4A); }
     .tk.is-done .tk-btn { border-color: #3CC9A6; color: #138A6C; background: #DDF7EF; }
     .mp { padding: .55rem .8rem; border-radius: 9999px; font-weight: 900; font-size: .9rem; color: #475569; transition: all .2s; white-space: nowrap; }
     .mp:hover { color: #0f172a; }
-    .mp.is-on { background: var(--primary, #6C5CE7); color: #fff; }
+    .mp.is-on { background: var(--primary, #FFC629); color: var(--on, #2D2A4A); }
     @media (min-width: 640px) { .mp { padding: .55rem 1.1rem; } }
     @media (max-width: 380px) { .mp:not(.is-on) { display: none; } }
     .vw { display: inline-flex; gap: .2rem; padding: .25rem; border-radius: 9999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
@@ -80,9 +80,9 @@ function injectStyles() {
     .dp-day b { font-family: 'Baloo 2', sans-serif; font-size: 1.15rem; font-weight: 700; line-height: 1.1; color: #2D2A4A; }
     .dp-day .dd { height: .75rem; display: flex; align-items: center; gap: .2rem; }
     .dp-day .dd i { width: .45rem; height: .45rem; border-radius: 9999px; }
-    .dp-day .dd em { width: .7rem; height: 2px; border-radius: 2px; background: #E4E1EE; }
+    .dp-day .dd em { width: .7rem; height: 2px; border-radius: 2px; background: #F8EFD7; }
     .dp-day.is-we .dn { color: #E77FA2; }
-    .dp-day.has { background: #F4F1FF; }
+    .dp-day.has { background: #FFF7DF; }
     .dp-day.is-done { background: #E4F8EF; } .dp-day.is-done .dd { color: #138A6C; }
     .dp-day.is-today { border-color: #FF8A6B; background: #FFF4EF; } .dp-day.is-today .dn { color: #E4573E; }
     .dp-day.is-out { background: transparent; box-shadow: none; opacity: .38; }
@@ -263,7 +263,7 @@ export function createLessonPlan(root, opts = {}) {
     const isToday = d.getTime() === today.getTime();
     const label = `${d.getDate()} ${MONTHS[d.getMonth()].toLocaleUpperCase('tr-TR')} · ${DAYS[d.getDay()]}`;
     const cta = complete ? `${icon('check', 'w-4 h-4', 3)} Tamamlandı` : s.started ? `Devam et ${icon('arrow-right', 'w-4 h-4', 2.5)}` : `Başla ${icon('arrow-right', 'w-4 h-4', 2.5)}`;
-    const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[var(--primary,#6C5CE7)]' : 'bg-slate-200'}"></span>`).join('');
+    const segs = Array.from({ length: s.total }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < s.done ? 'bg-[var(--primary,#FFC629)]' : 'bg-slate-200'}"></span>`).join('');
     return `
       <a href="/ders?v=${encodeURIComponent(v.id)}" class="tk ${complete ? 'is-done' : ''} ${isToday ? 'is-today' : ''}" aria-label="${esc(v.title)}, ${esc(label)}${isToday ? ', bugün' : ''}">
         <div class="tk-card">
