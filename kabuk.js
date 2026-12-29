@@ -23,7 +23,10 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
       <div class="flex flex-col items-center gap-1.5">${footer.map(it => link(it, 'side-link')).join('')}</div>`;
   }
   if (bottom) {
-    bottom.innerHTML = [...items, ...footer.filter(f => f.mobile)].map(it => link(it, '')).join('');
+    // Alt menüde en çok 5 düğme: fazlası varsa ilk 4'ü + "Daha fazla"; kalanlar sağda dikey açılır
+    const alt = [...items, ...footer.filter(f => f.mobile)], tasan = alt.length > 5 ? alt.splice(4) : [];
+    bottom.innerHTML = alt.map(it => link(it, '')).join('');
+    if (tasan.length) dahaMenu(bottom, tasan.map(it => link(it, 'side-link')).join(''));
   }
   document.querySelectorAll('[data-nav]').forEach(el => {
     const it = [...items, ...footer].find(x => x.key === el.dataset.nav);
@@ -33,12 +36,28 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
   requestAnimationFrame(() => startTheme());
 }
 
+function dahaMenu(bottom, linkler) {
+  bottom.classList.add('bes');
+  bottom.insertAdjacentHTML('beforeend', `<button type="button" data-daha aria-expanded="false" aria-controls="yan-menu"><span class="daha-ik" aria-hidden="true"><i></i><i></i><i></i></span><span>Daha fazla</span><span class="side-badge hidden" data-daha-badge></span></button>`);
+  bottom.insertAdjacentHTML('afterend', `<div class="yan-perde" data-yan-kapat></div><nav id="yan-menu" class="yan-menu" aria-label="Diğer sayfalar">${linkler}</nav>`);
+  const btn = bottom.querySelector('[data-daha]'), menu = document.getElementById('yan-menu');
+  [...menu.children].forEach((el, i) => el.style.setProperty('--i', i));
+  const ac = v => { document.documentElement.classList.toggle('yan-acik', v); btn.setAttribute('aria-expanded', v); };
+  btn.addEventListener('click', () => ac(btn.getAttribute('aria-expanded') !== 'true'));
+  document.querySelector('[data-yan-kapat]').addEventListener('click', () => ac(false));
+  menu.addEventListener('click', e => { if (e.target.closest('[data-nav]')) ac(false); });
+  bottom.addEventListener('click', e => { if (e.target.closest('[data-nav]')) ac(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { ac(false); btn.focus(); } });
+  matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) ac(false); });
+}
+
 export function setActive(key) {
   document.querySelectorAll('[data-nav]').forEach(el => {
     const on = el.dataset.nav === key;
     el.classList.toggle('is-on', on);
     if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   });
+  document.querySelector('[data-daha]')?.classList.toggle('is-on', !!document.querySelector('.yan-menu .is-on'));
 }
 
 export function setBadge(key, n) {
@@ -46,6 +65,11 @@ export function setBadge(key, n) {
     b.textContent = n > 9 ? '9+' : n;
     b.classList.toggle('hidden', !n);
   });
+  const d = document.querySelector('[data-daha-badge]');
+  if (d) {
+    const t = [...document.querySelectorAll('.yan-menu [data-badge]:not(.hidden)')].reduce((a, b) => a + (parseInt(b.textContent) || 0), 0);
+    d.textContent = t > 9 ? '9+' : t; d.classList.toggle('hidden', !t);
+  }
 }
 
 // Yönetici menüsü (tüm yönetici sayfalarında aynı)

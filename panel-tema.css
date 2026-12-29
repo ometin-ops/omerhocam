@@ -103,6 +103,27 @@ html.yonetim { --bg: #ECE8FF; --shell: #FFFBF4; --primary: #6C5CE7; --primary-60
 .bottom .side-badge { position: absolute; top: .25rem; right: calc(50% - 1.35rem); min-width: 1.05rem; height: 1.05rem; padding: 0 .2rem; border-radius: 9999px;
   background: var(--coral); color: #fff; font-size: .6rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 
+.bottom.bes > * { flex: 1 1 0; min-width: 0; font-size: .68rem; white-space: nowrap; }
+@media (max-width: 350px) { .bottom.bes > * { font-size: .6rem; } }
+.bottom [data-daha].is-on { background: #fff; color: var(--vurgu); }
+
+/* "Daha fazla": kalan sayfalar sağ kenarda dikey açılır (telefon) */
+.daha-ik { width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; gap: .22rem; }
+.daha-ik i { width: .34rem; height: .34rem; border-radius: 9999px; background: currentColor; transition: transform .28s cubic-bezier(.3,1.4,.5,1); }
+.yan-acik .daha-ik i:nth-child(1) { transform: translate(.56rem, -.5rem); }
+.yan-acik .daha-ik i:nth-child(3) { transform: translate(-.56rem, .5rem); }
+.yan-perde, .yan-menu { position: fixed; visibility: hidden; opacity: 0; }
+.yan-perde { inset: 0; z-index: 58; background: rgba(45,42,74,.42); transition: opacity .22s, visibility .22s; }
+.yan-menu { right: .75rem; bottom: calc(5.6rem + env(safe-area-inset-bottom) * .5); z-index: 59; width: 5.6rem; padding: .5rem; display: flex; flex-direction: column; gap: .35rem;
+  background: var(--primary); border-radius: 1.6rem; box-shadow: 0 18px 40px -16px rgba(var(--golge),.9); transform: translateX(calc(100% + 1rem)); transition: transform .32s cubic-bezier(.2,.9,.25,1), opacity .2s, visibility .32s; }
+.yan-menu .side-link { width: 100%; opacity: 0; transform: translateX(1.6rem); transition: opacity .2s, transform .2s; }
+.yan-acik .yan-perde, .yan-acik .yan-menu { visibility: visible; opacity: 1; }
+.yan-acik .yan-menu { transform: none; }
+.yan-acik .yan-menu .side-link { opacity: 1; transform: none; transition: opacity .28s, transform .38s cubic-bezier(.25,1.35,.45,1); transition-delay: calc(.09s + var(--i) * .06s); }
+@media (max-width: 767px) { .yan-acik .bottom { z-index: 60; } }
+@media (min-width: 768px) { .yan-perde, .yan-menu { display: none; } }
+@media (prefers-reduced-motion: reduce) { .yan-menu, .yan-menu .side-link, .daha-ik i { transition-duration: .01s !important; transition-delay: 0s !important; } }
+
 /* ---------- Üst çubuk ---------- */
 .topbar { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.4rem; }
 .icon-btn { width: 48px; height: 48px; border-radius: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .15s, background .2s; }
