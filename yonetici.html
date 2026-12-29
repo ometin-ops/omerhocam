@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Yönetici Girişi - ÖmerHocam</title>
+  <link rel="icon" type="image/png" href="/logo-simge.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem; background: #2D2A4A; color: #2D2A4A; font-family: 'Plus Jakarta Sans', sans-serif; }
+    main { width: min(24rem, 100%); padding: 2.4rem 1.9rem 2rem; border-radius: 2rem; background: #fff; text-align: center; }
+    img { height: 2.4rem; }
+    h1 { margin: 1.5rem 0 .4rem; font-family: 'Baloo 2', sans-serif; font-size: 1.75rem; line-height: 1.15; }
+    p { font-size: .95rem; font-weight: 600; line-height: 1.5; color: #5F5C7D; }
+    button { width: 100%; min-height: 3.2rem; margin-top: 1.5rem; border: 0; border-radius: 1.1rem; background: #FFC629; color: #2D2A4A; font: 800 1rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: background .15s; }
+    button:hover { background: #FFB400; } button:disabled { opacity: .65; cursor: default; }
+    button:focus-visible { outline: 3px solid #2D2A4A; outline-offset: 3px; }
+    #hata { margin-top: 1rem; color: #B3331F; font-weight: 700; } #hata:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/logo.png" alt="Ömer Hoca">
+    <h1>Yönetici girişi</h1>
+    <p>Yönetici Google hesabınla devam et.</p>
+    <button type="button" id="gir">Google ile giriş yap</button>
+    <p id="hata" role="alert"></p>
+  </main>
+  <!-- Bu sayfaya siteden bağlantı verilmez. Asıl koruma sunucuda ve firestore.rules'tadır: yönetici olmayan hesap buradan da giremez. -->
+  <script type="module">
+    import { auth, googleProvider, signInWithPopup, signOut, onAuthStateChanged } from './firebase-config.js';
+    import { girisApi } from './giris-ortak.js';
+    const b = document.getElementById('gir'), hata = m => { document.getElementById('hata').textContent = m; };
+    const yoneticiMi = async () => (await girisApi(auth, { islem: 'durum' })).rol === 'yonetici';
+    const gec = () => location.replace('/admin-ogrenciler');
+    let mesgul = false;
+    b.addEventListener('click', async () => {
+      if (mesgul) return;
+      mesgul = b.disabled = true; hata('');
+      try {
+        googleProvider.setCustomParameters?.({ prompt: 'select_account' });
+        await signInWithPopup(auth, googleProvider);
+        if (await yoneticiMi()) return gec();
+        await signOut(auth); hata('Bu Google hesabı yönetici değil.');
+      } catch (e) {
+        if (e?.code === 'auth/popup-blocked') hata('Tarayıcın Google penceresini engelledi. Açılır pencerelere izin verip tekrar dene.');
+        else if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) hata(e?.code ? 'Google girişi yapılamadı. Tekrar dene.' : e.message);
+      }
+      mesgul = b.disabled = false;
+    });
+    // Oturumu açık yönetici doğrudan panele geçer; başka bir hesap açıksa ona dokunulmaz
+    let ilk = true;
+    onAuthStateChanged(auth, async u => {
+      if (!ilk) return; ilk = false;
+      if (u && !mesgul && await yoneticiMi().catch(() => false)) gec();
+    });
+  </script>
+</body>
+</html>

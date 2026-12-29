@@ -52,7 +52,8 @@
     .secenek:hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 0 0 2px #FFC629, 0 16px 28px -20px rgba(222,150,0,.8); }
     .secenek[aria-current] { background: #FFF1C7; box-shadow: inset 0 0 0 3px #FFC629; transform: none; }
     .secenek:focus-visible, .asama a:focus-visible, .btn-g:focus-visible, .alt-link:focus-visible { outline: 3px solid #2D2A4A; outline-offset: 3px; }
-    .secenek .kutu { width: 3.2rem; height: 3.2rem; border-radius: 1.1rem; display: grid; place-items: center; flex-shrink: 0; }
+    .secenek .kutu { width: 5rem; height: 5rem; padding: .3rem .3rem 0; border-radius: 1.3rem; overflow: hidden; display: grid; place-items: end center; flex-shrink: 0; transition: background .2s; } .kutu img { width: 100%; height: auto; transition: transform .3s cubic-bezier(.3,1.5,.5,1); transform-origin: bottom; } .secenek:hover .kutu img, .secenek[aria-current] .kutu img { transform: scale(1.08); }
+    @media (min-width: 1024px) and (max-width: 1199px) { .secenek { gap: .65rem; padding: .8rem; } .secenek .kutu { width: 3.9rem; height: 3.9rem; } }
     .secenek b { display: block; font-size: 1.1rem; font-weight: 800; color: #1e1b3a; line-height: 1.2; }
     .secenek small { display: block; font-size: .82rem; font-weight: 600; color: #5f5b7d; line-height: 1.4; margin-top: .2rem; }
     .secenek .uc { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 9999px; display: grid; place-items: center; color: var(--vurgu, #B5500B); } .secenek[aria-current] .uc { background: #2D2A4A; color: #FFC629; }
@@ -64,7 +65,7 @@
       .pano { display: none; } .pano.acik { display: block; } .pano.acik + .pano.acik { margin: .75rem 0 0; }
       .pano-ic, .pano.acik .pano-ic { min-height: 0; transform: none; padding: 1.7rem 1.3rem; } .hazir .pano.yeni .pano-ic { animation: gir .4s ease both; }
       .pano.gecti .pano-ic { padding: .5rem; border-radius: 1.6rem; } .pano.gecti h1, .pano.gecti h2, .pano.gecti .alt, .pano.gecti small, .pano.gecti .uc { display: none; }
-      .pano.gecti .secenekler { grid-template-columns: 1fr 1fr; gap: .5rem; } .pano.gecti .secenek { padding: .55rem .6rem; gap: .6rem; border-radius: 1.2rem; } .pano.gecti .kutu { width: 2.2rem; height: 2.2rem; border-radius: .8rem; } .pano.gecti .kutu svg { width: 1.2rem; height: 1.2rem; } .pano.gecti b { font-size: .92rem; }
+      .pano.gecti .secenekler { grid-template-columns: 1fr 1fr; gap: .5rem; } .pano.gecti .secenek { padding: .55rem .6rem; gap: .6rem; border-radius: 1.2rem; } .pano.gecti .kutu { width: 2.6rem; height: 2.6rem; padding: .15rem .15rem 0; border-radius: .85rem; } .pano.gecti b { font-size: .92rem; }
     }
     @media (prefers-reduced-motion: reduce) { .hazir .pano, .hazir .pano-ic, .asama li + li::after { transition: none; } .hazir .degisti > *, .hazir .pano.yeni .pano-ic, .asama .bitti .no svg { animation: none; } }
     .btn-g { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; padding: .95rem 1rem; border-radius: 1.1rem; background: #fff; box-shadow: inset 0 0 0 2px #EBDDBB; font-weight: 800; color: #1e1b3a; transition: background .15s, box-shadow .15s; }
@@ -94,7 +95,6 @@
     </div>
     <div class="flex items-center justify-center gap-8">
       <a href="/" class="alt-link rounded-lg text-sm font-extrabold text-[#2D2A4A] hover:underline py-2 px-1">← Ana Sayfa</a>
-      <button id="admin-login-btn" type="button" class="alt-link rounded-lg text-sm font-extrabold text-[#2D2A4A] hover:underline py-2 px-1">Yönetici girişi</button>
     </div>
   </main>
 
@@ -115,14 +115,14 @@
     // Her aşama yanda ayrı bir panoda açılır; önceki panolar ekranda kalır ve seçim oradan değiştirilebilir.
     const ADIM = {
       '': { baslik: 'Giriş Yap', alt: 'Nereye girmek istiyorsun?', sec: [
-        ['ozel', 'Özel Ders', 'Ömer Hoca\'dan özel ders alan öğrenciler ve velileri', 'graduation-cap', '#FFF1C7', '#B5500B'],
-        ['sistem', SISTEM_ADI, 'Videolar, testler, yazılılar ve takvim. Herkese açık', 'play-circle', '#EAFBC4', '#4d6b00'] ] },
+        ['ozel', 'Özel Ders', 'Ömer Hoca\'dan özel ders alan öğrenciler ve velileri', 'ozel-ders', '#FFE9A8'],
+        ['sistem', SISTEM_ADI, 'Videolar, testler, yazılılar ve takvim. Herkese açık', 'sistem', '#FFE0D6'] ] },
       ozel: { baslik: 'Özel Ders', alt: 'Kim giriş yapıyor?', sec: [
-        ['ozel-ogrenci', 'Öğrenci', 'Telefon numaran ve şifrenle gir', 'book-open', '#FFF1C7', '#B5500B'],
-        ['ozel-veli', 'Veli', 'Çocuğunuzun durumunu takip edin', 'users', '#FFEDE6', '#C9482A'] ] },
+        ['ozel-ogrenci', 'Öğrenci', 'Telefon numaran ve şifrenle gir', 'ogrenci', '#D3F3E9'],
+        ['ozel-veli', 'Veli', 'Çocuğunuzun durumunu takip edin', 'veli', '#FFE9A8'] ] },
       sistem: { baslik: SISTEM_ADI, alt: 'Kim giriş yapıyor?', sec: [
-        ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'book-open', '#FFF1C7', '#B5500B'],
-        ['sistem-veli', 'Veli', 'Kendi Google hesabınızla girin', 'users', '#FFEDE6', '#C9482A'] ] },
+        ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'ogrenci', '#D3F3E9'],
+        ['sistem-veli', 'Veli', 'Kendi Google hesabınızla girin', 'veli', '#FFE9A8'] ] },
       'ozel-ogrenci': { baslik: 'Öğrenci Girişi', alt: 'Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.', telefon: '@ogrenci.omerhocam.com', not: 'Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.' },
       'ozel-veli': { baslik: 'Veli Girişi', alt: 'Kayıtlı telefon numaranız ve size verilen şifre ile giriş yapın.', telefon: '@veli.omerhocam.com', not: 'Hesabınız yok ya da şifrenizi unuttunuz mu? Ömer Hoca\'ya ulaşın.' },
       'sistem-ogrenci': { baslik: 'Öğrenci Girişi', alt: 'Google hesabınla tek dokunuşla gir. İlk girişinde sınıfını seçeceksin.', google: 'ogrenci' },
@@ -140,8 +140,8 @@
     let busy = false, kayitta = false;
 
     const bas = (a, h = 'h2') => `<${h} tabindex="-1">${esc(a.baslik)}</${h}><p class="alt">${esc(a.alt)}</p>`;
-    const secenekler = (a, secili, git) => `<div class="secenekler">${a.sec.map(([k, ad, alt, ik, zemin, renk]) => `
-      <a href="#${git(k)}" class="secenek" ${k === secili ? 'aria-current="true"' : ''}><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="uc">${k === secili ? icon('check', 'w-4 h-4', 3.4) : icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
+    const secenekler = (a, secili, git) => `<div class="secenekler">${a.sec.map(([k, ad, alt, resim, zemin]) => `
+      <a href="#${git(k)}" class="secenek" ${k === secili ? 'aria-current="true"' : ''}><span class="kutu" style="background:${zemin}"><img src="/gorsel/${resim}.webp" alt="" width="256" height="256"></span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="uc">${k === secili ? icon('check', 'w-4 h-4', 3.4) : icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
     const HATA = '<p id="error-box" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>';
     const ANA = 'w-full bg-[#FFC629] hover:bg-[#FFB400] text-[#2D2A4A] font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed';
 
@@ -308,18 +308,6 @@
         } finally { busy = false; loginBtn.disabled = false; loginBtn.textContent = 'Giriş Yap'; }
       });
     }
-
-    document.getElementById('admin-login-btn').addEventListener('click', async () => {
-      if (busy) return;
-      busy = true; hataSil();
-      try {
-        const cred = await signInWithPopup(auth, googleProvider);
-        if ((await girisApi(auth, { islem: 'durum' })).rol !== 'yonetici') { await signOut(auth); showError('Bu Google hesabı yönetici değil.'); return; }
-        location.href = '/admin-ogrenciler';
-      } catch (err) {
-        if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(err?.code)) showError('Google girişi yapılamadı. Tekrar dene.');
-      } finally { busy = false; }
-    });
 
     // Zaten giriş yapmışsa paneline gönder (davet bağlantısıyla gelen veli hesabını kendisi seçer)
     ciz();

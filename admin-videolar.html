@@ -290,7 +290,7 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: async () => { await signOut(auth); window.location.href = '/giris'; } }], active: 'icerik' });
+    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: async () => { await signOut(auth); window.location.href = '/yonetici'; } }], active: 'icerik' });
     document.getElementById('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
 
     document.querySelectorAll('.logout-btn').forEach(btn => btn.addEventListener('click', async (e) => {
@@ -301,7 +301,7 @@
 
     let started = false;
     onAuthStateChanged(auth, (user) => {
-      if (!user) { window.location.href = '/giris'; return; }
+      if (!user) { window.location.href = '/yonetici'; return; }
       if (user.email !== ADMIN_EMAIL) { window.location.href = '/ogrenci-paneli'; return; }
       if (!started) { started = true; videoyuAc(); }
     });

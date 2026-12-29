@@ -120,13 +120,13 @@
 
     const $ = s => document.getElementById(s);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const cikis = async () => { await signOut(auth); location.href = '/giris'; };
+    const cikis = async () => { await signOut(auth); location.href = '/yonetici'; };
     mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: cikis }], active: 'icerik' });
     document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); cikis(); }));
 
     let basladi = false;
     onAuthStateChanged(auth, user => {
-      if (!user) { location.href = '/giris'; return; }
+      if (!user) { location.href = '/yonetici'; return; }
       if (user.email !== ADMIN_EMAIL) { location.href = '/ogrenci-paneli'; return; }
       if (!basladi) { basladi = true; dinle(); durumYukle(); }
     });

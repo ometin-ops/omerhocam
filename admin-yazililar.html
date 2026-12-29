@@ -107,14 +107,14 @@
 
     const $ = s => document.getElementById(s);
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    async function logout() { await signOut(auth); window.location.href = '/giris'; }
+    async function logout() { await signOut(auth); window.location.href = '/yonetici'; }
     mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: logout }], active: 'icerik' });
     document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); logout(); }));
     $('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
 
     let started = false;
     onAuthStateChanged(auth, user => {
-      if (!user) { location.href = '/giris'; return; }
+      if (!user) { location.href = '/yonetici'; return; }
       if (user.email !== ADMIN_EMAIL) { location.href = '/ogrenci-paneli'; return; }
       if (!started) { started = true; yaziliyiAc(); }
     });

@@ -69,7 +69,7 @@
     import { onay } from './onay.js';
 
     const $ = s => document.getElementById(s);
-    async function logout() { await signOut(auth); location.href = '/giris'; }
+    async function logout() { await signOut(auth); location.href = '/yonetici'; }
     mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: logout }], active: 'talepler' });
     document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); logout(); }));
     $('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -127,7 +127,7 @@
 
     let started = false;
     onAuthStateChanged(auth, user => {
-      if (!user) { location.href = '/giris'; return; }
+      if (!user) { location.href = '/yonetici'; return; }
       if (user.email !== ADMIN_EMAIL) { location.href = '/ogrenci-paneli'; return; }
       if (!started) { started = true; yukle(); }
     });

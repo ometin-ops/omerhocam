@@ -91,6 +91,10 @@
       "destination": "/admin-talepler.html"
     },
     {
+      "source": "/yonetici",
+      "destination": "/yonetici.html"
+    },
+    {
       "source": "/bildirim",
       "destination": "/bildirim.html"
     }
