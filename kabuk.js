@@ -13,8 +13,8 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
   const side = document.querySelector('[data-shell-side]');
   const bottom = document.querySelector('[data-shell-bottom]');
   const link = (it, cls) => it.href
-    ? `<a href="${esc(it.href)}" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${it.html ? `<span class="side-av" data-side-av>${it.html}</span>` : icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span><span class="side-badge hidden" data-badge="${esc(it.key)}"></span></a>`
-    : `<button type="button" class="${cls}" data-nav="${esc(it.key)}" title="${esc(it.label)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span>${esc(it.label)}</span></button>`;
+    ? `<a href="${esc(it.href)}" class="${cls}" data-nav="${esc(it.key)}">${it.html ? `<span class="side-av" data-side-av>${it.html}</span>` : icon(it.icon, 'w-6 h-6', 2.1)}<span class="nav-ad">${esc(it.label)}</span><span class="side-badge hidden" data-badge="${esc(it.key)}"></span></a>`
+    : `<button type="button" class="${cls}" data-nav="${esc(it.key)}">${icon(it.icon, 'w-6 h-6', 2.1)}<span class="nav-ad">${esc(it.label)}</span></button>`;
   if (side) {
     side.innerHTML = `
       <a href="${esc(logoHref)}" class="side-logo" aria-label="Ana sayfa"><img src="/logo-kare.png" alt="Ömer Hoca"></a>
@@ -38,7 +38,7 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
 
 function dahaMenu(bottom, linkler) {
   bottom.classList.add('bes');
-  bottom.insertAdjacentHTML('beforeend', `<button type="button" data-daha aria-expanded="false" aria-controls="yan-menu"><span class="daha-ik" aria-hidden="true"><i></i><i></i><i></i></span><span>Daha fazla</span><span class="side-badge hidden" data-daha-badge></span></button>`);
+  bottom.insertAdjacentHTML('beforeend', `<button type="button" data-daha aria-expanded="false" aria-controls="yan-menu"><span class="daha-ik" aria-hidden="true"><i></i><i></i><i></i></span><span class="nav-ad">Daha fazla</span><span class="side-badge hidden" data-daha-badge></span></button>`);
   bottom.insertAdjacentHTML('afterend', `<div class="yan-perde" data-yan-kapat></div><nav id="yan-menu" class="yan-menu" aria-label="Diğer sayfalar">${linkler}</nav>`);
   const btn = bottom.querySelector('[data-daha]'), menu = document.getElementById('yan-menu');
   [...menu.children].forEach((el, i) => el.style.setProperty('--i', i));

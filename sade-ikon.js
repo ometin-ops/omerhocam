@@ -10,6 +10,8 @@ const YOL = {
   ogrenci: `<path d="M12 6.3V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.3"/><path d="M7 14.5a9 9 0 0 1 18 0V25a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z"/><path d="M11.5 28v-5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V28" ${V}/><path d="M12.5 14h7"/>`,
   // Yetişkin ve çocuk
   veli: `<circle cx="12" cy="9" r="4.5"/><path d="M3.5 27v-1.5a8.5 8.5 0 0 1 12-7.7"/><circle cx="22" cy="17" r="3.2" ${V}/><path d="M16 27a6 6 0 0 1 12 0"/>`,
+  // Konuşma balonu: destek
+  destek: `<path d="M16 4.5c7 0 12.5 4.6 12.5 10.7S23 26 16 26c-1.6 0-3.1-.2-4.5-.7L5.5 28l1.6-5.2c-2.2-2-3.6-4.6-3.6-7.6C3.5 9.1 9 4.5 16 4.5z"/><circle cx="16" cy="15.3" r="3" ${V}/>`,
   // Pusula: yol gösteren koç
   kocluk: `<circle cx="16" cy="16" r="12.5"/><path d="M21.5 10.5l-3.2 7.8-7.8 3.2 3.2-7.8z" ${V}/>`,
 };

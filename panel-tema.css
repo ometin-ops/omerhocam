@@ -114,7 +114,7 @@ html.yonetim { --bg: #ECE8FF; --shell: #FFFBF4; --primary: #6C5CE7; --primary-60
 .yan-acik .daha-ik i:nth-child(3) { transform: translate(-.56rem, .5rem); }
 .yan-perde, .yan-menu { position: fixed; visibility: hidden; opacity: 0; }
 .yan-perde { inset: 0; z-index: 58; background: rgba(45,42,74,.42); transition: opacity .22s, visibility .22s; }
-.yan-menu { right: .75rem; bottom: calc(5.6rem + env(safe-area-inset-bottom) * .5); z-index: 59; width: 5.6rem; padding: .5rem; display: flex; flex-direction: column; gap: .35rem;
+.yan-menu { right: .75rem; bottom: calc(5.1rem + env(safe-area-inset-bottom) * .5); z-index: 59; width: 4.4rem; padding: .5rem; display: flex; flex-direction: column; gap: .35rem;
   background: var(--primary); border-radius: 1.6rem; box-shadow: 0 18px 40px -16px rgba(var(--golge),.9); transform: translateX(calc(100% + 1rem)); transition: transform .32s cubic-bezier(.2,.9,.25,1), opacity .2s, visibility .32s; }
 .yan-menu .side-link { width: 100%; opacity: 0; transform: translateX(1.6rem); transition: opacity .2s, transform .2s; }
 .yan-acik .yan-perde, .yan-acik .yan-menu { visibility: visible; opacity: 1; }
@@ -123,6 +123,18 @@ html.yonetim { --bg: #ECE8FF; --shell: #FFFBF4; --primary: #6C5CE7; --primary-60
 @media (max-width: 767px) { .yan-acik .bottom { z-index: 60; } }
 @media (min-width: 768px) { .yan-perde, .yan-menu { display: none; } }
 @media (prefers-reduced-motion: reduce) { .yan-menu, .yan-menu .side-link, .daha-ik i { transition-duration: .01s !important; transition-delay: 0s !important; } }
+
+/* Öğrenci ve veli menülerinde yalnızca ikon var; ad ekran okuyucuda kalır, bilgisayarda üzerine gelince yanda çıkar */
+html:not(.yonetim) .nav-ad { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.yonetim) :is(.side-link, .bottom a, .bottom button) > svg { width: 1.7rem; height: 1.7rem; }
+html:not(.yonetim) .side-link { min-height: 3.5rem; padding: .5rem 0; justify-content: center; }
+html:not(.yonetim) :is(.bottom a, .bottom button) { min-height: 3.1rem; padding: .5rem 0; justify-content: center; }
+html:not(.yonetim) .yan-menu { gap: .2rem; }
+@media (min-width: 768px) and (hover: hover) {
+  html:not(.yonetim) .side .side-link:is(:hover, :focus-visible) .nav-ad { width: auto; height: auto; overflow: visible; clip-path: none; left: calc(100% + 1.1rem); top: 50%; transform: translateY(-50%);
+    padding: .5rem .8rem; border-radius: .8rem; background: #2D2A4A; color: #fff; font-size: .82rem; pointer-events: none; animation: navAd .18s ease-out; }
+}
+@keyframes navAd { from { opacity: 0; transform: translate(-.4rem, -50%); } }
 
 /* ---------- Üst çubuk ---------- */
 .topbar { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.4rem; }

@@ -12,23 +12,37 @@ const HAK = 2;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CSS = `
-  /* Tek hap, iki seçenek: Özel ders | Koçluk */
-  .ds { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 45; display: flex; padding: .3rem; border-radius: 9999px; background: #2D2A4A; box-shadow: 0 14px 28px -12px rgba(45,42,74,.65); transition: transform .3s cubic-bezier(.3,.8,.3,1), opacity .2s, visibility .3s; animation: dsGel .5s .4s cubic-bezier(.2,.9,.3,1) backwards; }
+  /* Bilgisayar: tek hap, iki seçenek. Telefon: sağ kenara yapışık yarım daire, dokununca seçenekler açılır */
+  .ds { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 45; animation: dsGel .5s .4s cubic-bezier(.2,.9,.3,1) backwards; }
   .ds[hidden] { display: none; }
   @media (min-width: 1440px) { .ds { right: calc((100vw - 1440px) / 2 + 1.75rem); } }
-  .ds-sec { display: flex; align-items: center; gap: .55rem; height: 3rem; padding: 0 1.15rem 0 .95rem; border-radius: 9999px; color: #fff; font-weight: 800; font-size: .95rem; white-space: nowrap; transition: background .18s, color .18s; }
+  .ds-kap { position: relative; display: flex; padding: .4rem; border-radius: 2rem; box-shadow: 0 14px 28px -12px rgba(20,18,28,.75); }
+  /* Siyah zeminde akan sarı dalgalar; parlak dalga yazının altında kalır ki yazı hep okunsun */
+  .ds-dalga { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(100deg, #14121C, #2B2310 50%, #14121C); }
+  .ds-dalga::before, .ds-dalga::after { content: ''; position: absolute; top: 0; bottom: 0; left: -220px; right: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='60' viewBox='0 0 220 60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0.23' stop-color='%23FFC629' stop-opacity='0.18'/%3E%3Cstop offset='1' stop-color='%23FFC629' stop-opacity='0.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23g%29' d='M0 26C50 26 55 14 110 14S170 26 220 26V60H0z'/%3E%3C/svg%3E") repeat-x 0 0 / 220px 100%; animation: dsAk 7s linear infinite; }
+  .ds-dalga::after { left: 0; right: -160px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60' viewBox='0 0 160 60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0.70' stop-color='%23FFC629' stop-opacity='0.75'/%3E%3Cstop offset='1' stop-color='%23FFC629' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23g%29' d='M0 54C36 54 40 42 80 42S124 54 160 54V60H0z'/%3E%3C/svg%3E") repeat-x 0 0 / 160px 100%; animation: dsAk2 4.5s linear infinite; }
+  .ds-sec { position: relative; display: flex; align-items: center; gap: .55rem; height: 3.1rem; padding: 0 1.15rem 0 .95rem; border-radius: 9999px; color: #fff; font-weight: 800; font-size: .95rem; white-space: nowrap; transition: background .18s, color .18s; }
   .ds-sec svg { width: 1.6rem; height: 1.6rem; flex-shrink: 0; animation: dsKipir 9s 2.5s ease-in-out infinite; } .ds-sec + .ds-sec svg { animation-delay: 2.9s; }
   .ds-sec:hover, .ds-sec[aria-busy=true] { background: #FFC629; color: #2D2A4A; --ikon-sari: #fff; }
   .ds-sec:active { background: #FFB400; }
-  .ds-sec:focus-visible, .ds-d button:focus-visible { outline: 3px solid #FFB400; outline-offset: 3px; }
+  .ds-sec:focus-visible, .ds-tut:focus-visible, .ds-d button:focus-visible { outline: 3px solid #FFB400; outline-offset: 3px; }
+  .ds-tut { display: none; }
+  @keyframes dsAk { to { transform: translateX(220px); } }
+  @keyframes dsAk2 { to { transform: translateX(-160px); } }
   @keyframes dsGel { from { opacity: 0; transform: translateY(2.5rem); } }
   @keyframes dsKipir { 0%, 9%, 100% { transform: none; } 3% { transform: rotate(-10deg) scale(1.12); } 6% { transform: rotate(8deg) scale(1.08); } }
-  /* Telefon: aşağı kaydırırken çekilir, yukarı kaydırınca geri gelir */
   @media (max-width: 767px) {
-    .ds { right: 1rem; bottom: calc(5.7rem + env(safe-area-inset-bottom) * .5); }
-    .ds-sec { height: 2.75rem; font-size: .9rem; padding: 0 1rem 0 .8rem; } .ds-sec svg { width: 1.45rem; height: 1.45rem; }
-    .ds-gizli:not(:focus-within) { transform: translateY(4rem); opacity: 0; visibility: hidden; }
+    .ds { right: 0; bottom: auto; top: calc(50% - 2.6rem); animation-name: dsGelYan; }
+    .ds-tut { position: relative; display: grid; place-items: center; width: 2.6rem; height: 5.2rem; padding-left: .35rem; border-radius: 2.6rem 0 0 2.6rem; color: #fff; box-shadow: -6px 8px 20px -8px rgba(20,18,28,.7); }
+    .ds-tut svg { position: relative; grid-area: 1 / 1; width: 1.6rem; height: 1.6rem; transition: transform .25s, opacity .2s; }
+    .ds-tut svg:last-child, .ds-acik .ds-tut svg { opacity: 0; transform: rotate(-60deg) scale(.6); } .ds-acik .ds-tut svg:last-child { opacity: 1; transform: none; }
+    .ds-kap { position: absolute; right: 3.1rem; top: 50%; flex-direction: column; border-radius: 1.6rem; visibility: hidden; opacity: 0; transform: translate(2.5rem, -50%) scale(.85); transform-origin: right center; transition: transform .3s cubic-bezier(.2,1.2,.4,1), opacity .2s, visibility .3s; }
+    .ds-acik .ds-kap { visibility: visible; opacity: 1; transform: translate(0, -50%); }
+    .ds-sec { height: 3rem; }
+    .ds-kap { padding-bottom: 1.15rem; } .ds-kap .ds-dalga::before, .ds-kap .ds-dalga::after { top: auto; height: 3.7rem; }
+    .ds-tut .ds-dalga::after { top: -35%; }
   }
+  @keyframes dsGelYan { from { transform: translateX(100%); } }
 
   .ds-ikon { width: 2.3rem; height: 2.3rem; flex-shrink: 0; }
   .ds-d { width: min(560px, calc(100vw - 1rem)); max-height: min(92dvh, 820px); margin: auto; padding: 0; border: 0; border-radius: 1.9rem; background: #fff; color: var(--ink); box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); overflow: hidden; }
@@ -76,7 +90,7 @@ const CSS = `
   @keyframes dsCiz { to { stroke-dashoffset: 0; } }
   @keyframes dsYuk { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @keyframes dsKonfeti { 0% { opacity: 1; transform: rotate(var(--a)) translateX(2rem) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(6.4rem) scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .ds, .ds-sec svg { animation: none; } .ds { transition: none; } .ds-d[open], .ds-ok *, .ds-tik * { animation-duration: .01s !important; animation-delay: 0s !important; } }`;
+  @media (prefers-reduced-motion: reduce) { .ds, .ds-sec svg, .ds-dalga::before, .ds-dalga::after { animation: none; } .ds-kap, .ds-tut svg { transition: none; } .ds-d[open], .ds-ok *, .ds-tik * { animation-duration: .01s !important; animation-delay: 0s !important; } }`;
 
 export function mountDestek({ auth, grade }) {
   if (!document.getElementById('ds-css')) document.head.insertAdjacentHTML('beforeend', `<style id="ds-css">${CSS}</style>`);
@@ -87,8 +101,10 @@ export function mountDestek({ auth, grade }) {
   const kok = document.createElement('div');
   kok.className = 'ds';
   kok.innerHTML = `
-    <button type="button" class="ds-sec" data-ac="ozel-ders" aria-haspopup="dialog">${sadeIkon('ozel-ders')}Özel ders</button>
-    <button type="button" class="ds-sec" data-ac="kocluk" aria-haspopup="dialog">${sadeIkon('kocluk')}Koçluk</button>`;
+    <button type="button" class="ds-tut" aria-label="Özel ders ve koçluk" aria-expanded="false" aria-controls="ds-kap"><span class="ds-dalga"></span>${sadeIkon('destek')}${icon('x', '', 2.6)}</button>
+    <div class="ds-kap" id="ds-kap"><span class="ds-dalga"></span>
+      <button type="button" class="ds-sec" data-ac="ozel-ders" aria-haspopup="dialog">${sadeIkon('ozel-ders')}Özel ders</button>
+      <button type="button" class="ds-sec" data-ac="kocluk" aria-haspopup="dialog">${sadeIkon('kocluk')}Koçluk</button></div>`;
   document.body.appendChild(kok);
   kok.setAttribute('role', 'group'); kok.setAttribute('aria-label', 'Özel ders ve koçluk');
   let acan = null;       // pencere kapanınca odak bu düğmeye döner
@@ -105,19 +121,20 @@ export function mountDestek({ auth, grade }) {
   async function durumCek() {
     try { const d = await api({ islem: 'durum' }); hak = d.kocluk; telefon = d.telefon || ''; } catch { /* genel metin kalır */ }
   }
-  let sonY = scrollY;
-  addEventListener('scroll', () => {
-    const y = Math.max(0, scrollY);
-    if (Math.abs(y - sonY) < 8) return;
-    kok.classList.toggle('ds-gizli', y > sonY && y > 80); sonY = y;
-  }, { passive: true });
+  // Telefondaki yarım daire (bilgisayarda gizli)
+  const tut = kok.querySelector('.ds-tut');
+  const ac = v => { kok.classList.toggle('ds-acik', v); tut.setAttribute('aria-expanded', v); };
+  const acik = () => kok.classList.contains('ds-acik');
+  tut.addEventListener('click', () => ac(!acik()));
+  document.addEventListener('click', e => { if (acik() && !kok.contains(e.target)) ac(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && acik()) { ac(false); tut.focus(); } });
   kok.querySelectorAll('[data-ac]').forEach(b => b.addEventListener('click', async () => {
     if (mesgul) return;
-    mesgul = true; acan = b; b.setAttribute('aria-busy', 'true');
+    mesgul = true; acan = getComputedStyle(tut).display !== 'none' ? tut : b; b.setAttribute('aria-busy', 'true');
     try {
       await durumCek();      // pencere güncel hak bilgisiyle açılsın
       if (b.dataset.ac === 'kocluk') kocluk(); else ozelDers();
-    } finally { mesgul = false; b.removeAttribute('aria-busy'); }
+    } finally { ac(false); mesgul = false; b.removeAttribute('aria-busy'); }
   }));
 
   // ---------- Ortak pencere ----------
@@ -259,5 +276,5 @@ export function mountDestek({ auth, grade }) {
     });
   }
 
-  return { goster: v => { kok.hidden = !v; } };
+  return { goster: v => { kok.hidden = !v; if (!v) ac(false); } };
 }
