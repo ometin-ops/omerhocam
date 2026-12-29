@@ -562,6 +562,7 @@
         root: document.getElementById('view-planlama'), yan: document.querySelector('[data-plan-side]'), auth, grade: me.grade,
         videolar: () => videos, kitaplar: () => kitaplar, ilerleme: id => prog[id],
         onForm: acik => { planFormu = acik; destekGoster(); },
+        onDegis: () => plan?.yenile(),
       });
       mountDenemeler({
         root: document.getElementById('view-denemeler'), db,
@@ -1376,7 +1377,7 @@
     function startLessons(student) {
       // Yeni videolar/PDF'ler için sunucuda eşitleme (en fazla 15 dakikada bir çalışır; sonuç anlık dinleyiciyle gelir)
       auth.currentUser?.getIdToken().then(t => fetch('/api/otomatik-ekle', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: JSON.stringify({ islem: 'esitle' }) })).catch(() => {});
-      plan = createLessonPlan(document.getElementById('plan-root'), { me: () => ({ name: me.name, avatarUrl: avatarUrl(me.avatar) }) });
+      plan = createLessonPlan(document.getElementById('plan-root'), { me: () => ({ name: me.name, avatarUrl: avatarUrl(me.avatar) }), isler: t => planlama?.gun(t) || [], onGun: t => planlama?.gunAc(t) });
       // Yalnızca kendi sınıfının ve herkese açık videolar okunur (Firestore okuma sayısı artmasın)
       onSnapshot(query(collection(db, 'videolar'), where('grade', 'in', [...new Set([student.grade || '', 'Tümü', ''])])), snap => {
         videos = snap.docs.map(d => ({ id: d.id, ...d.data() }))

@@ -7,6 +7,7 @@ import { icon } from './ikon.js';
 import { onay } from './onay.js';
 import { konuListesi } from './konular.js';
 import { akilliAc, sureYaz, yeniId } from './akilli-plan.js';
+import { gunPenceresi } from './gunluk.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -139,11 +140,12 @@ const CSS = `
   .pl-kapsam { display: grid; gap: .5rem; margin-top: 1rem; } .pl-kapsam button { padding: .85rem; border-radius: 1rem; background: #FAF4E6; font-weight: 800; font-size: .92rem; color: var(--ink); } .pl-kapsam button:hover { background: #F7EACB; } .pl-kapsam .hep { background: #FFE6E0; color: #B3331F; }
   .pl button:focus-visible, .pl-yan button:focus-visible, .pl-h:focus-visible { outline: 3px solid #FFB400; outline-offset: 1px; }`;
 
-export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => [], kitaplar = () => [], ilerleme = () => null, onForm = () => {} }) {
+export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => [], kitaplar = () => [], ilerleme = () => null, onForm = () => {}, onDegis = () => {} }) {
   if (!document.getElementById('pl-css')) { const s = document.createElement('style'); s.id = 'pl-css'; s.textContent = CSS; document.head.appendChild(s); }
   const GKEY = 'omerhocam-takvim-gorunum';
   let gorunum = 'ay'; try { const g = localStorage.getItem(GKEY); if (['ay', 'hafta', 'gun'].includes(g)) gorunum = g; } catch { /* gizli sekme */ }
-  let secili = bugun(), durum = 'yukleniyor', isler = new Map(), form = null, kaydir = true, bekleyenCizim = false;
+  let pencerede = false;   // form, ana sayfadaki gün penceresinden açıldıysa her ekranda kendi penceresinde durur
+  let secili = bugun(), durum = 'yukleniyor', isler = new Map(), form = null, pencere = null, kaydir = true, bekleyenCizim = false;
   const genis = window.matchMedia('(min-width: 1280px)'), orta = window.matchMedia('(min-width: 768px)');
   root.classList.add('pl');
   const govde = document.createElement('div'), gunEl = document.createElement('div'), formEl = document.createElement('div');
@@ -164,17 +166,17 @@ export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => []
   }
   // Ekran hemen değişir, yazma arkada sırayla yapılır; olmazsa sunucudaki hâli geri yüklenir
   function yaz(veri, yerel) {
-    yerel(); ciz();
+    yerel(); ciz(); onDegis();
     kuyruk = kuyruk.then(() => istek(veri)).catch(async e => {
       window.showToast?.(e.message);
-      try { isler = new Map((await istek({ islem: 'liste' })).isler.map(x => [x.id, x])); ciz(); } catch { /* bağlantı yok */ }
+      try { isler = new Map((await istek({ islem: 'liste' })).isler.map(x => [x.id, x])); ciz(); onDegis(); } catch { /* bağlantı yok */ }
     });
   }
   async function yukle() {
     durum = 'yukleniyor'; ciz();
     try { isler = new Map((await istek({ islem: 'liste' })).isler.map(x => [x.id, x])); durum = 'hazir'; }
     catch (e) { durum = e.message; }
-    ciz();
+    ciz(); onDegis();
   }
   function vardir(x, t) {
     if (t < x.tarih || (x.son && t > x.son) || x.haric?.includes(t)) return false;
@@ -249,6 +251,7 @@ export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => []
     return a.getMonth() === b.getMonth() ? `${a.getDate()}-${b.getDate()} ${AYLAR[a.getMonth()]}` : `${a.getDate()} ${AYLAR[a.getMonth()].slice(0, 3)} - ${b.getDate()} ${AYLAR[b.getMonth()].slice(0, 3)}`;
   }
   function ciz() {
+    pencere?.ciz();
     if (sur?.aktif) { bekleyenCizim = true; return; }   // taşıma sürerken ekran değişmesin
     const eskiKay = govde.querySelector('[data-cz]')?.scrollTop, odak = document.activeElement?.closest?.('.pl [data-sec]')?.dataset.sec;
     const p = pazartesi(bugun()), hafta = KISA.flatMap((_, i) => kayitlar(ekle(p, i))), hb = hafta.filter(x => x.bitti).length;
@@ -276,13 +279,14 @@ export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => []
   }
   function yerlestir() {
     // Gün listesi: geniş ekranda sağ panel; dar ekranda ay ve gün görünümünün altı
-    const icEl = govde.querySelector('[data-ic]'), g = genis.matches;
+    const icEl = govde.querySelector('[data-ic]'), g = genis.matches, yanda = g && !pencerede;
     const goster = !g && gorunum !== 'hafta' && durum === 'hazir';
     icEl?.classList.toggle('hidden', !goster);
-    if (g) { yan.append(gunEl, formEl); if (dlg.open) dlg.close(); }
-    else { if (icEl) icEl.append(gunEl); dlg.append(formEl); if (form && !dlg.open && !root.classList.contains('hidden')) dlg.showModal(); }
-    gunEl.classList.toggle('hidden', g && !!form); formEl.classList.toggle('hidden', !form);
-    onForm(g && !!form);
+    if (g) yan.append(gunEl); else icEl?.append(gunEl);
+    if (yanda) { yan.append(formEl); if (dlg.open) dlg.close(); }
+    else { dlg.append(formEl); if (form && !dlg.open && (pencerede || !root.classList.contains('hidden'))) dlg.showModal(); }
+    gunEl.classList.toggle('hidden', yanda && !!form); formEl.classList.toggle('hidden', !form);
+    onForm(yanda && !!form);
   }
 
   // ---------------------------------------------------------------- form
@@ -313,7 +317,7 @@ export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => []
     formEl.querySelector('[data-mini]').innerHTML = `<div class="mb"><button type="button" data-may="-1" aria-label="Önceki ay">${icon('chevron-left', 'w-5 h-5', 2.6)}</button>${AYLAR[m - 1]} ${y}<button type="button" data-may="1" aria-label="Sonraki ay">${icon('chevron-right', 'w-5 h-5', 2.6)}</button></div>
       <div class="mg">${KISA.map(g => `<i>${g}</i>`).join('')}${Array.from({ length: 42 }, (_, i) => { const t = ekle(ilk, i); return `<button type="button" data-mgun="${t}" class="${t.slice(0, 7) !== form.ay ? 'dis' : ''} ${t === bugun() ? 'bg' : ''}" aria-pressed="${t === form.tarih}" aria-label="${gunAdi(t)}">${tarihOf(t).getDate()}</button>`; }).join('')}</div>`;
   }
-  function formKapat() { form = null; formEl.innerHTML = ''; if (dlg.open) dlg.close(); yerlestir(); }
+  function formKapat() { form = null; pencerede = false; formEl.innerHTML = ''; if (dlg.open) dlg.close(); yerlestir(); }
   dlg.addEventListener('cancel', e => { e.preventDefault(); formKapat(); });
   dlg.addEventListener('click', e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) formKapat(); } });
   formEl.addEventListener('change', e => { if (e.target.name === 'tekrar') formEl.querySelector('[data-son-kutu]').classList.toggle('hidden', e.target.value === 'yok'); });
@@ -485,8 +489,22 @@ export function mountPlanlama({ root, yan, auth, grade = '', videolar = () => []
     const p = ilerleme(m[2]) || {}; return m[1] === 'v' ? (p.izleme_yuzde || 0) >= 90 : !!p.test_toplam;
   }
 
+  // ---------------------------------------------------------------- ana sayfadaki yolda güne tıklanınca açılan pencere
+  const turBul = m => { const k = m.toLocaleLowerCase('tr-TR'); return /ödev/.test(k) ? 'odev' : /sınav|yazılı|deneme/.test(k) ? 'sinav' : /tekrar/.test(k) ? 'tekrar' : /soru|test/.test(k) ? 'soru' : 'ders'; };
+  pencere = gunPenceresi({
+    gunun, durum: () => durum, satir: satirHtml,
+    tikla: e => { if (e.target.closest('[data-is],[data-ekle]')) pencerede = true; tikla(e); },
+    hizliEkle: (m, t) => {
+      const x = { id: yeniId(), tur: turBul(m), baslik: m, ders: dersListesi.find(d => m.toLocaleLowerCase('tr-TR').startsWith(d.toLocaleLowerCase('tr-TR'))) || '', tarih: t, bas: '', bit: '', tekrar: 'yok', son: '', not: '' };
+      yaz({ islem: 'kaydet', is: x }, () => isler.set(x.id, { ...x, kaynak: '', oto: false, tamam: [], haric: [] }));
+      return x.id;
+    },
+  });
+
   yukle();
   return {
+    gun: t => (durum === 'hazir' ? kayitlar(t).map(x => ({ baslik: x.baslik, bitti: !!x.bitti, renk: TURLER[x.tur][2] })) : []),
+    gunAc: t => pencere.ac(t),
     yerlestir, yenile: () => { if (durum === 'hazir') ciz(); },
     goster: () => { if (durum !== 'yukleniyor') { kaydir = true; ciz(); } },   // sekme açılınca (gün değişmiş olabilir, kaydırma ölçülebilir)
     gizle: () => { if (form) formKapat(); },

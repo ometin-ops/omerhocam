@@ -175,6 +175,8 @@ function particles(W, H, P) {
 }
 
 // ---------- Yol ----------
+const PLAN_RENK = { violet: '#FFC629', mint: '#3CC9A6', sky: '#4DB5F0', coral: '#FF8A6B', pink: '#FF7EB3', sun: '#FFC94D' };
+
 export function roadHtml({ days: items, width, season, today, stepsOf, colorFor, me }) {
   const P = PAL[season] || PAL.ilkbahar;
   const W = Math.max(300, Math.round(width));
@@ -222,10 +224,11 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
   const total = n ? lenAt(n - 1) + LEAD : 0;
 
   // durum
-  const state = items.map(({ lessons, d: date }) => {
+  const state = items.map(({ lessons, isler = [], d: date }) => {
     const ss = lessons.map(stepsOf);
     const s = { done: ss.reduce((a, x) => a + x.done, 0), total: ss.reduce((a, x) => a + x.total, 0) };
     const has = lessons.length > 0;
+    if (!has) { s.done = isler.filter(x => x.bitti).length; s.total = isler.length; }   // dersi olmayan günde yüzde, öğrencinin kendi işlerinden
     const main = lessons.find((v, i) => ss[i].done < ss[i].total) || lessons[0];
     return { s, has, main, complete: has && s.total > 0 && s.done === s.total, past: date < today, isToday: date.getTime() === today.getTime() };
   });
@@ -283,7 +286,17 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
 
   // düğümler ve etiketler
   const maxChars = Math.max(10, Math.floor(Math.min(sp - 14, 190) / (sp < 130 ? 6.6 : 7)));
-  const nodes = items.map(({ lessons, d: date }, k) => {
+  const nodes = items.map(({ lessons, isler = [], iso, d: date }, k) => {
+    const gunAttr = iso ? `data-yl-gun="${iso}"` : '', kalan = isler.filter(x => !x.bitti).length;
+    // Öğrencinin kendi planı: kalan iş sayısı (hepsi bittiyse tik) ve sığarsa ilk işlerin adı
+    const rozet = r => !isler.length ? '' : `<g transform="translate(${r} ${r - 1})"><circle r="9.5" fill="${kalan ? '#2D2A4A' : '#1E9C79'}" stroke="#fff" stroke-width="2.5"/>${kalan ? `<text y="3.8" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFC629">${kalan > 9 ? '9+' : kalan}</text>` : '<path d="M-3.6 .2 l2.6 2.7 l4.8 -5.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'}</g>`;
+    const etiketler = () => {
+      if (sp < 108 || !isler.length) return '';
+      const w = Math.min(sp - 8, 158), hf = Math.floor((w - 25) / 5.6), g = isler.length > 2 ? 1 : isler.length;
+      const satir = isler.slice(0, g).map(x => ({ ad: x.baslik.length > hf ? x.baslik.slice(0, hf - 1).trimEnd() + '…' : x.baslik, bitti: x.bitti, renk: PLAN_RENK[x.renk] || '#FFC629' }));
+      if (isler.length > g) satir.push({ ad: `+${isler.length - g} iş daha`, renk: '' });
+      return satir.map((x, i) => `<g transform="translate(${-w / 2} ${44 + i * 22})"><rect width="${w}" height="19" rx="9.5" fill="#fff" opacity="${x.bitti ? .75 : .96}"/>${x.renk ? `<circle cx="11" cy="9.5" r="3.5" fill="${x.bitti ? '#1E9C79' : x.renk}"/>` : ''}<text x="${x.renk ? 19 : w / 2}" y="13.3" ${x.renk ? '' : 'text-anchor="middle"'} font-size="10.5" font-weight="700" fill="${x.renk ? x.bitti ? '#5f7a71' : '#2D2A4A' : '#B5500B'}" ${x.bitti ? 'text-decoration="line-through"' : ''}>${esc(x.ad)}</text></g>`).join('');
+    };
     const { x, y } = pos[k];
     const st = state[k];
     const weekend = date.getDay() === 0 || date.getDay() === 6;
@@ -294,12 +307,12 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
       : `<g class="yl-oz" transform="translate(${r > 15 ? 40 : 0} ${r > 15 ? -44 : -56})"><title>${esc(oz.ad)}</title><circle r="37" fill="#fff" opacity=".92"/><circle r="37" fill="none" stroke="#FFC2C6" stroke-width="2.5"/>${ozelSvg(oz.key, 1.05)}</g>`;
     if (!st.has) {
       const ring = st.isToday ? `<circle r="19" fill="none" stroke="#FF8A6B" stroke-width="2.5" stroke-dasharray="5 4"/>` : '';
-      return `<g transform="translate(${x.toFixed(1)} ${y})" aria-label="${date.getDate()} ${MON3[date.getMonth()]}, ${oz ? esc(oz.ad) : 'ders yok'}">
-        ${ring}<circle r="13" fill="${oz ? '#FFF4F4' : st.past && !st.isToday ? '#F1EFF7' : '#fff'}" stroke="${oz ? '#E30A17' : weekend ? '#FFB3C9' : '#CFCBE0'}" stroke-width="3"/>
-        <text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${oz ? '#C00812' : st.past && !st.isToday ? '#ADA9C2' : '#6E6A8A'}">${date.getDate()}</text>
+      return `<g transform="translate(${x.toFixed(1)} ${y})" ${iso ? `class="yl-node" role="button" tabindex="0" ${gunAttr}` : ''} aria-label="${date.getDate()} ${MON3[date.getMonth()]}, ${oz ? esc(oz.ad) + ', ' : ''}${isler.length ? `${isler.length} iş, ${kalan} kaldı` : 'plan yok'}">
+        <rect x="-24" y="-24" width="48" height="64" rx="20" fill="transparent"/>${ring}<g class="yl-dot"><circle r="13" fill="${oz ? '#FFF4F4' : st.past && !st.isToday ? '#F1EFF7' : '#fff'}" stroke="${oz ? '#E30A17' : weekend ? '#FFB3C9' : '#CFCBE0'}" stroke-width="3"/>
+        <text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${oz ? '#C00812' : st.past && !st.isToday ? '#ADA9C2' : '#6E6A8A'}">${date.getDate()}</text></g>
         ${oz && !st.isToday ? `<g transform="translate(0 34)"><rect x="${-(oz.kisa.length * 3.2) - 7}" y="-11" width="${oz.kisa.length * 6.4 + 14}" height="16" rx="8" fill="#fff" opacity=".92"/><text y="1" text-anchor="middle" font-size="10" font-weight="900" fill="#C00812">${esc(oz.kisa)}</text></g>`
           : `<text y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="${st.isToday ? '#E4573E' : '#8B88A6'}" opacity=".9">${st.isToday ? 'BUGÜN' : DAY3[date.getDay()]}</text>`}
-        ${ozArt(13)}
+        ${ozArt(13)}${rozet(12)}${etiketler()}
       </g>`;
     }
     const v = st.main;
@@ -325,14 +338,14 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
     const todayRing = st.isToday && !isCur ? `<circle r="26" fill="none" stroke="#FF8A6B" stroke-width="2.5" stroke-dasharray="5 4"/>` : '';
     const ly = 44;
     const lw = Math.min(sp, 196) - 8;
-    return `<a href="${href}" class="yl-node" aria-label="${esc(v.title)}, ${esc(meta)}${st.complete ? ', tamamlandı' : ''}">
+    return `<a href="${href}" class="yl-node" ${gunAttr} aria-label="${esc(v.title)}, ${esc(meta)}${st.complete ? ', tamamlandı' : ''}">
       <g transform="translate(${x.toFixed(1)} ${y})">
         <circle r="30" fill="transparent"/>
-        ${todayRing}<g class="yl-dot">${dot}</g>${ozArt(oz && oz.key === 'yilbasi' ? 20 : 23)}
+        ${todayRing}<g class="yl-dot">${dot}</g>${ozArt(oz && oz.key === 'yilbasi' ? 20 : 23)}${rozet(17)}
         <g class="yl-label">
           <rect x="${-lw / 2}" y="${ly - 14}" width="${lw}" height="${lines.length > 1 ? 54 : 38}" rx="12" fill="#fff" opacity=".88"/>
-          <circle cx="${-(meta.length * 3.1) - 6}" cy="${ly - 3.5}" r="3.6" fill="${color}"/>
-          <text y="${ly}" text-anchor="middle" font-size="11" font-weight="800" fill="${oz ? '#C00812' : '#8B88A6'}">${esc(oz ? `${date.getDate()} ${MON3[date.getMonth()]} · ${oz.kisa}` : meta)}${st.isToday ? ' · BUGÜN' : ''}</text>
+          <circle cx="${-((oz ? meta.length + oz.kisa.length - 3 : st.isToday ? 14 : meta.length) * 3.1) - 6}" cy="${ly - 3.5}" r="3.6" fill="${color}"/>
+          <text y="${ly}" text-anchor="middle" font-size="11" font-weight="800" fill="${oz ? '#C00812' : '#8B88A6'}">${esc(oz ? `${date.getDate()} ${MON3[date.getMonth()]} · ${oz.kisa}` : st.isToday ? `${date.getDate()} ${MON3[date.getMonth()]} · BUGÜN` : meta)}</text>
           ${lines.map((l, li) => `<text y="${ly + 16 + li * 16}" text-anchor="middle" font-size="${sp < 130 ? 12 : 13}" font-weight="800" fill="${li && lessons.length > 1 ? '#B5500B' : '#2D2A4A'}">${esc(l)}</text>`).join('')}
         </g>
       </g></a>`;
@@ -362,7 +375,7 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
   }
 
   const roadD = esc(d);
-  return `<svg class="yl-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Ders yolu" style="display:block;width:100%;height:auto">${OZ_DEFS}
+  return `<svg class="yl-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="Aylık yol" style="display:block;width:100%;height:auto">${OZ_DEFS}
     <defs>
       <linearGradient id="ylSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky[0]}"/><stop offset="1" stop-color="${P.sky[1]}"/></linearGradient>
     </defs>
@@ -378,10 +391,10 @@ export function roadHtml({ days: items, width, season, today, stepsOf, colorFor,
     ${traveled > 0 ? `<path d="${roadD}" fill="none" stroke="#FFB400" stroke-width="6" stroke-linecap="round" stroke-dasharray="${traveled.toFixed(1)} ${(total + 999).toFixed(0)}"/>` : ''}
     ${sign}${endX ? finish(endX + (last.ltr ? 10 : -10), last.y - 24) : ''}`}
     ${decor.join('')}
-    ${anyLesson ? '' : `<g transform="translate(${W / 2} ${TOP - 52})">
+    ${anyLesson || items.some(x => x.isler?.length) ? '' : `<g transform="translate(${W / 2} ${TOP - 52})">
       <rect x="-150" y="-26" width="300" height="52" rx="18" fill="#fff" opacity=".92"/>
-      <text y="-4" text-anchor="middle" font-size="14" font-weight="800" fill="#2D2A4A">Bu ay için planlanmış ders yok</text>
-      <text y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8B88A6">Ömer Hoca tarih verdikçe duraklar yola eklenecek</text></g>`}
+      <text y="-4" text-anchor="middle" font-size="14" font-weight="800" fill="#2D2A4A">Bir güne dokun</text>
+      <text y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8B88A6">O gün yapacaklarını gör, yenilerini ekle</text></g>`}
     ${nodes}
     ${here}
     ${particles(W, H, P)}
@@ -393,7 +406,7 @@ export const ROAD_CSS = `
   .yl-node { cursor: pointer; }
   .yl-node .yl-dot { transition: transform .18s; transform-box: fill-box; transform-origin: center; }
   .yl-node:hover .yl-dot, .yl-node:focus-visible .yl-dot { transform: scale(1.12); }
-  .yl-node:focus-visible { outline: none; }
+  .yl-node:focus { outline: none; } .yl-node:focus-visible .yl-dot { filter: drop-shadow(0 0 0 #2D2A4A) drop-shadow(0 0 5px #2D2A4A); }
   .yl-node:focus-visible .yl-label rect { stroke: #FFC629; stroke-width: 2; }
   .yl-pulse { transform-box: fill-box; transform-origin: center; animation: ylPulse 1.8s ease-out infinite; }
   @keyframes ylPulse { from { transform: scale(.8); opacity: .45; } to { transform: scale(1.6); opacity: 0; } }

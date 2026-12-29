@@ -21,39 +21,81 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-handwriting { font-family: 'Caveat', cursive; }
-    .secenek { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.1rem 1.15rem; border-radius: 1.6rem; background: #FFF9E8; box-shadow: inset 0 0 0 2px #FBE9BF; text-align: left; transition: transform .15s, box-shadow .15s, background .15s; }
+    body { background: radial-gradient(60rem 34rem at 12% -8%, #FFE08A 0, transparent 70%), radial-gradient(52rem 32rem at 96% 108%, #FFAE2B 0, transparent 68%), #FFC629; }
+    /* Aşama çizelgesi */
+    .asama { display: flex; width: min(38rem, 100%); margin: 0 auto; }
+    .asama li { position: relative; flex: 1; display: flex; justify-content: center; }
+    .asama li + li::before, .asama li + li::after { content: ''; position: absolute; top: 1.3rem; height: .3rem; border-radius: 1rem; left: calc(-50% + 1.9rem); width: calc(100% - 3.8rem); background: rgba(255,255,255,.6); }
+    .asama li + li::after { background: #2D2A4A; transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.3,.8,.3,1); }
+    .asama li.dolu::after { transform: scaleX(1); }
+    .asama a { display: flex; flex-direction: column; align-items: center; gap: .4rem; border-radius: 1rem; padding: 0 .35rem .2rem; text-align: center; }
+    .asama .no { width: 2.9rem; height: 2.9rem; border-radius: 9999px; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; background: rgba(255,255,255,.6); color: #6b4a00; transition: background .3s, color .3s, box-shadow .3s; }
+    .asama .simdi .no { background: #fff; color: #2D2A4A; box-shadow: 0 0 0 .3rem #2D2A4A; }
+    .asama .bitti .no { background: #2D2A4A; color: #FFC629; }
+    .asama .bitti .no svg { animation: tik .4s cubic-bezier(.3,1.6,.5,1) both; }
+    @keyframes tik { from { transform: scale(0) rotate(-30deg); } }
+    .asama b { font-size: .95rem; font-weight: 800; line-height: 1.2; color: #2D2A4A; } .asama small { display: block; min-height: 1.1rem; font-size: .8rem; font-weight: 700; color: #5c4100; }
+    .asama a[href]:hover .no { box-shadow: 0 0 0 .25rem rgba(45,42,74,.25); }
+    /* Yan yana açılan panolar: yeni pano bir öncekinin arkasından kayarak çıkar */
+    .panolar { --w: min(23rem, calc((100vw - 6rem) / 3)); display: flex; justify-content: center; align-items: stretch; }
+    .pano { position: relative; width: 0; margin-left: 0; opacity: 0; visibility: hidden; }
+    .pano.acik { width: var(--w); opacity: 1; visibility: visible; } .pano.acik + .pano.acik { margin-left: 1.25rem; }
+    .pano:nth-child(1) { z-index: 3; } .pano:nth-child(2) { z-index: 2; } .pano:nth-child(3) { z-index: 1; }
+    .pano-ic { width: var(--w); height: 100%; min-height: 25.5rem; padding: 1.9rem 1.6rem; border-radius: 2.2rem; background: #fff; box-shadow: 0 30px 50px -30px rgba(120,72,0,.55); transform: translateX(-65%) scale(.94); }
+    .pano.acik .pano-ic { transform: none; }
+    .hazir .pano { transition: width .5s cubic-bezier(.3,.9,.3,1), margin .5s cubic-bezier(.3,.9,.3,1), opacity .3s, visibility .5s; } .hazir .pano-ic { transition: transform .5s cubic-bezier(.3,.9,.3,1); }
+    .hazir .degisti > * { animation: gir .35s ease both; } @keyframes gir { from { opacity: 0; transform: translateY(.6rem); } }
+    .pano h1, .pano h2 { font-family: 'Caveat', cursive; font-weight: 700; font-size: 2.7rem; line-height: 1; color: var(--vurgu, #B5500B); text-align: center; outline: none; }
+    .pano .alt { margin: .55rem 0 1.4rem; text-align: center; font-size: .92rem; font-weight: 600; line-height: 1.5; color: #56526f; }
+    .secenekler { display: grid; gap: .8rem; }
+    .secenek { display: flex; align-items: center; gap: .9rem; width: 100%; padding: 1.05rem; border-radius: 1.5rem; background: #FFF9E8; box-shadow: inset 0 0 0 2px #FBE9BF; text-align: left; transition: transform .15s, box-shadow .2s, background .2s; }
     .secenek:hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 0 0 2px #FFC629, 0 16px 28px -20px rgba(222,150,0,.8); }
-    .secenek:focus-visible, .geri:focus-visible, .btn-g:focus-visible { outline: 3px solid #FFC629; outline-offset: 3px; }
-    .secenek .kutu { width: 3.4rem; height: 3.4rem; border-radius: 1.2rem; display: grid; place-items: center; flex-shrink: 0; }
-    .secenek b { display: block; font-size: 1.15rem; font-weight: 800; color: #1e1b3a; line-height: 1.2; }
+    .secenek[aria-current] { background: #FFF1C7; box-shadow: inset 0 0 0 3px #FFC629; transform: none; }
+    .secenek:focus-visible, .asama a:focus-visible, .btn-g:focus-visible, .alt-link:focus-visible { outline: 3px solid #2D2A4A; outline-offset: 3px; }
+    .secenek .kutu { width: 3.2rem; height: 3.2rem; border-radius: 1.1rem; display: grid; place-items: center; flex-shrink: 0; }
+    .secenek b { display: block; font-size: 1.1rem; font-weight: 800; color: #1e1b3a; line-height: 1.2; }
     .secenek small { display: block; font-size: .82rem; font-weight: 600; color: #5f5b7d; line-height: 1.4; margin-top: .2rem; }
+    .secenek .uc { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 9999px; display: grid; place-items: center; color: var(--vurgu, #B5500B); } .secenek[aria-current] .uc { background: #2D2A4A; color: #FFC629; }
+    @media (min-width: 1024px) { .pano-ic { display: flex; flex-direction: column; } .secenekler { flex: 1; grid-auto-rows: minmax(0, 9rem); } .google-kutu { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 2.5rem; } }
+    .secenek[aria-current] .kutu { background: #fff !important; }
+    /* Telefon ve tablet: önceki seçimler üstte ikili düğme olarak kalır, sıradaki aşama altta açılır */
+    @media (max-width: 1023px) {
+      .panolar { --w: 100%; flex-direction: column; width: min(28rem, 100%); margin: 0 auto; }
+      .pano { display: none; } .pano.acik { display: block; } .pano.acik + .pano.acik { margin: .75rem 0 0; }
+      .pano-ic, .pano.acik .pano-ic { min-height: 0; transform: none; padding: 1.7rem 1.3rem; } .hazir .pano.yeni .pano-ic { animation: gir .4s ease both; }
+      .pano.gecti .pano-ic { padding: .5rem; border-radius: 1.6rem; } .pano.gecti h1, .pano.gecti h2, .pano.gecti .alt, .pano.gecti small, .pano.gecti .uc { display: none; }
+      .pano.gecti .secenekler { grid-template-columns: 1fr 1fr; gap: .5rem; } .pano.gecti .secenek { padding: .55rem .6rem; gap: .6rem; border-radius: 1.2rem; } .pano.gecti .kutu { width: 2.2rem; height: 2.2rem; border-radius: .8rem; } .pano.gecti .kutu svg { width: 1.2rem; height: 1.2rem; } .pano.gecti b { font-size: .92rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hazir .pano, .hazir .pano-ic, .asama li + li::after { transition: none; } .hazir .degisti > *, .hazir .pano.yeni .pano-ic, .asama .bitti .no svg { animation: none; } }
     .btn-g { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; padding: .95rem 1rem; border-radius: 1.1rem; background: #fff; box-shadow: inset 0 0 0 2px #EBDDBB; font-weight: 800; color: #1e1b3a; transition: background .15s, box-shadow .15s; }
     .btn-g:hover { background: #FFF9E8; box-shadow: inset 0 0 0 2px #FFC629; } .btn-g:disabled { opacity: .6; cursor: not-allowed; }
     .alan { width: 100%; padding: .75rem 1rem; border-radius: 1rem; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600; }
     .alan:focus { outline: none; box-shadow: 0 0 0 2px #FFC629; border-color: transparent; }
-    @keyframes draw-line { to { stroke-dashoffset: 0; } }
-    .handwriting-underline { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw-line 1s cubic-bezier(0.4,0,0.2,1) .2s forwards; }
   </style>
 </head>
-<body class="bg-[#FFC629] min-h-screen flex flex-col text-slate-800 selection:bg-[#2D2A4A] selection:text-[#FFC629]">
+<body class="min-h-screen flex flex-col text-slate-800 selection:bg-[#2D2A4A] selection:text-[#FFC629]">
 
 
-  <header class="relative w-full px-5 sm:px-8 md:px-12 py-4 sm:py-5 flex items-center justify-center">
+  <header class="relative w-full px-5 sm:px-8 md:px-12 pt-5 pb-4 sm:pt-6 sm:pb-6 flex items-center justify-center">
     <a href="/" aria-label="Ana Sayfa">
       <img src="/logo.png" alt="Ömer Hoca" class="h-8 sm:h-9 md:h-11 w-auto object-contain hover:scale-105 transition-transform" />
     </a>
   </header>
 
-  <main class="relative flex-1 flex items-center justify-center p-4 pb-12">
-  <div class="relative max-w-md w-full">
-  <div class="relative bg-white rounded-[2.5rem] p-6 sm:p-8 md:p-10 w-full shadow-2xl shadow-amber-900/20">
-    <div id="ekran" aria-live="polite"><p class="text-center font-bold text-slate-500 py-16">Yükleniyor...</p></div>
-    <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
-      <a href="/" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors py-1">← Ana Sayfa</a>
-      <button id="admin-login-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors py-1">Yönetici girişi</button>
+  <main class="relative flex-1 flex flex-col px-4 pb-10">
+    <ol id="asama" class="asama" aria-label="Giriş aşamaları"></ol>
+    <div class="flex-1 flex flex-col justify-center py-6 sm:py-8">
+      <div id="genel" class="w-full max-w-md mx-auto"></div>
+      <div id="panolar" class="panolar" aria-live="polite">
+        <section class="pano acik"><div class="pano-ic"><p class="text-center font-bold text-slate-500 py-16">Yükleniyor...</p></div></section>
+        <section class="pano"><div class="pano-ic"></div></section>
+        <section class="pano"><div class="pano-ic"></div></section>
+      </div>
     </div>
-  </div>
-  </div>
+    <div class="flex items-center justify-center gap-8">
+      <a href="/" class="alt-link rounded-lg text-sm font-extrabold text-[#2D2A4A] hover:underline py-2 px-1">← Ana Sayfa</a>
+      <button id="admin-login-btn" type="button" class="alt-link rounded-lg text-sm font-extrabold text-[#2D2A4A] hover:underline py-2 px-1">Yönetici girişi</button>
+    </div>
   </main>
 
   <script type="module">
@@ -69,25 +111,27 @@
     canliBasla();
     const SISTEM_ADI = 'Sisteme Giriş';
 
-    // Adresteki # bölümü hangi adımda olunduğunu söyler; tarayıcının geri tuşu bir önceki adıma döner
+    // Adresteki # bölümü hangi aşamada olunduğunu söyler: '' > alan (ozel) > alan-kişi (ozel-ogrenci).
+    // Her aşama yanda ayrı bir panoda açılır; önceki panolar ekranda kalır ve seçim oradan değiştirilebilir.
     const ADIM = {
       '': { baslik: 'Giriş Yap', alt: 'Nereye girmek istiyorsun?', sec: [
         ['ozel', 'Özel Ders', 'Ömer Hoca\'dan özel ders alan öğrenciler ve velileri', 'graduation-cap', '#FFF1C7', '#B5500B'],
         ['sistem', SISTEM_ADI, 'Videolar, testler, yazılılar ve takvim. Herkese açık', 'play-circle', '#EAFBC4', '#4d6b00'] ] },
-      ozel: { baslik: 'Özel Ders', alt: 'Kim giriş yapıyor?', geri: '', sec: [
+      ozel: { baslik: 'Özel Ders', alt: 'Kim giriş yapıyor?', sec: [
         ['ozel-ogrenci', 'Öğrenci', 'Telefon numaran ve şifrenle gir', 'book-open', '#FFF1C7', '#B5500B'],
         ['ozel-veli', 'Veli', 'Çocuğunuzun durumunu takip edin', 'users', '#FFEDE6', '#C9482A'] ] },
-      sistem: { baslik: SISTEM_ADI, alt: 'Kim giriş yapıyor?', geri: '', sec: [
+      sistem: { baslik: SISTEM_ADI, alt: 'Kim giriş yapıyor?', sec: [
         ['sistem-ogrenci', 'Öğrenci', 'Google hesabınla gir', 'book-open', '#FFF1C7', '#B5500B'],
         ['sistem-veli', 'Veli', 'Kendi Google hesabınızla girin', 'users', '#FFEDE6', '#C9482A'] ] },
-      'ozel-ogrenci': { baslik: 'Öğrenci Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.', geri: 'ozel', telefon: '@ogrenci.omerhocam.com', not: 'Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.' },
-      'ozel-veli': { baslik: 'Veli Girişi', ust: 'Özel Ders', alt: 'Kayıtlı telefon numaranız ve size verilen şifre ile giriş yapın.', geri: 'ozel', telefon: '@veli.omerhocam.com', not: 'Hesabınız yok ya da şifrenizi unuttunuz mu? Ömer Hoca\'ya ulaşın.' },
-      'sistem-ogrenci': { baslik: 'Öğrenci Girişi', ust: SISTEM_ADI, alt: 'Google hesabınla tek dokunuşla gir. İlk girişinde sınıfını seçeceksin.', geri: 'sistem', google: 'ogrenci' },
-      'sistem-veli': { baslik: 'Veli Girişi', ust: SISTEM_ADI, alt: 'Kendi Google hesabınızla giriş yapın. İlk girişte çocuğunuzun size gönderdiği bağlantı ya da 6 haneli kod gerekir; onu Profilim sayfasındaki "Velimi ekle" düğmesiyle oluşturur.', geri: 'sistem', google: 'veli' },
+      'ozel-ogrenci': { baslik: 'Öğrenci Girişi', alt: 'Kayıtlı telefon numaran ve sana verilen şifre ile giriş yap.', telefon: '@ogrenci.omerhocam.com', not: 'Hesabın yok ya da şifreni unuttun mu? Ömer Hocana ulaş.' },
+      'ozel-veli': { baslik: 'Veli Girişi', alt: 'Kayıtlı telefon numaranız ve size verilen şifre ile giriş yapın.', telefon: '@veli.omerhocam.com', not: 'Hesabınız yok ya da şifrenizi unuttunuz mu? Ömer Hoca\'ya ulaşın.' },
+      'sistem-ogrenci': { baslik: 'Öğrenci Girişi', alt: 'Google hesabınla tek dokunuşla gir. İlk girişinde sınıfını seçeceksin.', google: 'ogrenci' },
+      'sistem-veli': { baslik: 'Veli Girişi', alt: 'Kendi Google hesabınızla giriş yapın. İlk girişte çocuğunuzun size gönderdiği bağlantı ya da 6 haneli kod gerekir; onu Profilim sayfasındaki "Velimi ekle" düğmesiyle oluşturur.', google: 'veli' },
     };
     const G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.5-4.8 7.200l7.7 6C44.4 38 47 31.8 47 24.500z"/><path fill="#FBBC05" d="M10.5 28.600a14.5 14.5 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.900l-8 6.200C6.5 42.6 14.6 48 24 48z"/></svg>';
 
-    const ekran = document.getElementById('ekran');
+    const panolar = [...document.querySelectorAll('.pano')], genel = document.getElementById('genel');
+    const ekran = panolar[2].firstElementChild;   // giriş ve kayıt formunun panosu
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // Çocuğun gönderdiği bağlantı: kodu sakla, adresten sil, veli girişini aç
     const davet = location.hash.match(/^#veli-([A-Za-z0-9]{8})$/);
@@ -95,36 +139,55 @@
     const adim = () => ADIM[location.hash.slice(1)] ? location.hash.slice(1) : '';
     let busy = false, kayitta = false;
 
-    const bas = (a) => `
-      ${a.geri !== undefined ? `<a href="#${a.geri}" class="geri inline-flex items-center gap-1.5 -ml-1 mb-3 px-2.5 py-1.5 rounded-full text-sm font-extrabold text-[var(--vurgu,#B5500B)] hover:bg-[#FFF3D1]">${icon('arrow-left', 'w-4 h-4', 2.6)}Geri</a>` : ''}
-      <div class="text-center">
-        ${a.ust ? `<p class="text-sm font-extrabold text-slate-500">${esc(a.ust)}</p>` : ''}
-        <h1 class="font-handwriting text-[var(--vurgu,#B5500B)] text-5xl leading-none" tabindex="-1">${esc(a.baslik)}</h1>
-        <svg class="w-40 h-3 text-[var(--vurgu,#B5500B)] mx-auto mt-1 mb-3" viewBox="0 0 100 12" fill="none" aria-hidden="true"><path class="handwriting-underline" d="M3 8.5C28 11.5 72 10.5 97 3.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" /></svg>
-        <p class="text-sm font-semibold text-slate-600 mb-6 leading-relaxed">${esc(a.alt)}</p>
-      </div>`;
+    const bas = (a, h = 'h2') => `<${h} tabindex="-1">${esc(a.baslik)}</${h}><p class="alt">${esc(a.alt)}</p>`;
+    const secenekler = (a, secili, git) => `<div class="secenekler">${a.sec.map(([k, ad, alt, ik, zemin, renk]) => `
+      <a href="#${git(k)}" class="secenek" ${k === secili ? 'aria-current="true"' : ''}><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="uc">${k === secili ? icon('check', 'w-4 h-4', 3.4) : icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
     const HATA = '<p id="error-box" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3" role="alert"></p>';
     const ANA = 'w-full bg-[#FFC629] hover:bg-[#FFB400] text-[#2D2A4A] font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed';
 
     function showError(msg) {
+      if (!panolar[2].classList.contains('acik')) { genel.innerHTML = `<p class="mb-5 text-sm font-bold text-red-700 bg-white rounded-2xl px-4 py-3 text-center shadow-lg" role="alert">${esc(msg)}</p>`; return; }
       let b = document.getElementById('error-box');
       if (!b) { ekran.insertAdjacentHTML('beforeend', `<div class="mt-4">${HATA}</div>`); b = document.getElementById('error-box'); }
       b.textContent = msg; b.classList.remove('hidden');
     }
-    const hataSil = () => document.getElementById('error-box')?.classList.add('hidden');
+    const hataSil = () => { genel.innerHTML = ''; document.getElementById('error-box')?.classList.add('hidden'); };
+
+    function asamaCiz(no, alan, kisi) {
+      const ad = (a, k) => ADIM[a]?.sec.find(x => x[0] === k)?.[1] || '';
+      const l = [['Giriş yeri', ad('', alan), ''], ['Kim giriyor?', ad(alan, kisi && `${alan}-${kisi}`), alan], [kayitta ? 'Bilgilerin' : 'Giriş', '', null]];
+      document.getElementById('asama').innerHTML = l.map(([b, deger, git], i) => `<li class="${i < no ? 'bitti' : i === no ? 'simdi' : ''}" ${i === no ? 'aria-current="step"' : ''}>
+        <a ${i < no ? `href="#${git}" aria-label="${b}: ${esc(deger)}. Değiştir"` : ''}><span class="no">${i < no ? icon('check', 'w-5 h-5', 3.4) : i + 1}</span><span><b>${b}</b><small>${i < no ? esc(deger) : ''}</small></span></a></li>`).join('');
+      // çizgi, eklendikten bir kare sonra dolar ki ilerleme görünsün
+      const li = [...document.querySelectorAll('#asama li')];
+      li.forEach((x, i) => { if (i && i <= Math.min(no, sonNo)) x.classList.add('dolu'); });
+      document.getElementById('asama').offsetWidth;
+      li.forEach((x, i) => x.classList.toggle('dolu', i > 0 && i <= no));
+    }
+    let sonNo = 0, sonAlan = '', sonAdim = '';
+    // Panonun içini değiştirir; içerik gerçekten değiştiyse yumuşak bir geçişle
+    function doldur(i, html, gecis) { const p = panolar[i].firstElementChild; p.innerHTML = html; p.classList.remove('degisti'); if (gecis) { p.offsetWidth; p.classList.add('degisti'); } }
 
     function ciz() {
-      kayitta = false;
-      const a = { ...ADIM[adim()] };
+      kayitta = false; genel.innerHTML = '';
+      const simdi = adim(), [alan, kisi = ''] = simdi.split('-'), no = kisi ? 2 : alan ? 1 : 0;
+      const tel = document.getElementById('phone')?.value || '';
+      doldur(0, bas(ADIM[''], 'h1') + secenekler(ADIM[''], alan, k => kisi ? `${k}-${kisi}` : k));   // alan değişince öğrenci/veli seçimi korunur
+      if (alan) doldur(1, bas(ADIM[alan]) + secenekler(ADIM[alan], simdi, k => k), no >= 1 && sonNo >= 1 && alan !== sonAlan);
+      if (kisi) { girisCiz({ ...ADIM[simdi] }, tel); if (sonNo === 2 && simdi !== sonAdim) { ekran.classList.remove('degisti'); ekran.offsetWidth; ekran.classList.add('degisti'); } }
+      panolar.forEach((p, i) => {
+        p.classList.toggle('yeni', i <= no && i > sonNo); p.classList.toggle('acik', i <= no); p.classList.toggle('gecti', i < no); p.inert = i > no;
+      });
+      asamaCiz(no, alan, kisi);
+      sonNo = no; sonAlan = alan; sonAdim = simdi;
+    }
+    function girisCiz(a, tel) {
       if (a.google === 'veli' && kodOku()) a.alt = 'Çocuğunuz sizi veli olarak ekledi. Bağlanmak için kendi Google hesabınızla giriş yapın.';
-      if (a.sec) {
-        ekran.innerHTML = bas(a) + `<div class="space-y-3">${a.sec.map(([h, ad, alt, ik, zemin, renk]) => `
-          <a href="#${h}" class="secenek"><span class="kutu" style="background:${zemin};color:${renk}">${icon(ik, 'w-7 h-7', 2.1)}</span><span class="flex-1 min-w-0"><b>${esc(ad)}</b><small>${esc(alt)}</small></span><span class="text-[var(--vurgu,#B5500B)]">${icon('chevron-right', 'w-5 h-5', 2.8)}</span></a>`).join('')}</div>`;
-      } else if (a.telefon) {
+      if (a.telefon) {
         ekran.innerHTML = bas(a) + `
           <form id="login-form" class="space-y-4" novalidate>
             <div><label for="phone" class="block text-sm font-bold text-gray-700 mb-1.5">Telefon Numarası</label>
-              <input type="tel" id="phone" autocomplete="username" inputmode="tel" required class="alan" placeholder="05XX XXX XX XX"></div>
+              <input type="tel" id="phone" autocomplete="username" inputmode="tel" required class="alan" placeholder="05XX XXX XX XX" value="${esc(tel)}"></div>
             <div><label for="password" class="block text-sm font-bold text-gray-700 mb-1.5">Şifre</label>
               <div class="relative"><input type="password" id="password" autocomplete="current-password" required class="alan !pr-20" placeholder="Şifre">
               <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-600 hover:text-slate-900 px-2 py-1">Göster</button></div></div>
@@ -134,19 +197,20 @@
           <p class="text-xs font-medium text-slate-600 text-center mt-5 leading-relaxed">${esc(a.not)}</p>`;
         telefonForm(a);
       } else {
-        ekran.innerHTML = bas(a) + `<div class="space-y-4">${HATA}<button type="button" id="google-btn" class="btn-g">${G}Google ile giriş yap</button></div>`;
+        ekran.innerHTML = bas(a) + `<div class="google-kutu space-y-4">${HATA}<button type="button" id="google-btn" class="btn-g">${G}Google ile giriş yap</button></div>`;
         document.getElementById('google-btn').addEventListener('click', () => googleGir(a.google));
       }
     }
     // Hesabını silip gelen kişiye bir kez bilgi ver
     function silindiBilgisi() {
       try { if (!sessionStorage.getItem('hesap-silindi')) return; sessionStorage.removeItem('hesap-silindi'); } catch { return; }
-      ekran.insertAdjacentHTML('afterbegin', '<p class="mb-5 text-sm font-bold text-[#11604C] bg-[#DDF7EF] rounded-xl px-4 py-3 text-center" role="status">Hesap ve bilgileri kalıcı olarak silindi.</p>');
+      genel.innerHTML = ('<p class="mb-5 text-sm font-bold text-[#11604C] bg-[#DDF7EF] rounded-xl px-4 py-3 text-center" role="status">Hesap ve bilgileri kalıcı olarak silindi.</p>');
     }
     window.addEventListener('hashchange', async () => {
       if (kayitta) await signOut(auth);      // kayıt yarım bırakıldı
       ciz();
-      ekran.querySelector('h1')?.focus({ preventScroll: true });
+      panolar[sonNo].querySelector('h1, h2')?.focus({ preventScroll: true });
+      if (innerWidth < 1024) scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // Oturum açıldıktan sonra doğru panele gönderir. Dönen değer false ise kullanıcı bu sayfada kalır.
@@ -164,6 +228,7 @@
     }
 
     function kayitFormu(user) {
+      if (!adim().includes('-')) { history.replaceState(null, '', '#sistem-ogrenci'); ciz(); }
       ekran.innerHTML = bas({ baslik: 'Hoş geldin!', alt: 'Sana uygun dersleri gösterebilmemiz için iki bilgi yeterli.' }) + `
         <form id="kayit-form" class="space-y-4" novalidate>
           <div><label for="ad" class="block text-sm font-bold text-gray-700 mb-1.5">Öğrencinin adı soyadı</label><input id="ad" class="alan" maxlength="60" autocomplete="name" value="${esc(user.displayName || '')}"></div>
@@ -174,6 +239,7 @@
           <button type="button" id="vazgec" class="w-full text-sm font-bold text-slate-600 hover:text-slate-900 py-1">Başka hesapla gir</button>
         </form>`;
       kayitta = true;
+      asamaCiz(2, ...adim().split('-'));
       document.getElementById('vazgec').addEventListener('click', async () => { await signOut(auth); ciz(); });
       document.getElementById('kayit-form').addEventListener('submit', async e => {
         e.preventDefault(); hataSil();
@@ -257,6 +323,7 @@
 
     // Zaten giriş yapmışsa paneline gönder (davet bağlantısıyla gelen veli hesabını kendisi seçer)
     ciz();
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('hazir')));
     silindiBilgisi();
     let ilk = true;
     onAuthStateChanged(auth, user => {

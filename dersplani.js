@@ -1,6 +1,7 @@
 // Aylık ders planı: tarih verilmiş ders videolarını iki görünümle gösterir:
 //  Bilet: haftalara göre bilet kartları · Yol: kıvrılan, mevsimli bir yol üstünde duraklar
-// const plan = createLessonPlan(root, { me: () => ({ name, avatarUrl }) }); plan.update(videos, progressByVideoId)
+// opts.isler(iso) -> öğrencinin o günkü kendi planları; opts.onGun(iso) -> güne tıklanınca
+// const plan = createLessonPlan(root, { me: () => ({ name, avatarUrl }), isler, onGun }); plan.update(videos, progressByVideoId)
 
 import { icon } from './ikon.js';
 import { roadHtml, ROAD_CSS, ROAD_SEASONS } from './yol.js';
@@ -64,6 +65,7 @@ function injectStyles() {
     .vw button:hover { color: #2D2A4A; }
     .vw button.is-on { background: #2D2A4A; color: #fff; }
     .dp-day { position: relative; }
+    .dp-day[data-yl-gun] { cursor: pointer; transition: transform .15s, box-shadow .15s; } .dp-day[data-yl-gun]:hover { transform: translateY(-2px); box-shadow: 0 10px 18px -10px rgba(45,42,74,.4); } .dp-day:focus-visible { outline: 3px solid #2D2A4A; outline-offset: 1px; }
     .dp-day.is-oz { border-color: #FFC2C6; background: #FFF6F6; }
     .dp-oz { position: absolute; top: -1.15rem; right: -.55rem; z-index: 2; filter: drop-shadow(0 3px 4px rgba(45,42,74,.18)); pointer-events: none; }
     .dp-ozcard { display: flex; align-items: center; gap: .9rem; padding: .75rem 1rem; border-radius: 1.25rem; background: linear-gradient(90deg, #FFF1F1, #fff 70%); border: 2px solid #FFD5D8; }
@@ -134,6 +136,13 @@ export function createLessonPlan(root, opts = {}) {
       if (mode === 'yol' && w && Math.abs(w - lastW) > 24) render();
     }).observe(root);
   }
+  // Güne tıklama (Ctrl/Cmd ile ders bağlantısı yeni sekmede açılabilir)
+  const weeksEl = $('[data-weeks]'), gunAc = e => {
+    const g = e.target.closest('[data-yl-gun]'); if (!g || !opts.onGun || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); opts.onGun(g.dataset.ylGun);
+  };
+  weeksEl.addEventListener('click', gunAc);
+  weeksEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') gunAc(e); });
   root.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
     view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.nav), 1);
     render();
@@ -196,8 +205,8 @@ export function createLessonPlan(root, opts = {}) {
     // Ayın tüm günleri (dersi olmayan günler de görünsün)
     const daysIn = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
     const allDays = Array.from({ length: daysIn }, (_, i) => {
-      const d = new Date(view.getFullYear(), view.getMonth(), i + 1);
-      return { d, lessons: inMonth.filter(x => x.d.getDate() === i + 1).map(x => x.v) };
+      const d = new Date(view.getFullYear(), view.getMonth(), i + 1), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+      return { d, iso, isler: opts.isler?.(iso) || [], lessons: inMonth.filter(x => x.d.getDate() === i + 1).map(x => x.v) };
     });
 
     if (mode === 'yol') {
@@ -233,13 +242,13 @@ export function createLessonPlan(root, opts = {}) {
       const wDone = items.filter(x => { const s = stepsOf(x.v); return s.done === s.total; }).length;
       const strip = cells.map((d, i) => {
         const out = d.getMonth() !== view.getMonth();
-        const ls = out ? [] : allDays[d.getDate() - 1].lessons;
-        const done = ls.length && ls.every(v => { const s = stepsOf(v); return s.done === s.total; });
+        const gn = out ? null : allDays[d.getDate() - 1], ls = gn?.lessons || [], pl = gn?.isler || [];
+        const done = ls.length + pl.length && ls.every(v => { const s = stepsOf(v); return s.done === s.total; }) && pl.every(x => x.bitti);
         const isT = d.getTime() === today.getTime();
-        const cls = ['dp-day', out ? 'is-out' : '', ls.length ? 'has' : '', done ? 'is-done' : '', isT ? 'is-today' : '', i > 4 ? 'is-we' : ''].join(' ');
-        const dots = ls.slice(0, 3).map(v => `<i style="background:${colorFor(v.konu || v.title)}"></i>`).join('');
+        const cls = ['dp-day', out ? 'is-out' : '', ls.length + pl.length ? 'has' : '', done ? 'is-done' : '', isT ? 'is-today' : '', i > 4 ? 'is-we' : ''].join(' ');
+        const dots = [...ls.map(v => colorFor(v.konu || v.title)), ...pl.map(() => '#2D2A4A')].slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('');
         const oz = out ? null : ozelGun(d);
-        return `<div class="${cls} ${oz ? 'is-oz' : ''}" ${isT ? 'aria-current="date"' : ''} ${oz ? `title="${esc(oz.ad)}"` : ''}>${oz ? `<span class="dp-oz">${ozelSvgHtml(oz.key, 34)}</span>` : ''}<span class="dn">${SHORT[i]}</span><b>${d.getDate()}</b><span class="dd">${done ? icon('check', 'w-3 h-3', 3.4) : dots || (out ? '' : '<em></em>')}</span></div>`;
+        return `<div class="${cls} ${oz ? 'is-oz' : ''}" ${gn && opts.onGun ? `data-yl-gun="${gn.iso}" role="button" tabindex="0" aria-label="${d.getDate()} ${MONTHS[d.getMonth()]}, ${ls.length + pl.length ? ls.length + pl.length + ' iş' : 'plan yok'}"` : ''} ${isT ? 'aria-current="date"' : ''} ${oz ? `title="${esc(oz.ad)}"` : ''}>${oz ? `<span class="dp-oz">${ozelSvgHtml(oz.key, 34)}</span>` : ''}<span class="dn">${SHORT[i]}</span><b>${d.getDate()}</b><span class="dd">${done ? icon('check', 'w-3 h-3', 3.4) : dots || (out ? '' : '<em></em>')}</span></div>`;
       }).join('');
       return `
         <section>
@@ -293,5 +302,6 @@ export function createLessonPlan(root, opts = {}) {
       prog = nextProg || {};
       render();
     },
+    yenile: render,
   };
 }
