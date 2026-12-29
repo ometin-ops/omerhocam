@@ -129,8 +129,8 @@ export function mountTakvim(el) {
   let tk = null, oynadi = false;
   const oynat = () => { tk = kur(); tk.addEventListener('click', oynat); tk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oynat(); } }); };
   // Görünür olunca bir kez oynat
-  // (giriş kapısı açılana kadar bekler)
-  const bekleOynat = () => (document.querySelector('.kp:not(.kp-acik)') ? setTimeout(bekleOynat, 250) : setTimeout(oynat, document.querySelector('.kp') ? 500 : 0));
+  // (açılış daktilosu bitene kadar bekler)
+  const bekleOynat = () => (document.querySelector('.dk') ? setTimeout(bekleOynat, 150) : oynat());
   kur(false);
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
     if (es.some(e => e.isIntersecting) && !oynadi) { oynadi = true; io.disconnect(); bekleOynat(); }

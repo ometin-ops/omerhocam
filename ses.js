@@ -1,6 +1,6 @@
 // Site sesleri (Web Audio).
 //   sayfaSesi(hiz)  — kâğıt sayfa çevirme: sesler/kagit.mp3 kaydı; yüklenemezse tarayıcıda üretilen hışırtı
-//   kapiSesi()      — atölye kapısı: kilit dönerken tık tık, kilit açılınca "klank", kanatlar kayarken uğultu, ışıkla birlikte çan sesi
+//   daktiloSesi(tur) — panel açılışındaki daktilo: tuş vuruşu, satır başı, çan, kâğıt çekme
 // Tarayıcı, sayfaya hiç dokunulmadan ses çalmaya izin vermeyebilir; o durumda sessiz kalır.
 
 let ac = null;
@@ -119,73 +119,57 @@ export async function sayfaSesi(hiz = 1, ses = .55) {
 }
 export function sesHazirla() { ctx(); kagitHazirla(); }
 
-// ---------------- kapı ----------------
-// Zaman çizelgesi kapi.js ile aynı: 0 sn kilit dönmeye başlar (0,6 sn), 0,55 sn kanatlar açılır (1,05 sn), ışık parlar
-const KAPI = 2.6;
-async function kapiUret() {
-  const sr = 44100, o = new OfflineAudioContext(2, Math.ceil(sr * KAPI), sr);
-  const ana = kazanc(o, .9); ana.connect(o.destination);
-  // kısa yankı (atölye odası)
-  const yd = o.createDelay(); yd.delayTime.value = .085; const yg = kazanc(o, .22), yl = filtre(o, 'lowpass', 2500);
-  ana.connect(yd); zincir(yd, yl, yg, yd); yg.connect(o.destination);
-  const beyaz = gurultu(o, .05), pembe = gurultu(o, KAPI, 'pembe'), kahve = gurultu(o, KAPI, 'kahve');
-  // 1) kilit dönerken mekanik tıklar (hızlanan)
-  [.05, .16, .25, .32, .38, .43].forEach((t, i) => {
-    const hp = filtre(o, 'bandpass', 2600 + i * 180, 3), g = kazanc(o, 0);
-    zincir(hp, g, ana); kaynak(o, beyaz, t, hp);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + .035);
-    const os = o.createOscillator(), og = kazanc(o, 0); os.frequency.value = 1900 + i * 60; os.type = 'triangle';
-    zincir(os, og, ana); os.start(t); os.stop(t + .06);
-    og.gain.setValueAtTime(.12, t); og.gain.exponentialRampToValueAtTime(.001, t + .05);
-  });
-  // 2) kilit açılınca "klank": metal + gövde
-  const tk = .55;
-  const kl = o.createOscillator(), klg = kazanc(o, 0); kl.type = 'sine';
-  kl.frequency.setValueAtTime(170, tk); kl.frequency.exponentialRampToValueAtTime(70, tk + .18);
-  zincir(kl, klg, ana); kl.start(tk); kl.stop(tk + .3);
-  klg.gain.setValueAtTime(0, tk); klg.gain.linearRampToValueAtTime(.8, tk + .004); klg.gain.exponentialRampToValueAtTime(.001, tk + .25);
-  [[620, .22], [1250, .12], [2870, .06]].forEach(([f, v]) => {
-    const m = o.createOscillator(), mg = kazanc(o, 0); m.frequency.value = f;
-    zincir(m, mg, ana); m.start(tk); m.stop(tk + .5);
-    mg.gain.setValueAtTime(v, tk); mg.gain.exponentialRampToValueAtTime(.001, tk + .35 + f / 9000);
-  });
-  const kn = filtre(o, 'lowpass', 900), kng = kazanc(o, 0);
-  zincir(kn, kng, ana); kaynak(o, beyaz, tk, kn);
-  kng.gain.setValueAtTime(1, tk); kng.gain.exponentialRampToValueAtTime(.001, tk + .05);
-  // 3) kanatlar kayarak açılır: alçak uğultu + hava süpürmesi (hız eğrisine uyumlu: yavaş başla, hızlan, yavaşla)
-  const t0 = .57, T = 1.05;
-  const ru = filtre(o, 'lowpass', 220, .9), rug = kazanc(o, 0);
-  zincir(ru, rug, ana); kaynak(o, kahve, 0, ru);
-  const wh = filtre(o, 'bandpass', 400, .8), whg = kazanc(o, 0);
-  zincir(wh, whg, ana); kaynak(o, pembe, 0, wh);
-  for (let k = 0; k <= 24; k++) {
-    const u = k / 24, t = t0 + u * T;
-    // cubic-bezier(.7,0,.25,1) hızına yakın çan eğrisi
-    const v = Math.exp(-(((u - .52) / .2) ** 2));
-    rug.gain.linearRampToValueAtTime(.9 * v + .02, t);
-    whg.gain.linearRampToValueAtTime(.55 * v, t);
-    wh.frequency.linearRampToValueAtTime(350 + 1500 * v, t);
+// ---------------- daktilo ----------------
+// tur: 'tus' harf vuruşu, 'bosluk' boşluk tuşu, 'satir' satır başı kolu, 'zil' bitiş çanı, 'cek' kâğıdın çekilmesi
+function vurus(o, ana, t, f, v, sure, tip = 'bandpass', q = 1.2) {
+  const s = filtre(o, tip, f, q), g = kazanc(o, 0);
+  zincir(s, g, ana); kaynak(o, gurultu(o, sure + .02), t, s);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .0012); g.gain.exponentialRampToValueAtTime(.0008, t + sure);
+}
+function tini(o, ana, t, f, v, sure, tip = 'sine', f2 = f) {
+  const s = o.createOscillator(), g = kazanc(o, 0); s.type = tip;
+  s.frequency.setValueAtTime(f, t); if (f2 !== f) s.frequency.exponentialRampToValueAtTime(f2, t + sure);
+  zincir(s, g, ana); s.start(t); s.stop(t + sure + .02);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .002); g.gain.exponentialRampToValueAtTime(.0006, t + sure);
+}
+function daktiloUret(tur, k = 0) {
+  const sure = { tus: .14, bosluk: .12, satir: .42, zil: 1.7, cek: .7 }[tur], sr = 44100;
+  const o = new OfflineAudioContext(1, Math.ceil(sr * sure), sr), ana = kazanc(o, .9); ana.connect(o.destination);
+  if (tur === 'tus') {                                   // tuş inişi, çubuğun merdaneye vuruşu, gövdenin tok sesi
+    vurus(o, ana, 0, 3600 + k * 260, .35, .012);
+    vurus(o, ana, .008, 2300 + k * 190, 1.1, .03, 'bandpass', .9);
+    vurus(o, ana, .008, 620 + k * 40, .9, .05, 'lowpass', .8);
+    tini(o, ana, .008, 190 + k * 9, .5, .06, 'sine', 95);
+    tini(o, ana, .009, 4100 + k * 330, .05, .05);
+  } else if (tur === 'bosluk') {
+    vurus(o, ana, 0, 900, .7, .045, 'lowpass'); tini(o, ana, 0, 150, .4, .06, 'sine', 80);
+  } else if (tur === 'satir') {                          // dişli tırtırı ve durağa vuruş
+    for (let i = 0; i < 11; i++) vurus(o, ana, .02 + i * .019, 2600 + i * 90, .28, .012);
+    vurus(o, ana, .25, 1500, .8, .04); tini(o, ana, .25, 160, .6, .09, 'sine', 70);
+  } else if (tur === 'zil') {
+    [[2093, .5], [4212, .2], [6480, .07]].forEach(([f, v]) => tini(o, ana, 0, f, v, 1.6 - f / 9000));
+    tini(o, ana, .12, 3136, .22, 1.3);
+  } else {
+    const bp = filtre(o, 'bandpass', 500, .8), g = kazanc(o, 0);
+    zincir(bp, g, ana); kaynak(o, gurultu(o, sure, 'pembe'), 0, bp);
+    bp.frequency.linearRampToValueAtTime(2800, .42); g.gain.linearRampToValueAtTime(.8, .3); g.gain.linearRampToValueAtTime(0, sure);
   }
-  rug.gain.linearRampToValueAtTime(0, t0 + T + .2); whg.gain.linearRampToValueAtTime(0, t0 + T + .1);
-  // 4) ışık parlarken çan: yumuşak, yükselen dörtlü (Do-Mi-Sol-Do)
-  [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
-    const t = .62 + i * .075;
-    for (const [carp, v] of [[1, .13], [2.01, .035], [3.0, .015]]) {
-      const os = o.createOscillator(), g = kazanc(o, 0); os.frequency.value = f * carp;
-      zincir(os, g, ana); os.start(t); os.stop(t + 1.4);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + 1.3 - i * .1);
-    }
-  });
   return o.startRendering();
 }
-let kapiBuf = null;
-export function kapiHazirla() { ctx(); kapiBuf ||= kapiUret().catch(() => null); return kapiBuf; }
-// Kapı animasyonuyla aynı anda çağrılır (kilit dönmeye başladığı an)
-export async function kapiSesi(ses = .7) {
-  const o = ctx(); if (!o) return;
-  const b = await kapiHazirla(); if (!b) return;
-  if (o.state !== 'running') { try { await Promise.race([o.resume(), new Promise(r => setTimeout(r, 120))]); } catch {} }
-  if (o.state !== 'running') return;
-  const s = o.createBufferSource(); s.buffer = b;
-  const g = kazanc(o, ses); zincir(s, g, o.destination); s.start();
+let daktiloBuf = null;
+export function daktiloHazirla() {
+  if (!ctx()) return Promise.resolve(null);
+  daktiloBuf ||= Promise.all([
+    Promise.all([0, 1, 2, 3].map(k => daktiloUret('tus', k))),
+    ...['bosluk', 'satir', 'zil', 'cek'].map(t => daktiloUret(t)),
+  ]).then(([tus, bosluk, satir, zil, cek]) => { daktiloBuf.hazir = { tus, bosluk: [bosluk], satir: [satir], zil: [zil], cek: [cek] }; }).catch(() => null);
+  return daktiloBuf;
+}
+const DUZEY = { tus: .34, bosluk: .26, satir: .3, zil: .16, cek: .3 };
+export function daktiloSesi(tur, guc = 1) {
+  const o = ctx(), l = daktiloBuf?.hazir?.[tur];
+  if (!o || !l || o.state !== 'running') return;         // tarayıcı izin vermiyorsa sessiz
+  const s = o.createBufferSource(); s.buffer = l[Math.floor(Math.random() * l.length)];
+  s.playbackRate.value = tur === 'tus' ? .94 + Math.random() * .12 : 1;
+  zincir(s, kazanc(o, DUZEY[tur] * guc), o.destination); s.start();
 }

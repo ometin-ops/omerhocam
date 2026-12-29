@@ -396,10 +396,10 @@
     import { mountThemePicker, getTheme } from './tema.js';
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
-    import { kapiGoster } from './kapi.js';
+    import { daktiloGoster } from './daktilo.js';
     import { mountTakvim } from './takvim.js';
     import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, gunlukDurum } from './puan.js';
-    const kapi = kapiGoster();
+    const acilis = daktiloGoster();
     const takvim = mountTakvim(document.getElementById('takvim'));
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
@@ -525,7 +525,7 @@
       me = { name: (student.name || user.displayName || '').trim(), avatar: student.avatar || null, grade: student.grade || '' };
       meEmail = user.email;
       document.getElementById('greeting').textContent = me.name ? `Merhaba ${me.name.split(/\s+/)[0]}!` : 'Merhaba!';
-      kapi.ac(me.name ? me.name.split(/\s+/)[0] : '');
+      acilis.ac(me.name ? me.name.split(/\s+/)[0] : '');
       stu = student;
       startAvatar(student);
       startLessons(student);
@@ -595,7 +595,7 @@
       if (goruldu) return;
       let bos = 0;
       const bekle = setInterval(async () => {
-        const mesgul = document.querySelector('.kp, dialog[open]') || document.hidden;
+        const mesgul = document.querySelector('.dk, dialog[open]') || document.hidden;
         bos = mesgul ? 0 : bos + 1;
         if (bos < 4) return;                        // ekran 1,2 sn boş kaldıysa
         clearInterval(bekle);
