@@ -16,7 +16,7 @@ const hg = s => (tarihOf(s).getDay() + 6) % 7;
 const CSS = `
   .gp { width: min(33rem, calc(100vw - 2rem)); max-width: none; max-height: min(46rem, 92dvh); padding: 0; border: 0; border-radius: 2rem; background: #fff; color: #2D2A4A; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(45,42,74,.6); }
   .gp[open] { display: flex; flex-direction: column; animation: gpAc .34s cubic-bezier(.25,1.2,.45,1) both; } .gp.kapan { animation: gpKap .16s ease both; }
-  .gp::backdrop { background: rgba(45,42,74,.5); backdrop-filter: blur(5px); animation: gpBg .2s ease both; } .gp.kapan::backdrop { opacity: 0; transition: opacity .16s; }
+  .gp::backdrop { background: rgba(45,42,74,.5); animation: gpBg .2s ease both; } .gp.kapan::backdrop { opacity: 0; transition: opacity .16s; }
   @keyframes gpAc { from { opacity: 0; transform: translateY(24px) scale(.94); } } @keyframes gpKap { to { opacity: 0; transform: translateY(12px) scale(.97); } } @keyframes gpBg { from { opacity: 0; } }
   .gp-ust { flex-shrink: 0; padding: 1.25rem 1.25rem 1rem; background: #FFC629; }
   .gp-bas { display: flex; align-items: center; gap: 1rem; }

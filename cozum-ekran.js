@@ -124,7 +124,7 @@ const CSS = `
   }
 
   .cz-zoom { width: min(980px, 96vw); max-height: 94vh; padding: 0; border-radius: 1.8rem; overflow: hidden; }
-  .cz-zoom::backdrop { background: rgba(45,42,74,.6); backdrop-filter: blur(4px); }
+  .cz-zoom::backdrop { background: rgba(45,42,74,.6); }
   .cz-zoom canvas { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; background: #fff; border-radius: 1rem; }
   .cz-ztools { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; margin-bottom: .6rem; }
   .cz-ztools .zt { width: 2.4rem; height: 2.4rem; border-radius: .85rem; display: grid; place-items: center; color: #6B6888; background: #FAF4E6; }
@@ -145,7 +145,7 @@ const CSS = `
 
   .cz-res { width: min(860px, 96vw); max-height: 94vh; padding: 0; border-radius: 1.8rem; background: #FFFCF7; overflow: hidden; }
   .cz-res[open] { display: flex; flex-direction: column; animation: czIn .3s ease both; }
-  .cz-res::backdrop { background: rgba(45,42,74,.55); backdrop-filter: blur(4px); }
+  .cz-res::backdrop { background: rgba(45,42,74,.55); }
   .cz-res-in { overflow-y: auto; padding: 1.4rem; }
   .cz-ring { --p: 0; width: 8.2rem; height: 8.2rem; border-radius: 9999px; display: grid; place-items: center; flex-shrink: 0; background: conic-gradient(var(--c, #2BB58F) calc(var(--p) * 1%), #F3EAD7 0); }
   .cz-ring > div { width: 6.7rem; height: 6.7rem; border-radius: 9999px; background: #fff; display: grid; place-items: center; align-content: center; text-align: center; }
@@ -170,10 +170,7 @@ const CSS = `
   .cz-bar i { display: block; width: 100%; max-width: 1.6rem; border-radius: .45rem .45rem .2rem .2rem; min-height: 4px; animation: czBar .6s cubic-bezier(.2,.9,.3,1) both; transform-origin: bottom; }
   .cz-bar em { font-style: normal; font: 900 .62rem 'Plus Jakarta Sans', sans-serif; color: #8B88A6; }
   @keyframes czBar { from { transform: scaleY(0); } }
-  .cz-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
-  .cz-confetti i { position: absolute; top: -12px; width: 9px; height: 13px; border-radius: 2px; animation: czConf var(--d) linear var(--dl) forwards; }
-  @keyframes czConf { to { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); } }
-  @media (prefers-reduced-motion: reduce) { .cz-confetti { display: none; } .bub.on, .cz-mark.ciz path, .cz-el.ciz, .cz-tik, .cz-bar i { animation: none; } }`;
+  @media (prefers-reduced-motion: reduce) { .bub.on, .cz-mark.ciz path, .cz-el.ciz, .cz-tik, .cz-bar i { animation: none; } }`;
 
 export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kitap, hosts }) {
   if (!document.getElementById('cz-el-font')) {
@@ -744,7 +741,7 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     ipucuKapat();
     ciz(); kameraGuncelle();
     if (zoom.open) zoom.el.close();
-    setTimeout(() => { sonucAc(); if (puanli && h.yuzde >= 70) konfeti(); }, 450);
+    setTimeout(sonucAc, 170);   // onay penceresi kapansın
     if (!me.isAdmin) {
       setDoc(doc(db, 'cozumler', `${me.email}__${String(kaynak.id).replace(/\//g, '_')}`), {
         student_email: me.email, student_name: me.name || '', grade: me.grade || '',
@@ -842,12 +839,6 @@ export async function mountCozum({ kaynak, pdf, pageBox, me, db, ink, kalem, kit
     if (inc) { res.close(); genel = false; sec(Number(inc.dataset.incele)); }
   });
 
-  function konfeti() {
-    const C = ['#FFC629', '#FF8A4C', '#FFC94D', '#3CC9A6', '#FF7EB3', '#4DB5F0'];
-    const el = document.createElement('div'); el.className = 'cz-confetti';
-    el.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${C[Math.floor(Math.random() * C.length)]};--d:${2 + Math.random() * 2}s;--dl:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 200}px;--r:${360 + Math.random() * 720}deg"></i>`).join('');
-    document.body.appendChild(el); setTimeout(() => el.remove(), 4800);
-  }
   async function tekrar() {
     if (!(await onay({ baslik: 'Testi tekrar çözelim mi?', metin: 'İşaretlediğin cevaplar silinir ve süre sıfırlanır. Kâğıda kalemle yazdıkların kalır.', evet: 'Tekrar çöz', hayir: 'Vazgeç', ikon: 'rotate-ccw', ton: 'violet' }))) return;
     st = { cev: {}, flag: {}, qs: {}, sure: 0, bitti: false, basladi: false, buyuttu: st.buyuttu };

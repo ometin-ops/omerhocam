@@ -106,7 +106,7 @@ const GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumart
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const KEY = 'omerhocam-akilli-plan';
 const CSS = `
-  .ak { width: min(560px, calc(100vw - 1rem)); max-height: 92dvh; padding: 0; border: 0; border-radius: 1.8rem; background: #fff; color: var(--ink); overflow: hidden; box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); } .ak::backdrop { background: rgba(45,42,74,.45); backdrop-filter: blur(4px); }
+  .ak { width: min(560px, calc(100vw - 1rem)); max-height: 92dvh; padding: 0; border: 0; border-radius: 1.8rem; background: #fff; color: var(--ink); overflow: hidden; box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); } .ak::backdrop { background: rgba(45,42,74,.45); }
   .ak-ic { display: flex; flex-direction: column; max-height: 92dvh; } .ak-bas { display: flex; align-items: flex-start; gap: .75rem; padding: 1.15rem 1.25rem .9rem; }
   .ak-bas h2 { flex: 1; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.4rem; line-height: 1.2; } .ak-bas p { font-size: .85rem; font-weight: 600; color: #6B6888; margin-top: .15rem; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.45; }
   .ak-bas button { width: 2.5rem; height: 2.5rem; border-radius: 9999px; background: #FAF4E6; display: grid; place-items: center; flex-shrink: 0; }

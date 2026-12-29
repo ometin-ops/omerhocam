@@ -11,7 +11,6 @@
 import { auth, db } from './firebase-config.js';
 import { doc, getDoc, setDoc, onSnapshot, runTransaction, collection, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 import { ADMIN_EMAIL } from './yonetici.js';
-import { kutla } from './canli.js';
 
 export const YP_KURALLAR = [
   { tur: 'gun', ikon: 'play', ad: 'Her gün "Derse başla"ya bas (günde 1 kez)', yp: '5' },
@@ -210,5 +209,5 @@ function bildir(yp, mesaj, yeniSv) {
     setTimeout(() => { el.classList.add('git'); setTimeout(() => { el.remove(); res(); }, 300); }, cls ? 3600 : 2600);
   });
   kuyruk = kuyruk.then(() => goster('', `+${yp} YP`, mesaj || 'Yıldız puan kazandın'));
-  if (yeniSv) kuyruk = kuyruk.then(() => (kutla(), goster('sv', `Seviye ${yeniSv.sv}!`, `Tebrikler, artık "${yeniSv.unvan}" oldun.`)));
+  if (yeniSv) kuyruk = kuyruk.then(() => goster('sv', `Seviye ${yeniSv.sv}!`, `Tebrikler, artık "${yeniSv.unvan}" oldun.`));
 }

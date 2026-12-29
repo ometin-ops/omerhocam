@@ -23,7 +23,7 @@ const CSS = `
   .ds-dalga::after { left: 0; right: -160px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60' viewBox='0 0 160 60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0.70' stop-color='%23FFC629' stop-opacity='0.75'/%3E%3Cstop offset='1' stop-color='%23FFC629' stop-opacity='1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23g%29' d='M0 54C36 54 40 42 80 42S124 54 160 54V60H0z'/%3E%3C/svg%3E") repeat-x 0 0 / 160px 100%; animation: dsAk2 4.5s linear infinite; }
   .ds-sec { position: relative; display: flex; align-items: center; gap: .55rem; height: 3.1rem; padding: 0 1.15rem 0 .95rem; border-radius: 9999px; color: #fff; font-weight: 800; font-size: .95rem; white-space: nowrap; transition: background .18s, color .18s; }
   .ds-sec svg { width: 1.6rem; height: 1.6rem; flex-shrink: 0; animation: dsKipir 9s 2.5s ease-in-out infinite; } .ds-sec + .ds-sec svg { animation-delay: 2.9s; }
-  .ds-sec:hover, .ds-sec[aria-busy=true] { background: #FFC629; color: #2D2A4A; --ikon-sari: #fff; }
+  .ds-sec:hover { background: #FFC629; color: #2D2A4A; --ikon-sari: #fff; }
   .ds-sec:active { background: #FFB400; }
   .ds-sec:focus-visible, .ds-tut:focus-visible, .ds-d button:focus-visible { outline: 3px solid #FFB400; outline-offset: 3px; }
   .ds-tut { display: none; }
@@ -46,8 +46,8 @@ const CSS = `
 
   .ds-ikon { width: 2.3rem; height: 2.3rem; flex-shrink: 0; }
   .ds-d { width: min(560px, calc(100vw - 1rem)); max-height: min(92dvh, 820px); margin: auto; padding: 0; border: 0; border-radius: 1.9rem; background: #fff; color: var(--ink); box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); overflow: hidden; }
-  .ds-d[open] { display: flex; flex-direction: column; animation: dsPop .28s cubic-bezier(.2,1.1,.4,1) both; }
-  .ds-d::backdrop { background: rgba(45,42,74,.45); backdrop-filter: blur(4px); }
+  .ds-d[open] { display: flex; flex-direction: column; animation: dsPop .18s ease-out both; }
+  .ds-d::backdrop { background: rgba(45,42,74,.45); }
   @keyframes dsPop { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
   .ds-d form { display: flex; flex-direction: column; min-height: 0; }
   .ds-bas { display: flex; align-items: center; gap: .8rem; padding: 1.2rem 1.25rem .9rem; }
@@ -78,25 +78,22 @@ const CSS = `
   .ds-onay input { width: 1.25rem; height: 1.25rem; accent-color: var(--primary); flex-shrink: 0; }
 
   .ds-ok { text-align: center; padding: 2.6rem 1.5rem 1.6rem; position: relative; overflow: hidden; }
-  .ds-ok h2 { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.55rem; line-height: 1.2; margin-top: 1.3rem; text-wrap: balance; animation: dsYuk .5s .55s both; }
-  .ds-ok p { font-weight: 600; color: #5F5C7D; margin: .6rem auto 1.5rem; max-width: 25rem; line-height: 1.5; animation: dsYuk .5s .7s both; }
-  .ds-ok .btn { animation: dsYuk .5s .85s both; min-width: 10rem; }
+  .ds-ok h2 { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.55rem; line-height: 1.2; margin-top: 1.3rem; text-wrap: balance; animation: dsYuk .3s .1s both; }
+  .ds-ok p { font-weight: 600; color: #5F5C7D; margin: .6rem auto 1.5rem; max-width: 25rem; line-height: 1.5; animation: dsYuk .3s .16s both; }
+  .ds-ok .btn { animation: dsYuk .3s .22s both; min-width: 10rem; }
   .ds-tik { width: 7rem; height: 7rem; margin: 0 auto; position: relative; }
   .ds-tik svg { position: relative; width: 100%; height: 100%; overflow: visible; }
-  .ds-tik .daire { fill: #DDF7EF; transform-origin: center; animation: dsDaire .5s cubic-bezier(.2,1.5,.4,1) both; }
-  .ds-tik .cizgi { fill: none; stroke: #159A7A; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 70; stroke-dashoffset: 70; animation: dsCiz .45s .35s ease-out forwards; }
-  .ds-tik i { position: absolute; left: 50%; top: 50%; width: .6rem; height: .6rem; margin: -.3rem; border-radius: 35%; opacity: 0; animation: dsKonfeti .9s .4s ease-out; }
+  .ds-tik .daire { fill: #DDF7EF; transform-origin: center; animation: dsDaire .3s ease-out both; }
+  .ds-tik .cizgi { fill: none; stroke: #159A7A; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 70; stroke-dashoffset: 70; animation: dsCiz .3s .15s ease-out forwards; }
   @keyframes dsDaire { from { transform: scale(0); } to { transform: none; } }
   @keyframes dsCiz { to { stroke-dashoffset: 0; } }
   @keyframes dsYuk { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes dsKonfeti { 0% { opacity: 1; transform: rotate(var(--a)) translateX(2rem) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(6.4rem) scale(1); } }
   @media (prefers-reduced-motion: reduce) { .ds, .ds-sec svg, .ds-dalga::before, .ds-dalga::after { animation: none; } .ds-kap, .ds-tut svg { transition: none; } .ds-d[open], .ds-ok *, .ds-tik * { animation-duration: .01s !important; animation-delay: 0s !important; } }`;
 
 export function mountDestek({ auth, grade }) {
   if (!document.getElementById('ds-css')) document.head.insertAdjacentHTML('beforeend', `<style id="ds-css">${CSS}</style>`);
   let hak = null;        // { hak, kalan, yenilenme }
   let telefon = '';
-  let mesgul = false;
 
   const kok = document.createElement('div');
   kok.className = 'ds';
@@ -118,9 +115,12 @@ export function mountDestek({ auth, grade }) {
     if (!r.ok) throw Object.assign(new Error(j.message || 'İşlem yapılamadı. Biraz sonra tekrar dene.'), { ek: j });
     return j;
   }
-  async function durumCek() {
-    try { const d = await api({ islem: 'durum' }); hak = d.kocluk; telefon = d.telefon || ''; } catch { /* genel metin kalır */ }
-  }
+  // Form hemen açılır; hak ve telefon bilgisi arkadan gelince açık pencereye işlenir
+  let bekleyen = null, tazele = null;
+  const durumCek = () => bekleyen ||= api({ islem: 'durum' })
+    .then(d => { hak = d.kocluk; telefon = d.telefon || ''; tazele?.(); })
+    .catch(() => { /* genel metin kalır */ })
+    .finally(() => { bekleyen = null; });
   // Telefondaki yarım daire (bilgisayarda gizli)
   const tut = kok.querySelector('.ds-tut');
   const ac = v => { kok.classList.toggle('ds-acik', v); tut.setAttribute('aria-expanded', v); };
@@ -128,13 +128,12 @@ export function mountDestek({ auth, grade }) {
   tut.addEventListener('click', () => ac(!acik()));
   document.addEventListener('click', e => { if (acik() && !kok.contains(e.target)) ac(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && acik()) { ac(false); tut.focus(); } });
-  kok.querySelectorAll('[data-ac]').forEach(b => b.addEventListener('click', async () => {
-    if (mesgul) return;
-    mesgul = true; acan = getComputedStyle(tut).display !== 'none' ? tut : b; b.setAttribute('aria-busy', 'true');
-    try {
-      await durumCek();      // pencere güncel hak bilgisiyle açılsın
-      if (b.dataset.ac === 'kocluk') kocluk(); else ozelDers();
-    } finally { ac(false); mesgul = false; b.removeAttribute('aria-busy'); }
+  kok.querySelectorAll('[data-ac]').forEach(b => b.addEventListener('click', () => {
+    if (document.querySelector('.ds-d')) return;
+    acan = getComputedStyle(tut).display !== 'none' ? tut : b;
+    ac(false);
+    if (b.dataset.ac === 'kocluk') kocluk(); else ozelDers();
+    durumCek();
   }));
 
   // ---------- Ortak pencere ----------
@@ -156,7 +155,8 @@ export function mountDestek({ auth, grade }) {
     const tel = d.querySelector('#ds-tel');
     tel.value = telefon ? formatPhoneInput(telefon).value : '';
     attachPhoneMask(tel);
-    d.addEventListener('close', () => { d.remove(); acan?.focus({ preventScroll: true }); });
+    tazele = () => { if (!tel.value && telefon) tel.value = formatPhoneInput(telefon).value; };
+    d.addEventListener('close', () => { tazele = null; d.remove(); acan?.focus({ preventScroll: true }); });
     d.addEventListener('click', e => { if (e.target.closest('[data-kapat]')) d.close(); });
     d.showModal();
     return d;
@@ -180,10 +180,8 @@ export function mountDestek({ auth, grade }) {
     }
   }
   function basarili(d, baslik, alt) {
-    const renk = ['#FFC629', '#FF8A6B', '#FFC94D', '#3CC9A6', '#4DB5F0', '#FF7EB3'];
     d.innerHTML = `<div class="ds-ok" role="status">
-      <div class="ds-tik" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;background:${renk[i % 6]}"></i>`).join('')}
-        <svg viewBox="0 0 100 100"><circle class="daire" cx="50" cy="50" r="48"/><path class="cizgi" d="M30 52l14 14 27-30"/></svg></div>
+      <div class="ds-tik" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="daire" cx="50" cy="50" r="48"/><path class="cizgi" d="M30 52l14 14 27-30"/></svg></div>
       <h2 id="ds-baslik">${baslik}</h2><p>${alt}</p>
       <button type="button" class="btn btn-primary" data-kapat>Tamam</button></div>`;
     d.querySelector('[data-kapat]').focus({ preventScroll: true });
@@ -248,6 +246,8 @@ export function mountDestek({ auth, grade }) {
         <div class="ds-cipler">${ARALIKLAR.map(a => `<button type="button" class="ds-cip" data-g="${i}" data-a="${a}" aria-pressed="${sec.get(i).has(a)}">${a.replace('-', ' - ')}</button>`).join('')}</div></div>`).join('');
     }
     hakBox();
+    const telTazele = tazele;
+    tazele = () => { telTazele(); if (!d.querySelector('[data-hakbox]')) return; const o = d.querySelector('[data-onay]')?.checked; hakBox(); const y = d.querySelector('[data-onay]'); if (y && o) y.checked = true; };
     d.addEventListener('click', e => {
       const g = e.target.closest('[data-gun]'), a = e.target.closest('[data-a]');
       if (g) {

@@ -394,11 +394,12 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
   async function ayril() {
     const id = odaId;
     const yalniz = aktifOyuncular().filter(p => p.uid !== me.uid).length === 0;
+    const benim = id && oyuncuRef(), odaSil = yalniz && oda?.kurucu === me.uid && oda?.durum === 'bekliyor';
+    hub();   // ekran hemen döner, kayıt arkada silinir
     if (id) {
-      await deleteDoc(oyuncuRef()).catch(() => {});
-      if (yalniz && oda?.kurucu === me.uid && oda?.durum === 'bekliyor') await deleteDoc(odaRef(id)).catch(() => {});
+      await deleteDoc(benim).catch(() => {});
+      if (odaSil) await deleteDoc(odaRef(id)).catch(() => {});
     }
-    hub();
   }
   async function degis() {
     const benimP = oyuncular.find(p => p.uid === me.uid);

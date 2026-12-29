@@ -136,6 +136,9 @@ html:not(.yonetim) .yan-menu { gap: .2rem; }
 }
 @keyframes navAd { from { opacity: 0; transform: translate(-.4rem, -50%); } }
 
+/* Dokunma: çift dokunma beklemesi yok, basıldığı an tepki verir */
+a, button, label, summary, select, [role=button] { touch-action: manipulation; }
+
 /* ---------- Üst çubuk ---------- */
 .topbar { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.4rem; }
 .icon-btn { width: 48px; height: 48px; border-radius: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .15s, background .2s; }

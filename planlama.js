@@ -136,7 +136,7 @@ const CSS = `
   .pl-hata { margin-top: .8rem; font-size: .85rem; font-weight: 700; color: #B3331F; } .pl-hata:empty { display: none; }
   .pl-son { display: flex; gap: .5rem; margin-top: 1rem; position: sticky; bottom: 0; background: #fff; padding: .6rem 0; } .pl-son .btn-primary { flex: 1; } .pl-son .sil { background: #FFE6E0; color: #B3331F; }
   .pl-ipucu { font-size: .78rem; font-weight: 600; color: var(--soluk); margin-top: .5rem; line-height: 1.45; }
-  .pl-dlg { width: min(460px, calc(100vw - 1rem)); max-height: 92dvh; border: 0; border-radius: 1.8rem; padding: 1.15rem; padding-bottom: .55rem; background: #fff; overflow-y: auto; box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); } .pl-dlg::backdrop { background: rgba(45,42,74,.45); backdrop-filter: blur(4px); }
+  .pl-dlg { width: min(460px, calc(100vw - 1rem)); max-height: 92dvh; border: 0; border-radius: 1.8rem; padding: 1.15rem; padding-bottom: .55rem; background: #fff; overflow-y: auto; box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); } .pl-dlg::backdrop { background: rgba(45,42,74,.45); }
   .pl-kapsam { display: grid; gap: .5rem; margin-top: 1rem; } .pl-kapsam button { padding: .85rem; border-radius: 1rem; background: #FAF4E6; font-weight: 800; font-size: .92rem; color: var(--ink); } .pl-kapsam button:hover { background: #F7EACB; } .pl-kapsam .hep { background: #FFE6E0; color: #B3331F; }
   .pl button:focus-visible, .pl-yan button:focus-visible, .pl-h:focus-visible { outline: 3px solid #FFB400; outline-offset: 1px; }`;
 

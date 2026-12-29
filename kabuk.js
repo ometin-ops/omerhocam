@@ -33,6 +33,12 @@ export function mountShell({ items, footer = [], active, logoHref = '/' }) {
     if (it?.onClick) el.addEventListener('click', e => { e.preventDefault(); it.onClick(); });
   });
   setActive(active);
+  // Ders ve yazılı sayfaları, bağlantının üstüne gelince ya da basınca önden indirilir (destekleyen tarayıcılarda)
+  if (HTMLScriptElement.supports?.('speculationrules') && !document.getElementById('on-yukle')) {
+    const s = document.createElement('script'); s.type = 'speculationrules'; s.id = 'on-yukle';
+    s.textContent = JSON.stringify({ prefetch: [{ where: { or: [{ href_matches: '/ders*' }, { href_matches: '/yazili*' }] }, eagerness: 'moderate' }] });
+    document.head.appendChild(s);
+  }
   requestAnimationFrame(() => startTheme());
 }
 

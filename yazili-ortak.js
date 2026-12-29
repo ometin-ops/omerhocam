@@ -82,7 +82,7 @@ function injectStyles() {
   st.id = 'pf-styles';
   st.textContent = `
   .pf { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow: hidden;
-    background: rgba(45,42,74,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: pfFade .3s ease both; }
+    background: rgba(45,42,74,.45); animation: pfFade .3s ease both; }
   .pf.out { animation: pfFade .25s ease reverse both; }
   @keyframes pfFade { from { opacity: 0; } to { opacity: 1; } }
   .pf-wrap { position: relative; width: min(340px, 88vw); perspective: 1200px; text-align: center; }

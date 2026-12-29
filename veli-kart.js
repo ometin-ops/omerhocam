@@ -37,8 +37,9 @@ function veliEkleAc({ auth, ad, bagli }) {
       </div>${HATA}`);
     d.querySelectorAll('[data-yol]').forEach(b => b.addEventListener('click', async () => {
       d.querySelectorAll('[data-yol]').forEach(x => { x.disabled = true; });
+      const yazi = b.querySelector('small, p, span span') , eski = yazi?.textContent; if (yazi) yazi.textContent = 'Hazırlanıyor...';
       try { await (b.dataset.yol === 'kod' ? kodEkrani() : baglantiEkrani()); }
-      catch (err) { d.querySelectorAll('[data-yol]').forEach(x => { x.disabled = false; }); hataYaz(err.message); }
+      catch (err) { d.querySelectorAll('[data-yol]').forEach(x => { x.disabled = false; }); if (yazi) yazi.textContent = eski; hataYaz(err.message); }
     }));
   }
   async function baglantiEkrani() {

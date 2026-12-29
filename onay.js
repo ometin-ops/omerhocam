@@ -6,7 +6,7 @@ import { icon } from './ikon.js';
 const CSS = `
   .onay { width: min(420px, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 1.8rem; background: #fff; box-shadow: 0 30px 70px -25px rgba(45,42,74,.55); overflow: visible; }
   .onay[open] { animation: onayIn .28s cubic-bezier(.3,1.4,.5,1) both; }
-  .onay::backdrop { background: rgba(45,42,74,.45); backdrop-filter: blur(4px); animation: onayBg .2s ease both; }
+  .onay::backdrop { background: rgba(45,42,74,.45); animation: onayBg .2s ease both; }
   .onay.kapan { animation: onayOut .16s ease both; }
   .onay.kapan::backdrop { opacity: 0; transition: opacity .16s; }
   @keyframes onayIn { from { opacity: 0; transform: translateY(14px) scale(.94); } }

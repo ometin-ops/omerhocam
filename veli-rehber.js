@@ -7,7 +7,7 @@ const T = '5.2s';
 const CSS = `
   .vr { width: min(460px, calc(100vw - 1.5rem)); max-height: 94vh; padding: 0; border: 0; border-radius: 2rem; background: #fff; overflow: hidden auto; box-shadow: 0 30px 70px -25px rgba(45,42,74,.6); }
   .vr[open] { animation: vrAc .4s cubic-bezier(.3,1.4,.5,1) both; }
-  .vr::backdrop { background: rgba(45,42,74,.55); backdrop-filter: blur(4px); }
+  .vr::backdrop { background: rgba(45,42,74,.55); }
   @keyframes vrAc { from { opacity: 0; transform: translateY(24px) scale(.94); } }
   .vr-sahne { position: relative; height: 262px; overflow: hidden; background: linear-gradient(160deg, #FFD63D, #FF9A3D); }
   .vr-sahne::before, .vr-sahne::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); }
