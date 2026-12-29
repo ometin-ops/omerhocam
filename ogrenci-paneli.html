@@ -222,6 +222,16 @@
     .vk-alt { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .9rem; font-size: .85rem; font-weight: 800; color: var(--ink); }
     .vk-alt > span:last-child { display: inline-flex; align-items: center; transition: transform .2s; } .vk:hover .vk-alt > span:last-child { transform: translateX(4px); }
     .vk-yol { flex: 1; max-width: 8rem; height: .5rem; border-radius: 9999px; background: #F6ECD3; overflow: hidden; } .vk-yol i { display: block; height: 100%; border-radius: inherit; background: var(--dk); }
+    /* Anlatan seçimi ve kart görünümü */
+    .vsec { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.25rem; }
+    .vsec .grup { display: inline-flex; gap: .3rem; padding: .35rem; border-radius: 9999px; background: #fff; box-shadow: 0 8px 22px -16px rgba(45,42,74,.45); }
+    .vsec button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1.25rem; border-radius: 9999px; font-weight: 800; font-size: .95rem; color: var(--muted); transition: background .2s, color .2s; }
+    .vsec button:hover { color: var(--ink); background: #FFF6DC; } .vsec button[aria-pressed="true"] { background: #FFC629; color: #2D2A4A; }
+    .vsec button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .vsec .gor button { min-width: 2.75rem; padding: .5rem .75rem; }
+    .vsec small { font-size: .75rem; font-weight: 800; opacity: .8; }
+    @media (min-width: 640px) { #video-grid[data-sutun="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } #video-grid[data-sutun="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+      [data-sutun="3"] .vk-govde { padding: .8rem .9rem .9rem; } [data-sutun="3"] .vk-ad { font-size: 1rem; } [data-sutun="3"] .vk-oynat { width: 2.9rem; height: 2.9rem; margin: -1.45rem 0 0 -1.45rem; } [data-sutun="3"] .vk-alt { font-size: .8rem; } }
+    @media (max-width: 639px) { .vsec .gor { display: none; } .vsec .kim { display: flex; width: 100%; } .vsec .kim button { flex: 1; } }
     #konu-ev details > summary { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.1rem; border-radius: 1.2rem; background: #fff; font-weight: 800; cursor: pointer; list-style: none; box-shadow: 0 8px 22px -18px rgba(45,42,74,.5); } #konu-ev details > summary::-webkit-details-marker { display: none; }
     #konu-ev details[open] > summary { margin-bottom: .75rem; } #konu-ev details[open] > summary svg { transform: rotate(90deg); }
     @media (max-width: 640px) { .drs-sec { gap: .5rem; } .drs { flex-direction: column; gap: .4rem; padding: .75rem .3rem .65rem; text-align: center; border-radius: 1.25rem; } .drs > span:last-child { max-width: 100%; } .drs-ik { width: 2.6rem; height: 2.6rem; } .drs b { font-size: .92rem; } .drs small { font-size: .7rem; } }
@@ -309,8 +319,9 @@
             </div>
           </div>
           <div id="ders-sec" class="drs-sec" role="group" aria-label="Ders seç"></div>
+          <div id="video-sec" class="vsec"></div>
           <div id="konu-ev" class="mb-5 empty:hidden"></div>
-          <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-5">
+          <div id="video-grid" class="grid grid-cols-1 gap-5">
             <div class="col-span-full soft p-6 text-center text-muted font-bold">Videolar yükleniyor...</div>
           </div>
         </section>
@@ -374,7 +385,8 @@
   <script type="module">
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, query, where, getDocs, onSnapshot, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
-    import { parseVideoUrl } from './video.js';
+    import { parseVideoUrl, ANLATIMLAR, asilAnlatim, anlatimVideosu } from './video.js';
+    import { mountOnizleme } from './onizleme.js';
     import { canliBasla, sirala } from './canli.js';
     canliBasla();
     import { sinifDersleri, konuListesi, videoKonusu, videoDersi, VIDEO_DERSLERI } from './konular.js';
@@ -1214,18 +1226,16 @@
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full">${ust}<div class="ks-bos"><span class="tile t-violet w-16 h-16 mx-auto mb-3">${icon('clapperboard', 'w-8 h-8')}</span><p class="font-display text-xl font-semibold text-ink">Bu konunun videosu yakında</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca bu konuya video eklediğinde burada olacak.</p></div></div>`;
       } else {
-        const vitrin = list.find(v => !stepsOf(v).complete) || list[0];
+        const ders_ = list.find(v => !stepsOf(v).complete) || list[0], secili = anlatimVideosu(ders_, kim) ? kim : asilAnlatim(ders_), vitrin = anlatimVideosu(ders_, secili) || ders_;
         const p = parseVideoUrl(vitrin.url) || {};
         const st = stepsOf(vitrin), pct = prog[vitrin.id]?.izleme_yuzde || 0;
         const qn = (vitrin.sorular || []).length + (vitrin.test || []).length;
         const buyuk = p.kind === 'youtube' ? `https://i.ytimg.com/vi/${p.id}/maxresdefault.jpg` : thumbOf(vitrin);
-        const kalemo = !!parseVideoUrl(vitrin.kalemo_url || '');
         grid.innerHTML = `<div class="col-span-full">${ust}
           <div class="anlatim" role="group" aria-label="Kimden dinlemek istersin?">
-            <a href="${lessonUrl(vitrin)}" class="is-on">${icon('graduation-cap', 'w-5 h-5', 2.3)}<span>Öğretmenden dinle</span></a>
-            ${kalemo ? `<a href="${lessonUrl(vitrin)}&anlatim=kalemo">${icon('pencil', 'w-5 h-5', 2.3)}<span>Kalemo'dan dinle</span></a>` : `<span class="yok">${icon('pencil', 'w-5 h-5', 2.3)}<span>Kalemo'dan dinle<small>Yakında</small></span></span>`}
+            ${ANLATIMLAR.map(a => anlatimVideosu(ders_, a.id) ? `<a href="${dersLink(ders_, a.id)}"${a.id === secili ? ' class="is-on"' : ''}>${icon(a.icon, 'w-5 h-5', 2.3)}<span>${a.dinle}</span></a>` : `<span class="yok">${icon(a.icon, 'w-5 h-5', 2.3)}<span>${a.dinle}<small>Yakında</small></span></span>`).join('')}
           </div>
-          <a href="${lessonUrl(vitrin)}" class="ks-vitrin group">
+          <a href="${dersLink(ders_, secili)}" class="ks-vitrin group"${p.kind === 'youtube' ? ` data-onizle="${esc(p.id)}" data-sure="${vitrin.sure || ''}"` : ''}>
             ${buyuk ? `<img src="${esc(buyuk)}" alt="" data-yedek="${esc(p.thumbHq || thumbOf(vitrin) || '')}" onload="if(this.naturalWidth<200&&this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}" onerror="if(this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}">` : ''}
             <span class="ks-perde"></span>
             <span class="ks-oynat">${icon('play', 'w-8 h-8 ml-1', 2.6)}</span>
@@ -1239,8 +1249,8 @@
             <div class="flex items-center justify-between mb-3"><h4 class="flex items-center gap-2 font-display text-xl font-semibold text-ink"><span class="tile t-coral w-8 h-8">${icon('play', 'w-4 h-4', 2.6)}</span>Konu videoları</h4>
               <span class="pill t-violet">${d.izlenen}/${d.n} izlendi${d.testli ? ` · ${d.testBitti}/${d.testli} test` : ''}</span></div>
             <div class="ks-liste">${list.map(v => {
-              const s2 = stepsOf(v), p2 = prog[v.id]?.izleme_yuzde || 0, t2 = thumbOf(v);
-              return `<a href="${lessonUrl(v)}" class="ks-kart${v.id === vitrin.id ? ' is-on' : ''}">
+              const s2 = stepsOf(v), p2 = prog[v.id]?.izleme_yuzde || 0, k2 = anlatimVideosu(v, kim) ? kim : asilAnlatim(v), t2 = thumbOf(anlatimVideosu(v, k2) || v);
+              return `<a href="${dersLink(v, k2)}" class="ks-kart${v.id === vitrin.id ? ' is-on' : ''}">
                 <span class="ks-kapak">${t2 ? `<img src="${esc(t2)}" alt="" loading="lazy">` : ''}<span class="ks-mini">${icon('play', 'w-4 h-4 ml-0.5', 2.6)}</span>
                   ${s2.complete ? `<span class="ks-ok">${icon('check', 'w-3.5 h-3.5', 3.2)}</span>` : ''}${p2 && !s2.complete ? `<span class="ks-bar"><i style="width:${p2}%"></i></span>` : ''}</span>
                 <b>${esc(v.title)}</b></a>`;
@@ -1250,6 +1260,28 @@
       grid.querySelector('[data-geri]').addEventListener('click', () => { seciliKonu = null; renderVideos(); });
       return true;
     }
+
+    // Kimden dinlemek ister (öğretmen / Kalemo) ve kartlar yan yana kaçar dizilsin: cihazda hatırlanır
+    const sakla = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli sekme */ } }, oku = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    let kimSecildi = ANLATIMLAR.some(a => a.id === oku('video-anlatim')), kim = kimSecildi ? oku('video-anlatim') : 'kalemo', sutun = oku('video-sutun') === '3' ? 3 : 2;
+    const dersLink = (v, k) => `${lessonUrl(v)}&anlatim=${k}`;
+    const kimVideolari = (id = ders, k = kim) => dersVideolari(id).filter(v => anlatimVideosu(v, k));
+    function videoSec(goster) {
+      const kutu = document.getElementById('video-sec');
+      kutu.classList.toggle('hidden', !goster);
+      if (!goster) return;
+      const sutunIk = n => `<svg viewBox="0 0 ${n * 8 + 2} 18" class="h-[1.15rem]" fill="currentColor" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<rect x="${i * 8 + 1.5}" y="1" width="6.5" height="7" rx="1.8"/><rect x="${i * 8 + 1.5}" y="10" width="6.5" height="7" rx="1.8"/>`).join('')}</svg>`;
+      kutu.innerHTML = `<div class="grup kim" role="group" aria-label="Videoyu kim anlatsın?">${ANLATIMLAR.map(a => { const n = kimVideolari(ders, a.id).length; return `<button type="button" data-kim="${a.id}" aria-pressed="${a.id === kim}">${icon(a.icon, 'w-5 h-5', 2.3)}${a.ad}${n ? ` <small>${n}</small>` : ''}</button>`; }).join('')}</div>
+        <div class="grup gor" role="group" aria-label="Kart görünümü">${[[2, 'İkişerli'], [3, 'Üçerli']].map(([n, ad]) => `<button type="button" data-sutun-sec="${n}" aria-pressed="${n === sutun}" aria-label="${ad} görünüm" title="${ad} görünüm">${sutunIk(n)}</button>`).join('')}</div>`;
+    }
+    const kimSec = k => { kim = k; kimSecildi = true; sakla('video-anlatim', k); renderVideos(); document.querySelector(`[data-kim="${k}"]`)?.focus({ preventScroll: true }); };
+    document.getElementById('video-sec').addEventListener('click', e => {
+      const k = e.target.closest('[data-kim]'), s = e.target.closest('[data-sutun-sec]');
+      if (k) kimSec(k.dataset.kim);
+      if (s) { sutun = Number(s.dataset.sutunSec); sakla('video-sutun', sutun); renderVideos(); document.querySelector(`[data-sutun-sec="${sutun}"]`).focus({ preventScroll: true }); }
+    });
+    document.getElementById('video-grid').addEventListener('click', e => { const b = e.target.closest('[data-kim-gec]'); if (b) kimSec(b.dataset.kimGec); });
+    mountOnizleme(document.getElementById('video-grid'));
 
     // Ders seçimi: Matematik / Türkçe / Fen Bilimleri
     const DERS_IK = { matematik: 'calculator', turkce: 'book-open', fen: 'flask-conical' };
@@ -1268,16 +1300,17 @@
       }));
     }
     const sureYaz = sn => { const d = Math.floor(sn / 60), sa = Math.floor(d / 60), i = n => String(n).padStart(2, '0'); return sa ? `${sa}:${i(d % 60)}:${i(Math.floor(sn % 60))}` : `${d}:${i(Math.floor(sn % 60))}`; };
-    function videoKarti(v, i, ara) {
+    function videoKarti(asil, i, ara) {
+      const k = anlatimVideosu(asil, kim) ? kim : asilAnlatim(asil), v = anlatimVideosu(asil, k) || asil, digerVar = ANLATIMLAR.find(a => a.id !== k && anlatimVideosu(asil, a.id));
       const d = videoDersi(v), p = parseVideoUrl(v.url) || {}, s = stepsOf(v), pct = prog[v.id]?.izleme_yuzde || 0;
       const yeni = (v.createdAt?.toMillis?.() || 0) > Date.now() - 7 * 86400000 && !prog[v.id];
       const qn = (v.sorular || []).length + (v.test || []).length, pn = (v.pdfler || []).length;
       const kapak = p.kind === 'youtube' ? `https://i.ytimg.com/vi/${p.id}/hq720.jpg` : p.thumb;
       const konu = v.konu || videoKonusu(v, konuListesi(me.grade))?.ad || '';
       const rozet = s.complete ? `<span class="pill bg-[var(--mint)] text-ink">${icon('check', 'w-3.5 h-3.5', 3)}Tamamlandı</span>` : yeni ? '<span class="pill bg-white text-ink">Yeni</span>' : '';
-      const bilgi = [qn && ['circle-help', `${qn} soru`], pn && ['file-text', `${pn} PDF`], v.kalemo_url && ['pencil', 'Kalemo anlatımı da var']].filter(Boolean);
-      return `<a href="${lessonUrl(v)}" class="vk d-${d}" style="animation-delay:${Math.min(i, 8) * 45}ms">
-        <span class="vk-kapak"><span class="vk-bos">${icon(DERS_IK[d], 'w-36 h-36', 1.6)}</span>
+      const bilgi = [qn && ['circle-help', `${qn} soru`], pn && ['file-text', `${pn} PDF`], digerVar && [digerVar.icon, `${digerVar.ad} anlatımı da var`]].filter(Boolean);
+      return `<a href="${dersLink(asil, k)}" class="vk d-${d}"${p.kind === 'youtube' ? ` data-onizle="${esc(p.id)}" data-sure="${v.sure || ''}"` : ''} style="animation-delay:${Math.min(i, 8) * 45}ms">
+        <span class="vk-kapak" data-onizle-yer><span class="vk-bos">${icon(DERS_IK[d], 'w-36 h-36', 1.6)}</span>
           ${kapak ? `<img src="${esc(kapak)}" alt="" loading="lazy" data-yedek="${esc(p.thumb || '')}" onload="if(this.naturalWidth<200&&this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}" onerror="if(this.dataset.yedek){this.src=this.dataset.yedek;this.dataset.yedek=''}else this.remove()">` : ''}
           <span class="vk-oynat">${icon('play', 'w-6 h-6 ml-0.5', 2.6)}</span>
           ${rozet ? `<span class="vk-rozet">${rozet}</span>` : ''}${v.sure > 0 ? `<span class="vk-sure">${sureYaz(v.sure)}</span>` : ''}
@@ -1295,6 +1328,8 @@
       const q = document.getElementById('global-search').value.trim().toLocaleLowerCase('tr-TR');
       // İlk açılış: matematik; matematikte video yoksa videosu olan ilk ders
       if (!dersElle) ders = (VIDEO_DERSLERI.find(d => dersVideolari(d.id).length) || VIDEO_DERSLERI[0]).id;
+      // Seçim yapılmadıysa videosu olan anlatım açılsın (şimdilik Kalemo)
+      if (!kimSecildi) kim = ['kalemo', 'ogretmen'].find(k => videos.some(v => anlatimVideosu(v, k))) || 'kalemo';
       dersSec(q);
       const konuVar = sinifDersleri(me.grade).length > 0;
       if (konuVar) vtab = 'video';
@@ -1304,6 +1339,8 @@
       document.getElementById('pdf-total').textContent = videos.reduce((a, v) => a + (v.pdfler || []).length, 0);
       document.querySelectorAll('[data-vtab]').forEach(b => { const on = b.dataset.vtab === vtab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); });
       document.getElementById('ders-sec').classList.toggle('hidden', vtab === 'pdf');
+      videoSec(vtab !== 'pdf' && !(seciliKonu && !q));
+      grid.dataset.sutun = vtab === 'pdf' ? '' : sutun;
       const weekAgo = Date.now() - 7 * 86400000;
       setBadge('videolar', videos.filter(v => (v.createdAt?.toMillis?.() || 0) > weekAgo && !prog[v.id]).length);
       if (vtab === 'pdf') { renderPdfBook(grid, q); return; }
@@ -1312,9 +1349,10 @@
       // Kartlar: müfredat sırasıyla, konusu belli olmayanlar sonda (yeniden eskiye)
       const ks = konuListesi(me.grade), sira = v => { const k = videoKonusu(v, ks); return k ? ks.indexOf(k) : 999; };
       const list = q ? videos.filter(v => `${v.title} ${v.konu || ''} ${dersAdi(videoDersi(v))}`.toLocaleLowerCase('tr-TR').includes(q))
-        : dersVideolari().map(v => [sira(v), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+        : kimVideolari().map(v => [sira(v), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       if (!list.length) {
         grid.innerHTML = q ? '<div class="col-span-full soft p-6 text-center text-muted font-bold">Aramana uygun video bulunamadı.</div>'
+          : dersVideolari().length ? `<div class="col-span-full ks-bos"><span class="drs-ik d-matematik mx-auto mb-3 !w-16 !h-16">${icon(ANLATIMLAR.find(a => a.id === kim).icon, 'w-8 h-8', 2.2)}</span><p class="font-display text-xl font-semibold text-ink">${kim === 'ogretmen' ? 'Öğretmen anlatımları yakında' : 'Kalemo anlatımları yakında'}</p><p class="text-sm font-semibold text-muted mt-1 mb-4">Bu dersin videolarını şimdilik ${kim === 'ogretmen' ? "Kalemo'dan" : 'öğretmenden'} dinleyebilirsin.</p><button type="button" class="btn btn-primary" data-kim-gec="${kim === 'ogretmen' ? 'kalemo' : 'ogretmen'}">${kim === 'ogretmen' ? 'Kalemo videolarını aç' : 'Öğretmen videolarını aç'}</button></div>`
           : `<div class="col-span-full ks-bos d-${ders}"><span class="drs-ik mx-auto mb-3 !w-16 !h-16">${icon(DERS_IK[ders], 'w-8 h-8', 2.2)}</span><p class="font-display text-xl font-semibold text-ink">${esc(dersAdi(ders))} videoları yakında</p><p class="text-sm font-semibold text-muted mt-1">İlk video eklendiğinde kartı burada görünecek.</p></div>`;
         return;
       }

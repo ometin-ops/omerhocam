@@ -46,3 +46,20 @@ export function parseVideoUrl(raw) {
   }
   return null;
 }
+
+// ---------------------------------------------------------------
+// İki anlatım: her dersin asıl videosu (url) ve isteğe bağlı ikinci anlatımı vardır.
+//   anlatim: 'kalemo' | 'ogretmen'  -> asıl videoyu kim anlatıyor (yazmıyorsa Kalemo)
+//   ogretmen_url / kalemo_url (+ _id, _ad, _sure, _bolumler) -> diğer kişinin anlatımı
+// Aynı kural api/otomatik-ekle.js içinde de var; birini değiştirirsen ötekini de değiştir.
+// ---------------------------------------------------------------
+export const ANLATIMLAR = [{ id: 'ogretmen', ad: 'Öğretmen', dinle: 'Öğretmenden dinle', icon: 'graduation-cap' }, { id: 'kalemo', ad: 'Kalemo', dinle: "Kalemo'dan dinle", icon: 'pencil' }];
+export const asilAnlatim = v => (v.anlatim === 'ogretmen' || v.anlatim === 'kalemo' ? v.anlatim : v.kalemo_url ? 'ogretmen' : 'kalemo');
+export const digerAnlatim = kim => (kim === 'kalemo' ? 'ogretmen' : 'kalemo');
+// Dersin seçilen kişiden anlatımı (yoksa null). Video arası sorular asıl videonun anlarına bağlı olduğu için ikincide çıkmaz.
+export function anlatimVideosu(v, kim) {
+  if (asilAnlatim(v) === kim) return parseVideoUrl(v.url) ? v : null;
+  const url = v[`${kim}_url`];
+  if (!parseVideoUrl(url || '')) return null;
+  return { ...v, url, title: v[`${kim}_ad`] || v.title, sure: v[`${kim}_sure`] || null, bolumler: v[`${kim}_bolumler`] || [], sorular: [] };
+}

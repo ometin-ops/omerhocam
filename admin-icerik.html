@@ -88,7 +88,7 @@
                 <dt class="font-extrabold">5. Sınıf Matematik 1. Dönem 2. Yazılı - 1.pdf</dt><dd>Yazılılar bölümüne eklenir.</dd>
                 <dt class="font-extrabold">5. Sınıf Matematik 1. Dönem 2. Yazılı - 1 - Cevap Anahtarı.pdf</dt><dd>O yazılının cevap anahtarı olur.</dd>
                 <dt class="font-extrabold">6MAT1.pdf</dt><dd>Adında 6MAT1 geçen videonun çalışma kâğıdı olur. Fen için 6FEN1, Türkçe için 6TUR1 yaz.</dd>
-                <dt class="font-extrabold">6MAT1 Kalemo</dt><dd>Bu adı taşıyan video, 6MAT1 dersinin Kalemo anlatımı olur.</dd>
+                <dt class="font-extrabold">6MAT1 Öğretmen, 6MAT1 Kalemo</dt><dd>Video adında kimin anlattığı yazıyorsa o geçerli olur. Yazmıyorsa listeyi bağlarken yaptığın seçim kullanılır. Aynı kodlu iki anlatım tek kartta birleşir.</dd>
               </dl>
             </details>
           </section>
@@ -114,7 +114,7 @@
     import { icon } from './ikon.js';
     import { mountShell, ADMIN_NAV } from './kabuk.js';
     import { ADMIN_EMAIL } from './yonetici.js';
-    import { parseVideoUrl } from './video.js';
+    import { parseVideoUrl, ANLATIMLAR, asilAnlatim, digerAnlatim, anlatimVideosu } from './video.js';
     import { SINIFLAR, derslerOf, dersStil, aktifDonem } from './yazili-ortak.js';
     import { konuListesi, konuBul, videoKonusu, videoDersi, VIDEO_DERSLERI } from './konular.js';
 
@@ -149,6 +149,7 @@
     const videoDersleri = VIDEO_DERSLERI.map(d => [d.id, d.ad]);
     const konular = (grade, ders) => konuListesi(grade).filter(k => k.ders === dersAdi(ders));
     const konuSecenek = (grade, ders, secili) => sec([['', 'Konu seç'], ...konular(grade, ders).map(k => [k.id, `${k.kod ? k.kod + ' · ' : ''}${k.ad}`])], secili);
+    const kimAlan = cls => alan('Kim anlatıyor?', secim('k-anlatim', sec([['kalemo', 'Kalemo'], ['ogretmen', 'Öğretmen']], b.anlatim)), cls);
     const sureYaz = s => s ? `${Math.max(1, Math.round(s / 60))} dakika` : '';
     let b = null, incelemeNo = 0;   // tanınan bağlantı
 
@@ -187,7 +188,7 @@
         if (b.varMi) return kart('play-circle', 't-coral', ust, b.baslik, p('Bu video zaten sitede.'), '');
         kart('play-circle', 't-coral', ust, b.baslik, izgara(
           alan('Sınıf', secim('k-sinif', sinifSec(b.grade, ['', 'Sınıf seç']) + sec([['Tümü', 'Tüm öğrenciler']], b.grade))) +
-          alan('Ders', secim('k-ders', sec(videoDersleri, b.ders))) +
+          alan('Ders', secim('k-ders', sec(videoDersleri, b.ders))) + kimAlan('sm:col-span-2') +
           `<div id="k-konu-kutu" class="sm:col-span-2">${alan('Konu', secim('k-konu', ''))}</div>`), 'Videoyu ekle');
         const konuYaz = secili => { const g = $('k-sinif').value, d = $('k-ders').value; $('k-konu-kutu').classList.toggle('hidden', !konular(g, d).length); $('k-konu').innerHTML = konuSecenek(g, d, secili); };
         const yeniden = () => konuYaz(videoKonusu({ title: b.baslik, ders: $('k-ders').value }, konuListesi($('k-sinif').value))?.id);
@@ -197,7 +198,7 @@
       if (b.tur === 'liste') {
         if (b.bagli) return kart('list-video', 't-coral', 'Oynatma listesi', b.baslik, p('Bu liste zaten bağlı. Yeni videoları kendiliğinden geliyor.'), '');
         kart('list-video', 't-coral', `Oynatma listesi · ${b.toplam} video`, b.baslik, `${p(`${b.yeni ? `Sitede olmayan <b>${b.yeni} video</b> şimdi eklenecek.` : 'Listedeki videoların hepsi zaten sitede.'} Sonra bu listeye eklediğin her video siteye kendiliğinden gelecek.`)}<div class="mt-4">${izgara(
-          alan('Sınıf', secim('k-sinif', sinifSec(b.grade, ['', 'Video adlarından bul']) + sec([['Tümü', 'Tüm öğrenciler']], b.grade))) + alan('Ders', secim('k-ders', sec([['', 'Video adlarından bul'], ...videoDersleri], b.ders))))}</div>`, 'Listeyi bağla');
+          alan('Sınıf', secim('k-sinif', sinifSec(b.grade, ['', 'Video adlarından bul']) + sec([['Tümü', 'Tüm öğrenciler']], b.grade))) + alan('Ders', secim('k-ders', sec([['', 'Video adlarından bul'], ...videoDersleri], b.ders))) + kimAlan('sm:col-span-2'))}</div>`, 'Listeyi bağla');
         return;
       }
       if (b.tur === 'klasor') {
@@ -240,7 +241,7 @@
       try {
         if (b.tur === 'liste' || b.tur === 'klasor') {
           const guncel = (await api({ islem: 'durum' })).kaynaklar;
-          kaynaklar = (await api({ islem: 'kaydet', kaynaklar: [...guncel, { tur: b.tur === 'liste' ? 'youtube' : 'drive', id: b.id, baslik: b.baslik, grade: deger('k-sinif'), ders: deger('k-ders') }] })).kaynaklar;
+          kaynaklar = (await api({ islem: 'kaydet', kaynaklar: [...guncel, { tur: b.tur === 'liste' ? 'youtube' : 'drive', id: b.id, baslik: b.baslik, grade: deger('k-sinif'), ders: deger('k-ders'), anlatim: deger('k-anlatim') }] })).kaynaklar;
           kaynakCiz(); kapat();
           bildir('yuk', 'Bağlandı. İçerikler siteye ekleniyor, birkaç saniye sürebilir...');
           const r = await esitle();
@@ -248,10 +249,10 @@
           else $('sonuc').innerHTML = '';
         } else {
           const tur = b.tur === 'pdf' ? b.secim : b.tur;
-          await api({ islem: 'ekle', icerik: { tur, id: b.id, title: b.tur === 'pdf' ? deger('k-baslik').trim() : b.baslik, grade: deger('k-sinif'), ders: deger('k-ders'), konuId: deger('k-konu'), donem: deger('k-donem'), sinav: deger('k-sinav'), videoId: deger('k-video') } });
+          const r = await api({ islem: 'ekle', icerik: { tur, anlatim: deger('k-anlatim'), id: b.id, title: b.tur === 'pdf' ? deger('k-baslik').trim() : b.baslik, grade: deger('k-sinif'), ders: deger('k-ders'), konuId: deger('k-konu'), donem: deger('k-donem'), sinav: deger('k-sinav'), videoId: deger('k-video') } });
           if (rapor) rapor.bekleyen = (rapor.bekleyen || []).filter(x => x.id !== b.id);
           kapat(); dikkatCiz();
-          bildir('ok', { yazili: 'Yazılı eklendi. Öğrenciler görebilir.', 'ders-pdf': 'PDF videoya eklendi.', kutuphane: 'Kitap kütüphaneye eklendi.' }[tur] || 'Video eklendi. Öğrenciler görebilir.');
+          bildir('ok', { yazili: 'Yazılı eklendi. Öğrenciler görebilir.', 'ders-pdf': 'PDF videoya eklendi.', kutuphane: 'Kitap kütüphaneye eklendi.' }[tur] || (r.birlesti ? `Video, "${r.birlesti}" dersinin ikinci anlatımı oldu.` : 'Video eklendi. Öğrenciler görebilir.'));
         }
       } catch (err) {
         if ($('kart-hata')) { $('kart-hata').textContent = err.message; $('kart-hata').classList.remove('hidden'); d.disabled = false; d.innerHTML = eski; }
@@ -263,9 +264,10 @@
     // 2) Otomatik kaynaklar
     // ---------------------------------------------------------------
     let kaynaklar = [], rapor = null;
+    const kimAd = k => `${ANLATIMLAR.find(a => a.id === k).ad} anlatımı`;
     function ozet(r) {
       const n = (k, ad) => r[k]?.length ? `${r[k].length} ${ad}` : '';
-      const l = [n('eklenen', 'video'), n('yazili', 'yazılı'), n('cevap', 'cevap anahtarı'), n('pdf', 'ders PDF\'i'), n('kalemo', 'Kalemo anlatımı')].filter(Boolean);
+      const l = [n('eklenen', 'video'), n('yazili', 'yazılı'), n('cevap', 'cevap anahtarı'), n('pdf', 'ders PDF\'i'), n('anlatim', 'ikinci anlatım')].filter(Boolean);
       return l.length ? `${l.length > 1 ? `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}` : l[0]} eklendi` : '';
     }
     function zamanYaz(ms) {
@@ -279,7 +281,7 @@
         const yt = k.tur === 'youtube', url = yt ? `https://www.youtube.com/playlist?list=${k.id}` : `https://drive.google.com/drive/folders/${k.id}`;
         return `<div class="satir"><span class="tile ${yt ? 't-coral' : 't-sky'} w-11 h-11">${icon(yt ? 'list-video' : 'library', 'w-5 h-5', 2.2)}</span>
           <div class="min-w-0 flex-1"><a href="${url}" target="_blank" rel="noopener" class="font-extrabold hover:underline break-words">${esc(k.baslik || (yt ? 'Oynatma listesi' : 'Drive klasörü'))}</a>
-          <p class="kucuk">${[yt ? 'YouTube' : 'Google Drive', k.grade === 'Tümü' ? 'Tüm öğrenciler' : k.grade, k.ders && dersAdi(k.ders)].filter(Boolean).map(esc).join(' · ')}</p></div>
+          <p class="kucuk">${[yt ? 'YouTube' : 'Google Drive', k.grade === 'Tümü' ? 'Tüm öğrenciler' : k.grade, k.ders && dersAdi(k.ders), yt && kimAd(k.anlatim || 'kalemo')].filter(Boolean).map(esc).join(' · ')}</p></div>
           <button type="button" class="mini sil" data-kaldir="${esc(k.id)}">Bağlantıyı kes</button></div>`;
       }).join('') : `<p class="font-semibold text-slate-700">Bir oynatma listesini ya da Drive klasörünü yukarıdan bir kez bağla. Sonra YouTube'a ve Drive'a yüklediklerin siteye kendiliğinden gelir.</p>`;
     }
@@ -292,12 +294,12 @@
     }
     // Beklemeden kontrol et; çok video varsa parça parça hepsi bitene kadar sürer
     async function esitle() {
-      const toplam = { eklenen: [], yazili: [], cevap: [], pdf: [], kalemo: [], bekleyen: [], hatalar: [] };
+      const toplam = { eklenen: [], yazili: [], cevap: [], pdf: [], anlatim: [], bekleyen: [], hatalar: [] };
       $('esitle').disabled = true; $('oto-durum').innerHTML = '<span class="inline-flex items-center gap-2 text-[#4B3BC9]"><span class="don"></span>Kontrol ediliyor...</span>';
       try {
         for (let i = 0; i < 15; i++) {
           const r = await api({ islem: 'esitle', zorla: true, hemen: true });
-          for (const k of ['eklenen', 'yazili', 'cevap', 'pdf', 'kalemo']) toplam[k].push(...(r[k] || []));
+          for (const k of ['eklenen', 'yazili', 'cevap', 'pdf', 'anlatim']) toplam[k].push(...(r[k] || []));
           toplam.bekleyen = r.bekleyen || []; toplam.hatalar = r.hatalar || [];
           if (!r.kalan || !r.eklenen?.length) break;
         }
@@ -373,7 +375,7 @@
         if (tur === 'video') {
           const p = parseVideoUrl(x.url);
           kapak = p?.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" class="kapak">` : `<span class="kapak">${icon('play-circle', 'w-6 h-6', 2)}</span>`;
-          alt = [sinif, x.konu || dersAdi(videoDersi(x)), x.pdfler?.length && `${x.pdfler.length} PDF`, x.sorular?.length && `${x.sorular.length} soru`, x.kalemo_url && 'Kalemo var'];
+          alt = [sinif, x.konu || dersAdi(videoDersi(x)), x.pdfler?.length && `${x.pdfler.length} PDF`, x.sorular?.length && `${x.sorular.length} soru`, anlatimVideosu(x, digerAnlatim(asilAnlatim(x))) ? 'Öğretmen ve Kalemo anlatımı' : kimAd(asilAnlatim(x))];
           ac = `/ders?v=${encodeURIComponent(x.id)}`; duz = `/admin-videolar?duzenle=${encodeURIComponent(x.id)}`;
         } else {
           const [ton, ik] = dersStil(x.ders);

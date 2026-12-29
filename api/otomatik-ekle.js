@@ -1,7 +1,8 @@
 // İçerik ekleme: yöneticinin bağladığı YouTube oynatma listelerindeki yeni videoları ve Google Drive
 // klasörlerindeki PDF'leri siteye kendiliğinden ekler. Klasörün alt klasörleri de taranır.
 //  - Video: başlığındaki kod ("6MAT1") ya da konu adına göre konusuna yerleşir.
-//  - Başlığında "Kalemo" geçen video, aynı kodlu dersin ikinci anlatımı olur.
+//  - Her video Kalemo ya da öğretmen anlatımıdır: başlığında "Kalemo" / "Öğretmen" geçiyorsa o, geçmiyorsa listenin
+//    ayarı (ayar yoksa Kalemo). Aynı dersin iki anlatımı tek kartta birleşir.
 //  - "5. Sınıf Matematik 1. Dönem 2. Yazılı - 1.pdf" -> Yazılılar bölümüne eklenir.
 //  - "... - Cevap Anahtarı.pdf" -> aynı adlı yazılının cevap anahtarı olur.
 //  - "6MAT1.pdf" -> aynı kodlu videonun çalışma kâğıdı olur.
@@ -58,7 +59,11 @@ return typeof konuListesi === 'function' ? { konuListesi, videoKonusu, konuBul, 
 }
 
 const ytId = v => v.video_id || String(v.url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] || null;
-const kalemoMu = s => /kalemo/i.test(s || '');
+// Bu kural video.js'teki asilAnlatim ile aynıdır
+const ANLATIMLAR = ['kalemo', 'ogretmen'];
+const asilAnlatim = v => (ANLATIMLAR.includes(v.anlatim) ? v.anlatim : v.kalemo_url ? 'ogretmen' : 'kalemo');
+const kimAnlatiyor = (ad, varsayilan) => (/kalemo/i.test(ad || '') ? 'kalemo' : /öğretmen/i.test(ad || '') ? 'ogretmen' : ANLATIMLAR.includes(varsayilan) ? varsayilan : 'kalemo');
+const videoKimlikleri = v => [ytId(v), v.kalemo_id, v.ogretmen_id].filter(Boolean);
 const DERSLER = ['matematik', 'turkce', 'fen'];
 
 const gecerliSinif = g => Object.values(SINIFLAR).includes(g) || g === 'Tümü';
@@ -89,10 +94,20 @@ function yaziliVerisi(id, { title, grade, ders, donem, sinav, cevapId, otomatik,
   };
 }
 
+// yeni videonun, aynı kodlu (yoksa aynı konulu) ve henüz yalnızca diğer kişinin anlattığı dersi
+function ikinciAnlatimYeri(videolar, yeni) {
+  const { konuListesi, videoKonusu } = konular();
+  const bos = videolar.filter(x => asilAnlatim(x) !== yeni.anlatim && !x[`${yeni.anlatim}_url`]).sort((a, b) => dogalSira(a.title || '', b.title || ''));
+  const kod = kodBul(yeni.title), ks = konuListesi(yeni.grade);
+  return (kod && bos.find(x => kodBul(x.title) === kod))
+    || (yeni.konuId && bos.find(x => x.konuId === yeni.konuId || (!x.konuId && x.grade === yeni.grade && videoKonusu(x, ks)?.id === yeni.konuId))) || null;
+}
+const ikinciAnlatim = d => ({ [`${d.anlatim}_url`]: d.url, [`${d.anlatim}_id`]: d.video_id, [`${d.anlatim}_ad`]: d.title, [`${d.anlatim}_sure`]: d.sure || null, [`${d.anlatim}_bolumler`]: d.bolumler || [] });
+
 async function esitle(db) {
   const ayar = (await db.doc('ayarlar/otomatik').get()).data() || {};
   const kaynaklar = ayar.kaynaklar || [], haric = new Set(ayar.haric || []);
-  const rapor = { eklenen: [], kalemo: [], pdf: [], yazili: [], cevap: [], bekleyen: [], hatalar: [], kalan: 0 };
+  const rapor = { eklenen: [], anlatim: [], pdf: [], yazili: [], cevap: [], bekleyen: [], hatalar: [], kalan: 0 };
   if (!kaynaklar.length) return rapor;
   const { konuListesi, videoKonusu, konuBul } = konular();
 
@@ -100,8 +115,7 @@ async function esitle(db) {
   const videolar = snap.docs.map(d => ({ ref: d.ref, ...d.data() }));
   // Öğrenciler videoları sınıfa göre sorgular; sınıfı hiç yazılmamış eski kayıtlar "Tümü" olsun ki kaybolmasın
   for (const v of videolar.filter(v => v.grade == null)) { await v.ref.update({ grade: 'Tümü' }); v.grade = 'Tümü'; }
-  const var_ = new Set(videolar.flatMap(v => [ytId(v), v.kalemo_id]).filter(Boolean));
-  const bekleyenKalemo = [];         // ders videoları eklendikten sonra bağlanır
+  const var_ = new Set(videolar.flatMap(videoKimlikleri).filter(Boolean));
 
   // 1) YouTube listelerindeki yeni videolar
   let kalan = TUR_BASI_EN_FAZLA;
@@ -113,41 +127,32 @@ async function esitle(db) {
       if (var_.has(v.id) || haric.has(v.id)) continue;
       const grade = k.grade || sinifBul(v.title) || sinifBul(liste.baslik);
       const ders = k.ders || videoDersKodu(v.title) || videoDersKodu(liste.baslik) || undefined;
-      if (kalemoMu(v.title)) { bekleyenKalemo.push({ ...v, grade, ders }); continue; }
       if (!grade) { rapor.bekleyen.push({ id: v.id, tur: 'video', ad: v.title, neden: 'Sınıfı anlaşılamadı' }); continue; }
       if (kalan <= 0) { rapor.kalan++; continue; }
       kalan--;
       var_.add(v.id);
-      yeniler.push({ ...v, grade, ders });
+      yeniler.push({ ...v, grade, ders, kim: kimAnlatiyor(v.title, k.anlatim) });
     }
     for (let i = 0; i < yeniler.length; i += 4) {   // bilgiler dörder dörder alınır
       const bilgiler = await Promise.all(yeniler.slice(i, i + 4).map(v => videoBilgi(v.id).catch(() => ({}))));
       for (const [j, info] of bilgiler.entries()) {
         const v = yeniler[i + j];
-        const data = videoVerisi(v.id, v.title, info, { grade: v.grade, ders: v.ders, otomatik: true, kaynak: k.id });
+        const data = { ...videoVerisi(v.id, v.title, info, { grade: v.grade, ders: v.ders, otomatik: true, kaynak: k.id }), anlatim: v.kim };
+        // Aynı dersin diğer kişiden anlatımı sitedeyse yeni kart açılmaz, o derse ikinci anlatım olur
+        const hedef = ikinciAnlatimYeri(videolar, data);
+        if (hedef) {
+          const ek = ikinciAnlatim(data);
+          await hedef.ref.update({ ...ek, updatedAt: FieldValue.serverTimestamp() });
+          Object.assign(hedef, ek);
+          rapor.anlatim.push(`${data.title} → ${hedef.title}`);
+          continue;
+        }
         const ref = db.collection('videolar').doc(belgeAdi('yt', v.id));
         try { await ref.create({ ...data, createdAt: FieldValue.serverTimestamp() }); } catch (err) { if (zatenVar(err)) continue; throw err; }
         videolar.push({ ref, ...data });
         rapor.eklenen.push(data.title);
       }
     }
-  }
-
-  // 1b) Kalemo anlatımları -> aynı kodlu (yoksa aynı konulu) dersin ikinci videosu
-  for (const v of bekleyenKalemo) {
-    if (var_.has(v.id)) continue;
-    const kod = kodBul(v.title), ks = konuListesi(v.grade), konu = videoKonusu({ title: v.title, ders: v.ders }, ks);
-    const bos = videolar.filter(x => !x.kalemo_url);
-    const hedef = (kod && bos.find(x => kodBul(x.title) === kod))
-      || (konu && bos.find(x => x.konuId === konu.id || (!x.konuId && x.grade === v.grade && videoKonusu(x, ks)?.id === konu.id)));
-    if (!hedef) continue;             // dersi henüz yok (ya da zaten Kalemo anlatımı var); sonraki eşitlemede yine denenir
-    let info = {};
-    try { info = await videoBilgi(v.id); } catch { /* bölümsüz bağla */ }
-    const ek = { kalemo_url: `https://youtu.be/${v.id}`, kalemo_id: v.id, kalemo_bolumler: info.bolumler || [] };
-    await hedef.ref.update({ ...ek, updatedAt: FieldValue.serverTimestamp() });
-    Object.assign(hedef, ek);
-    var_.add(v.id);
-    rapor.kalemo.push(`${v.title} → ${hedef.title}`);
   }
 
   // 2) Drive klasörleri (alt klasörleriyle): yazılılar, cevap anahtarları ve ders PDF'leri
@@ -239,15 +244,14 @@ async function tani(db, url) {
   if (b.tur === 'video') {
     const info = await videoBilgi(b.id), grade = sinifBul(info.title) || '', ders = videoDersi({ title: info.title });
     const snap = await db.collection('videolar').get();
-    return { ...b, baslik: info.title, sure: info.sure, grade, ders, konuId: videoKonusu({ title: info.title, ders }, konuListesi(grade))?.id || '',
-      varMi: snap.docs.some(d => [ytId(d.data()), d.data().kalemo_id].includes(b.id)) };
+    return { ...b, baslik: info.title, sure: info.sure, grade, ders, anlatim: kimAnlatiyor(info.title), konuId: videoKonusu({ title: info.title, ders }, konuListesi(grade))?.id || '',
+      varMi: snap.docs.some(d => videoKimlikleri(d.data()).includes(b.id)) };
   }
   if (b.tur === 'liste') {
     const l = await listeOku(b.id), snap = await db.collection('videolar').get();
-    const var_ = new Set(snap.docs.flatMap(d => [ytId(d.data()), d.data().kalemo_id]));
-    const ders_ = l.videolar.filter(v => !kalemoMu(v.title));
+    const var_ = new Set(snap.docs.flatMap(d => videoKimlikleri(d.data())));
     return { ...b, baslik: l.baslik, bagli, toplam: l.videolar.length, yeni: l.videolar.filter(v => !var_.has(v.id)).length,
-      grade: sinifBul(l.baslik) || '', ders: videoDersKodu(l.baslik) || '', sinifsiz: ders_.filter(v => !sinifBul(v.title)).length,
+      grade: sinifBul(l.baslik) || '', ders: videoDersKodu(l.baslik) || '', sinifsiz: l.videolar.filter(v => !sinifBul(v.title)).length, anlatim: kimAnlatiyor(l.baslik),
       ornek: l.videolar.slice(0, 4).map(v => v.title) };
   }
   if (b.tur === 'klasor') {
@@ -262,7 +266,7 @@ async function tani(db, url) {
   if (d.video) {
     const ad = d.ad.replace(/\.\w{2,4}$/, ''), grade = sinifBul(ad) || '', ders = videoDersi({ title: ad });
     const snap = await db.collection('videolar').get();
-    return { tur: 'drive-video', id: b.id, baslik: ad, grade, ders, konuId: videoKonusu({ title: ad, ders }, konuListesi(grade))?.id || '', varMi: snap.docs.some(x => x.data().video_id === b.id) };
+    return { tur: 'drive-video', id: b.id, baslik: ad, grade, ders, anlatim: kimAnlatiyor(ad), konuId: videoKonusu({ title: ad, ders }, konuListesi(grade))?.id || '', varMi: snap.docs.some(x => videoKimlikleri(x.data()).includes(b.id)) };
   }
   if (!d.pdf) throw Object.assign(new Error(`"${d.ad}" bir PDF ya da video değil.`), { durum: 400 });
   const s = dosyaSinifla(d), y = await db.collection('yazililar').get();
@@ -283,14 +287,19 @@ async function ekle(db, g) {
     return { id: ref.id };
   };
   let sonuc;
-  if (g.tur === 'video') {
+  if (g.tur === 'video' || g.tur === 'drive-video') {
+    const drive = g.tur === 'drive-video';
+    if (drive && !title) throw hata('Başlık yaz.');
     const snap = await db.collection('videolar').get();
-    if (snap.docs.some(d => [ytId(d.data()), d.data().kalemo_id].includes(id))) throw hata('Bu video zaten sitede.');
-    const info = await videoBilgi(id).catch(() => ({}));
-    sonuc = await yaz('videolar', 'yt', videoVerisi(id, title, info, { title, grade: g.grade, ders: DERSLER.includes(g.ders) ? g.ders : undefined, konuId: String(g.konuId || '') }));
-  } else if (g.tur === 'drive-video') {
-    if (!title) throw hata('Başlık yaz.');
-    sonuc = await yaz('videolar', 'dv', { ...videoVerisi(id, title, {}, { title, grade: g.grade, ders: DERSLER.includes(g.ders) ? g.ders : undefined, konuId: String(g.konuId || '') }), url: `https://drive.google.com/file/d/${id}/view`, kind: 'drive' });
+    if (snap.docs.some(d => videoKimlikleri(d.data()).includes(id))) throw hata('Bu video zaten sitede.');
+    const info = drive ? {} : await videoBilgi(id).catch(() => ({}));
+    const data = { ...videoVerisi(id, title, info, { title, grade: g.grade, ders: DERSLER.includes(g.ders) ? g.ders : undefined, konuId: String(g.konuId || '') }),
+      ...(drive ? { url: `https://drive.google.com/file/d/${id}/view`, kind: 'drive' } : {}), anlatim: kimAnlatiyor('', g.anlatim) };
+    const hedef = ikinciAnlatimYeri(snap.docs.map(d => ({ ref: d.ref, ...d.data() })), data);
+    if (hedef) {
+      await hedef.ref.update({ ...ikinciAnlatim(data), updatedAt: FieldValue.serverTimestamp() });
+      sonuc = { id: hedef.ref.id, birlesti: hedef.title };
+    } else sonuc = await yaz('videolar', drive ? 'dv' : 'yt', data);
   } else if (g.tur === 'yazili') {
     const donem = Number(g.donem), sinav = Number(g.sinav), ders = String(g.ders || '').slice(0, 60);
     if (![1, 2].includes(donem) || ![1, 2, 3].includes(sinav) || !ders) throw hata('Ders, dönem ve yazılı numarasını seç.');
@@ -316,7 +325,7 @@ async function sil(db, kol, id) {
   if (!['videolar', 'yazililar'].includes(kol) || !/^[\w-]{1,80}$/.test(id)) throw Object.assign(new Error('Geçersiz içerik.'), { durum: 400 });
   const ref = db.collection(kol).doc(id), d = (await ref.get()).data();
   if (!d) return;
-  const kimlik = (kol === 'videolar' ? [ytId(d) || d.video_id, d.kalemo_id] : [d.drive_id]).filter(Boolean);
+  const kimlik = (kol === 'videolar' ? videoKimlikleri(d) : [d.drive_id]).filter(Boolean);
   if (kimlik.length) await db.doc('ayarlar/otomatik').set({ haric: FieldValue.arrayUnion(...kimlik) }, { merge: true });
   await ref.delete();
 }
@@ -338,7 +347,7 @@ async function calistir(db, zorla, hemen = false) {
   if (!(await sirayaAl(db, zorla, hemen))) return { atlandi: true };
   let rapor;
   try { rapor = await esitle(db); }
-  catch (err) { console.error('otomatik-ekle hata', err); rapor = { eklenen: [], kalemo: [], pdf: [], yazili: [], cevap: [], bekleyen: [], hatalar: [err.message], kalan: 0 }; }
+  catch (err) { console.error('otomatik-ekle hata', err); rapor = { eklenen: [], anlatim: [], pdf: [], yazili: [], cevap: [], bekleyen: [], hatalar: [err.message], kalan: 0 }; }
   await db.doc('ayarlar/otomatik').set({ sonRapor: { ...rapor, zaman: Timestamp.now() } }, { merge: true });
   return rapor;
 }
@@ -391,6 +400,7 @@ async function isle(req, res) {
         grade: gecerliSinif(k.grade) ? k.grade : '',        // boş = adlardan bul
         ders: DERSLER.includes(k.ders) ? k.ders : '',
         baslik: String(k.baslik || '').slice(0, 120),
+        ...(k.tur === 'drive' ? {} : { anlatim: ANLATIMLAR.includes(k.anlatim) ? k.anlatim : 'kalemo' }),
       })).filter(k => /^[\w-]{10,80}$/.test(k.id));
       await db.doc('ayarlar/otomatik').set({ kaynaklar }, { merge: true });
       return res.status(200).json({ kaynaklar });

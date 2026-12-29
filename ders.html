@@ -184,7 +184,7 @@
     import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
     import { collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
     import { createLessonPlayer, fmtTime } from './oynatici.js';
-    import { parseVideoUrl } from './video.js';
+    import { parseVideoUrl, ANLATIMLAR, asilAnlatim, anlatimVideosu } from './video.js';
     import { avatarHtml } from './avatar.js';
     import { icon } from './ikon.js';
     import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
@@ -280,28 +280,28 @@
         } catch { progress = {}; }
       }
 
-      anlatimKur(new URLSearchParams(location.search).get('anlatim') === 'kalemo' && kalemoVar() ? 'kalemo' : 'ogretmen');
+      let istenen = new URLSearchParams(location.search).get('anlatim');
+      if (!istenen) try { istenen = localStorage.getItem('video-anlatim'); } catch { /* gizli sekme */ }   // Videolar sayfasındaki seçimi
+      anlatimKur(ANLATIMLAR.some(a => a.id === istenen) && anlatimVideosu(video, istenen) ? istenen : asilAnlatim(video));
       renderSteps();
       startComments();
       renderPrevNext();
     }
 
-    // İki anlatım: öğretmenin videosu ve (varsa) aynı konunun Kalemo videosu.
-    // Video arası sorular öğretmen videosunun anlarına bağlı olduğu için yalnızca onda çıkar.
-    let anlatim = 'ogretmen';
-    const kalemoVar = () => !!parseVideoUrl(video.kalemo_url || '');
+    // İki anlatım: öğretmen ve Kalemo (olmayan "Yakında" görünür).
+    // Video arası sorular asıl videonun anlarına bağlı olduğu için yalnızca onda çıkar.
+    let anlatim = null;
     function anlatimKur(secim) {
       anlatim = secim;
-      const btn = (k, ad, ik, var_) => `<button type="button" data-anlatim="${k}" class="${k === secim ? 'is-on' : ''} ${var_ ? '' : 'yok'}" aria-pressed="${k === secim}" ${var_ ? '' : 'disabled'}>${icon(ik, 'w-5 h-5', 2.3)}<span>${ad}${var_ ? '' : '<small>Yakında</small>'}</span></button>`;
       const box = document.getElementById('anlatim');
-      box.innerHTML = btn('ogretmen', 'Öğretmenden dinle', 'graduation-cap', true) + btn('kalemo', "Kalemo'dan dinle", 'pencil', kalemoVar());
+      box.innerHTML = ANLATIMLAR.map(a => { const var_ = !!anlatimVideosu(video, a.id); return `<button type="button" data-anlatim="${a.id}" class="${a.id === secim ? 'is-on' : ''} ${var_ ? '' : 'yok'}" aria-pressed="${a.id === secim}" ${var_ ? '' : 'disabled'}>${icon(a.icon, 'w-5 h-5', 2.3)}<span>${a.dinle}${var_ ? '' : '<small>Yakında</small>'}</span></button>`; }).join('');
       box.querySelectorAll('[data-anlatim]').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.anlatim === anlatim) return;
         anlatimKur(b.dataset.anlatim);
         document.querySelector(`[data-anlatim="${anlatim}"]`).focus({ preventScroll: true });
       }));
       player?.destroy();
-      const kaynak = secim === 'kalemo' ? { ...video, url: video.kalemo_url, sorular: [], bolumler: video.kalemo_bolumler || [] } : video;
+      const kaynak = anlatimVideosu(video, secim) || video;
       player = createLessonPlayer(document.getElementById('stage'), kaynak, {
         onTime: (t) => updateChapter(t),
         onProgress: (pct) => {
