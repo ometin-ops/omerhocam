@@ -227,9 +227,9 @@
       try {
         if (user.email === ADMIN_EMAIL) {
           me = { email: user.email, name: 'Ömer Hoca', avatar: null, grade: null, isAdmin: true };
-          document.getElementById('back-link').href = '/admin-videolar';
+          document.getElementById('back-link').href = '/admin-icerik';
           document.getElementById('back-label').textContent = 'Videolar';
-          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: 'videolar' });
+          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: 'icerik' });
         } else {
           const snap = await getDocs(query(collection(db, 'approved_students'), where('email', '==', user.email.toLowerCase())));
           if (snap.empty) { await signOut(auth); window.location.href = '/giris'; return; }

@@ -71,6 +71,10 @@
       "destination": "/admin-videolar.html"
     },
     {
+      "source": "/admin-icerik",
+      "destination": "/admin-icerik.html"
+    },
+    {
       "source": "/ders",
       "destination": "/ders.html"
     },

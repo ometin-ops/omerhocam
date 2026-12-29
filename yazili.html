@@ -220,8 +220,8 @@
       try {
         if (user.email === ADMIN_EMAIL) {
           me = { email: user.email, name: 'Ömer Hoca', grade: '', isAdmin: true };
-          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: NAV });
-          $('back-link').href = vid ? `/ders?v=${encodeURIComponent(vid)}` : '/admin-yazililar';
+          mountShell({ items: ADMIN_NAV, footer: [LOGOUT], active: 'icerik' });
+          $('back-link').href = vid ? `/ders?v=${encodeURIComponent(vid)}` : '/admin-icerik';
         } else {
           const snap = await getDocs(query(collection(db, 'approved_students'), where('email', '==', user.email.toLowerCase())));
           if (snap.empty) { await signOut(auth); location.href = '/giris'; return; }

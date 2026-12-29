@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr" class="yonetim">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8MRFQRNX0W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8MRFQRNX0W');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÖmerHocam - İçerik</title>
+  <link rel="icon" type="image/png" href="/logo-simge.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="toast.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/panel-tema.css">
+  <style>
+    .kutu { max-width: 60rem; margin-inline: auto; }
+    .field:disabled { opacity: .6; }
+    .yapistir { display: flex; gap: .6rem; padding: .5rem; border-radius: 1.4rem; background: #fff; border: 2px solid #D9D2FF; transition: border-color .15s, box-shadow .15s; }
+    .yapistir:focus-within { border-color: #6C5CE7; box-shadow: 0 0 0 4px rgba(108,92,231,.14); }
+    .yapistir input { flex: 1; min-width: 0; padding: .7rem .8rem; background: transparent; font-weight: 700; color: var(--ink); outline: none; }
+    .yapistir input::placeholder { color: #77739A; font-weight: 600; }
+    .satir { display: flex; align-items: center; gap: .85rem; padding: .75rem 0; }
+    .satir + .satir { border-top: 1px solid var(--line); }
+    .kucuk { font-size: .8rem; font-weight: 600; color: #5F5B7D; }
+    .mini { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.5rem; padding: .4rem .8rem; border-radius: .85rem; font-size: .82rem; font-weight: 800; color: #4B3BC9; background: var(--primary-50); white-space: nowrap; }
+    .mini:hover { filter: brightness(.97); }
+    .mini.sil { background: transparent; color: #B3372A; } .mini.sil:hover { background: #FFECE8; filter: none; }
+    .mini:disabled { opacity: .5; }
+    .seg { display: inline-flex; padding: .3rem; border-radius: 1.1rem; background: #ECE8FF; }
+    .seg button { padding: .55rem 1.1rem; border-radius: .85rem; font-weight: 800; font-size: .9rem; color: #5F5B7D; }
+    .seg button[aria-pressed=true] { background: #fff; color: #4B3BC9; box-shadow: 0 4px 10px -6px rgba(45,42,74,.5); }
+    .kapak { width: 5.6rem; aspect-ratio: 16/9; border-radius: .7rem; object-fit: cover; background: #ECE8FF; flex-shrink: 0; display: grid; place-items: center; color: #6C5CE7; }
+    .lbl { display: block; font-size: .82rem; font-weight: 800; color: #4A4766; margin-bottom: .35rem; }
+    .don { width: 1.1rem; height: 1.1rem; border-radius: 9999px; border: 2.5px solid currentColor; border-right-color: transparent; display: inline-block; animation: don .8s linear infinite; flex-shrink: 0; }
+    @keyframes don { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .don { animation-duration: 2.4s; } }
+    @media (max-width: 640px) { .oge { flex-wrap: wrap; } .oge .islem { width: 100%; justify-content: flex-end; } .kapak { width: 4.4rem; } .yapistir { flex-direction: column; } }
+    details > summary { cursor: pointer; list-style: none; } details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary .ok { transform: rotate(90deg); } .ok { transition: transform .15s; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" data-shell-side></aside>
+      <main class="app-main">
+        <div class="topbar">
+          <a href="/" class="md:hidden shrink-0 w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-sm" aria-label="Ana sayfa"><img src="/logo-kare.png" alt="Ömer Hoca" class="w-7 h-7"></a>
+          <span class="pill bg-white text-[#6C5CE7] shadow-sm h-11 !px-4 !text-sm"><i data-icon="graduation-cap" class="w-4 h-4"></i>Yönetici</span>
+          <div class="flex-1"></div>
+          <a href="#" class="logout-btn md:hidden icon-btn bg-white text-[#2D2A4A] shadow-sm" aria-label="Çıkış"><i data-icon="log-out" class="w-5 h-5"></i></a>
+        </div>
+        <div class="kutu">
+          <h1 class="font-display text-3xl font-semibold tracking-tight">İçerik ekle</h1>
+          <p class="text-slate-700 font-semibold mt-1 mb-4">Bağlantıyı yapıştır, gerisini site yapsın.</p>
+
+          <form id="yapistir" class="yapistir" novalidate>
+            <input id="url" type="url" autocomplete="off" aria-label="YouTube ya da Google Drive bağlantısı" placeholder="YouTube ya da Google Drive bağlantısı">
+            <button class="btn btn-primary !px-7" id="devam">Devam</button>
+          </form>
+          <p class="kucuk mt-2">YouTube videosu ya da oynatma listesi, Drive klasörü ya da PDF'i olabilir.</p>
+          <div id="sonuc" class="mt-4" aria-live="polite"></div>
+
+          <section id="dikkat" class="card p-5 sm:p-6 mt-7 hidden" aria-labelledby="dikkat-b">
+            <h2 id="dikkat-b" class="sec-title mb-1">Senden bilgi bekleyenler</h2>
+            <div id="dikkat-liste"></div>
+          </section>
+
+          <section class="card p-5 sm:p-6 mt-7" aria-labelledby="oto-b">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="oto-b" class="sec-title">Otomatik gelenler</h2>
+              <button type="button" id="esitle" class="mini"><i data-icon="rotate-ccw" class="w-4 h-4"></i>Şimdi kontrol et</button>
+            </div>
+            <p id="oto-durum" class="kucuk mt-1" role="status"></p>
+            <div id="kaynaklar" class="mt-2"></div>
+            <details class="mt-3">
+              <summary class="mini !px-3"><i data-icon="chevron-right" class="w-4 h-4 ok"></i>Dosyalara nasıl ad vermeliyim?</summary>
+              <dl class="mt-3 grid sm:grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-sm font-semibold text-slate-700">
+                <dt class="font-extrabold">5. Sınıf Matematik 1. Dönem 2. Yazılı - 1.pdf</dt><dd>Yazılılar bölümüne eklenir.</dd>
+                <dt class="font-extrabold">5. Sınıf Matematik 1. Dönem 2. Yazılı - 1 - Cevap Anahtarı.pdf</dt><dd>O yazılının cevap anahtarı olur.</dd>
+                <dt class="font-extrabold">6MAT1.pdf</dt><dd>Adında 6MAT1 geçen videonun çalışma kâğıdı olur. Fen için 6FEN1, Türkçe için 6TUR1 yaz.</dd>
+                <dt class="font-extrabold">6MAT1 Kalemo</dt><dd>Bu adı taşıyan video, 6MAT1 dersinin Kalemo anlatımı olur.</dd>
+              </dl>
+            </details>
+          </section>
+
+          <section class="mt-8" aria-labelledby="liste-b">
+            <h2 id="liste-b" class="sec-title mb-3">Sitedekiler</h2>
+            <div class="flex flex-wrap items-center gap-2.5 mb-3">
+              <div class="seg" role="group" aria-label="İçerik türü"><button type="button" data-tur="video" aria-pressed="true">Videolar</button><button type="button" data-tur="yazili" aria-pressed="false">Yazılılar</button></div>
+              <select id="f-sinif" class="field !w-auto" aria-label="Sınıfa göre süz"></select>
+              <input id="f-ara" type="search" class="field !w-auto flex-1 min-w-[10rem]" placeholder="Ada göre ara" aria-label="Ada göre ara">
+            </div>
+            <div class="card px-5 py-2" id="liste"><p class="kucuk py-5 text-center">Yükleniyor...</p></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom" data-shell-bottom aria-label="Yönetici menüsü"></nav>
+
+  <script type="module">
+    import { auth, signOut, onAuthStateChanged, db } from './firebase-config.js';
+    import { collection, updateDoc, onSnapshot, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+    import { icon } from './ikon.js';
+    import { mountShell, ADMIN_NAV } from './kabuk.js';
+    import { ADMIN_EMAIL } from './yonetici.js';
+    import { parseVideoUrl } from './video.js';
+    import { SINIFLAR, derslerOf, dersStil, aktifDonem } from './yazili-ortak.js';
+    import { konuListesi, konuBul, videoKonusu, videoDersi, VIDEO_DERSLERI } from './konular.js';
+
+    const $ = s => document.getElementById(s);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const cikis = async () => { await signOut(auth); location.href = '/giris'; };
+    mountShell({ items: ADMIN_NAV, footer: [{ key: 'cikis', label: 'Çıkış', icon: 'log-out', onClick: cikis }], active: 'icerik' });
+    document.querySelectorAll('.logout-btn').forEach(b => b.addEventListener('click', e => { e.preventDefault(); cikis(); }));
+
+    let basladi = false;
+    onAuthStateChanged(auth, user => {
+      if (!user) { location.href = '/giris'; return; }
+      if (user.email !== ADMIN_EMAIL) { location.href = '/ogrenci-paneli'; return; }
+      if (!basladi) { basladi = true; dinle(); durumYukle(); }
+    });
+
+    async function api(govde) {
+      const r = await fetch('/api/otomatik-ekle', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` }, body: JSON.stringify(govde) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || 'İşlem yapılamadı. Biraz sonra tekrar dene.');
+      return j;
+    }
+
+    // ---------------------------------------------------------------
+    // 1) Bağlantıyı tanı ve ekle
+    // ---------------------------------------------------------------
+    const dersAdi = id => VIDEO_DERSLERI.find(d => d.id === id)?.ad || 'Matematik';
+    const sec = (liste, secili) => liste.map(([v, ad]) => `<option value="${esc(v)}"${String(v) === String(secili ?? '') ? ' selected' : ''}>${esc(ad)}</option>`).join('');
+    const sinifSec = (secili, ilk) => sec([...(ilk ? [ilk] : []), ...SINIFLAR.map(s => [s, s])], secili);
+    const alan = (ad, ic, genis = '') => `<label class="${genis}"><span class="lbl">${ad}</span>${ic}</label>`;
+    const secim = (id, ic) => `<select id="${id}" class="field">${ic}</select>`;
+    const videoDersleri = VIDEO_DERSLERI.map(d => [d.id, d.ad]);
+    const konular = (grade, ders) => konuListesi(grade).filter(k => k.ders === dersAdi(ders));
+    const konuSecenek = (grade, ders, secili) => sec([['', 'Konu seç'], ...konular(grade, ders).map(k => [k.id, `${k.kod ? k.kod + ' · ' : ''}${k.ad}`])], secili);
+    const sureYaz = s => s ? `${Math.max(1, Math.round(s / 60))} dakika` : '';
+    let b = null, incelemeNo = 0;   // tanınan bağlantı
+
+    function bildir(tur, metin) {
+      const stil = { yuk: 'bg-[#F1EEFF] text-[#4B3BC9]', hata: 'bg-[#FFECE8] text-[#A8331F]', ok: 'bg-[#E6F8F1] text-[#0F6B52]' }[tur];
+      $('sonuc').innerHTML = `<div class="rounded-2xl px-4 py-3.5 font-bold text-sm flex items-center gap-3 ${stil}" ${tur === 'hata' ? 'role="alert"' : ''}>${tur === 'yuk' ? '<span class="don"></span>' : icon(tur === 'ok' ? 'check-circle' : 'circle-alert', 'w-5 h-5 shrink-0', 2.3)}<span>${esc(metin)}</span></div>`;
+    }
+    async function incele(url) {
+      const no = ++incelemeNo;
+      b = null;
+      if (!url.trim()) { bildir('hata', 'Önce bağlantıyı yapıştır.'); $('url').focus(); return; }
+      bildir('yuk', 'Bağlantıya bakılıyor...');
+      try {
+        const r = await api({ islem: 'tani', url });
+        if (no !== incelemeNo) return;
+        b = r; kartCiz();
+      } catch (err) { if (no === incelemeNo) bildir('hata', err.message); }
+    }
+    $('yapistir').addEventListener('submit', e => { e.preventDefault(); incele($('url').value); });
+    $('url').addEventListener('paste', () => setTimeout(() => incele($('url').value), 0));
+
+    function kartCiz() {
+      const kart = (ik, ton, ust, baslik, ic, dugme, alt = '') => {
+        $('sonuc').innerHTML = `<form id="kart" class="card p-5 sm:p-6 view-in" novalidate>
+          <div class="flex items-start gap-3.5 mb-4"><span class="tile ${ton} w-12 h-12">${icon(ik, 'w-6 h-6', 2.1)}</span>
+            <div class="min-w-0"><p class="kucuk">${ust}</p><h2 class="font-display text-xl font-bold leading-tight break-words">${esc(baslik)}</h2></div></div>
+          ${ic}
+          <p id="kart-hata" class="hidden mt-4 rounded-2xl bg-[#FFECE8] text-[#A8331F] px-4 py-3 text-sm font-bold" role="alert"></p>
+          <div class="flex flex-wrap items-center gap-2.5 mt-5">${dugme ? `<button class="btn btn-primary !px-7" id="kart-ekle">${dugme}</button>` : ''}<button type="button" class="btn btn-ghost" data-vazgec>${dugme ? 'Vazgeç' : 'Kapat'}</button></div>${alt}</form>`;
+      };
+      const izgara = ic => `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${ic}</div>`;
+      const p = m => `<p class="font-semibold text-slate-700">${m}</p>`;
+
+      if (b.tur === 'video' || b.tur === 'drive-video') {
+        const ust = ['Video', sureYaz(b.sure)].filter(Boolean).join(' · ');
+        if (b.varMi) return kart('play-circle', 't-coral', ust, b.baslik, p('Bu video zaten sitede.'), '');
+        kart('play-circle', 't-coral', ust, b.baslik, izgara(
+          alan('Sınıf', secim('k-sinif', sinifSec(b.grade, ['', 'Sınıf seç']) + sec([['Tümü', 'Tüm öğrenciler']], b.grade))) +
+          alan('Ders', secim('k-ders', sec(videoDersleri, b.ders))) +
+          `<div id="k-konu-kutu" class="sm:col-span-2">${alan('Konu', secim('k-konu', ''))}</div>`), 'Videoyu ekle');
+        const konuYaz = secili => { const g = $('k-sinif').value, d = $('k-ders').value; $('k-konu-kutu').classList.toggle('hidden', !konular(g, d).length); $('k-konu').innerHTML = konuSecenek(g, d, secili); };
+        const yeniden = () => konuYaz(videoKonusu({ title: b.baslik, ders: $('k-ders').value }, konuListesi($('k-sinif').value))?.id);
+        konuYaz(b.konuId); $('k-sinif').onchange = yeniden; $('k-ders').onchange = yeniden;
+        return;
+      }
+      if (b.tur === 'liste') {
+        if (b.bagli) return kart('list-video', 't-coral', 'Oynatma listesi', b.baslik, p('Bu liste zaten bağlı. Yeni videoları kendiliğinden geliyor.'), '');
+        kart('list-video', 't-coral', `Oynatma listesi · ${b.toplam} video`, b.baslik, `${p(`${b.yeni ? `Sitede olmayan <b>${b.yeni} video</b> şimdi eklenecek.` : 'Listedeki videoların hepsi zaten sitede.'} Sonra bu listeye eklediğin her video siteye kendiliğinden gelecek.`)}<div class="mt-4">${izgara(
+          alan('Sınıf', secim('k-sinif', sinifSec(b.grade, ['', 'Video adlarından bul']) + sec([['Tümü', 'Tüm öğrenciler']], b.grade))) + alan('Ders', secim('k-ders', sec([['', 'Video adlarından bul'], ...videoDersleri], b.ders))))}</div>`, 'Listeyi bağla');
+        return;
+      }
+      if (b.tur === 'klasor') {
+        if (b.bagli) return kart('library', 't-sky', 'Drive klasörü', b.baslik, p('Bu klasör zaten bağlı. Yeni dosyaları kendiliğinden geliyor.'), '');
+        const s = Object.entries(b.siniflar).sort((x, y) => parseInt(x[0]) - parseInt(y[0])).map(([g, n]) => `${esc(g)}: ${n}`).join(', ');
+        const bulunan = [b.yazili && `<li><b>${b.yazili} yazılı</b>${s ? ` (${s})` : ''}</li>`, b.cevap && `<li><b>${b.cevap} cevap anahtarı</b>, aynı adlı yazılılara bağlanacak</li>`, b.pdf && `<li><b>${b.pdf} ders PDF'i</b>, kodu aynı olan videolara bağlanacak</li>`].filter(Boolean).join('');
+        kart('library', 't-sky', 'Drive klasörü', b.baslik, `${bulunan ? `${p('Bu klasörde ve alt klasörlerinde bulunanlar:')}<ul class="mt-2 space-y-1 font-semibold text-slate-700 list-disc pl-5">${bulunan}</ul>` : p('Bu klasörde henüz PDF yok. Yükledikçe siteye gelecek.')}
+          <p class="font-semibold text-slate-700 mt-3">Bundan sonra bu klasöre yüklediğin her PDF siteye kendiliğinden gelecek.</p>
+          ${b.sinifsiz ? `<div class="mt-4 sm:max-w-xs">${alan('Adında sınıf yazmayan dosyalar', secim('k-sinif', sinifSec(b.grade, ['', 'Bana sor'])))}</div>` : ''}`, 'Klasörü bağla');
+        return;
+      }
+      // Tek PDF: yazılı mı, ders PDF'i mi, kütüphane kitabı mı?
+      if (b.varMi) return kart('file-text', 't-violet', 'PDF', b.ad, p('Bu yazılı zaten sitede.'), '');
+      if (b.cevap) return kart('key', 't-sun', 'Cevap anahtarı', b.ad, p('Cevap anahtarları tek başına eklenmez. Yazılı ile aynı klasöre, aynı adla koyup o klasörü bağlarsan yazılısına kendiliğinden bağlanır.'), '');
+      b.secim ||= b.oneri === 'yazili' ? 'yazili' : 'ders-pdf';
+      const radyo = [['yazili', 'Yazılı'], ['ders-pdf', 'Ders PDF\'i'], ['kutuphane', 'Kütüphane kitabı']].map(([v, ad]) => `<button type="button" data-ptur="${v}" aria-pressed="${b.secim === v}">${ad}</button>`).join('');
+      const tur = b.secim;
+      const videoSec = () => { const kod = b.kod, hedef = videolar.find(v => kod && new RegExp(`(^|\\D)${kod}(?!\\d)`, 'i').test((v.title || '').replace(/\s+/g, ''))); return sec([['', 'Video seç'], ...videolar.map(v => [v.id, v.title])], hedef?.id); };
+      kart('file-text', 't-violet', 'PDF', b.ad, `<div class="seg mb-4 max-w-full" role="group" aria-label="PDF türü">${radyo}</div>${izgara(
+        tur === 'ders-pdf' ? alan('Hangi videonun PDF\'i?', secim('k-video', videoSec()), 'sm:col-span-2') + alan('Öğrencinin göreceği ad', `<input id="k-baslik" class="field" maxlength="100" value="${esc(b.baslik)}">`, 'sm:col-span-2')
+        : alan('Sınıf', secim('k-sinif', sinifSec(b.grade, ['', 'Sınıf seç']))) + (tur === 'yazili' ? alan('Ders', secim('k-ders', '')) + alan('Dönem', secim('k-donem', sec([[1, '1. Dönem'], [2, '2. Dönem']], b.donem || aktifDonem()))) + alan('Yazılı', secim('k-sinav', sec([['', 'Seç'], [1, '1. Yazılı'], [2, '2. Yazılı'], [3, '3. Yazılı']], b.sinav))) : '')
+          + alan('Öğrencinin göreceği ad', `<input id="k-baslik" class="field" maxlength="100" value="${esc(b.baslik)}">`, tur === 'yazili' ? 'sm:col-span-2' : ''))}`,
+        tur === 'yazili' ? 'Yazılıyı ekle' : tur === 'kutuphane' ? 'Kütüphaneye ekle' : 'PDF\'i ekle',
+        tur === 'kutuphane' ? '<p class="kucuk mt-3">Kütüphanedeki kitapları siteye giriş yapmayanlar da görebilir.</p>' : '');
+      if (tur === 'yazili') { const dersYaz = () => { const l = derslerOf($('k-sinif').value), o = $('k-ders').value || b.ders; $('k-ders').innerHTML = sec(l.map(d => [d, d]), l.includes(o) ? o : 'Matematik'); }; dersYaz(); $('k-sinif').onchange = dersYaz; }
+    }
+    const kapat = () => { incelemeNo++; b = null; $('sonuc').innerHTML = ''; $('url').value = ''; };
+
+    $('sonuc').addEventListener('click', e => {
+      if (e.target.closest('[data-vazgec]')) kapat();
+      const t = e.target.closest('[data-ptur]'); if (t && b) { b.secim = t.dataset.ptur; kartCiz(); $('sonuc').querySelector(`[data-ptur="${b.secim}"]`)?.focus(); }
+    });
+    $('sonuc').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!b) return;
+      const d = $('kart-ekle'), eski = d?.innerHTML, deger = id => $(id)?.value ?? '';
+      if (!d) return;
+      $('kart-hata').classList.add('hidden');
+      d.disabled = true; d.innerHTML = '<span class="don"></span>Ekleniyor...';
+      try {
+        if (b.tur === 'liste' || b.tur === 'klasor') {
+          const guncel = (await api({ islem: 'durum' })).kaynaklar;
+          kaynaklar = (await api({ islem: 'kaydet', kaynaklar: [...guncel, { tur: b.tur === 'liste' ? 'youtube' : 'drive', id: b.id, baslik: b.baslik, grade: deger('k-sinif'), ders: deger('k-ders') }] })).kaynaklar;
+          kaynakCiz(); kapat();
+          bildir('yuk', 'Bağlandı. İçerikler siteye ekleniyor, birkaç saniye sürebilir...');
+          const r = await esitle();
+          if (r) bildir(r.hatalar.length ? 'hata' : 'ok', r.hatalar.length ? r.hatalar.join(' ') : `${ozet(r) || 'Bağlandı. Yeni bir şey yüklediğinde siteye kendiliğinden gelecek'}.`);
+          else $('sonuc').innerHTML = '';
+        } else {
+          const tur = b.tur === 'pdf' ? b.secim : b.tur;
+          await api({ islem: 'ekle', icerik: { tur, id: b.id, title: b.tur === 'pdf' ? deger('k-baslik').trim() : b.baslik, grade: deger('k-sinif'), ders: deger('k-ders'), konuId: deger('k-konu'), donem: deger('k-donem'), sinav: deger('k-sinav'), videoId: deger('k-video') } });
+          if (rapor) rapor.bekleyen = (rapor.bekleyen || []).filter(x => x.id !== b.id);
+          kapat(); dikkatCiz();
+          bildir('ok', { yazili: 'Yazılı eklendi. Öğrenciler görebilir.', 'ders-pdf': 'PDF videoya eklendi.', kutuphane: 'Kitap kütüphaneye eklendi.' }[tur] || 'Video eklendi. Öğrenciler görebilir.');
+        }
+      } catch (err) {
+        if ($('kart-hata')) { $('kart-hata').textContent = err.message; $('kart-hata').classList.remove('hidden'); d.disabled = false; d.innerHTML = eski; }
+        else bildir('hata', err.message);
+      }
+    });
+
+    // ---------------------------------------------------------------
+    // 2) Otomatik kaynaklar
+    // ---------------------------------------------------------------
+    let kaynaklar = [], rapor = null;
+    function ozet(r) {
+      const n = (k, ad) => r[k]?.length ? `${r[k].length} ${ad}` : '';
+      const l = [n('eklenen', 'video'), n('yazili', 'yazılı'), n('cevap', 'cevap anahtarı'), n('pdf', 'ders PDF\'i'), n('kalemo', 'Kalemo anlatımı')].filter(Boolean);
+      return l.length ? `${l.length > 1 ? `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}` : l[0]} eklendi` : '';
+    }
+    function zamanYaz(ms) {
+      const dk = Math.round((Date.now() - ms) / 60000);
+      return dk < 1 ? 'az önce' : dk < 60 ? `${dk} dakika önce` : dk < 1440 ? `${Math.round(dk / 60)} saat önce` : new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+    }
+    function kaynakCiz() {
+      $('esitle').classList.toggle('hidden', !kaynaklar.length);
+      $('oto-durum').textContent = !kaynaklar.length ? '' : rapor?.zaman ? `Son kontrol ${zamanYaz(rapor.zaman)}. ${ozet(rapor) || 'Yeni içerik yoktu'}.` : 'Henüz kontrol edilmedi.';
+      $('kaynaklar').innerHTML = kaynaklar.length ? kaynaklar.map(k => {
+        const yt = k.tur === 'youtube', url = yt ? `https://www.youtube.com/playlist?list=${k.id}` : `https://drive.google.com/drive/folders/${k.id}`;
+        return `<div class="satir"><span class="tile ${yt ? 't-coral' : 't-sky'} w-11 h-11">${icon(yt ? 'list-video' : 'library', 'w-5 h-5', 2.2)}</span>
+          <div class="min-w-0 flex-1"><a href="${url}" target="_blank" rel="noopener" class="font-extrabold hover:underline break-words">${esc(k.baslik || (yt ? 'Oynatma listesi' : 'Drive klasörü'))}</a>
+          <p class="kucuk">${[yt ? 'YouTube' : 'Google Drive', k.grade === 'Tümü' ? 'Tüm öğrenciler' : k.grade, k.ders && dersAdi(k.ders)].filter(Boolean).map(esc).join(' · ')}</p></div>
+          <button type="button" class="mini sil" data-kaldir="${esc(k.id)}">Bağlantıyı kes</button></div>`;
+      }).join('') : `<p class="font-semibold text-slate-700">Bir oynatma listesini ya da Drive klasörünü yukarıdan bir kez bağla. Sonra YouTube'a ve Drive'a yüklediklerin siteye kendiliğinden gelir.</p>`;
+    }
+    async function durumYukle() {
+      try {
+        const d = await api({ islem: 'durum' });
+        kaynaklar = d.kaynaklar; rapor = d.sonRapor; kaynakCiz(); dikkatCiz();
+        if (kaynaklar.length) { const r = await api({ islem: 'esitle' }); if (!r.atlandi) { rapor = { ...r, zaman: Date.now() }; kaynakCiz(); dikkatCiz(); } }
+      } catch (err) { $('oto-durum').textContent = err.message; $('kaynaklar').innerHTML = ''; }
+    }
+    // Beklemeden kontrol et; çok video varsa parça parça hepsi bitene kadar sürer
+    async function esitle() {
+      const toplam = { eklenen: [], yazili: [], cevap: [], pdf: [], kalemo: [], bekleyen: [], hatalar: [] };
+      $('esitle').disabled = true; $('oto-durum').innerHTML = '<span class="inline-flex items-center gap-2 text-[#4B3BC9]"><span class="don"></span>Kontrol ediliyor...</span>';
+      try {
+        for (let i = 0; i < 15; i++) {
+          const r = await api({ islem: 'esitle', zorla: true, hemen: true });
+          for (const k of ['eklenen', 'yazili', 'cevap', 'pdf', 'kalemo']) toplam[k].push(...(r[k] || []));
+          toplam.bekleyen = r.bekleyen || []; toplam.hatalar = r.hatalar || [];
+          if (!r.kalan || !r.eklenen?.length) break;
+        }
+        rapor = { ...toplam, zaman: Date.now() };
+        return toplam;
+      } catch (err) { toast.error(esc(err.message)); return null; }
+      finally { $('esitle').disabled = false; kaynakCiz(); dikkatCiz(); }
+    }
+    $('esitle').addEventListener('click', esitle);
+    $('kaynaklar').addEventListener('click', async e => {
+      const d = e.target.closest('[data-kaldir]'); if (!d) return;
+      const k = kaynaklar.find(x => x.id === d.dataset.kaldir);
+      if (!confirm(`"${k.baslik || 'Kaynak'}" bağlantısı kesilsin mi? Gelen içerikler sitede kalır, yenileri gelmez.`)) return;
+      d.disabled = true;
+      try { kaynaklar = (await api({ islem: 'kaydet', kaynaklar: kaynaklar.filter(x => x !== k) })).kaynaklar; kaynakCiz(); } catch (err) { toast.error(esc(err.message)); d.disabled = false; }
+    });
+
+    // ---------------------------------------------------------------
+    // 3) Senden bilgi bekleyenler
+    // ---------------------------------------------------------------
+    const konusuz = () => videolar.filter(v => { const ks = konular(v.grade, videoDersi(v)); return ks.length && !videoKonusu(v, konuListesi(v.grade)); });
+    function dikkatCiz() {
+      const bek = rapor?.bekleyen || [], hatalar = rapor?.hatalar || [], sor = bek.filter(x => x.tur !== 'pdf'), pdf = bek.filter(x => x.tur === 'pdf'), kv = konusuz();
+      $('dikkat').classList.toggle('hidden', !sor.length && !pdf.length && !kv.length && !hatalar.length);
+      $('dikkat-b').textContent = sor.length || kv.length || hatalar.length ? 'Senden bilgi bekleyenler' : 'Bekleyen PDF\'ler';
+      $('dikkat-liste').innerHTML = hatalar.map(h => `<div class="satir"><span class="text-[#B3372A]">${icon('circle-alert', 'w-5 h-5', 2.3)}</span><p class="font-bold text-sm">${esc(h)}</p></div>`).join('')
+        + kv.map(v => `<div class="satir flex-wrap"><div class="min-w-0 flex-1 basis-56"><p class="font-extrabold break-words">${esc(v.title)}</p><p class="kucuk">${esc(v.grade)} videosunun konusu bulunamadı</p></div>
+          <select class="field !w-full sm:!w-72" data-konusuz="${esc(v.id)}" aria-label="${esc(v.title)} videosunun konusu">${konuSecenek(v.grade, videoDersi(v), '')}</select></div>`).join('')
+        + sor.map(x => `<div class="satir flex-wrap"><div class="min-w-0 flex-1 basis-56"><p class="font-extrabold break-words">${esc(x.ad)}</p><p class="kucuk">${esc(x.neden)}</p></div>
+          <div class="flex gap-1.5">${x.tur === 'cevap' ? '' : `<button type="button" class="mini" data-tamamla="${esc(x.id)}">Tamamla</button>`}<button type="button" class="mini sil" data-gosterme="${esc(x.id)}">Ekleme</button></div></div>`).join('')
+        + (pdf.length ? `<details class="mt-2"><summary class="mini !px-3">${icon('chevron-right', 'w-4 h-4 ok', 2.4)}${pdf.length} PDF videosunu bekliyor</summary><p class="kucuk mt-2">Aynı kodlu video siteye gelince kendiliğinden bağlanırlar.</p><ul class="mt-1 text-sm font-semibold text-slate-700 space-y-1">${pdf.map(x => `<li>${esc(x.ad)}</li>`).join('')}</ul></details>` : '');
+    }
+    $('dikkat-liste').addEventListener('change', async e => {
+      const s = e.target.closest('[data-konusuz]'); if (!s?.value) return;
+      s.disabled = true;
+      try { await updateDoc(doc(db, 'videolar', s.dataset.konusuz), { konuId: s.value, konu: konuBul(s.value).ad, updatedAt: serverTimestamp() }); toast.success('Video konusuna yerleşti.'); }
+      catch (err) { toast.error('Kaydedilemedi: ' + esc(err.message)); s.disabled = false; }
+    });
+    $('dikkat-liste').addEventListener('click', async e => {
+      const t = e.target.closest('[data-tamamla]'), g = e.target.closest('[data-gosterme]');
+      if (t) {
+        const x = rapor.bekleyen.find(i => i.id === t.dataset.tamamla);
+        const url = x.tur === 'video' ? `https://youtu.be/${x.id}` : `https://drive.google.com/file/d/${x.id}/view`;
+        $('url').value = url; $('url').scrollIntoView({ behavior: 'smooth', block: 'center' }); incele(url);
+      }
+      if (g) {
+        g.disabled = true;
+        try { await api({ islem: 'gosterme', id: g.dataset.gosterme }); rapor.bekleyen = rapor.bekleyen.filter(i => i.id !== g.dataset.gosterme); dikkatCiz(); } catch (err) { toast.error(esc(err.message)); g.disabled = false; }
+      }
+    });
+
+    // ---------------------------------------------------------------
+    // 4) Sitedekiler
+    // ---------------------------------------------------------------
+    let videolar = [], yazililar = [], tur = 'video', gosterilen = 30;
+    const yuklendi = { video: false, yazili: false }, okumaHata = {};
+    $('f-sinif').innerHTML = sinifSec('', ['', 'Tüm sınıflar']);
+    const zaman = x => x.createdAt?.toMillis?.() || 0;
+    function listeCiz() {
+      const L = tur === 'video' ? videolar : yazililar, g = $('f-sinif').value, q = $('f-ara').value.trim().toLocaleLowerCase('tr-TR');
+      document.querySelector('[data-tur=video]').textContent = `Videolar${videolar.length ? ` (${videolar.length})` : ''}`;
+      document.querySelector('[data-tur=yazili]').textContent = `Yazılılar${yazililar.length ? ` (${yazililar.length})` : ''}`;
+      document.querySelectorAll('[data-tur]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tur === tur));
+      const bos = m => { $('liste').innerHTML = `<p class="kucuk py-6 text-center">${m}</p>`; };
+      if (okumaHata[tur]) return bos(`Liste yüklenemedi: ${esc(okumaHata[tur])}`);
+      if (!yuklendi[tur]) return bos('Yükleniyor...');
+      if (!L.length) return bos(tur === 'video' ? 'Henüz video yok. Bir YouTube bağlantısı yapıştırarak başla.' : 'Henüz yazılı yok. Yazılı klasörünün Drive bağlantısını yapıştırarak başla.');
+      const l = L.filter(x => (!g || x.grade === g) && (!q || `${x.title} ${x.konu || ''} ${x.ders || ''}`.toLocaleLowerCase('tr-TR').includes(q)));
+      if (!l.length) return bos('Bu seçime uyan içerik yok.');
+      $('liste').innerHTML = l.slice(0, gosterilen).map(x => {
+        const sinif = !x.grade || x.grade === 'Tümü' ? 'Tüm öğrenciler' : x.grade;
+        let kapak, alt, ac, duz;
+        if (tur === 'video') {
+          const p = parseVideoUrl(x.url);
+          kapak = p?.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" class="kapak">` : `<span class="kapak">${icon('play-circle', 'w-6 h-6', 2)}</span>`;
+          alt = [sinif, x.konu || dersAdi(videoDersi(x)), x.pdfler?.length && `${x.pdfler.length} PDF`, x.sorular?.length && `${x.sorular.length} soru`, x.kalemo_url && 'Kalemo var'];
+          ac = `/ders?v=${encodeURIComponent(x.id)}`; duz = `/admin-videolar?duzenle=${encodeURIComponent(x.id)}`;
+        } else {
+          const [ton, ik] = dersStil(x.ders);
+          kapak = `<span class="tile ${ton} w-11 h-11">${icon(ik, 'w-5 h-5', 2.1)}</span>`;
+          alt = [sinif, x.ders, `${x.donem}. Dönem ${x.sinav}. Yazılı`, x.cevap_id || x.cevaplar?.some(Boolean) ? 'Cevap anahtarı var' : 'Cevap anahtarı yok'];
+          ac = `/yazili?id=${encodeURIComponent(x.id)}`; duz = `/admin-yazililar?duzenle=${encodeURIComponent(x.id)}`;
+        }
+        return `<div class="satir oge">${kapak}<div class="min-w-0 flex-1"><p class="font-extrabold leading-snug break-words">${esc(x.title)}</p><p class="kucuk">${alt.filter(Boolean).map(esc).join(' · ')}</p></div>
+          <div class="islem flex gap-1 shrink-0"><a class="mini" href="${ac}" aria-label="${esc(x.title)}: aç">${icon('eye', 'w-4 h-4', 2.3)}Aç</a><a class="mini" href="${duz}" aria-label="${esc(x.title)}: düzenle">${icon('pencil', 'w-4 h-4', 2.3)}Düzenle</a><button type="button" class="mini sil" data-sil="${esc(x.id)}" aria-label="${esc(x.title)}: sil">${icon('trash', 'w-4 h-4', 2.3)}</button></div></div>`;
+      }).join('') + (l.length > gosterilen ? `<div class="py-4 text-center"><button type="button" class="mini" data-daha>${l.length - gosterilen} içerik daha göster</button></div>` : '');
+    }
+    document.querySelectorAll('[data-tur]').forEach(x => x.addEventListener('click', () => { tur = x.dataset.tur; gosterilen = 30; listeCiz(); }));
+    $('f-sinif').addEventListener('change', () => { gosterilen = 30; listeCiz(); });
+    $('f-ara').addEventListener('input', () => { gosterilen = 30; listeCiz(); });
+    $('liste').addEventListener('click', async e => {
+      if (e.target.closest('[data-daha]')) { gosterilen += 50; listeCiz(); return; }
+      const d = e.target.closest('[data-sil]'); if (!d) return;
+      const x = (tur === 'video' ? videolar : yazililar).find(i => i.id === d.dataset.sil);
+      if (!x || !confirm(`"${x.title}" siteden silinsin mi? Öğrenciler artık göremez. YouTube'daki ya da Drive'daki dosyan silinmez.`)) return;
+      d.disabled = true;
+      try { await api({ islem: 'sil', koleksiyon: tur === 'video' ? 'videolar' : 'yazililar', id: x.id }); toast.success('Siteden silindi.'); }
+      catch (err) { toast.error('Silinemedi: ' + esc(err.message)); d.disabled = false; }
+    });
+
+    // Yeni gelen yazılıların soru yerlerini arka planda bul (öğrenci ekranında soru soru çözebilsin)
+    const denenen = new Set(); let taraniyor = false;
+    async function tara() {
+      if (taraniyor) return;
+      taraniyor = true;
+      try {
+        for (let y; (y = yazililar.find(x => x.tarandi === false && x.drive_id && !denenen.has(x.id)));) {
+          denenen.add(y.id);
+          try {
+            const { pdfAc, sorulariBul } = await import('./cozum-ortak.js');
+            const pdf = await pdfAc(y.drive_id, await auth.currentUser.getIdToken()), r = await sorulariBul(pdf);
+            pdf.destroy?.();
+            const cevap = r.anahtar.some(Boolean) ? r.anahtar : null;
+            await updateDoc(doc(db, 'yazililar', y.id), { tarandi: true, ...(r.sorular.length ? { sorular: r.sorular, soru_sayisi: r.sorular.length, sik: r.sik } : {}), ...(cevap ? { cevaplar: cevap, soru_sayisi: Math.max(cevap.length, r.sorular.length) } : {}) });
+          } catch (err) { console.warn('Yazılı taranamadı', y.title, err); }
+        }
+      } finally { taraniyor = false; }
+    }
+    function dinle() {
+      const kur = (kol, t, ata) => onSnapshot(collection(db, kol), snap => { yuklendi[t] = true; ata(snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => zaman(y) - zaman(x))); listeCiz(); },
+        err => { okumaHata[t] = err.message; listeCiz(); });
+      kur('videolar', 'video', l => { videolar = l; dikkatCiz(); });
+      kur('yazililar', 'yazili', l => { yazililar = l; tara(); });
+    }
+  </script>
+</body>
+</html>
