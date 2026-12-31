@@ -612,7 +612,7 @@ export function startTheme() {
   let last = performance.now();
   const frame = now => {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (env.W && cv.style.display !== 'none') { env.t += dt; current.update(dt); paint(); }
+    if (env.W && cv.style.display !== 'none' && !document.body.classList.contains('plan-acik')) { env.t += dt; current.update(dt); paint(); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

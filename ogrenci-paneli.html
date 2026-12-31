@@ -167,7 +167,15 @@
     .lider-yp { display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; font-weight: 900; font-size: .9rem; color: #B87500; }
     .lider-yp svg { color: #FFB627; }
     .lider-sen { font-style: normal; font-size: .65rem; font-weight: 900; color: var(--on, #2D2A4A); background: var(--primary); border-radius: 9999px; padding: .05rem .4rem; margin-left: .25rem; vertical-align: middle; }
-    .hero-seri { position: absolute; top: .85rem; left: .85rem; z-index: 10; display: inline-flex; align-items: center; gap: .5rem; padding: .45rem 1rem .45rem .45rem; border-radius: 9999px; border: 0; cursor: pointer;
+    /* Ana sekmede oyun ilk ekranı kaplar, menü üstünde durur; dersler hemen altında */
+    #sehir { isolation: isolate; }
+    body.plan-acik #tema-canvas { display: none !important; }
+    @media (min-width: 768px) {
+      body.plan-acik .side { position: fixed; left: 1.25rem; top: 1.25rem; height: calc(100vh - 2.5rem); }
+      body.plan-acik .app { padding: 1.25rem 1.25rem 1.25rem 8.5rem; max-width: calc(1440px + 7.25rem); }
+      body.plan-acik .ds { right: 1.25rem; bottom: 1.25rem; }
+    }
+    .hero-seri { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem 1rem .45rem .45rem; border-radius: 9999px; border: 0; cursor: pointer;
       background: linear-gradient(135deg, #FF9A4D, #FF5E3A); color: #fff; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1; letter-spacing: .01em;
       box-shadow: 0 10px 22px -8px rgba(255,94,58,.75), inset 0 -3px 0 rgba(0,0,0,.12); transition: transform .15s ease, box-shadow .15s ease; }
     .hero-seri:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 26px -8px rgba(255,94,58,.8), inset 0 -3px 0 rgba(0,0,0,.12); }
@@ -239,6 +247,9 @@
   </style>
 </head>
 <body>
+  <!-- Dünyam: puanla kurulan 3B şehir, ana sekmede ilk ekranın tamamını kaplar (sehir.js) -->
+  <section id="sehir" aria-label="Dünyam"><button type="button" class="hero-seri" id="hero-seri"></button></section>
+
   <div class="app">
     <div class="app-inner">
       <aside class="side" data-shell-side></aside>
@@ -260,15 +271,6 @@
 
         <!-- ============ ANA SAYFA / DERS PLANI ============ -->
         <section id="view-plan" data-view="plan" class="hidden" aria-label="Ders planım">
-          <!-- Dünyam: puanla kurulan kasaba, sahil ve uzay üssü (kasaba.js) -->
-          <div class="card overflow-hidden mb-4">
-            <div class="relative h-[19rem] md:h-auto md:aspect-[1000/400] overflow-hidden">
-              <div id="kasaba"></div>
-              <div id="hero-avatar" class="absolute inset-0 z-[8] hidden"></div>
-              <button type="button" class="hero-seri" id="hero-seri"></button>
-            </div>
-            <div id="kasaba-cubuk"></div>
-          </div>
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-4 mb-8">
             <!-- Karşılama -->
             <div class="card overflow-hidden bg-[var(--coral)] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -404,8 +406,7 @@
     import { SINIFLAR } from './yazili-ortak.js';
     import { mountDestek } from './destek.js';
     import { mountPlanlama } from './planlama.js';
-    import { calismaOdasiHtml } from './sahne.js';
-    import { mountKasaba } from './kasaba.js';
+    import { mountSehir } from './sehir.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
     import { mountSohbet } from './sohbet.js';
@@ -413,7 +414,8 @@
     import { daktiloGoster } from './daktilo.js';
     import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, gunlukDurum } from './puan.js';
     const acilis = daktiloGoster();
-    const kasaba = mountKasaba({ sahne: document.getElementById('kasaba'), cubuk: document.getElementById('kasaba-cubuk'), auth });
+    let insaAcik = false;   // yapı seçerken destek düğmesi haritanın altını kapatmasın
+    const sehir = mountSehir({ kok: document.getElementById('sehir'), auth, onInsa: a => { if (insaAcik !== a) { insaAcik = a; destekGoster(); } } });
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'planlama', 'videolar', 'yazililar', 'denemeler', 'kutuphane', 'oyunlar', 'profil'];
@@ -436,7 +438,7 @@
     let kitaplar = [], planlama = null, planFormu = false;   // Takvim sekmesi; formu sağ paneldeyken destek düğmesi gizlenir
     let destek = null;   // sağ alttaki özel ders / koçluk düğmesi
     // Kütüphanede sağ altta sohbet kutusu var; düğme onun üstünü kapatmasın
-    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane' && !planFormu);
+    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane' && !planFormu && !insaAcik);
     window.addEventListener('hashchange', destekGoster);
     let ypVeri = null, stu = null, sonYp = null;   // yıldız puan ve profil (bkz. YILDIZ PUAN + PROFİL)
     let me = { name: '', avatar: null, grade: '' };
@@ -460,6 +462,8 @@
         el.classList.toggle('hidden', !on);
         if (on) sirala(el);
       });
+      document.body.classList.toggle('plan-acik', name === 'plan');
+      sehir.goster(name === 'plan');
       setActive(name);
       if (name === 'kutuphane') kutuphane?.play();
       kutuphaneDinle();
@@ -538,12 +542,12 @@
       document.getElementById('greeting').textContent = me.name ? `Merhaba ${me.name.split(/\s+/)[0]}!` : 'Merhaba!';
       acilis.ac(me.name ? me.name.split(/\s+/)[0] : '');
       stu = student;
-      kasaba.basla(me.avatar);
+      sehir.basla(me.avatar);
       startAvatar(student);
       startLessons(student);
       ilkRehber(student);
       paintGorevler();
-      ypDinle(v => { ypVeri = v; kasaba.yp(v.yp || 0); paintYp(); paintGorevler(); });
+      ypDinle(v => { ypVeri = v; sehir.yp(v.yp || 0); paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
       ypKimlik(me);
       setTimeout(() => liderlikEsitle(), 4200);
@@ -1000,7 +1004,7 @@
       paintDersBasla();
       paintSahne();
     }
-    // "Derse başla": her gün ilk basışta 5 YP; karakter akşam çalışma odasına geçer
+    // "Derse başla": her gün ilk basışta 5 YP; karakter çalışma odasına geçer
     let calisiyor = false;
     function paintDersBasla() {
       const sp = document.getElementById('hero-seri'); if (!sp) return;
@@ -1021,15 +1025,11 @@
       if (calisiyor) ypKazan('gun:' + bugun(), 5, 'Derse başladın, iyi çalışmalar!');
     });
 
-    // Çalışırken dünyanın üstünü çalışma odası kaplar; mola verince dünyaya dönülür
+    // Çalışırken harita yerine çalışma odası görünür; mola verince haritaya dönülür
     function paintSahne() {
-      const el = document.getElementById('hero-avatar'); if (!el || !me) return;
-      kasaba.avatar(me.avatar);
-      const imza = calisiyor ? me.avatar || '-' : '';
-      if (el.dataset.imza === imza) return;
-      el.dataset.imza = imza;
-      el.classList.toggle('hidden', !calisiyor);
-      el.innerHTML = calisiyor ? calismaOdasiHtml({ avatarKey: me.avatar, giris: true }) : '';
+      if (!me) return;
+      sehir.avatar(me.avatar);
+      sehir.calis(calisiyor);
     }
 
     function renderWeek() {
