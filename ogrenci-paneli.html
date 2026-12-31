@@ -169,6 +169,7 @@
     .lider-sen { font-style: normal; font-size: .65rem; font-weight: 900; color: var(--on, #2D2A4A); background: var(--primary); border-radius: 9999px; padding: .05rem .4rem; margin-left: .25rem; vertical-align: middle; }
     /* Ana sekmede oyun ilk ekranı kaplar, menü üstünde durur; dersler hemen altında */
     #sehir { isolation: isolate; }
+    body.sehir-tam :is([data-shell-side], [data-shell-nav], .mnav) { display: none !important; }
     body.plan-acik #tema-canvas { display: none !important; }
     @media (min-width: 768px) {
       body.plan-acik .side { position: fixed; left: 1.25rem; top: 1.25rem; height: calc(100vh - 2.5rem); }
@@ -414,8 +415,9 @@
     import { daktiloGoster } from './daktilo.js';
     import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, gunlukDurum } from './puan.js';
     const acilis = daktiloGoster();
+    let oyunTam = false;   // tam ekranda menü ve destek düğmesi gizlenir
     let insaAcik = false;   // yapı seçerken destek düğmesi haritanın altını kapatmasın
-    const sehir = mountSehir({ kok: document.getElementById('sehir'), auth, onInsa: a => { if (insaAcik !== a) { insaAcik = a; destekGoster(); } } });
+    const sehir = mountSehir({ kok: document.getElementById('sehir'), auth, onInsa: a => { if (insaAcik !== a) { insaAcik = a; destekGoster(); } }, onTam: a => { oyunTam = a; destekGoster(); } });
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'planlama', 'videolar', 'yazililar', 'denemeler', 'kutuphane', 'oyunlar', 'profil'];
@@ -438,7 +440,7 @@
     let kitaplar = [], planlama = null, planFormu = false;   // Takvim sekmesi; formu sağ paneldeyken destek düğmesi gizlenir
     let destek = null;   // sağ alttaki özel ders / koçluk düğmesi
     // Kütüphanede sağ altta sohbet kutusu var; düğme onun üstünü kapatmasın
-    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane' && !planFormu && !insaAcik);
+    const destekGoster = () => destek?.goster(location.hash !== '#kutuphane' && !planFormu && !insaAcik && !oyunTam);
     window.addEventListener('hashchange', destekGoster);
     let ypVeri = null, stu = null, sonYp = null;   // yıldız puan ve profil (bkz. YILDIZ PUAN + PROFİL)
     let me = { name: '', avatar: null, grade: '' };

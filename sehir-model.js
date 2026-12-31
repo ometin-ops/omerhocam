@@ -2,6 +2,8 @@
 // Her model tek bir geometriye birleştirilir, renkler köşelerde durur: onlarca bina telefonda da akıcı kalır.
 // Birim: 1 = bir kare. Ön yüz +z, taban y = 0, orta nokta (0,0).
 import * as T from './uc-boyut.js';
+import { YUKSELT, SAHIL, palmiye } from './sehir-yukselt.js';
+export { palmiye };
 
 // Boya seçenekleri: [ana, koyu, açık]
 export const RENKLER = [
@@ -165,10 +167,11 @@ export const MODEL = {
     b.hareket('su', [0, 0, 0], 1, a => { for (let i = 0; i < 10; i++) { const t = i / 10 * 6.283; a.t(Math.cos(t) * .33, .5, Math.sin(t) * .33, .028, SUA, { sy: 2 }).t(Math.cos(t + .3) * .59, .3, Math.sin(t + .3) * .59, .028, SUA, { sy: 1.7 }); } });
     bank(b, .82, .82, Math.PI * .75 + Math.PI);
   },
-  apartman(b, c, s) {
-    yol(b, 0, 0, 1.92, 1.92); b.k(0, 0, -.1, 1.45, .5, 1.45, KREM, .03).k(0, .46, -.1, 1.5, 2.0, 1.5, c[0], .035).k(0, .45, -.1, 1.56, .07, 1.56, BEYAZ, .02).duzcati(1.5, 1.5, 2.44, BEYAZ, TAS).liste.at(-1); b.liste.slice(-2).forEach(g => g.translate(0, 0, -.1));
-    b.klima(-.35, 2.58, -.4).klima(.35, 2.58, .2).k(.3, 2.55, -.5, .4, .35, .4, c[1], .02);
-    for (let f = 0; f < 3; f++) { const y = .72 + f * .6; for (const x of [-.45, .45]) b.pen(x, y, .655, .22, .3); b.pen(0, y - .04, .655, .24, .36).k(0, y - .08, .74, .42, .04, .2, BEYAZ, .012); for (const x of [-.18, -.09, 0, .09, .18]) b.k(x, y - .06, .83, .014, .16, .014, KOYU, 0); b.k(0, y + .09, .83, .42, .02, .02, KOYU, .004); for (const z of [-.55, -.1, .35]) { b.pen(.755, y, z, .22, .3, 1).pen(-.755, y, z, .22, .3, 3); } b.pen(-.35, y, -.855, .24, .3, 2).pen(.35, y, -.855, .24, .3, 2); }
+  apartman(b, c, s, sv = 1) {
+    const K = [3, 4, 6][sv - 1], H = (K - 3) * .6;
+    yol(b, 0, 0, 1.92, 1.92); b.k(0, 0, -.1, 1.45, .5, 1.45, KREM, .03).k(0, .46, -.1, 1.5, 2.0 + H, 1.5, c[0], .035).k(0, .45, -.1, 1.56, .07, 1.56, BEYAZ, .02).duzcati(1.5, 1.5, 2.44 + H, BEYAZ, TAS); b.liste.slice(-2).forEach(g => g.translate(0, 0, -.1));
+    if (sv < 3) b.klima(-.35, 2.58 + H, -.4).klima(.35, 2.58 + H, -.05).k(.3, 2.55 + H, -.5, .4, .35, .4, c[1], .02);
+    for (let f = 0; f < K; f++) { const y = .72 + f * .6; for (const x of [-.45, .45]) b.pen(x, y, .655, .22, .3); b.pen(0, y - .04, .655, .24, .36).k(0, y - .08, .74, .42, .04, .2, BEYAZ, .012); for (const x of [-.18, -.09, 0, .09, .18]) b.k(x, y - .06, .83, .014, .16, .014, KOYU, 0); b.k(0, y + .09, .83, .42, .02, .02, KOYU, .004); for (const z of [-.55, -.1, .35]) { b.pen(.755, y, z, .22, .3, 1).pen(-.755, y, z, .22, .3, 3); } b.pen(-.35, y, -.855, .24, .3, 2).pen(.35, y, -.855, .24, .3, 2); }
     b.kapi(0, .03, .635, .32, .42, 0, c[1]).k(0, .5, .74, .5, .05, .26, c[1], .02).pen(-.48, .16, .635, .24, .2).pen(.48, .16, .635, .24, .2).pen(.735, .16, -.1, .5, .2, 1);
     selvi(b, -.8, .78, .75, s, 3); selvi(b, .8, .78, .75, s, 4);
   },
@@ -216,16 +219,17 @@ export const MODEL = {
     for (const x of [-.2, .2]) b.kapi(x, .03, .71, .34, .62, 0, KOYU, '#FFD66B'); for (const x of [-.85, .85]) b.k(x, .2, .715, .42, .5, .04, '#FFD66B', .015).k(x, .23, .73, .36, .44, .04, x < 0 ? '#74ACEC' : '#9C89E0', .01).t(x, .48, .755, .08, '#FFF3DF', { sz: .2 });
     b.k(1.25, .4, -.3, .04, .6, 1.1, c[1], .02).k(-1.25, .4, -.3, .04, .6, 1.1, c[1], .02).k(1.0, 0, 1.25, .3, .35, .3, KIRMIZI, .02).k(1.0, .33, 1.25, .34, .05, .34, BEYAZ, .01); for (let i = 0; i < 9; i++) b.t(.92 + (i % 3) * .08, .41 + (i % 2) * .02, 1.17 + ((i / 3) | 0) * .08, .05, '#FFF1C4'); b.klima(-.6, 1.6, -.6).klima(.5, 1.6, -.8); selvi(b, -1.25, 1.2, .8, s, 9);
   },
-  dolap(b, c) {
-    yol(b, 0, 0, 3.92, 1.92, '#E7DFEF'); const y0 = 1.95, R = 1.55; b.k(0, 0, 0, 2.3, .16, 1.3, c[1], .04).k(0, .14, 0, 2.1, .05, 1.1, BEYAZ, .02);
+  dolap(b, c, s, sv = 1) {
+    yol(b, 0, 0, 3.92, 1.92, '#E7DFEF'); const R = [1.55, 1.7, 1.85][sv - 1], y0 = R + .4, n = [10, 12, 14][sv - 1]; b.k(0, 0, 0, 2.3, .16, 1.3, c[1], .04).k(0, .14, 0, 2.1, .05, 1.1, BEYAZ, .02);
     for (const z of [-.42, .42]) b.c([-.85, .1, z], [0, y0, z * .75], .055, BEYAZ, 10).c([.85, .1, z], [0, y0, z * .75], .055, BEYAZ, 10).c([-.5, .85, z * .86], [.5, .85, z * .86], .035, BEYAZ); b.s(0, y0 - .42, 0, .1, .84, c[1], .1, 16, { rx: G90 });
-    b.hareket('dolap', [0, y0, 0], .12, a => { for (const z of [-.24, .24]) { a.h(0, 0, z, R, .035, c[0]).h(0, 0, z, R * .72, .02, c[2]); for (let i = 0; i < 10; i++) { const t = i / 10 * 6.283; a.c([0, 0, z], [Math.cos(t) * R, Math.sin(t) * R, z], .016, BEYAZ, 6); } } for (let i = 0; i < 10; i++) { const t = i / 10 * 6.283; a.c([Math.cos(t) * R, Math.sin(t) * R, -.25], [Math.cos(t) * R, Math.sin(t) * R, .25], .02, c[1], 6); } }, { kabin: 10, R });
+    b.hareket('dolap', [0, y0, 0], .12, a => { for (const z of [-.24, .24]) { a.h(0, 0, z, R, .035, c[0]).h(0, 0, z, R * .72, .02, c[2]); for (let i = 0; i < n; i++) { const t = i / n * 6.283; a.c([0, 0, z], [Math.cos(t) * R, Math.sin(t) * R, z], .016, BEYAZ, 6); } } for (let i = 0; i < n; i++) { const t = i / n * 6.283; a.c([Math.cos(t) * R, Math.sin(t) * R, -.25], [Math.cos(t) * R, Math.sin(t) * R, .25], .02, c[1], 6); } if (sv > 1) for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283; a.t(Math.cos(t) * R, Math.sin(t) * R, .29, .035, i % 2 ? '#FFE7A3' : c[2]); } if (sv === 3) a.h(0, 0, .27, R * .4, .04, '#F9C846').s(0, -.35, 0, .16, .7, '#F9C846', .16, 16, { rx: G90 }); }, { kabin: n, R });
     b.k(1.55, 0, .45, .5, .7, .5, KREM, .03).k(1.55, .3, .7, .32, .22, .03, KOYU, .01).k(1.55, .68, .45, .64, .09, .64, c[0], .04).ekle(sakla('ktc', () => new T.ConeGeometry(.42, .3, 4)), c[1], 1.55, .9, .45, { ry: Math.PI / 4 }); for (const [i, r] of [[0, KIRMIZI], [1, '#F7CB56'], [2, '#74ACEC']]) b.c([-1.6, .4, .5], [-1.72 + i * .13, .95 + (i % 2) * .16, .5], .006, KOYU, 4).t(-1.72 + i * .13, 1.05 + (i % 2) * .16, .5, .1, r, { sy: 1.2 });
   },
-  gokdelen(b, c, s) {
+  gokdelen(b, c, s, sv = 1) {
+    const E = sv - 1;
     yol(b, 0, 0, 2.92, 2.92); b.k(0, 0, 0, 2.3, .65, 2.3, BEYAZ, .04).k(0, .1, 0, 2.33, .42, 2.33, CAM, .02).k(0, .62, 0, 2.42, .1, 2.42, c[1], .03);
     const kule = (x, z, w, d, h) => { b.k(x, .65, z, w, h, d, c[0], .05); const n = Math.round(h / .34); for (let i = 0; i < n; i++) b.k(x, .78 + i * (h - .1) / n, z, w + .03, .2, d + .03, i % 3 ? CAM : CAMA, .02); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.k(x + i * w / 2, .65, z + j * d / 2, .1, h + .06, .1, BEYAZ, .02); for (const t of [-.5, 0, .5]) b.k(x + t * w * .5, .65, z + d / 2 + .01, .035, h, .035, BEYAZ, .005).k(x + w / 2 + .01, .65, z + t * d * .5, .035, h, .035, BEYAZ, .005); b.k(x, .65 + h, z, w + .12, .1, d + .12, BEYAZ, .03); };
-    kule(-.1, -.1, 1.6, 1.6, 2.4); b.k(-.1, 3.1, -.1, 1.3, .1, 1.3, c[1], .02); b.k(-.1, 3.15, -.1, 1.05, .9, 1.05, c[0], .05); for (let i = 0; i < 3; i++) b.k(-.1, 3.25 + i * .27, -.1, 1.08, .17, 1.08, i % 2 ? CAMA : CAM, .02); b.k(-.1, 4.04, -.1, 1.15, .1, 1.15, BEYAZ, .03).s(-.1, 4.1, -.1, .05, .85, METAL, .015, 8).t(-.1, 4.97, -.1, .05, KIRMIZI);
+    kule(-.1, -.1, 1.6, 1.6, 2.4 + E); b.k(-.1, 3.1 + E, -.1, 1.3, .1, 1.3, c[1], .02); b.k(-.1, 3.15 + E, -.1, 1.05, .9, 1.05, c[0], .05); for (let i = 0; i < 3; i++) b.k(-.1, 3.25 + E + i * .27, -.1, 1.08, .17, 1.08, i % 2 ? CAMA : CAM, .02); b.k(-.1, 4.04 + E, -.1, 1.15, .1, 1.15, BEYAZ, .03).s(-.1, 4.1 + E, -.1, .05, .85, METAL, .015, 8).t(-.1, 4.97 + E, -.1, .05, KIRMIZI);
     b.kapi(-.15, .03, 1.165, .28, .5, 0, CAMA).kapi(.15, .03, 1.165, .28, .5, 0, CAMA).k(0, .54, 1.3, .9, .05, .35, c[1], .02); selvi(b, -1.05, 1.28, .7, s, 3); selvi(b, 1.05, 1.28, .7, s, 4);
   },
 
@@ -385,7 +389,12 @@ export const ORTAM = { selvi, topAgac, lamba, cicekler, bank,
 
 const GEO = new Map();
 function kurulum(ad, b) { const g = { geo: b.bitir(), yazilar: b.yazilar, parca: b.parca.map(p => ({ ...p, geo: p.yapi.bitir(), yapi: null })) }; b.liste.length = 0; GEO.set(ad, g); return g; }
-export function modelAl(id, renk, mevsim) { const ad = `${id}|${renk}|${mevsim}`; if (GEO.has(ad)) return GEO.get(ad); const b = new Yapi(); MODEL[id](b, RENKLER[renk] || RENKLER[0], MEVSIM[mevsim]); return kurulum(ad, b); }
+// sv: 1-3 yükseltme seviyesi
+export function modelAl(id, renk, mevsim, sv = 1) {
+  const ad = `${id}|${renk}|${mevsim}|${sv}`; if (GEO.has(ad)) return GEO.get(ad);
+  const b = new Yapi(), c = RENKLER[renk] || RENKLER[0], s = MEVSIM[mevsim], taban = a => (MODEL[id] || SAHIL[id])(a, c, s, sv);
+  if (sv > 1 && YUKSELT[id]) YUKSELT[id](b, c, s, sv, taban); else taban(b); return kurulum(ad, b);
+}
 export function ozelModel(ad, kur) { if (GEO.has(ad)) return GEO.get(ad); const b = new Yapi(); kur(b); return kurulum(ad, b); }
 export const kabinModel = i => ozelModel('kabin' + i, b => { const r = [KIRMIZI, '#F7CB56', '#74ACEC', '#6FC28A', '#9C89E0', '#F19BB7'][i % 6]; b.k(0, -.36, 0, .34, .15, .38, r, .04).k(0, -.12, 0, .38, .05, .42, r, .025); for (const x of [-.14, .14]) for (const z of [-.16, .16]) b.c([x, -.24, z], [x, -.1, z], .012, BEYAZ, 5); b.c([0, -.08, -.2], [0, .02, -.2], .012, METAL, 5).c([0, -.08, .2], [0, .02, .2], .012, METAL, 5); });
 
@@ -428,3 +437,5 @@ export const odaModel = (c = RENKLER[1]) => ozelModel('oda', b => {
   // sandalye
   b.k(.35, .36, -1.12, .5, .06, .46, c[0], .025).k(.35, .42, -1.34, .46, .5, .06, c[0], .025); for (const [x, z] of [[.15, -.94], [.55, -.94], [.15, -1.3], [.55, -1.3]]) b.k(x, 0, z, .05, .37, .05, AHSAPK, .01);
 });
+
+export { sakla, G90, KREM, BEYAZ, CAM, CAMA, KOYU, METAL, AHSAP, AHSAPK, TAS, TASK, KIRMIZI, SU, SUA, KUM, selvi, topAgac, bank, cicekler, saksi, yol, saha, hayvanYer, direkIsik };
