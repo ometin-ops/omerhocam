@@ -269,7 +269,7 @@ async function hesapSil(app, db, u) {
     hepsiniSil(c('halat_oyuncular').where('uid', '==', u.uid)),
     hepsiniSil(c('halat_odalar').where('kurucu', '==', u.uid)),
     hepsiniSil(c('talepler').where('uid', '==', u.uid)),
-    ...['puanlar/' + e, 'planlar/' + u.uid, 'kutuphane/' + u.uid, 'liderlik/' + u.uid, googleVeli(u)].map(yol => db.doc(yol).delete()),
+    ...['puanlar/' + e, 'planlar/' + u.uid, 'kutuphane/' + u.uid, 'liderlik/' + u.uid, 'kasaba/' + u.uid, googleVeli(u)].map(yol => db.doc(yol).delete()),
   ]);
   await auth.deleteUser(u.uid).catch(err => { if (err.code !== 'auth/user-not-found') throw err; });
   return { ok: true };

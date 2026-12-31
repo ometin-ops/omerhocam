@@ -260,28 +260,29 @@
 
         <!-- ============ ANA SAYFA / DERS PLANI ============ -->
         <section id="view-plan" data-view="plan" class="hidden" aria-label="Ders planım">
+          <!-- Dünyam: puanla kurulan kasaba, sahil ve uzay üssü (kasaba.js) -->
+          <div class="card overflow-hidden mb-4">
+            <div class="relative h-[19rem] md:h-auto md:aspect-[1000/400] overflow-hidden">
+              <div id="kasaba"></div>
+              <div id="hero-avatar" class="absolute inset-0 z-[8] hidden"></div>
+              <button type="button" class="hero-seri" id="hero-seri"></button>
+            </div>
+            <div id="kasaba-cubuk"></div>
+          </div>
           <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-4 mb-8">
             <!-- Karşılama -->
-            <div class="card overflow-hidden">
-              <div class="hero-sky relative h-52 sm:h-60 overflow-hidden">
-                <div id="hero-avatar" class="absolute inset-0"></div>
-                <span class="absolute top-4 right-4 z-10 pill bg-white/80 text-ink pointer-events-none" id="today-date"></span>
-                <button type="button" class="hero-seri" id="hero-seri"></button>
+            <div class="card overflow-hidden bg-[var(--coral)] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div class="flex-1 min-w-0">
+                <h1 id="greeting" class="font-display text-3xl sm:text-4xl font-semibold leading-none">Merhaba!</h1>
+                <p id="today-text" class="text-white/90 font-semibold mt-2">Bugün neler öğreneceğiz?</p>
+                <div id="today-steps" class="flex flex-wrap gap-1.5 mt-3 empty:hidden"></div>
               </div>
-              <div class="bg-[var(--coral)] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center gap-4">
-                <div class="flex-1 min-w-0">
-                  <h1 id="greeting" class="font-display text-3xl sm:text-4xl font-semibold leading-none">Merhaba!</h1>
-                  <p id="today-text" class="text-white/90 font-semibold mt-2">Bugün neler öğreneceğiz?</p>
-                  <div id="today-steps" class="flex flex-wrap gap-1.5 mt-3 empty:hidden"></div>
-                </div>
-                <a id="today-cta" href="#videolar" class="btn bg-white text-[var(--coral)] shadow-md shrink-0">Ders videolarına bak</a>
-              </div>
+              <a id="today-cta" href="#videolar" class="btn bg-white text-[var(--coral)] shadow-md shrink-0">Ders videolarına bak</a>
             </div>
             <!-- Kısayollar -->
             <div class="grid grid-cols-2 lg:flex lg:flex-col gap-3">
               <a href="#" id="sc-today" class="shortcut"><span class="tile t-coral w-12 h-12"><i data-icon="play" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Bugünkü ders</b><span id="sc-today-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
               <a href="#" id="sc-continue" class="shortcut"><span class="tile t-mint w-12 h-12"><i data-icon="rotate-ccw" class="w-6 h-6"></i></span><span class="min-w-0"><b class="block text-sm text-ink">Kaldığın yer</b><span id="sc-continue-sub" class="block text-xs font-semibold text-muted truncate">—</span></span></a>
-              <div id="takvim" class="col-span-2 lg:col-span-1 lg:flex-1 min-h-[15rem]"></div>
             </div>
           </div>
 
@@ -403,16 +404,16 @@
     import { SINIFLAR } from './yazili-ortak.js';
     import { mountDestek } from './destek.js';
     import { mountPlanlama } from './planlama.js';
-    import { mevsimSahnesiHtml, calismaOdasiHtml } from './sahne.js';
+    import { calismaOdasiHtml } from './sahne.js';
+    import { mountKasaba } from './kasaba.js';
     import { mountKutuphane } from './kutuphane.js';
     import { mountThemePicker, getTheme } from './tema.js';
     import { mountSohbet } from './sohbet.js';
     import { mountOyunlar } from './oyunlar.js';
     import { daktiloGoster } from './daktilo.js';
-    import { mountTakvim } from './takvim.js';
     import { ypDinle, ypKazan, seviye, fmtYp, yildizSvg, YP_KURALLAR, turOf, bugun, ypKimlik, liderlikEsitle, liderDinle, gunlukDurum } from './puan.js';
     const acilis = daktiloGoster();
-    const takvim = mountTakvim(document.getElementById('takvim'));
+    const kasaba = mountKasaba({ sahne: document.getElementById('kasaba'), cubuk: document.getElementById('kasaba-cubuk'), auth });
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const VIEWS = ['plan', 'planlama', 'videolar', 'yazililar', 'denemeler', 'kutuphane', 'oyunlar', 'profil'];
@@ -518,8 +519,6 @@
     window.addEventListener('hashchange', showView);
     showView();
 
-    document.getElementById('today-date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
-
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = '/giris'; return; }
       if (user.email === ADMIN_EMAIL) { window.location.href = '/admin-ogrenciler'; return; }
@@ -539,11 +538,12 @@
       document.getElementById('greeting').textContent = me.name ? `Merhaba ${me.name.split(/\s+/)[0]}!` : 'Merhaba!';
       acilis.ac(me.name ? me.name.split(/\s+/)[0] : '');
       stu = student;
+      kasaba.basla(me.avatar);
       startAvatar(student);
       startLessons(student);
       ilkRehber(student);
       paintGorevler();
-      ypDinle(v => { ypVeri = v; paintYp(); paintGorevler(); });
+      ypDinle(v => { ypVeri = v; kasaba.yp(v.yp || 0); paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
       ypKimlik(me);
       setTimeout(() => liderlikEsitle(), 4200);
@@ -992,7 +992,6 @@
       document.getElementById('sc-today-sub').textContent = t ? t.title : 'Bugün ders yok';
       document.getElementById('sc-continue').href = cont ? lessonUrl(cont) : '#videolar';
       document.getElementById('sc-continue-sub').textContent = cont ? `%${prog[cont.id].izleme_yuzde || 0} · ${cont.title}` : 'Yarım ders yok';
-      takvim?.ders(t ? t.title : '');
       paintSahne();
     }
 
@@ -1012,30 +1011,26 @@
       sp.innerHTML = calisiyor
         ? `<span class="oynat">${icon('coffee', 'w-4 h-4', 2.6)}</span>Mola ver`
         : `<span class="oynat">${icon('play', 'w-4 h-4', 3)}</span>Derse başla${!aldi ? '<span class="yp-et">+5 YP</span>' : ''}${seri.n ? `<span class="seri-n" title="Art arda çalıştığın gün sayısı">${icon('flame', 'w-3.5 h-3.5', 2.6)}${seri.n}</span>` : ''}`;
-      sp.title = calisiyor ? 'Bahçeye dön' : seri.tehlikede ? `${seri.n} günlük serin var, bugün basarsan devam eder` : 'Çalışma odana geç';
+      sp.title = calisiyor ? 'Dünyana dön' : seri.tehlikede ? `${seri.n} günlük serin var, bugün basarsan devam eder` : 'Çalışma odana geç';
       sp.setAttribute('aria-pressed', String(calisiyor));
     }
     document.getElementById('hero-seri').addEventListener('click', () => {
       calisiyor = !calisiyor;
       paintDersBasla();
-      paintSahne(calisiyor);
+      paintSahne();
       if (calisiyor) ypKazan('gun:' + bugun(), 5, 'Derse başladın, iyi çalışmalar!');
     });
 
-    let sahneImza = '', sahneGirisi = true;
-    function paintSahne(giris = false) {
+    // Çalışırken dünyanın üstünü çalışma odası kaplar; mola verince dünyaya dönülür
+    function paintSahne() {
       const el = document.getElementById('hero-avatar'); if (!el || !me) return;
-      const tema = calisiyor ? 'oda' : getTheme();
-      const imza = [me.avatar, tema].join('|');
-      if (imza === sahneImza) return;
-      const temaDegisti = sahneImza && sahneImza.split('|')[1] !== tema && tema !== 'oda' && !sahneImza.endsWith('|oda');
-      sahneImza = imza;
-      document.getElementById('today-date')?.classList.toggle('hidden', calisiyor);
-      el.innerHTML = calisiyor ? calismaOdasiHtml({ avatarKey: me.avatar, giris: true })
-        : mevsimSahnesiHtml({ avatarKey: me.avatar, tema, giris: sahneGirisi || temaDegisti || giris });
-      sahneGirisi = false;
+      kasaba.avatar(me.avatar);
+      const imza = calisiyor ? me.avatar || '-' : '';
+      if (el.dataset.imza === imza) return;
+      el.dataset.imza = imza;
+      el.classList.toggle('hidden', !calisiyor);
+      el.innerHTML = calisiyor ? calismaOdasiHtml({ avatarKey: me.avatar, giris: true }) : '';
     }
-    document.addEventListener('tema-degisti', () => paintSahne());
 
     function renderWeek() {
       const row = document.getElementById('week-row');
