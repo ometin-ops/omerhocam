@@ -2,7 +2,7 @@
 // Her model tek bir geometriye birleştirilir, renkler köşelerde durur: onlarca bina telefonda da akıcı kalır.
 // Birim: 1 = bir kare. Ön yüz +z, taban y = 0, orta nokta (0,0).
 import * as T from './uc-boyut.js';
-import { YUKSELT, SAHIL, palmiye } from './sehir-yukselt.js';
+import { YUKSELT, SAHIL, EFSANE, palmiye } from './sehir-yukselt.js';
 export { palmiye };
 
 // Boya seçenekleri: [ana, koyu, açık]
@@ -392,7 +392,7 @@ function kurulum(ad, b) { const g = { geo: b.bitir(), yazilar: b.yazilar, parca:
 // sv: 1-3 yükseltme seviyesi
 export function modelAl(id, renk, mevsim, sv = 1) {
   const ad = `${id}|${renk}|${mevsim}|${sv}`; if (GEO.has(ad)) return GEO.get(ad);
-  const b = new Yapi(), c = RENKLER[renk] || RENKLER[0], s = MEVSIM[mevsim], taban = a => (MODEL[id] || SAHIL[id])(a, c, s, sv);
+  const b = new Yapi(), c = RENKLER[renk] || RENKLER[0], s = MEVSIM[mevsim], taban = a => (MODEL[id] || SAHIL[id] || EFSANE[id])(a, c, s, sv);
   if (sv > 1 && YUKSELT[id]) YUKSELT[id](b, c, s, sv, taban); else taban(b); return kurulum(ad, b);
 }
 export function ozelModel(ad, kur) { if (GEO.has(ad)) return GEO.get(ad); const b = new Yapi(); kur(b); return kurulum(ad, b); }

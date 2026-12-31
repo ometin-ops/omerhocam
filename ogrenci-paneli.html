@@ -549,7 +549,7 @@
       startLessons(student);
       ilkRehber(student);
       paintGorevler();
-      ypDinle(v => { ypVeri = v; sehir.yp(v.yp || 0); paintYp(); paintGorevler(); });
+      ypDinle(v => { ypVeri = v; sehir.yp(v.yp || 0, v); paintYp(); paintGorevler(); });
       if (location.hash === '#profil') renderProfil();
       ypKimlik(me);
       setTimeout(() => liderlikEsitle(), 4200);

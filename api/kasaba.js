@@ -52,28 +52,34 @@ function arsalar(liste, bozuk) {
 }
 
 // Haritayı baştan kurar: bilinmeyen alanlar atılır, kural dışı yapı isteği reddettirir
-function dogrula(a, p, yp) {
+// eski: kayıtlı harita. Fiyat ya da seviye sonradan değişirse öğrencinin kurduğu yapılar korunur:
+// elindeki türler seviye kilidine takılmaz, harcaması eskisini aşmadıkça puan sınırına takılmaz.
+const deger = e => (urun(e.t)?.yp || 0) * (KAT.kat[(e.s || 1) - 1] || 0);
+const arsaDeger = n => n * ARSA.fiyat + ARSA.artis * n * (n - 1) / 2;
+function dogrula(a, p, yp, eski = {}) {
   const bozuk = () => { throw new Hata(400, 'Harita kaydedilemedi. Sayfayı yenileyip tekrar dene.'); };
   if (!a || typeof a !== 'object' || !p || typeof p !== 'object') bozuk();
   const sonuc = { a: {}, p: {} }, sv = seviye(yp); let toplam = 0, adet = 0;
+  const eskiler = Object.values(sahileTasi(eski.a)).flat(), vardi = new Set(eskiler.map(e => e.t));
+  const eskiToplam = eskiler.reduce((t, e) => t + deger(e), 0) + ALANLAR.reduce((t, k) => t + arsaDeger((eski.p?.[k] || []).length), 0);
   for (const alan of ALANLAR) {
     const liste = a[alan] === undefined ? [] : a[alan], dolu = new Set(), yer = p[alan] === undefined ? [] : p[alan], var_ = arsalar(yer, bozuk);
-    sonuc.a[alan] = []; sonuc.p[alan] = [...yer]; yer.forEach((_, i) => { toplam += ARSA.fiyat + ARSA.artis * i; });
+    sonuc.a[alan] = []; sonuc.p[alan] = [...yer]; toplam += arsaDeger(yer.length);
     if (!Array.isArray(liste) || (adet += liste.length) > KAT.enCok) bozuk();
     for (const e of liste) {
       const u = e && urun(e.t), s = e?.s === undefined ? 1 : e.s;
       if (!u || (u.a !== alan && u.a !== 'sus' && u.a !== 'plaj') || !tam(e.y, 0, 3) || !tam(e.r, 0, 5) || !tam(s, 1, u.yk ? 3 : 1) || !tam(e.x, ARSA.x[0] * B, ARSA.x[1] * B + B - 1) || !tam(e.z, ARSA.z[0] * B, SAHIL * B + B - 1)) bozuk();
-      if (u.sv > sv) throw new Hata(403, `${u.ad} ${u.sv}. seviyede açılıyor.`);
+      if (u.sv > sv && !vardi.has(e.t)) throw new Hata(403, `${u.ad} ${u.sv}. seviyede açılıyor.`);
       const [w, d] = e.y % 2 ? [u.d, u.w] : [u.w, u.d], bx = bol(e.x), bz = bol(e.z), sahilde = bz === SAHIL;
       if (bx !== bol(e.x + w - 1) || bz !== bol(e.z + d - 1) || !var_(bx, sahilde ? SAHIL - 1 : bz)) bozuk();
       // Kara yapısı karaya, sahil yapısı kumsala, iskele kumsalın denize bakan ucuna kurulur
       if (sahilde ? !u.yer : u.yer && u.yer !== 'her') bozuk();
       if (u.yer === 'kiyi' && (e.y || e.z + d !== SAHIL * B + B)) bozuk();
       for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) { const k = (e.x + i) * 100 + e.z + j; if (dolu.has(k)) bozuk(); dolu.add(k); }
-      toplam += u.yp * KAT.kat[s - 1]; sonuc.a[alan].push({ t: e.t, x: e.x, z: e.z, y: e.y, r: e.r, ...(s > 1 && { s }) });
+      toplam += deger(e); sonuc.a[alan].push({ t: e.t, x: e.x, z: e.z, y: e.y, r: e.r, ...(s > 1 && { s }) });
     }
   }
-  if (toplam > yp + KAT.hediye) throw new Hata(402, 'Yıldız puanın yetmiyor.');
+  if (toplam > Math.max(yp + KAT.hediye, eskiToplam)) throw new Hata(402, 'Yıldız puanın yetmiyor.');
   return sonuc;
 }
 
@@ -107,7 +113,7 @@ async function isle(req) {
       const eski = (await tx.get(ref)).data(), v = eski?.v || 0;
       const yp = (await tx.get(db.doc('puanlar/' + u.email.toLowerCase()))).data()?.yp || 0;
       if (body.v !== v) throw new Hata(409, 'Haritan başka bir ekranda değişmiş, son hâli yüklendi.');
-      tx.set(ref, { ...dogrula(body.a, body.p === undefined ? eski?.p || {} : body.p, yp), v: v + 1, guncel: FieldValue.serverTimestamp() });
+      tx.set(ref, { ...dogrula(body.a, body.p === undefined ? eski?.p || {} : body.p, yp, eski), v: v + 1, guncel: FieldValue.serverTimestamp() });
       return { v: v + 1 };
     });
   }

@@ -5,7 +5,7 @@
 import { SECENEK, cozAvatar, rastgeleAvatar, ozelMi, kodlaAvatar } from './avatar.js';
 import { icon } from './ikon.js';
 import { getTheme } from './tema.js';
-import { fmtYp, yildizSvg, seviye } from './puan.js';
+import { fmtYp, yildizSvg, seviye, haftaDurum, HAFTA_HEDEF, HAFTA_ODUL } from './puan.js';
 import './toast.js';
 
 // Harita 5x5 arsadır (bx -1..3, bz -2..2), ortadaki 3x3 baştan açıktır, diğerleri puanla alınır. bz = 3 sahil şerididir.
@@ -84,6 +84,12 @@ const CSS = `
   .sh-yuk { display: flex; align-items: center; gap: .6rem; height: 3.5rem; padding: 0 .9rem 0 .3rem; border-radius: 1.15rem; background: #FFC629; text-align: left; white-space: nowrap; } .sh-yuk:hover { background: #FFCF4A; } .sh-yuk canvas { height: 2.9rem; width: auto; aspect-ratio: 16 / 13; border-radius: .9rem; background: #E4DCF2; }
   .sh-yuk b { display: block; font-weight: 800; font-size: .92rem; line-height: 1.15; } .sh-yuk small { display: block; font-size: .76rem; font-weight: 700; } .sh-yuk em, .sh-tus.ana em { font-style: normal; display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .6rem; border-radius: 99px; background: #fff; color: #2D2A4A; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1rem; } .sh-yuk em svg, .sh-tus.ana em svg { width: .95rem; height: .95rem; color: #F5A300; }
   .sh-yuk.az { background: #F3EEFB; } .sh-yuk.az small { color: #6B6888; } .sh-yuk.az em svg { color: #B7B0C8; }
+  button.sh-yp { text-align: left; } button.sh-yp:hover { background: #FFF6DC; }
+  .sh-yol { position: absolute; z-index: 9; top: 5rem; right: 1.25rem; width: 21rem; max-width: calc(100vw - 1.5rem); max-height: calc(100% - 7rem); overflow-y: auto; padding: 1.15rem 1.25rem 1.05rem; border-radius: 1.6rem; background: #fff; box-shadow: 0 24px 50px -20px rgba(45,32,84,.65); animation: shGel2 .18s ease; }
+  .sh-yol h3 { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.45rem; line-height: 1; display: flex; align-items: baseline; gap: .5rem; } .sh-yol h3 small { font-size: .95rem; color: #6B6888; } .sh-yol h4 { margin: 1.1rem 0 .5rem; font-weight: 800; font-size: .95rem; display: flex; justify-content: space-between; gap: .5rem; } .sh-yol h4 small { font-size: .8rem; color: #6B6888; } .sh-yol p { font-size: .84rem; font-weight: 700; color: #6B6888; }
+  .sh-yol .cz { height: .7rem; margin: .55rem 0 .35rem; border-radius: 99px; background: #EDE7F7; overflow: hidden; } .sh-yol .cz i { display: block; height: 100%; border-radius: inherit; background: #FFB81F; }
+  .sh-yol .ac { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); gap: .5rem; } .sh-yol figure { margin: 0; } .sh-yol figure canvas { display: block; width: 100%; aspect-ratio: 16 / 13; border-radius: 1rem; background: #E4DCF2; } .sh-yol figcaption { margin-top: .3rem; font-size: .84rem; font-weight: 800; line-height: 1.2; display: flex; justify-content: space-between; gap: .3rem; } .sh-yol figcaption em { font-style: normal; display: inline-flex; align-items: center; gap: .15rem; } .sh-yol figcaption svg { width: .85rem; height: .85rem; color: #F5A300; }
+  .sh-yol .hf { display: flex; align-items: center; gap: .35rem; } .sh-yol .hf i { width: 2rem; height: 2rem; flex: none; border-radius: 99px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: .85rem; background: #EDE7F7; color: #6B6888; } .sh-yol .hf i.on { background: #FFC629; color: #2D2A4A; } .sh-yol .hf i svg { width: 1.05rem; height: 1.05rem; } .sh-yol .hf span { margin-left: .35rem; font-size: .84rem; font-weight: 700; color: #6B6888; line-height: 1.25; } .sh-yol a { display: inline-block; margin-top: .9rem; font-size: .86rem; font-weight: 800; color: #2D2A4A; text-decoration: underline; text-underline-offset: 3px; }
   .sh-ipucu { position: absolute; z-index: 5; left: var(--sol); bottom: calc(var(--alt) + 4.4rem); max-width: 17rem; padding: .75rem 1rem; border-radius: 1.2rem; background: #2D2A4A; color: #fff; font-weight: 700; font-size: .88rem; line-height: 1.35; } .sh-ipucu::after { content: ''; position: absolute; left: 2rem; bottom: -.45rem; width: 1rem; height: 1rem; background: inherit; transform: rotate(45deg); border-radius: .2rem; }
   .sh.is-insa :is(.sh-sol, .sh-ders, .sh-ipucu), .sh.is-oda :is(.sh-sol, .sh-ders, .sh-ipucu, .sh-tepsi, .sh-cubuk, .sh-sek) { display: none; }
   .sh.is-oda .sh-ders { display: flex; } .sh.is-oda .sh-yp { grid-column: 3; }
@@ -96,6 +102,7 @@ const CSS = `
     .sh-sek { grid-row: 2; grid-column: 1 / -1; justify-self: stretch; } .sh-sek button { flex: 1; justify-content: center; padding: 0 .4rem; font-size: .88rem; } .sh-yp { padding: .25rem .8rem .25rem .3rem; } .sh-yp .y { width: 1.9rem; height: 1.9rem; }
     .sh-ders { right: .75rem; bottom: var(--alt); height: 3.2rem; padding: 0 .95rem; } .sh-ders span { display: none; }
     .sh-insa { height: 3.2rem; font-size: 1.1rem; padding: 0 1.15rem 0 .95rem; } .sh-kam { padding: .2rem; } .sh-kam button { width: 2.6rem; }
+    .sh-yol { top: 7.6rem; right: .75rem; left: .75rem; width: auto; max-height: calc(100% - 13.5rem); }
     .sh-tepsi { right: .75rem; padding: .6rem; border-radius: 1.5rem; } .sh-tepsi header p { display: none; } .sh-urun { width: 7.4rem; }
     .sh-cubuk { left: .75rem; right: .75rem; transform: none; flex-wrap: wrap; justify-content: center; } .sh-cubuk .ad { flex: 1 1 100%; text-align: center; padding: .15rem 0 .25rem; } .sh-tus { padding: 0 .8rem; flex: 1; } .sh-tus.kare { flex: 0 0 3rem; } .sh-boya { flex: 1 1 100%; justify-content: center; } .sh-secim { width: auto; } .sh-kat { justify-content: center; } .sh-secim .sh-tus { gap: .35rem; padding: 0 .5rem; flex: 1 1 auto; white-space: nowrap; } .sh-secim .sh-tus:not(.kare) svg { display: none; } .sh-secim .sh-tus.kare { flex: 0 0 3rem; } body.sehir-tam .sh { --sol: .75rem; --alt: .75rem; } .sh .sh-arsa { flex-wrap: nowrap; } .sh .sh-arsa .ad { flex: 1; text-align: left; } .sh-yuk { flex: 1 1 100%; } .sh-yuk em { margin-left: auto; } .sh-tur { flex: 1; min-width: 0; } .sh-tur button { flex: 1 1 auto; justify-content: center; padding: 0 .5rem; font-size: .84rem; } .sh-tur button svg { display: none; }
   }
@@ -110,7 +117,7 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
   let T, M, KAT = null, dersDugme = kok.querySelector('.hero-seri');
   kok.classList.add('sh');
   kok.insertAdjacentHTML('afterbegin', `<canvas class="sh-tuval" tabindex="0" role="application" aria-label="Kurduğun şehir. Yapıya dokunarak seçebilir, zemine dokunarak karakterini yürütebilirsin."></canvas><div class="sh-bekle"><i></i><span>Dünyan hazırlanıyor</span></div>
-    <div class="sh-ust"><div class="sh-sek sh-kap" role="tablist" aria-label="Alan seç"></div><a href="#profil" class="sh-yp sh-kap" title="Yıldız puan nasıl kazanılır?"></a></div>
+    <div class="sh-ust"><div class="sh-sek sh-kap" role="tablist" aria-label="Alan seç"></div><button type="button" class="sh-yp sh-kap" title="Yol haritan" aria-expanded="false"></button></div>
     <div class="sh-sol"><button type="button" class="sh-insa">${IK.cekic}İnşa et</button><div class="sh-kam sh-kap" role="group" aria-label="Görünüm"><button type="button" data-k="d" aria-label="Görünümü çevir" title="Görünümü çevir">${IK.don}</button><button type="button" data-k="+" aria-label="Yakınlaş" title="Yakınlaş">${IK.arti}</button><button type="button" data-k="-" aria-label="Uzaklaş" title="Uzaklaş">${IK.eksi}</button><button type="button" data-k="tam" aria-label="Tam ekran oyna" title="Tam ekran oyna">${IK.tam}</button></div></div>
     <button type="button" class="sh-ders sh-kap" aria-label="Derslerime in">${IK.asagi}<span>Derslerim</span></button><div data-panel></div>`);
   const $ = s => kok.querySelector(s), tuval = $('.sh-tuval'), bekle = $('.sh-bekle'), panel = $('[data-panel]'), ypEl = $('.sh-yp');
@@ -185,10 +192,27 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
   function hud() {
     $('.sh-sek').innerHTML = ALAN.map(([k, ad, ik]) => `<button type="button" role="tab" data-alan="${k}" aria-selected="${k === alan}">${IK[ik]}${ad}</button>`).join('');
     ypEl.innerHTML = `<span class="y">${yildizSvg()}</span><span><b>${yp === null || !KAT ? '…' : fmtYp(bakiye())}</b><small>harcanabilir YP</small></span>`;
-    ypEl.setAttribute('aria-label', `${bakiye()} harcanabilir yıldız puan`);
+    ypEl.setAttribute('aria-label', `${bakiye()} harcanabilir yıldız puan. Yol haritanı aç`); if (yolEl) yolCiz();
     const bos = yuklendi && KAT && !Object.values(v.a).flat().length && yp !== null; let ip = $('.sh-ipucu');
     if (bos && !ip) { ip = document.createElement('div'); ip.className = 'sh-ipucu'; kok.append(ip); } if (!bos) ip?.remove(); else ip.textContent = `Bu şehir senin. ${fmtYp(bakiye())} puanın hazır, ilk yapını kur. Ders çalıştıkça yeni puan kazanırsın.`;
   }
+  // Yol haritası: seviye, sırada açılacak yapılar ve haftalık hedef
+  let yolEl = null, ypVeri = null;
+  function yolCiz() {
+    const s = seviye(yp || 0), hf = haftaDurum(ypVeri), hepsi = Object.entries(KAT.urun), sira = Math.min(...hepsi.map(q => q[1].sv).filter(n => n > s.sv)), acilan = hepsi.filter(q => q[1].sv === sira), kalan = 25 * (sira - 1) * (sira + 2) - (yp || 0);
+    const imza = [yp, hf.n, getTheme()].join(); if (yolEl.dataset.i === imza) return; yolEl.dataset.i = imza;
+    yolEl.innerHTML = `<h3>Seviye ${s.sv}<small>${s.unvan}</small></h3><div class="cz" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.oran * 100)}" aria-label="Sonraki seviye"><i style="width:${s.oran * 100}%"></i></div><p>${s.sv + 1}. seviyeye ${fmtYp(s.kalan)} puan kaldı</p>
+      ${acilan.length ? `<h4>${sira}. seviyede açılacak${sira > s.sv + 1 ? ` <small>${fmtYp(kalan)} puan kaldı</small>` : ''}</h4><div class="ac">${acilan.map(([id, u]) => `<figure data-id="${id}"><canvas width="256" height="208"></canvas><figcaption>${u.ad}<em>${yildizSvg()}${fmtYp(u.yp)}</em></figcaption></figure>`).join('')}</div>` : '<h4>Bütün yapıları açtın</h4><p>Şimdi hepsini en üst seviyeye yükseltebilirsin.</p>'}
+      <h4>Bu haftanın hedefi</h4><div class="hf">${Array.from({ length: HAFTA_HEDEF }, (_, i) => `<i class="${i < hf.n ? 'on' : ''}">${i < hf.n ? IK.tamam : i + 1}</i>`).join('')}<span>${hf.tamam ? 'Tamamlandı, aferin!' : `4 gün çalış, ${HAFTA_ODUL} puan kazan`}</span></div>
+      <a href="#profil">Puan nasıl kazanılır?</a>`;
+    motor?.resimler([...yolEl.querySelectorAll('figure')].map(f => [f.dataset.id, f.querySelector('canvas')]));
+  }
+  function yolAc(ac = !yolEl) {
+    ypEl.setAttribute('aria-expanded', ac); if (!ac) { if (yolEl) { yolEl.remove(); yolEl = null; pano(); } return; }
+    if (!KAT || yp === null || yolEl) return; tepsi = null; birak(); yolEl = document.createElement('div'); yolEl.className = 'sh-yol'; yolEl.setAttribute('role', 'dialog'); yolEl.setAttribute('aria-label', 'Yol haritan'); kok.append(yolEl); yolCiz(); if (telefon.matches) onInsa(true);   // destek düğmesi pencerenin üstüne binmesin
+  }
+  ypEl.addEventListener('click', () => yolAc());
+  document.addEventListener('pointerdown', e => { if (yolEl && !yolEl.contains(e.target) && !ypEl.contains(e.target)) yolAc(false); });
   function pano() {
     const ac = !!(tepsi || hayal || secili || arsa) && !oda; kok.classList.toggle('is-insa', ac); onInsa(ac);
     motor?.izgara(!!((tepsi && tepsi !== 'arsa') || hayal)); motor?.arsaGoster(tepsi === 'arsa' || !!arsa);
@@ -196,27 +220,27 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
     if (secili) return seciliCubuk();
     if (arsa || tepsi === 'arsa') return arsaCubuk();
     if (!tepsi) { panel.innerHTML = ''; return; }
-    const ad = ALAN.find(a => a[0] === alan)[1], ids = Object.keys(KAT.urun).filter(k => tepsi === 'yapi' ? U(k).a === alan || U(k).da === alan : U(k).a === tepsi).sort((a, b) => U(a).yp - U(b).yp), b = bakiye();
+    const ad = ALAN.find(a => a[0] === alan)[1], ids = Object.keys(KAT.urun).filter(k => tepsi === 'yapi' ? U(k).a === alan || U(k).da === alan : U(k).a === tepsi).sort((a, b) => U(a).sv - U(b).sv || U(a).yp - U(b).yp), b = bakiye();
     panel.innerHTML = `<div class="sh-tepsi" role="dialog" aria-label="İnşa et"><header><div class="sh-tur" role="tablist">${[['yapi', IK[ALAN.find(a => a[0] === alan)[2]], 'Yapılar'], ['plaj', IK.dalga, 'Sahil'], ['sus', IK.agac, 'Süsler'], ['arsa', IK.arsa, 'Arsa al']].map(([k, ik, q]) => `<button type="button" role="tab" data-tur="${k}" aria-selected="${tepsi === k}">${ik}${q}</button>`).join('')}</div><p>${tepsi === 'plaj' ? 'Bunlar deniz kenarına kurulur.' : `Birini seç, sonra ${ad.toLocaleLowerCase('tr')} haritasında yerini belirle.`} Geri verirsen puanının tamamı döner.</p><button type="button" class="sh-x" data-kapat aria-label="Kapat">${IK.kapat}</button></header>
-      <div class="sh-liste">${ids.map(id => { const u = U(id), k = u.sv > sv(); return `<button type="button" class="sh-urun${k ? ' kilit' : u.yp > b ? ' az' : ''}" data-urun="${id}"${k ? ' aria-disabled="true"' : ''}><canvas width="256" height="208"></canvas><b>${u.ad}</b><em>${k ? `${IK.kilit}Seviye ${u.sv}` : `${yildizSvg()}${u.yp}`}</em></button>`; }).join('')}</div></div>`;
+      <div class="sh-liste">${ids.map(id => { const u = U(id), k = u.sv > sv(); return `<button type="button" class="sh-urun${k ? ' kilit' : u.yp > b ? ' az' : ''}" data-urun="${id}"${k ? ' aria-disabled="true"' : ''}><canvas width="256" height="208"></canvas><b>${u.ad}</b><em>${k ? `${IK.kilit}Seviye ${u.sv}` : `${yildizSvg()}${fmtYp(u.yp)}`}</em></button>`; }).join('')}</div></div>`;
     motor?.resimler([...panel.querySelectorAll('.sh-urun')].map(e => [e.dataset.urun, e.querySelector('canvas')]));
   }
   function hayalCubuk() {
     const u = U(hayal.t), az = !hayal.eski && u.yp > bakiye(), olur = hayal.olur && !az;
-    panel.innerHTML = `<div class="sh-cubuk"><div class="ad"><b>${hayal.eski ? adi(hayal.eski) : u.ad}</b><small class="${olur ? '' : 'olmaz'}">${az ? `${u.yp - bakiye()} puan daha gerekli` : !hayal.olur ? NEDEN[hayal.ne] || NEDEN.dolu : dokun ? 'Haritada yerine dokun' : 'Haritada yerine tıkla'}</small></div>
+    panel.innerHTML = `<div class="sh-cubuk"><div class="ad"><b>${hayal.eski ? adi(hayal.eski) : u.ad}</b><small class="${olur ? '' : 'olmaz'}">${az ? `${fmtYp(u.yp - bakiye())} puan daha gerekli` : !hayal.olur ? NEDEN[hayal.ne] || NEDEN.dolu : dokun ? 'Haritada yerine dokun' : 'Haritada yerine tıkla'}</small></div>
       ${u.yer === 'kiyi' ? '' : `<button type="button" class="sh-tus" data-is="cevir">${IK.don}Döndür</button>`}<button type="button" class="sh-tus ana" data-is="koy"${olur ? '' : ' disabled'}>${IK.tamam}Yerleştir</button><button type="button" class="sh-tus kare" data-is="vazgec" aria-label="Vazgeç" title="Vazgeç">${IK.kapat}</button></div>`;
   }
   function seciliCubuk() {
     const u = U(secili.t), n = sonraki(secili), yet = n && n.yp <= bakiye();
     panel.innerHTML = `<div class="sh-cubuk sh-secim"><div class="ad"><b>${adi(secili)}</b>${u.yk ? `<small class="sh-kat" aria-label="Seviye ${secili.s || 1} / 3">${[1, 2, 3].map(i => `<i class="${i <= (secili.s || 1) ? 'on' : ''}"></i>`).join('')}${n ? '' : 'En üst seviye'}</small>` : ''}</div>
-      ${n ? `<button type="button" class="sh-yuk${yet ? '' : ' az'}" data-is="yukselt"><canvas width="256" height="208"></canvas><span><b>${n.ad}</b><small>${yet ? 'Yükselt' : `${n.yp - bakiye()} puan daha gerekli`}</small></span><em>${yildizSvg()}${n.yp}</em></button>` : ''}
+      ${n ? `<button type="button" class="sh-yuk${yet ? '' : ' az'}" data-is="yukselt"><canvas width="256" height="208"></canvas><span><b>${n.ad}</b><small>${yet ? 'Yükselt' : `${fmtYp(n.yp - bakiye())} puan daha gerekli`}</small></span><em>${yildizSvg()}${fmtYp(n.yp)}</em></button>` : ''}
       <div class="sh-boya" role="group" aria-label="Renk">${M.RENKLER.map((r, i) => `<button type="button" data-boya="${i}" aria-pressed="${i === secili.r}" aria-label="${RENK_AD[i]}" style="--b:${r[0]}"></button>`).join('')}</div>
-      <button type="button" class="sh-tus" data-is="tasi">${IK.tasi}Taşı</button>${u.yer === 'kiyi' ? '' : `<button type="button" class="sh-tus" data-is="dondur">${IK.don}Döndür</button>`}<button type="button" class="sh-tus" data-is="sil">${IK.geri}Geri ver <em>+${deger(secili)}</em></button><button type="button" class="sh-tus kare" data-is="kapat" aria-label="Kapat" title="Kapat">${IK.kapat}</button></div>`;
+      <button type="button" class="sh-tus" data-is="tasi">${IK.tasi}Taşı</button>${u.yer === 'kiyi' ? '' : `<button type="button" class="sh-tus" data-is="dondur">${IK.don}Döndür</button>`}<button type="button" class="sh-tus" data-is="sil">${IK.geri}Geri ver <em>+${fmtYp(deger(secili))}</em></button><button type="button" class="sh-tus kare" data-is="kapat" aria-label="Kapat" title="Kapat">${IK.kapat}</button></div>`;
     if (n) motor?.resimler([[secili.t, panel.querySelector('canvas'), n.s, secili.r]]);
   }
   function arsaCubuk() {
     const f = arsaFiyat(), b = bakiye(), kalan = arsalar(alinir).length;
-    panel.innerHTML = `<div class="sh-cubuk sh-arsa"><div class="ad"><b>${arsa ? 'Boş arsa' : kalan ? 'Haritanı büyüt' : 'Bütün arsalar senin'}</b><small class="${arsa && f > b ? 'olmaz' : ''}">${!kalan ? 'Alınacak arsa kalmadı' : !arsa ? 'Sarı çerçeveli arsalardan birine dokun' : f > b ? `${f - b} puan daha gerekli` : arsa[1] === 2 && arsa[0] % 4 ? 'Sahiliyle birlikte 50 kare' : '25 karelik yeni yer'}</small></div>
+    panel.innerHTML = `<div class="sh-cubuk sh-arsa"><div class="ad"><b>${arsa ? 'Boş arsa' : kalan ? 'Haritanı büyüt' : 'Bütün arsalar senin'}</b><small class="${arsa && f > b ? 'olmaz' : ''}">${!kalan ? 'Alınacak arsa kalmadı' : !arsa ? 'Sarı çerçeveli arsalardan birine dokun' : f > b ? `${fmtYp(f - b)} puan daha gerekli` : arsa[1] === 2 && arsa[0] % 4 ? 'Sahiliyle birlikte 50 kare' : '25 karelik yeni yer'}</small></div>
       ${arsa ? `<button type="button" class="sh-tus ana" data-is="arsaal"${f > b ? ' disabled' : ''}>Satın al <em>${yildizSvg()}${f}</em></button>` : ''}<button type="button" class="sh-tus kare" data-is="arsakapat" aria-label="Kapat" title="Kapat">${IK.kapat}</button></div>`;
   }
   function arsaSec(x, z) {
@@ -227,7 +251,7 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
     if (!arsa || !alinir(...arsa) || arsaFiyat() > bakiye()) return; v.p[alan].push(arsa.join()); arsa = null; tepsi = null; motor.kur(true); degisti(); hud(); pano();
   }
   function yukselt() {
-    const e = secili, n = e && sonraki(e); if (!n) return; if (n.yp > bakiye()) { window.showToast?.(`${n.ad} için ${n.yp - bakiye()} puan daha gerekli. Ders çalıştıkça puan kazanırsın.`); return; }
+    const e = secili, n = e && sonraki(e); if (!n) return; if (n.yp > bakiye()) { window.showToast?.(`${n.ad} için ${fmtYp(n.yp - bakiye())} puan daha gerekli. Ders çalıştıkça puan kazanırsın.`); return; }
     e.s = n.s; motor.guncelle(e, true); degisti(); hud(); seciliCubuk();
   }
   function birak() { if (hayal?.eski) motor?.gizle(hayal.eski, false); hayal = null; secili = null; arsa = null; motor?.hayal(); motor?.sec(null); pano(); }
@@ -235,7 +259,7 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
   function urunAl(id) {
     const u = U(id);
     if (u.sv > sv()) { window.showToast?.(`${u.ad} ${u.sv}. seviyede açılıyor. Ders çalıştıkça seviyen yükselir.`); return; }
-    if (u.yp > bakiye()) { window.showToast?.(`${u.ad} için ${u.yp - bakiye()} puan daha gerekli.`); return; }
+    if (u.yp > bakiye()) { window.showToast?.(`${u.ad} için ${fmtYp(u.yp - bakiye())} puan daha gerekli.`); return; }
     if (Object.values(v.a).flat().length >= KAT.enCok) { window.showToast?.('Haritan doldu. Yeni yer için bir yapıyı geri ver.'); return; }
     let en = null; const o = motor.odak();
     for (const y of u.yer === 'kiyi' ? [0] : [0, 1]) { if (en) break; const [w, d] = boyut(id, y); for (const [bx, bz] of [...arsalar(acik), ...arsalar((x, z) => z === 2 && acik(x, z)).map(q => [q[0], SAHIL])]) for (let x = bx * BLOK; x < bx * BLOK + BLOK; x++) for (let z = bz * BLOK; z < bz * BLOK + BLOK; z++) if (sigar(id, x, z, y)) { const m = (merkez(x, w) - o.x) ** 2 + (merkez(z, d) - o.z) ** 2; if (!en || m < en[2]) en = [x, z, m, y]; } }
@@ -255,7 +279,7 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
     if (u.yp > bakiye()) { hayalCubuk(); return; }
     const e = { t: h.t, x: h.x, z: h.z, y: h.y, r: h.r }; liste().push(e); motor.ekle(e, true); degisti(); hud();
     // Süsler arka arkaya konabilir
-    if (!u.yk && u.yp <= bakiye()) { olcu(); motor.hayal(); hayalCubuk(); return; }
+    if ((u.a === 'sus' || (u.a === 'plaj' && !u.yk)) && u.yp <= bakiye()) { olcu(); motor.hayal(); hayalCubuk(); return; }
     hayal = null; motor.hayal(); tepsi = sonTepsi; pano();
   }
   panel.addEventListener('click', e => {
@@ -282,6 +306,7 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
   $('.sh-ders').addEventListener('click', () => scrollTo({ top: kok.offsetHeight - 8, behavior: sakin ? 'auto' : 'smooth' }));
   addEventListener('keydown', e => {
     if (!gorunur || !motor || oda || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]')) return;
+    if (e.key === 'Escape' && yolEl) { yolAc(false); return; }
     if (e.key === 'Escape' && (hayal || secili || tepsi || arsa)) { tepsi = null; birak(); return; }
     if (e.key === 'Escape' && tam) { tamEkran(false); return; }
     if (!hayal) return; const [w, d] = boyut(hayal.t, hayal.y), ok = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -344,6 +369,8 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
           case 'yuz': { const a = h * .9; u.position.x = Math.sin(a) * 1.05; u.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; u.position.y = y + Math.sin(h * 7) * .012; break; }
           case 'futbol': u.position.set(Math.sin(h * .9) * 1.7, y + Math.abs(Math.sin(h * 3.1)) * .16, Math.sin(h * 1.37) * .85); u.rotation.set(h * 4, 0, h * 3); break;
           case 'salla': u.position.y = y + Math.sin(h * 1.5) * .035; u.rotation.x = Math.sin(h * 1.1) * .035; u.rotation.z = Math.sin(h * .8) * .025; break;
+          case 'cember': { const X = Math.cos(h) * p.Rx, Z = Math.sin(h) * p.Rz; u.position.set(x + X, y, z + Z); u.rotation.y = Math.atan2(-Math.cos(h) * p.Rz, -Math.sin(h) * p.Rx); break; }
+          case 'ucus': { const k = h * .06 % 1, q = Math.max(0, (k - .3) / .7), Y = Math.max(0, q - .4); u.position.set(-1.5 + q * q * 17, y + Y * Y * 16, z); u.rotation.z = Math.min(.3, Y * 1.4); u.scale.setScalar(Math.max(.001, Math.min(.95, k * 12, (1 - q) * 6))); break; }
           case 'gaga': u.rotation.z = -Math.max(0, Math.sin(h * 3)) * .45; break;
           case 'ot': u.position.set(x + Math.sin(h * .23) * .16, y + Math.abs(Math.sin(h * 1.6)) * .015, z); u.rotation.y = Math.sin(h * .23) * .8 + 1.2; break;
           case 'ordek': u.position.set(Math.cos(h) * .5 + .05, y + Math.sin(t * 2.2) * .008, .42 + Math.sin(h) * .22); u.rotation.y = -h - Math.PI / 2; break;
@@ -583,9 +610,9 @@ export function mountSehir({ kok, auth, onInsa = () => {}, onTam = () => {} }) {
   hud();
   return {
     basla(key) { avatar = key; uid = auth.currentUser?.uid || ''; try { const c = JSON.parse(localStorage.getItem('sehir:' + uid)); if (c?.a) v = al(c); } catch { /* */ } motor?.benKur(); motor?.kur(); hud(); oku(); if (gorunur) ac(); },
-    yp(n) { if (n === yp) return; yp = n; hud(); if (tepsi && !hayal) pano(); else if (hayal) hayalCubuk(); },
+    yp(n, veri) { ypVeri = veri; if (n === yp) { if (yolEl) yolCiz(); return; } yp = n; hud(); if (tepsi && !hayal) pano(); else if (hayal) hayalCubuk(); },
     avatar(key) { if (key === avatar) return; avatar = key; motor?.benKur(); },
-    calis(evet) { if (oda === !!evet) return; oda = !!evet; if (oda) { tepsi = null; birak(); } kok.classList.toggle('is-oda', oda); motor?.uyan(); },
-    goster(evet) { gorunur = evet; if (!evet) tamEkran(false); kok.hidden = !evet; if (evet && uid) ac(); motor?.uyan(); },
+    calis(evet) { if (oda === !!evet) return; oda = !!evet; if (oda) { yolAc(false); tepsi = null; birak(); } kok.classList.toggle('is-oda', oda); motor?.uyan(); },
+    goster(evet) { gorunur = evet; if (!evet) { tamEkran(false); yolAc(false); } kok.hidden = !evet; if (evet && uid) ac(); motor?.uyan(); },
   };
 }

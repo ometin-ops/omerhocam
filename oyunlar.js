@@ -630,7 +630,7 @@ export function mountOyunlar({ root, db, me, dersler = () => [] }) {
       root.querySelectorAll('.hl-team').forEach(g => g.classList.replace('mood-s', 'mood-n'));
     }
     if (kazandim) { konfeti(); Ses.kazandi(); } else if (kazanan !== 'berabere') Ses.kaybetti();
-    if (benim.dogru > 0) ypGunluk('o', 10, kazandim ? 15 : 8, kazandim ? 'Oyunu kazandın' : 'Oyun oynadın');
+    if (benim.dogru > 0) ypGunluk('o', 3, kazandim ? 15 : 8, kazandim ? 'Oyunu kazandın' : 'Oyun oynadın');
     // en çok doğru yapan
     const herkes = [...oyuncular.filter(p => p.takim).map(p => ({ ad: p.uid === me.uid ? 'Sen' : p.ad, n: p.uid === me.uid ? benim.dogru : (p.dogru || 0) })), ...botPlanlari.map(b => ({ ad: b.ad, n: b.sayilan }))];
     const yildiz = herkes.sort((a, b) => b.n - a.n)[0];

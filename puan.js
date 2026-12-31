@@ -17,12 +17,20 @@ export const YP_KURALLAR = [
   { tur: 'v', ikon: 'play-circle', ad: 'Ders videosunun yarısını izle / bitir', yp: '10 + 20' },
   { tur: 'vq', ikon: 'circle-help', ad: 'Video sorularının hepsini doğru yap', yp: '10' },
   { tur: 't', ikon: 'file-pen-line', ad: 'Test çöz (her doğru +2)', yp: '10–50' },
-  { tur: 'o', ikon: 'gamepad', ad: 'Oyun oyna (kazanırsan +7)', yp: '8–15' },
-  { tur: 'k', ikon: 'library', ad: 'Kütüphanede çalış (dakika başına)', yp: '1–40' },
+  { tur: 'o', ikon: 'gamepad', ad: 'Oyun oyna (günde 3 oyun sayılır)', yp: '8–15' },
+  { tur: 'k', ikon: 'library', ad: 'Kütüphanede çalış (2 dakikaya 1, günde 3 kez)', yp: '3–20' },
+  { tur: 'hb', ikon: 'calendar-days', ad: 'Bir haftada 4 farklı gün çalış', yp: '40' },
   { tur: 'n', ikon: 'clipboard-list', ad: 'Yazılı notunu gir', yp: '5' },
   { tur: 'y', ikon: 'message-circle', ad: 'Derse yorum yaz', yp: '3' },
   { tur: 'p', ikon: 'smile', ad: 'Avatar seç ve profilini doldur', yp: '10 + 15' },
 ];
+// Oyundaki fiyat ve seviyeler (sehir-katalog.json) 6-9 aylık kullanıma göre ayarlı. Hesap: haftada 5 gün çalışan öğrenci ~450-500,
+// 2-3 gün çalışan ~150-200 YP kazanır. Video ve test dışındaki işlerin günlük sınırı bu yüzden düşüktür (en çok 110 YP).
+export const HAFTA_HEDEF = 4, HAFTA_ODUL = 40;
+const gunYaz = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+const haftaBasi = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return gunYaz(d); };
+// Bu haftanın çalışılan günleri: "gunluk" içinde hf = { h: haftanın pazartesisi, g: [günler] }
+export const haftaDurum = v => { const f = v?.gunluk?.hf, g = f?.h === haftaBasi() ? f.g || [] : []; return { gunler: g, n: g.length, tamam: g.length >= HAFTA_HEDEF }; };
 // Günün görevleri: puanlar belgesindeki "gunluk" sayaçlarından okunur
 export const GOREVLER = [
   { id: 'v', ad: 'Bir ders videosu izle', hedef: 1, ikon: 'play-circle', link: '#videolar' },
@@ -111,13 +119,14 @@ export async function ypKazan(key, yp, mesaj = '', ek = {}) {
       yeniYp = (d.yp || 0) + yp;
       // günün görev sayaçları ve seri (seri: gerçek bir iş yapılan art arda günler)
       const gun = bugun(), tur = turOf(key);
-      const g = d.gunluk?.tarih === gun ? { ...d.gunluk } : { tarih: gun, v: 0, t: 0, k: 0, o: 0 };
+      const g = d.gunluk?.tarih === gun ? { ...d.gunluk } : { tarih: gun, v: 0, t: 0, k: 0, o: 0, ...(d.gunluk?.hf && { hf: d.gunluk.hf }) };
       if (tur === 'v') g.v = (g.v || 0) + 1;
       if (tur === 't' || tur === 'vq') g.t = (g.t || 0) + 1;
       if (tur === 'k') g.k = (g.k || 0) + Math.max(0, Math.min(300, ek.dk || 0));
       if (tur === 'o') g.o = (g.o || 0) + 1;
       let seri = d.seri || { n: 0, son: '' };
-      if (!['p', 'gb'].includes(tur) && seri.son !== gun) seri = { n: seri.son === dun() ? (seri.n || 0) + 1 : 1, son: gun };
+      if (!['p', 'gb', 'hb'].includes(tur)) { const h = haftaBasi(), l = g.hf?.h === h ? g.hf.g || [] : []; if (!l.includes(gun)) g.hf = { h, g: [...l, gun] }; }
+      if (!['p', 'gb', 'hb'].includes(tur) && seri.son !== gun) seri = { n: seri.son === dun() ? (seri.n || 0) + 1 : 1, son: gun };
       tx.set(ref(), { yp: yeniYp, k: { ...(d.k || {}), [key]: yp }, gunluk: g, seri, guncel: serverTimestamp() });
       v.gunluk = g; v.seri = seri;
       if (kim) tx.set(liderRef(), { ...kim, yp: yeniYp });
@@ -132,6 +141,7 @@ export async function ypKazan(key, yp, mesaj = '', ek = {}) {
   yay();
   const s = seviye(v.yp);
   bildir(yp, mesaj, s.sv > once ? s : null);
+  if (turOf(key) !== 'hb' && haftaDurum(v).tamam) ypKazan('hb:' + haftaBasi(), HAFTA_ODUL, `Bu hafta ${HAFTA_HEDEF} gün çalıştın`);
   return yp;
 }
 
