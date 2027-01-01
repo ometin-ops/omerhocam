@@ -3,7 +3,7 @@
 export function basari(S) { let n = 0; return (ok, soz, kural, sn = 1.7) => { const b = ++n; if (!ok) return; S.soz(soz); S.ses.tik(8); S.sonra(sn, () => S.gecerli() && b === n && S.bitti(...kural)); }; }
 // Art arda sorular: { kur, oku, soz, sec, d, ok, son }
 export function dizi(S, Q, kural) {
-  let i = 0; const sor = () => { const q = Q[i]; q.kur?.(); S.oku(q.oku || ''); S.soz(`${Q.length > 1 ? `${i + 1}/${Q.length}. ` : ''}${q.soz}`); S.soru(S.kontrol(''), q.sec, q.d, async () => { S.soz(q.ok); q.son?.(); await S.bekle(2.2); if (!S.gecerli()) return; if (++i < Q.length) sor(); else S.bitti(...kural); }); }; sor();
+  let i = 0; const sor = () => { const q = Q[i]; q.kur?.(); S.oku(q.oku || ''); S.soz(`${Q.length > 1 ? `${i + 1}/${Q.length}. ` : ''}${q.soz}`); S.soru(S.kontrol(''), q.sec, q.d, async () => { S.soz(q.ok); if (q.oku?.endsWith('= ?')) { const [v, y] = q.sec.find(c => c[0] === q.d); S.oku(q.oku.replace(/\?$/, `<span class="y">${y ?? v}</span>`)); } q.son?.(); await S.bekle(2.2); if (!S.gecerli()) return; if (++i < Q.length) sor(); else S.bitti(...kural); }); }; sor();
 }
 // Art arda hedefler: her biri { soz, ok(durum), tamam }. bak(durum) her değişiklikte çağrılır
 export function hedefler(S, H, kural) {

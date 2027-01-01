@@ -1,6 +1,6 @@
 // Terazi (5MAT16): eşitliğin korunumu
 import { basari, hedefler } from './ortak-gorev.js';
-function terazi(S) {
+export function terazi(S) {
   S.ekle(S.pulG(1.5, .4), S.mal(S.RENK.lacivert), 0, .2, 0); S.ekle(S.pulG(.2, 3.4), S.mal(S.RENK.lacivert), 0, 2, 0); S.ekle(S.topG(.34), S.mal(S.RENK.altin, { metalness: .35, roughness: .25 }), 0, 3.8, 0); const kol = S.ekle(S.kutuG(8.8, .22, .34, .09), S.mal(S.RENK.altin, { metalness: .3, roughness: .3 }), 0, 3.6, 0), X = 4.2;
   const tepsi = [-1, 1].map(y => { const g = new S.T.Group(); g.position.set(y * X, 1.5, 0); S.grup.add(g); S.ekle(S.pulG(1.9, .2), S.mal(S.RENK.beyaz), 0, 0, 0, g); for (const a of [0, 1, 2]) { const b = S.ekle(S.kutuG(.05, 2.1, .05, .02), S.mal(S.RENK.lacivert), Math.cos(a * 2.1 + .5) * .85, 1.05, Math.sin(a * 2.1 + .5) * .85, g); b.rotation.z = Math.cos(a * 2.1 + .5) * .75; b.rotation.x = -Math.sin(a * 2.1 + .5) * .75; } return g; }), l = [[], []]; S.kadraj(0, 2.2, 0, 12.8, 4.8, 3.6);
   const t = { l, tepsi, ayar(y, n, renk = S.RENK.mercan) { const a = l[y]; while (a.length > n) S.sil(a.pop()); while (a.length < n) { const i = a.length, kat = Math.floor(i / 9), j = i % 9, o = S.ekle(S.kutuG(.58, .58, .58, .09), S.mal(renk), (j % 3 - 1) * .62, 4, (Math.floor(j / 3) - 1) * .62, tepsi[y]); S.git(o, { y: .4 + kat * .6 }, .35, 0, 'sek'); a.push(o); } }, egil(f) { const r = Math.max(-.2, Math.min(.2, f * .035)); S.git(kol, { rz: r }, .6); S.git(tepsi[0], { y: 1.5 - Math.sin(r) * X }, .6); S.git(tepsi[1], { y: 1.5 + Math.sin(r) * X }, .6); } }; return t;
