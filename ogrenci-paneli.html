@@ -394,6 +394,7 @@
     import { canliBasla, sirala } from './canli.js';
     canliBasla();
     import { simKart } from './sim.js';
+    import { kartGiris } from './kart.js';
     import { sinifDersleri, konuListesi, videoKonusu, videoDersi, VIDEO_DERSLERI } from './konular.js';
     import { avatarHtml, avatarUrl, SECENEK, cozAvatar, kodlaAvatar, rastgeleAvatar, ozelMi } from './avatar.js';
     import { createLessonPlan } from './dersplani.js';
@@ -1222,7 +1223,7 @@
       const ust = `<button type="button" class="kl-geri mb-4" data-geri>${icon('chevron-left', 'w-4 h-4', 2.6)}${esc(dersAdi(ders))} videoları</button><div class="flex flex-wrap items-end justify-between gap-3 mb-4">
           <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-muted">${esc(k.ders)} · ${esc(k.unite)}</p>
           <h3 class="font-display text-3xl font-semibold text-ink leading-tight">${k.kod ? `<span class="ks-kod">${esc(k.kod)}</span>` : ''}${esc(k.ad)}</h3></div></div>`;
-      const sim = simKart(k.id, true) && `<div class="mt-5">${simKart(k.id, true)}</div>`;
+      const sim = [simKart(k.id, true), kartGiris(k.id)].filter(Boolean).map(h => `<div class="mt-5">${h}</div>`).join('');
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full">${ust}<div class="ks-bos"><span class="tile t-violet w-16 h-16 mx-auto mb-3">${icon('clapperboard', 'w-8 h-8')}</span><p class="font-display text-xl font-semibold text-ink">Bu konunun videosu yakında</p><p class="text-sm font-semibold text-muted mt-1">Ömer Hoca bu konuya video eklediğinde burada olacak.</p></div>${sim}</div>`;
       } else {
