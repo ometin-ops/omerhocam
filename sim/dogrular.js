@@ -1,0 +1,23 @@
+// Yol Ustası (5MAT3): paralel ve dik doğrular, en kısa yol
+import { basari } from './ortak-gorev.js';
+function yollar(bas, olur, sozu, tamam, kural) {
+  return S => {
+    const GX = S.dar ? 3 : 4, GZ = 3; let P = bas.map(a => [...a]); const A = [[-2, -2], [0, -1]]; S.tabla(GX * 2 + 1.6, GZ * 2 + 1.6, 0, 0, .35); for (let x = -GX; x <= GX; x++) for (let z = -GZ; z <= GZ; z++) S.ekle(S.pulG(.08, .2), S.mal(0xB97F45), x, .42, z); S.kadraj(0, .4, 0, GX * 2 + 2.4, 1, GZ * 2 + 2);
+    const X = GX + .7, Z = GZ + .7, uzat = ([p, q]) => { const d = [q[0] - p[0], q[1] - p[1]], t = []; for (const [i, s] of [[0, X], [1, Z]]) if (d[i]) for (const k of [-s, s]) { const u = (k - p[i]) / d[i], y = [p[0] + d[0] * u, p[1] + d[1] * u]; if (Math.abs(y[0]) <= X + .001 && Math.abs(y[1]) <= Z + .001) t.push(y); } t.sort((a, b) => a[0] - b[0] || a[1] - b[1]); return [t[0], t.at(-1)]; };
+    const ua = uzat(A); S.cizgi(...ua[0], ...ua[1], .14, S.RENK.mavi, .55); const c = S.cizgi(0, 0, 1, 0, .14, S.RENK.mercan, .57), tu = P.map((p, i) => { const o = S.ekle(S.topG(.34), S.mal(S.RENK.lacivert, { clearcoat: 1 }), p[0], .62, p[1]); o.userData.i = i; return o; }), ke = S.ekle(S.topG(.3), S.mal(S.RENK.altin), 0, .62, 0), B = basari(S);
+    const yen = () => { const u = uzat(P); S.cizgiAyar(c, ...u[0], ...u[1], .14, .57); tu.forEach((o, i) => S.git(o, { x: P[i][0], z: P[i][1] }, .1)); const d = [P[1][0] - P[0][0], P[1][1] - P[0][1]], cr = 2 * d[1] - d[0], dik = 2 * d[0] + d[1] === 0, ust = !cr && (2 * (P[0][1] + 2) - (P[0][0] + 2)) === 0; ke.visible = false; if (cr) { const t = ((P[0][0] + 2) * d[1] - (P[0][1] + 2) * d[0]) / cr, k = [-2 + 2 * t, -2 + t]; ke.position.set(k[0], .62, k[1]); ke.visible = Math.abs(k[0]) <= X && Math.abs(k[1]) <= Z; }
+      const ad = ust ? 'Çakışık' : !cr ? 'Paralel' : dik ? 'Dik kesişiyor' : 'Kesişiyor'; S.oku(ad); S.soz(ust ? 'İki doğru üst üste geldi, kırmızıyı kaydır.' : cr && !ke.visible ? 'Tahtada kesişmiyorlar ama uzatınca kesişecekler. ' + sozu : sozu); B(ad === olur, tamam, kural); };
+    S.tut(tu, .62, (o, x, z) => { const i = o.userData.i, a = Math.max(-GX, Math.min(GX, Math.round(x))), b = Math.max(-GZ, Math.min(GZ, Math.round(z))), q = P[1 - i]; if ((a === P[i][0] && b === P[i][1]) || (q[0] === a && q[1] === b)) return; P[i] = [a, b]; S.ses.tik(a + b + 6); yen(); }); S.kontrol(''); yen();
+  };
+}
+function kisa(S) {
+  let x = -4; const P = [1, -2.4], Z = 2.2, den = new Set(), B = basari(S), L = Math.hypot; S.cizgi(-5.2, Z, 5.2, Z, .2, S.RENK.mavi, .2); S.etiket('ana yol', 4, .2, Z + 1, 'm'); S.ekle(S.kutuG(1, .9, 1, .1), S.mal(S.RENK.krem), P[0], .45, P[1]); const ca = S.ekle(S.geo('cati', () => new S.T.CylinderGeometry(0, .95, .8, 4)), S.mal(S.RENK.mercan), P[0], 1.3, P[1]); ca.rotation.y = Math.PI / 4; const c = S.cizgi(0, 0, 1, 0, .11, S.RENK.altin, .2), t = S.ekle(S.topG(.26), S.mal(S.RENK.lacivert), 0, .3, Z), e = S.etiket('', 0, .5, 0, 'y'), k1 = S.ekle(S.kutuG(.5, .06, .07, .02), S.mal(S.RENK.lacivert), 1.25, .3, Z - .5), k2 = S.ekle(S.kutuG(.07, .06, .5, .02), S.mal(S.RENK.lacivert), 1.5, .3, Z - .25); S.kadraj(0, .5, 0, 11.4, 1.6, 7);
+  const yen = () => { const d = L(x - P[0], Z - P[1]); S.cizgiAyar(c, ...P, x, Z, .11, .2); t.position.x = x; e.p.set((x + P[0]) / 2 - .9, .5, (Z + P[1]) / 2); e.yaz(d.toFixed(1).replace('.', ',') + ' km'); k1.visible = k2.visible = x === 1; S.oku(`Yol ${d.toFixed(1).replace('.', ',')} km`); S.soz('Evden ana yola en kısa yolu bul. Çubuğu kaydır.'); B(x === 1 && den.size > 1, 'Daha kısası yok, yol ana yola dik iniyor.', ['En kısa yol dik olandır', 'Bir noktanın doğruya uzaklığı, o noktadan inen <strong>dikmenin</strong> uzunluğudur. Eğik yolların hepsi daha uzundur.']); };
+  const s = S.surgu(S.kontrol(''), 'Yolun ucu', x, -4, 4, 1, v => { x = v; den.add(v); S.ses.tik(v + 4); yen(); }, () => ''); s.el.querySelector('input').setAttribute('aria-label', 'Yolun ucu'); yen();
+}
+const g = { yaw: .06, egim: 1.05 };
+export default { gorevler: [
+  { ad: 'Hiç kesişmesinler', soz: '', ...g, kur: yollar([[-2, 1], [2, 1]], 'Paralel', 'Lacivert topları sürükle, kırmızı doğruyu maviye paralel yap.', 'Aralarındaki uzaklık her yerde aynı, ne kadar uzatsan da kesişmezler.', ['Paralel doğrular', 'Hiçbir zaman kesişmeyen iki doğruya <strong>paralel</strong> denir, aralarındaki uzaklık değişmez. Tren rayları gibi.']) },
+  { ad: 'Dik kesişsinler', soz: '', ...g, kur: yollar([[-2, 2], [2, 2]], 'Dik kesişiyor', 'Kırmızı doğru maviyi dik kessin. İpucu: mavi 2 sağa 1 aşağı gidiyor.', 'Kesişince dört tane 90°’lik açı oluştu.', ['Dik doğrular', 'Kesişince <strong>90°’lik açı</strong> oluşturan doğrulara dik doğrular denir. Her kesişen doğru çifti dik değildir.']) },
+  { ad: 'En kısa yol', soz: '', ...g, egim: .9, kur: kisa },
+] };

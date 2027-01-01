@@ -1,0 +1,24 @@
+// Milyon Tablası (5MAT6): bölükler, basamak değeri, en büyük ve en küçük sayı
+import { dizi, hedefler, parcalar } from './ortak-gorev.js';
+const BL = ['birler', 'binler', 'milyonlar'], RB = ['nane', 'sari', 'mor'], bos = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+function diz(S, K, d, ust = S.dar) {   // d: rakamlar. Bölük bölük aralıklı karolar
+  const n = d.length, B = 1.3, l = []; d.forEach((r, i) => { const sag = n - 1 - i, b = Math.floor(sag / 3), c = sag % 3; let x, z = 0; if (ust) { x = (1 - c) * B * 1.25; z = (1 - b) * 2.5; } else { x = -(sag + b * .45) * B; } const o = K.ekle(S.kutuG(1.16, .5, 1.4, .14), S.mal(S.RENK[RB[b]]), x, 4 + i * .2, z); S.yaz(o, r, 1.1, .252); o.userData.i = i; l.push(o); });
+  if (!ust) { const a = l[0].position.x, c = (a + 0) / 2; l.forEach(o => { o.position.x -= c; }); } l.forEach((o, i) => S.git(o, { y: .5 }, .4, i * .04, 'sek')); return l;
+}
+const kad = (S, n) => S.dar ? S.kadraj(0, .4, .2, 6.6, 1, 8.4) : S.kadraj(0, .4, .2, n * 1.3 + 3, 1, 4.4);
+const bolukEt = (S, K, l) => { const n = l.length; for (let b = 0; b * 3 < n; b++) { const g = l.filter((_, i) => Math.floor((n - 1 - i) / 3) === b), x = g.reduce((t, o) => t + o.position.x, 0) / g.length; K.et(BL[b] + ' bölüğü', S.dar ? 0 : x, .3, g[0].position.z + 1.2); } };
+function okuma(S) {
+  const K = parcalar(S), koy = s => () => { K.bos(); bolukEt(S, K, diz(S, K, [...s].map(Number))); }; kad(S, 7);
+  dizi(S, [{ kur: koy('48305'), soz: 'Binler bölüğünü oku, “bin” de, sonra kalanı oku.', sec: [['a', 'Kırk sekiz bin üç yüz beş'], ['b', 'Kırk sekiz bin otuz beş', 'Birler bölüğünde 305 yazıyor.'], ['c', 'Dört yüz seksen üç bin beş', 'Bölükleri sağdan üçer üçer ayır: 48 | 305.']], d: 'a', ok: '48 bin 305.' }, { kur: koy('620014'), soz: 'Bu sayı nasıl okunur?', sec: [['a', 'Altı yüz yirmi bin on dört'], ['b', 'Altı yüz iki bin on dört', 'Binler bölüğünde 620 yazıyor.'], ['c', 'Altı yüz yirmi bin yüz kırk', 'Birler bölüğü 014, yani on dört.']], d: 'a', ok: '620 bin 014: on dört.' }, { kur: koy('3050700'), soz: 'Üç bölük var. Bu sayı hangisi?', sec: [['a', 'Üç milyon beş yüz bin yedi yüz', 'Binler bölüğü 050, yani elli.'], ['b', 'Üç milyon elli bin yedi yüz'], ['c', 'Üç milyon beş bin yedi yüz', 'Binler bölüğü 050, yani elli.']], d: 'b', ok: '3 milyon, 50 bin, 700.' }], ['Üçer üçer oku', 'Sayıyı sağdan başlayıp <strong>üçerli bölüklere</strong> ayır. Her bölüğü ayrı oku, sonuna bölüğün adını ekle. Birler bölüğünün adı söylenmez.']);
+}
+function deger(S) {
+  const K = parcalar(S), D = [5, 0, 5, 5, 5, 0, 5]; kad(S, 7); const l = diz(S, K, D), h = hedefler(S, [[50000, 'on binler'], [500, 'yüzler'], [5000000, 'milyonlar']].map(([v, a]) => ({ soz: `Değeri ${bos(v)} olan 5’e dokun.`, ok: x => x === v, tamam: `Bu 5, ${a} basamağında: ${bos(v)}.` })), ['Basamak değeri', 'Aynı rakam, <strong>bulunduğu basamağa göre</strong> farklı değer alır. Her basamak, sağındakinin 10 katıdır. 0’ın değeri hep sıfırdır.']);
+  const deg = i => D[i] * 10 ** (D.length - 1 - i); S.oku(bos(D.join(''))); S.kontrol(''); S.sec(l, o => { const v = deg(o.userData.i); l.forEach((c, i) => S.git(c, { y: c === o ? .9 : .5 }, .25)); S.ses.tik(7 - o.userData.i); S.oku(`${D[o.userData.i]} → <span class="y">${bos(v)}</span>`); h(v); });
+}
+function takas(S) {
+  const K = parcalar(S); let d = [4, 0, 9, 2, 7, 5], s = null, me = false; kad(S, 6); const l = diz(S, K, d), yer = l.map(o => o.position.clone()), h = hedefler(S, [{ soz: 'İki karoya dokununca yer değiştirirler. En büyük sayıyı kur.', ok: v => v === 975420, tamam: 'Büyük rakam en soldaki basamakta: 975 420.' }, { soz: 'Şimdi altı basamaklı en küçük sayıyı kur.', ok: v => v === 204579, tamam: '0 başa gelirse sayı beş basamaklı olur. Bu yüzden 204 579.' }], ['En solda ne var?', 'Karşılaştırmaya <strong>en büyük basamaktan</strong> başla. Küçük sayı kurarken 0’ı başa koyma, hemen ikinci basamağa yaz.']);
+  const yen = () => S.oku(d[0] ? bos(d.join('')) : `0 başta, bu sayı ${d.join('').replace(/^0+/, '').length} basamaklı`); S.kontrol(''); yen();
+  S.sec(() => l, async o => { if (me) return; const i = l.indexOf(o); if (s === null) { s = i; S.git(o, { y: 1 }, .2); S.ses.tik(3); return; } const a = s; s = null; if (a === i) { S.git(o, { y: .5 }, .2); return; } me = true; [l[a], l[i]] = [l[i], l[a]]; [d[a], d[i]] = [d[i], d[a]]; for (const j of [a, i]) S.git(l[j], { x: yer[j].x, y: .5, z: yer[j].z, ark: j === a ? 1.6 : .7 }, .45); l.forEach((c, j) => { if (Math.floor((5 - j) / 3) === 0) S.renkle(c, S.RENK.nane); else S.renkle(c, S.RENK.sari); }); S.ses.tik(6); await S.bekle(.46); if (!S.gecerli()) return; me = false; yen(); h(+d.join('')); });
+}
+const g = { yaw: .08, egim: .95 };
+export default { gorevler: [{ ad: 'Bölük bölük oku', soz: '', ...g, kur: okuma }, { ad: 'Hangi 5?', soz: '', ...g, kur: deger }, { ad: 'Karoları değiştir', soz: '', ...g, kur: takas }] };

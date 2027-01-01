@@ -1,0 +1,23 @@
+// Pil Doldur (5MAT14): yüzde, kesir ve ondalık gösterim
+import { hedefler, dizi } from './ortak-gorev.js';
+import { kes, sayi } from './ortak-arac.js';
+function pil(S, x, w = 8, d = 2.6) {   // yatık pil, 10 hücre
+  const c = w / 10; S.ekle(S.kutuG(w + .5, .3, d + .5, .12), S.mal(S.RENK.lacivert), x, .15, 0); S.ekle(S.kutuG(.5, .3, d * .45, .1), S.mal(S.RENK.lacivert), x + w / 2 + .45, .15, 0); const l = Array.from({ length: 10 }, (_, i) => S.ekle(S.kutuG(c - .08, .4, d, .09), S.mal(S.RENK.krem), x - w / 2 + (i + .5) * c, .45, 0)), yr = S.ekle(S.geo('py' + w + d, () => new S.T.RoundedBoxGeometry(1, .42, d + .01, 3, .06)), S.mal(S.RENK.nane), x, .47, 0); yr.visible = false;
+  return y => { const t = Math.floor(y / 10), k = y % 10, r = y <= 20 ? S.RENK.mercan : S.RENK.nane; l.forEach((o, i) => S.renkle(o, i < t ? r : S.RENK.krem)); yr.visible = !!k; if (k) { yr.material = S.mal(r); yr.scale.x = c * k / 10; yr.position.x = x - w / 2 + t * c + c * k / 20; } S.uyan(); };
+}
+const surgu = (S, bas, adim, f, ad = 'Pil') => { const s = S.surgu(S.kontrol(''), ad, bas, 0, 100, adim, v => { S.ses.tik(v / 10); f(v); }, v => '%' + v); s.el.querySelector('input').setAttribute('aria-label', 'Yüzde'); };
+function doldur(S) {
+  const P = pil(S, 0), h = hedefler(S, [{ soz: 'Pilin yarısı dolu olsun.', ok: v => v === 50, tamam: '1/2 = 50/100 = %50.' }, { soz: 'Çeyreği, yani 1/4’ü dolu olsun.', ok: v => v === 25, tamam: '100’ün dörtte biri 25: %25.' }, { soz: 'Dörtte üçü dolu olsun.', ok: v => v === 75, tamam: 'Üç çeyrek: %75.' }], ['Yüzde ne demek?', '% işareti <strong>“100’de”</strong> demektir. %25, 100 parçanın 25’i: 25/100 = 1/4 = 0,25.']); S.kadraj(0, .4, 0, 10.4, 1, 4.6);
+  const yen = v => { P(v); S.oku(`%${v} = ${kes(v, 100)} = ${sayi(v / 100)}`); }; surgu(S, 10, 5, v => { yen(v); h(v); }); yen(10);
+}
+function toplar(S) {
+  const l = Array.from({ length: 40 }, (_, i) => S.ekle(S.topG(.38), S.mal(S.RENK.krem), (Math.floor(i / 4) - 4.5) * 1.05, .38, (i % 4 - 1.5) * .9)); for (let i = 1; i < 10; i++) S.ekle(S.kutuG(.05, .1, 4, .02), S.mal(S.RENK.lacivert), (i - 5) * 1.05, .05, 0); S.kadraj(0, .4, 0, 12, 1, 5); const h = hedefler(S, [{ soz: '40 top var, her sütun %10. Topların %30’unu boya.', ok: v => v === 30, tamam: '3 sütun, 3 × 4 = 12 top.' }, { soz: 'Şimdi %25’ini boya. İpucu: %25 çeyrek demek.', ok: v => v === 25, tamam: '40’ın dörtte biri: 10 top.' }], ['Bir sayının yüzdesi', '%10’u bulmak kolay: <strong>10’a böl</strong>. 40’ın %10’u 4, %30’u 3 × 4 = 12. %50 yarısı, %25 çeyreğidir.']);
+  const yen = v => { const n = 40 * v / 100; l.forEach((o, i) => { const d = i < n; if (o.userData.d !== d) { o.userData.d = d; S.renkle(o, d ? S.RENK.mercan : S.RENK.krem); } }); S.oku(`40’ın %${v}’${{ 0: 'ı', 5: 'i', 10: 'u', 15: 'i', 20: 'si', 25: 'i', 30: 'u', 35: 'i', 40: 'ı', 45: 'i', 50: 'si', 55: 'i', 60: 'ı', 65: 'i', 70: 'i', 75: 'i', 80: 'i', 85: 'i', 90: 'ı', 95: 'i', 100: 'ü' }[v]} = <span class="y">${n}</span> top`); }; surgu(S, 10, 5, v => { yen(v); h(v); }, 'Yüzde'); yen(10);
+}
+function kiyas(S) {
+  const P = [-2.9, 0, 2.9].map((z, i) => { const g = new S.T.Group(); S.grup.add(g); g.position.z = z; const c = .7, l = Array.from({ length: 10 }, (_, j) => S.ekle(S.kutuG(c - .07, .4, 1.5, .09), S.mal(S.RENK.krem), (j - 4.5) * c, .45, 0, g)); S.ekle(S.kutuG(7.4, .3, 1.9, .12), S.mal(S.RENK.lacivert), 0, .15, 0, g); S.ekle(S.kutuG(.4, .3, .8, .1), S.mal(S.RENK.lacivert), 3.9, .15, 0, g); return { l, e: S.etiket('', -4.6, .5, z, ['k', 'y', 'm'][i]) }; }); S.kadraj(-.5, .4, 0, 10.8, 1, 8.2);
+  const kur = (...a) => () => P.forEach((p, i) => { p.e.yaz(a[i]); p.l.forEach(o => S.renkle(o, S.RENK.krem)); }), dol = (...v) => () => P.forEach((p, i) => p.l.forEach((o, j) => { if (j < v[i]) S.sonra(j * .05, () => S.renkle(o, [S.RENK.mercan, S.RENK.nane, S.RENK.mavi][i])); }));
+  dizi(S, [{ kur: kur('%40', '1/2', '0,3'), soz: 'Üç pilden hangisi en dolu?', sec: [['a', '%40', '1/2 = %50, 0,3 = %30. Yeniden bak.'], ['b', '1/2'], ['c', '0,3', '0,3 = %30.']], d: 'b', ok: '%40, %50 ve %30: en dolusu 1/2.', son: dol(4, 5, 3) }, { kur: kur('3/5', '%70', '0,8'), soz: 'Bu kez en az dolu olan hangisi?', sec: [['a', '3/5'], ['b', '%70', '3/5 = 6/10 = %60.'], ['c', '0,8', '0,8 = %80.']], d: 'a', ok: '%60, %70 ve %80: en azı 3/5.', son: dol(6, 7, 8) }], ['Aynı dile çevir', 'Kesir, ondalık ve yüzdeyi karşılaştırmak için hepsini <strong>yüzdeye çevir</strong>: 1/2 = %50, 3/5 = %60, 0,8 = %80.']);
+}
+const g = { yaw: .12, egim: .85 };
+export default { gorevler: [{ ad: 'Pili doldur', soz: '', ...g, kur: doldur }, { ad: 'Hangi pil?', soz: '', ...g, kur: kiyas }, { ad: '40 topun yüzdesi', soz: '', ...g, kur: toplar }] };

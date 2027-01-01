@@ -1,5 +1,5 @@
 // Soru Kutuları (6MAT13): araştırma sorusunu tanıma, veri türü, kimden veri toplanacağı
-function kutular(kutuAd, sorular, kural) {
+export function kutular(kutuAd, sorular, kural) {
   return S => {
     let i = 0, mesgul = false, kart; const X = [-3.4, 3.4], R = [S.RENK.nane, S.RENK.mor];
     X.forEach((x, j) => { const m = S.mal(R[j]); S.ekle(S.kutuG(4, .3, 3, .1), m, x, .15, 0); for (const [w, d, dx, dz] of [[4, .3, 0, 1.35], [4, .3, 0, -1.35], [.3, 3, 1.85, 0], [.3, 3, -1.85, 0]]) S.ekle(S.kutuG(w, 1.6, d, .1), m, x + dx, .8, dz); S.etiket(kutuAd[j], x, .8, 2.2, j ? '' : 'y'); }); S.kadraj(0, 1.9, .2, 12, 4.4, 4.4);

@@ -1,5 +1,5 @@
 // Küp Kuleleri (6MAT14): sütun grafiği kurma, ortalama ve açıklık
-function kuleler(S, adlar, bas, renk, ust) {
+export function kuleler(S, adlar, bas, renk, ust) {
   const n = adlar.length, x = i => (i - (n - 1) / 2) * 1.7, RN = ['mercan', 'sari', 'nane', 'mavi', 'mor', 'pembe'], l = adlar.map(() => []), tab = adlar.map((a, i) => { const o = S.ekle(S.pulG(.72, .24), S.mal(S.RENK.beyaz), x(i), .12, 0); o.userData.i = i; S.etiket(a, x(i), .1, 1.25); return o; }), et = adlar.map((_, i) => S.etiket('', x(i), .8, 0, ''));
   S.kadraj(0, ust * .5 + .2, .2, n * 1.7 + .8, ust + 1.8, 2.6); const yen = () => l.forEach((a, i) => { et[i].yaz(a.length); et[i].p.y = .24 + a.length * .92 + .55; });
   const ekle = (i, gec = 0) => { const o = S.ekle(S.kutuG(.9, .88, .9, .13), S.mal(S.RENK[renk || RN[i]]), x(i), ust + 4, 0); o.userData.i = i; l[i].push(o); S.git(o, { y: .24 + (l[i].length - .5) * .92 }, .45, gec, 'sek'); yen(); return o; };

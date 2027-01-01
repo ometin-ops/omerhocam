@@ -1,0 +1,14 @@
+// Sınıf Anketi (5MAT15): veri toplama, sıklık, grafiği okuma, araştırma adımları
+import { kuleler } from './veri.js';
+import { dizi, sirala } from './ortak-gorev.js';
+const M = ['Elma', 'Muz', 'Çilek', 'Armut'], OY = [2, 0, 1, 2, 3, 0, 2, 1, 2, 0];
+function oy(S) {
+  let i = 0; const K = kuleler(S, M, [0, 0, 0, 0], null, 4.6), say = [0, 0, 0, 0], cet = () => S.oku(`<span class="metin">${M.map((m, j) => `${m} ${say[j]}`).join(', ')}</span>`), sor = () => S.soz(`${i + 1}/${OY.length}. öğrenci “${M[OY[i]]}” dedi. Doğru kuleye dokunup işaretle.`); S.kontrol(''); cet(); sor();
+  S.sec(K.hepsi, o => { if (i >= OY.length) return; const j = o.userData.i; if (j !== OY[i]) { S.ses.olmaz(); S.soz(`Bu ${M[j]} kulesi. Öğrenci “${M[OY[i]]}” dedi.`); return; } K.ekle(j); say[j]++; S.ses.tik(say[j] + 2); cet(); if (++i < OY.length) { sor(); return; } S.soz('Toplam 10 oy. En sevilen meyve çilek çıktı.'); S.sonra(1.9, () => S.gecerli() && S.bitti('Sıklık tablosu', 'Her cevabın <strong>kaç kez</strong> verildiğine sıklık denir. Kontrol için sıklıkları topla: 3 + 2 + 4 + 1 = 10 öğrenci.')); });
+}
+function oku(S) {
+  const V = [6, 3, 8, 5]; kuleler(S, ['Kitap', 'Resim', 'Spor', 'Müzik'], V, null, 8.2);
+  dizi(S, [{ oku: 'Kulüplere katılan öğrenci sayısı', soz: 'En çok hangi kulübe katılan var?', sec: [['k', 'Kitap', 'Kitap 6 küp, daha uzun bir sütun var.'], ['s', 'Spor'], ['m', 'Müzik', 'Müzik 5 küp, daha uzun bir sütun var.']], d: 's', ok: 'En uzun sütun spor: 8 öğrenci.' }, { oku: 'Kitap 6, resim 3', soz: 'Kitap kulübü, resimden kaç kişi kalabalık?', sec: [[3], [9, '9', 'Kaç kişi fazla olduğunu bulmak için çıkar.'], [2, '2', '2 katı ama soru kaç kişi fazla olduğunu soruyor.']], d: 3, ok: '6 − 3 = 3 kişi.' }, { oku: '6 + 3 + 8 + 5 = ?', soz: 'Toplam kaç öğrenciye sorulmuş?', sec: [[8, '8', '8 yalnızca sporu seçenler.'], [20, '20', 'Dört sütunu yeniden topla.'], [22]], d: 22, ok: 'Dört sütunun toplamı 22.' }], ['Grafiği okumak', 'Sütunların <strong>boyunu</strong> karşılaştır: en uzun en çok, en kısa en az. Herkes tek kulüp seçtiyse toplam, soru sorulan kişi sayısıdır.']);
+}
+export default { gorevler: [{ ad: 'Oyları işaretle', soz: '', yaw: .2, egim: .38, kur: oy }, { ad: 'Grafiği oku', soz: '', yaw: .2, egim: .35, kur: oku },
+  { ad: 'Araştırmanın adımları', soz: '', yaw: .05, egim: .95, kur: S => sirala(S, { P: [['Soru sor', 'Ne merak ettiğin belli olmadan başlayamazsın.'], ['Veri topla', 'Önce cevabını arayacağın soru belli olmalı.'], ['Grafik çiz', 'Çizebilmek için önce veri gerekir.'], ['Yorumla', 'Veriyi düzenlemeden yorum yapılmaz.']], karisik: [2, 0, 3, 1], soz: 'Araştırmanın adımlarına sırayla dokun. İlk ne yapılır?', kural: ['Dört adım', '<strong>Soru sor, veri topla, düzenleyip göster, yorumla.</strong> Yorumun yeni bir soru doğurursa yeniden başlarsın.'] }) }] };

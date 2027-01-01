@@ -1,6 +1,6 @@
 // Robot Yolu (6MAT20): sıralı komutlar, engeller ve tekrar
 const KOM = { i: 'İleri', s: 'Sağa dön', l: 'Sola dön' }, Y = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-function oyun({ bas, yon, hedef, engel = [], tekrar, enCok, sozu, kural }) {
+export function oyun({ bas, yon, hedef, engel = [], tekrar, enCok, sozu, kural }) {
   return S => {
     const N = 5, x = i => (i - 2) * 1.5; S.tabla(8.3, 8.3, 0, 0, .3); for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) S.ekle(S.kutuG(1.4, .2, 1.4, .09), S.mal((a + b) % 2 ? S.RENK.krem : 0xFFE3A3), x(a), .38, x(b)); engel.forEach(([a, b]) => { S.ekle(S.pulG(.16, .6), S.mal(0x9A6232), x(a), .78, x(b)); S.ekle(S.topG(.55), S.mal(S.RENK.nane, { roughness: .6 }), x(a), 1.4, x(b)); });
     S.ekle(S.pulG(.55, .12), S.mal(S.RENK.altin, { metalness: .35, roughness: .25 }), x(hedef[0]), .54, x(hedef[1])); const dir = S.ekle(S.pulG(.06, 1.5), S.mal(S.RENK.beyaz), x(hedef[0]), 1.25, x(hedef[1])); S.ekle(S.kutuG(.7, .42, .07, .03), S.mal(S.RENK.mor), .37, .5, 0, dir);
