@@ -189,6 +189,7 @@
     import { icon } from './ikon.js';
     import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
     import { ypKazan } from './puan.js';
+    import { anlatKur } from './anlat.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -290,7 +291,7 @@
 
     // İki anlatım: öğretmen ve Kalemo (olmayan "Yakında" görünür).
     // Video arası sorular asıl videonun anlarına bağlı olduğu için yalnızca onda çıkar.
-    let anlatim = null;
+    let anlatim = null, yardim = null;
     function anlatimKur(secim) {
       anlatim = secim;
       const box = document.getElementById('anlatim');
@@ -300,7 +301,7 @@
         anlatimKur(b.dataset.anlatim);
         document.querySelector(`[data-anlatim="${anlatim}"]`).focus({ preventScroll: true });
       }));
-      player?.destroy();
+      yardim?.destroy(); player?.destroy();
       const kaynak = anlatimVideosu(video, secim) || video;
       player = createLessonPlayer(document.getElementById('stage'), kaynak, {
         onTime: (t) => updateChapter(t),
@@ -317,6 +318,11 @@
       });
 
       renderChapters(kaynak.bolumler);
+      // "Burayı anlamadım" yardımı (anlatımı hazırlanmış videolarda)
+      yardim = anlatKur({
+        stage: document.getElementById('stage'), player, videoId: parseVideoUrl(kaynak.url)?.id, yan: document.querySelector('#lesson > aside'), fmt: fmtTime,
+        sor: () => { const y = document.getElementById('comment-text'); y.scrollIntoView({ block: 'center', behavior: 'smooth' }); y.focus({ preventScroll: true }); },
+      });
     }
 
     function progressId() { return `${me.email}__${videoId}`; }
