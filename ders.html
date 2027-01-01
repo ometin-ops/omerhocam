@@ -190,6 +190,8 @@
     import { mountShell, ADMIN_NAV, studentNav } from './kabuk.js';
     import { ypKazan } from './puan.js';
     import { anlatKur } from './anlat.js';
+    import { konuListesi, videoKonusu } from './konular.js';
+    import { simBul, simBitti, simAc } from './sim.js';
 
     const ADMIN_EMAIL = 'omerfarukmetin037@gmail.com';
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -426,6 +428,9 @@
       const pn = (video.pdfler || []).length;
       if (pn) { const pd = !me.isAdmin && video.pdfler.some((_, i) => pdfStarted(i)); steps.push({ key: 'pdf', icon: 'file-text', title: pn > 1 ? 'Ders PDF\'lerini çöz' : 'Ders PDF\'ini çöz', done: pd, right: pd ? 'Başladın' : `${pn} PDF` }); }
 
+      const simId = videoKonusu(video, konuListesi(video.grade || me.grade))?.id;
+      if (simBul(simId)) steps.push({ key: 'sim', icon: 'flask-conical', title: 'Simülasyon', done: simBitti(simId), right: simBitti(simId) ? 'Yeniden' : 'Dene', optional: true });
+
       const counted = steps.filter(s => !s.optional);
       const doneCount = counted.filter(s => s.done).length;
       const ratio = counted.length ? doneCount / counted.length : 0;
@@ -448,6 +453,7 @@
       document.querySelectorAll('#steps [data-step]').forEach(b => b.addEventListener('click', () => {
         const k = b.dataset.step;
         if (k === 'test') openTest();
+        else if (k === 'sim') { player?.pause?.(); simAc(simId, () => { renderSteps(); document.querySelector('[data-step=sim]')?.focus({ preventScroll: true }); }); }
         else if (k === 'pdf') document.getElementById('pdf-card').scrollIntoView({ behavior: 'smooth' });
         else {
           if (k === 'quiz' && anlatim !== 'ogretmen') anlatimKur('ogretmen');   // sorular öğretmen videosunda

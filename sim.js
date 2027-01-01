@@ -1,0 +1,55 @@
+// Konu simülasyonları: hangi konunun simülasyonu var, kartı ve tam ekran penceresi.
+// 3B motor (sim-3b.js) ve sahneler ancak simülasyon açılınca yüklenir.
+// Yeni simülasyon: sim/<dosya>.js yaz, sim/<dosya>.webp kapağını koy, aşağıdaki listeye konunun kimliğiyle ekle.
+
+const SIMLER = {
+  '6mat-carpanlar-ve-katlar': { dosya: 'carpan', ad: 'Küp Fabrikası', soz: 'Küpleri sıralara diz, çarpanları kendin bul.' },
+  '6mat-bolunebilme-kurallari': { dosya: 'bolunebilme', ad: 'Paketleme Atölyesi', soz: 'Sayıyı paketle, kuralın nereden geldiğini gör.' },
+  '6mat-asal-sayilar-ve-asal-carpanlar': { dosya: 'asal', ad: 'Sayı Kalburu', soz: 'Sayıları ele, geriye asallar kalsın.' },
+  '6mat-ortak-katlar-ve-ortak-bolenler': { dosya: 'ortak', ad: 'Zıplayan Toplar', soz: 'İki top nerede buluşacak, tahmin et.' },
+};
+export const simBul = id => SIMLER[id] || null;
+export const simBitti = id => bittiMi(SIMLER[id]?.dosya);
+const bittiMi = d => { try { return localStorage.getItem('sim-' + d) === '1'; } catch { return false; } };
+
+const CSS = `
+.sim-kart { display: block; width: 100%; text-align: left; border-radius: 1.4rem; overflow: hidden; background: #FFF6DC; transition: transform .15s, box-shadow .15s; touch-action: manipulation; }
+.sim-kart:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -16px rgba(45,42,74,.45); } .sim-kart:active { transform: scale(.985); } .sim-kart:focus-visible { outline: 3px solid #2D2A4A; outline-offset: 2px; }
+.sim-kart img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #F6E3B0; }
+.sim-kart .alt { display: flex; align-items: center; gap: .75rem; padding: .8rem .9rem .9rem 1.05rem; } .sim-kart .alt > span:first-child { flex: 1; min-width: 0; }
+.sim-kart b { display: block; font-weight: 800; font-size: 1.05rem; color: #2D2A4A; line-height: 1.25; } .sim-kart small { display: block; font-size: .84rem; font-weight: 600; color: #5f5b7d; line-height: 1.4; margin-top: .1rem; }
+.sim-kart .git { flex-shrink: 0; height: 2.6rem; padding: 0 1.1rem; border-radius: 9999px; display: inline-flex; align-items: center; background: #FFC629; color: #2D2A4A; font-weight: 800; font-size: .92rem; }
+@media (min-width: 640px) { .sim-kart.genis { display: flex; align-items: center; } .sim-kart.genis img { width: 15rem; flex-shrink: 0; } .sim-kart.genis .alt { flex: 1; padding: 1rem 1.3rem; } .sim-kart.genis b { font-size: 1.25rem; } .sim-kart.genis small { font-size: .95rem; } }
+.sim-d { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #F7DE9E; color: #2D2A4A; overflow: hidden; }
+.sim-yuk { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; text-align: center; padding: 2rem; }
+.sim-yuk button { display: block; margin: 1rem auto 0; height: 3rem; padding: 0 1.5rem; border-radius: 9999px; background: #2D2A4A; color: #fff; font-weight: 800; }`;
+function css() { if (document.getElementById('sim-css')) return; const s = document.createElement('style'); s.id = 'sim-css'; s.textContent = CSS; document.head.append(s); }
+
+export function simKart(id, genis) {
+  const s = simBul(id); if (!s) return ''; css();
+  return `<button type="button" class="sim-kart${genis ? ' genis' : ''}" data-sim="${id}"><img src="/sim/${s.dosya}.webp" alt="" loading="lazy" width="640" height="360"><span class="alt"><span><b>${s.ad}</b><small>${s.soz}</small></span><span class="git">${bittiMi(s.dosya) ? 'Yeniden' : 'Dene'}</span></span></button>`;
+}
+
+export function simAc(id, kapaninca) {
+  const s = simBul(id); if (!s) return; css();
+  const d = document.createElement('dialog'); d.className = 'sim-d'; d.setAttribute('aria-label', `${s.ad} simülasyonu`);
+  d.innerHTML = '<div class="sim-yuk"><p>Sahne hazırlanıyor</p></div>';
+  document.body.append(d); d.showModal(); document.documentElement.style.overflow = 'hidden';
+  let sahne = null;
+  d.addEventListener('keydown', e => e.stopPropagation());   // ders videosunun kısayolları çalışmasın
+  d.addEventListener('close', () => { sahne?.kapat(); sahne = null; d.remove(); document.documentElement.style.overflow = ''; kapaninca?.(); });
+  (async () => {
+    try {
+      const [{ sahneKur }, m] = await Promise.all([import('./sim-sahne.js'), import(`./sim/${s.dosya}.js`)]);
+      if (!d.open) return;
+      sahne = sahneKur(d, { ad: s.ad, sim: m.default, bitti: () => { try { localStorage.setItem('sim-' + s.dosya, '1'); } catch { /* gizli sekme */ } } }); d.sahne = sahne;
+    } catch (e) {
+      console.error('Simülasyon açılamadı', e);
+      d.innerHTML = '<div class="sim-yuk"><p>Simülasyon açılamadı. İnternetini kontrol et ya da başka bir tarayıcıyla dene.<button type="button">Kapat</button></p></div>';
+      d.querySelector('button').addEventListener('click', () => d.close());
+    }
+  })();
+  return d;
+}
+// Sayfadaki bütün simülasyon kartları (sonradan çizilenler de)
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-sim]'); if (b) simAc(b.dataset.sim, () => { const g = b.querySelector('.git'); if (g && bittiMi(simBul(b.dataset.sim).dosya)) g.textContent = 'Yeniden'; if (b.isConnected) b.focus({ preventScroll: true }); }); });

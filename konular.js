@@ -120,5 +120,9 @@ export function videoKonusu(v, konular) {
   if (kod && konular[0]?.id.startsWith(`${kod[1]}mat-`)) { const k = konular[Number(kod[2]) - 1]; if (k) return k; }
   const t = sade(`${v.title || ''} ${v.konu || ''}`);
   // en uzun adı önce dene ("Ondalık Gösterimlerle İşlemler" "Ondalık Gösterim"den önce)
-  return [...konular].sort((a, b) => b.ad.length - a.ad.length).find(k => t.includes(sade(k.ad))) || null;
+  const tam = [...konular].sort((a, b) => b.ad.length - a.ad.length).find(k => t.includes(sade(k.ad)));
+  if (tam) return tam;
+  // Başlık konu adının yalnızca bir yarısıysa ("Asal Sayılar" → "Asal Sayılar ve Asal Çarpanlar"); tek konuya uyuyorsa
+  const yarim = konular.filter(k => k.ad.split(/ ve /i).some((p, _, l) => l.length > 1 && p.trim().includes(' ') && t.includes(sade(p))));
+  return yarim.length === 1 ? yarim[0] : null;
 }
