@@ -2,6 +2,9 @@
    Palet: güneş sarısı (ana), mercan, nane, gök mavisi, pembe. Sarının üstünde yazı her zaman koyu (--on),
    beyaz zeminde renkli yazı --vurgu (yanık turuncu). Yönetici sayfaları <html class="yonetim"> ile mor kalır. */
 
+/* Yazı tipi 3x'i 3× gibi göstermesin */
+* { font-variant-ligatures: no-contextual; }
+
 :root {
   --bg: #FFE48F;          /* sayfa zemini (açık sarı) */
   --shell: #FFFCF2;       /* ana alan (krem) */

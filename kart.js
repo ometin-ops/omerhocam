@@ -4,7 +4,7 @@
 import { icon } from './ikon.js';
 import { konuListesi } from './konular.js';
 
-const SINIFLAR = { '6mat-': '6' };
+const SINIFLAR = { '5mat-': '5', '6mat-': '6', '7mat-': '7' };
 const KART_SAYISI = 10;
 const dosyasi = id => SINIFLAR[String(id || '').match(/^\d+[a-z]+-/)?.[0]];
 export const kartVar = id => !!dosyasi(id);
@@ -22,7 +22,7 @@ const CSS = `
 .kt-git { flex-shrink: 0; height: 2.6rem; padding: 0 1.1rem; border-radius: 9999px; display: inline-flex; align-items: center; background: #FFC629; font-weight: 800; font-size: .92rem; }
 @media (min-width: 640px) { .kt-giris b { font-size: 1.25rem; } .kt-giris small { font-size: .95rem; } .kt-giris { padding: 1.1rem 1.3rem 1.1rem 1.9rem; gap: 1.6rem; } } @media (max-width: 420px) { .kt-giris { gap: .7rem; padding-left: .7rem; } .kt-yel { width: 5.6rem; } .kt-yel i { width: 3.3rem; margin-left: -1.65rem; height: 4.7rem; top: .7rem; } .kt-git { padding: 0 .9rem; } }
 
-.kt-d { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #2D2A4A; background: var(--zemin, #FFF3CF); transition: background .45s; font-family: 'Plus Jakarta Sans', sans-serif; user-select: none; -webkit-user-select: none; }
+.kt-d { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #2D2A4A; background: var(--zemin, #FFF3CF); transition: background .45s; font-family: 'Plus Jakarta Sans', sans-serif; user-select: none; -webkit-user-select: none; } .kt-d, .kt-d * { font-variant-ligatures: no-contextual; }
 .kt-d::backdrop { background: #FFF3CF; } .kt-d button { touch-action: manipulation; } .kt-d button:focus-visible { outline: 3px solid #2D2A4A; outline-offset: 3px; }
 .kt-sar { position: absolute; inset: 0; display: flex; flex-direction: column; padding: max(.8rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); gap: .6rem; }
 .kt-ust { display: flex; align-items: center; gap: .6rem; } .kt-ust > div { flex: 1; min-width: 0; } .kt-ust h2 { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

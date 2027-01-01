@@ -14,14 +14,14 @@ const yol = (d, r = 'k', w = 4, ek = '') => `<path d="${d}" fill="none" stroke="
 const kesMi = t => /^(\D*)([\d.a-z]+)\/([\d.a-z]+)(\D*)$/.exec(t);
 function yz(x, y, t, b = 18, r = 'l', yer = 'middle') {   // ortası (x,y) olan yazı; 3/4 alt alta kesir olur
   const k = kesMi(String(t)); const f = R[r] || r;
-  if (k) { const w = Math.max(k[2].length, k[3].length) * b * .52 + 4; return `<g fill="${f}" font-size="${b * .86}" text-anchor="middle"><text x="${x}" y="${n1(y - b * .16)}">${k[2]}</text><text x="${x}" y="${n1(y + b * .84)}">${k[3]}</text><rect x="${n1(x - w / 2)}" y="${n1(y)}" width="${n1(w)}" height="2.4" rx="1.2"/></g>`; }
+  if (k) { const w = Math.max(k[2].length, k[3].length) * b * .52 + 4; return `<g fill="${f}" font-size="${b * .86}" text-anchor="middle">${/[−-]/.test(k[1]) ? `<rect x="${n1(x - w / 2 - b * .52)}" y="${n1(y)}" width="${n1(b * .36)}" height="2.4" rx="1.2"/>` : k[1] === '+' ? `<text x="${n1(x - w / 2 - b * .32)}" y="${n1(y + b * .36)}">+</text>` : ''}<text x="${x}" y="${n1(y - b * .16)}">${k[2]}</text><text x="${x}" y="${n1(y + b * .84)}">${k[3]}</text><rect x="${n1(x - w / 2)}" y="${n1(y)}" width="${n1(w)}" height="2.4" rx="1.2"/></g>`; }
   return `<text x="${n1(x)}" y="${n1(y + b * .34)}" font-size="${b}" fill="${f}" text-anchor="${yer}">${t}</text>`;
 }
-const rozet = (x, y, t, r = 'l', b = 15) => { const w = Math.max(b * 1.5, String(t).length * b * .56 + 13); return `<rect x="${n1(x - w / 2)}" y="${n1(y - b * .78)}" width="${n1(w)}" height="${n1(b * 1.56)}" rx="${n1(b * .55)}" fill="${R[r]}"/>${yz(x, y + .5, t, b, '#fff')}`; };
+const rozet = (x, y, t, r = 'l', b = 15) => { const k = kesMi(String(t)); if (k) { const ek = k[1] ? b * .5 : 0, w = Math.max(k[2].length, k[3].length) * b * .52 + 12 + ek * 2; return `<rect x="${n1(x - w / 2)}" y="${n1(y - b * 1.5)}" width="${n1(w)}" height="${n1(b * 2.34)}" rx="${n1(b * .5)}" fill="${R[r]}"/>${yz(x, y - b * .36, t, b, '#fff')}`; } const w = Math.max(b * 1.5, String(t).length * b * .56 + 13); return `<rect x="${n1(x - w / 2)}" y="${n1(y - b * .78)}" width="${n1(w)}" height="${n1(b * 1.56)}" rx="${n1(b * .55)}" fill="${R[r]}"/>${yz(x, y + .5, t, b, '#fff')}`; };
 const gorun = (gor, d, ic, tur) => gor ? ic : c(d, ic, tur);
 
 // ---------- yazıyla anlatım ----------
-export const kesir = t => t.replace(/(\d+|[a-z])\/(\d+|[a-z])(?![\d/])/g, '<span class="kes"><i>$1</i><i>$2</i></span>');
+export const kesir = t => t.replace(/(^|[^\p{L}\d/])(\d+|[a-z])\/(\d+|[a-z])(?![\p{L}\d/])/gu, '$1<span class="kes"><i>$2</i><i>$3</i></span>');
 // İşlem satırları. Boşlukla ayrılan parçalar: "*36" arka yüzde belirir, "?36" önde soru işareti arkada 36; "y:" renk; _ boşluk
 export function N(...satir) {
   let d = .1; const uz = Math.max(...satir.map(s => s.replace(/[*?_]|\b[mkyspl]:/g, '').length));
@@ -48,11 +48,12 @@ export function G(sat, sut, r = 'm') {
   for (let i = 0; i < sat; i++) { let q = ''; for (let j = 0; j < sut; j++) q += blok(x0 + j * b + 1.5, y0 + i * b + 1, b - 3, b - 5, r); s += c(.1 + i * .22, q, 'dus'); }
   return svg(Array.from({ length: sat * sut }, (_, k) => `<rect x="${n1(x0 + k % sut * b + 1.5)}" y="${n1(y0 + (k / sut | 0) * b + 1)}" width="${n1(b - 3)}" height="${n1(b - 5)}" rx="5" fill="none" stroke="${A.g}" stroke-width="1.6" stroke-dasharray="4 4"/>`).join('') + s + c(.3 + sat * .22, rozet(x0 - 20, 82, sat) + rozet(168, y0 + sat * b + 15, sut)));
 }
-// Sayı doğrusu: giz önde gizlenen etiketler; zip [[nereden, nereye, renk, yazı]], nok [[sayı, renk, yazı, önde görünür mü]]
-export function X(a, b, { adim = 1, et, zip = [], nok = [], ara = 0, giz } = {}) {
+// Sayı doğrusu: giz önde gizlenen etiketler; isin [sayı, yön, dolu mu, renk]; zip [[nereden, nereye, renk, yazı]], nok [[sayı, renk, yazı, önde görünür mü]]
+export function X(a, b, { adim = 1, et, zip = [], nok = [], ara = 0, giz, isin } = {}) {
   const X0 = 24, X1 = 296, y = 118, p = v => X0 + (v - a) / (b - a) * (X1 - X0), yaz = v => String(+v.toFixed(3)).replace('.', ',').replace('-', '−'); let s = `<rect x="10" y="${y - 7}" width="300" height="18" rx="9" fill="${A.g}"/><rect x="10" y="${y - 9}" width="300" height="18" rx="9" fill="#fff"/>`, d = .15;
   const k = Math.round((b - a) / adim); for (let i = 0; i <= k; i++) { const v = a + i * adim; s += hat(p(v), y - 5, p(v), y + 5, 'l', 2.6); if (!et || et.some(e => Math.abs(e - v) < 1e-6)) { const e = yz(p(v), y + 24, yaz(v), 14); s += giz?.includes(v) ? c(.3 + i * .15, e) : e; } if (ara && i < k) for (let j = 1; j < ara; j++) s += hat(p(v + j * adim / ara), y - 3, p(v + j * adim / ara), y + 3, 'l', 1.4, 'opacity=".5"'); }
-  const ren = {}; for (const [u, v, r = 'k', t] of zip) { const x1 = p(u), x2 = p(v), h = Math.min(62, 20 + Math.abs(x2 - x1) * .42); ren[r] = (ren[r] ?? (Object.keys(ren).length ? .15 : 0)) + .3; const dd = ren[r]; d = Math.max(d, dd); s += c(dd, yol(`M${n1(x1)} ${y - 11} Q${n1((x1 + x2) / 2)} ${n1(y - 11 - h * 1.7)} ${n1(x2)} ${y - 11}`, r, 3.6), 'ciz') + c(dd + .25, top(x2, y - 1, 5.5, r)); if (t) s += c(dd + .2, yz((x1 + x2) / 2, y - 22 - h * .85, t, 14, r)); }
+  const ren = {}; for (const [u, v, r = 'k', t] of zip) { const x1 = p(u), x2 = p(v), h = Math.min(62, 20 + Math.abs(x2 - x1) * .42); ren[r] = (ren[r] ?? (Object.keys(ren).length ? .15 : 0)) + .3; const dd = ren[r]; d = Math.max(d, dd); s += c(dd, yol(`M${n1(x1)} ${y - 11} Q${n1((x1 + x2) / 2)} ${n1(y - 11 - h * 1.7)} ${n1(x2)} ${y - 11}`, r, 3.6), 'ciz') + c(dd + .25, top(x2, y - 1, 5.5, r)); if (t) s += c(dd + .2, yz((x1 + x2) / 2, y - (kesMi(String(t)) ? 32 : 22) - h * .85, t, 14, r)); }
+  if (isin) { const [v, yn, dolu, r = 'k'] = isin, x2 = yn > 0 ? 302 : 18; s += c(.7, `<g>${yol(`M${n1(p(v))} ${y - 24}L${x2} ${y - 24}`, r, 6)}</g>`, 'ciz') + c(1.1, yol(`M${x2 - yn * 11} ${y - 33}L${x2} ${y - 24}L${x2 - yn * 11} ${y - 15}`, r, 6)) + c(.2, `<line x1="${n1(p(v))}" y1="${y - 24}" x2="${n1(p(v))}" y2="${y - 6}" stroke="${R[r]}" stroke-width="3" stroke-dasharray="4 4"/><circle cx="${n1(p(v))}" cy="${y - 24}" r="8.5" fill="${dolu ? R[r] : '#fff'}" stroke="${R[r]}" stroke-width="4.5"/>`); }
   nok.forEach(([v, r = 'k', t, gor], i) => { s += gorun(gor, d + .25 + i * .25, top(p(v), y - 2, 8.5, r) + (t ? rozet(Math.max(t.length * 3.9 + 11, Math.min(309 - t.length * 3.9, p(v))), y - 32, t, r, 14) : '')); });
   return svg(s);
 }
@@ -128,7 +129,7 @@ export function M(bir, i, j, et) {
 export function U(deg, ad, { ort, taban = 0, ust, gor = true, renk = 'm', ikinci, ayir = {}, fark } = {}) {
   const n = deg.length, mx = ust || Math.max(...deg, ...(ikinci || []), ort || 0), x0 = 40, W = 264, w = W / n, H = 118, y0 = 148, yk = v => (v - taban) / (mx - taban) * H; let s = `<rect x="${x0 - 6}" y="${y0}" width="${W + 12}" height="6" rx="3" fill="${R.l}"/>`;
   if (taban) s += yz(18, y0, taban, 14, 'k');
-  deg.forEach((v, i) => { const iki = ikinci ? 2 : 1, bw = Math.min(40, w * .74 / iki), x = x0 + i * w + w / 2 - bw * iki / 2; [v, ikinci?.[i]].slice(0, iki).forEach((u, k) => { s += gorun(gor, .15 + i * .18 + k * .09, blok(x + k * bw + 1, y0 - yk(u), bw - 2, Math.max(3, yk(u) - 3), k ? 'k' : ayir[i] || renk) + yz(x + k * bw + bw / 2, y0 - yk(u) + (ort === undefined ? -10 : Math.abs(yk(u) - yk(ort) - 12) < 9 ? 27 : 12), u, 14, ort === undefined ? 'l' : '#fff'), 'boy'); }); if (ad) s += yz(x0 + i * w + w / 2, y0 + 18, ad[i], 13); });
+  deg.forEach((v, i) => { const iki = ikinci ? 2 : 1, bw = Math.min(40, w * .74 / iki), x = x0 + i * w + w / 2 - bw * iki / 2; [v, ikinci?.[i]].slice(0, iki).forEach((u, k) => { s += gorun(gor, .15 + i * .18 + k * .09, blok(x + k * bw + 1, y0 - yk(u), bw - 2, Math.max(3, yk(u) - 3), k ? 'k' : ayir[i] || renk) + yz(x + k * bw + bw / 2, y0 - yk(u) + (ort === undefined || yk(u) < 24 ? -10 : Math.abs(yk(u) - yk(ort) - 12) < 9 ? 27 : 12), u, 14, ort === undefined || yk(u) < 24 ? 'l' : '#fff'), 'boy'); }); if (ad) s += yz(x0 + i * w + w / 2, y0 + 18, ad[i], 13); });
   if (ort !== undefined) s += c(.5, hat(x0 - 4, y0 - yk(ort), x0 + W + 4, y0 - yk(ort), 'k', 3.4, 'stroke-dasharray="8 6"') + rozet(18, y0 - yk(ort), String(ort).replace('.', ','), 'k', 14), 'sol');
   if (fark) { const [a, b, t] = fark, xs = 306; s += c(.4, hat(xs, y0 - yk(a), xs, y0 - yk(b), 'k', 4) + hat(x0, y0 - yk(a), xs, y0 - yk(a), 'k', 2, 'stroke-dasharray="4 5"') + hat(x0, y0 - yk(b), xs, y0 - yk(b), 'k', 2, 'stroke-dasharray="4 5"') + rozet(xs - 8, y0 - (yk(a) + yk(b)) / 2, t, 'k', 15), 'sol'); }
   return svg(s);
@@ -189,4 +190,78 @@ export function Q(w, h, [x, y], yolu, engel = []) {
   for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const [a, e] = m(i, j); s += `<rect x="${n1(a - b / 2 + 1.5)}" y="${n1(e - b / 2 + 1.5)}" width="${n1(b - 3)}" height="${n1(b - 3)}" rx="6" fill="${engel.some(q => q[0] === i && q[1] === j) ? R.y : '#fff'}"/>`; }
   const [rx, ry] = m(x, y); let iz = '', p = [x, y]; for (const k of yolu) { const a = m(...p); p = [p[0] + Y_[k][0], p[1] + Y_[k][1]]; const e = m(...p); iz += c(d, hat(a[0], a[1], e[0], e[1], 'k', 5) + top(e[0], e[1], 5, 'k'), 'sol'); d += .3; }
   const [fx, fy] = m(...p); return svg(s + iz + blok(rx - 11, ry - 11, 22, 21, 'm', 6) + `<circle cx="${rx - 4}" cy="${ry - 1}" r="2.6" fill="#fff"/><circle cx="${rx + 4}" cy="${ry - 1}" r="2.6" fill="#fff"/>` + hat(fx - 6, fy + 11, fx - 6, fy - 12, 'l', 3) + `<path d="M${fx - 5} ${fy - 12}l16 6l-16 6z" fill="${R.s}"/>`);
+}
+
+// ---------- serbest sahne ----------
+// Parçalar: [tür, ...]. Büyük harfli tür ön yüzde de görünür, küçük harfli arkada sırayla gelir.
+// n nokta [x,y,ad,renk,dx,dy] · h çizgi [x1,y1,x2,y2,renk,ok ucu 0|1|2,kalınlık] · k kesikli [x1,y1,x2,y2,renk] · r rozet [x,y,yazı,renk] · y yazı [x,y,yazı,boy,renk]
+// a açı [x,y,yarıçap,başı,sonu,renk,yazı] · d dik işareti [x,y,açı] · g çokgen [noktalar,renk] · c çember [x,y,r,renk,doluluk] · t eşlik çizgisi [x,y,açı] · p daire dilimi [x,y,r,başı,sonu,renk]
+export function W(...o) {
+  let d = .15, s = ''; const ok = (x1, y1, x2, y2, r, w) => { const a = Math.atan2(y2 - y1, x2 - x1), u = q => `${n1(x2 - Math.cos(a + q) * 13)} ${n1(y2 - Math.sin(a + q) * 13)}`; return yol(`M${u(.55)}L${n1(x2)} ${n1(y2)}L${u(-.55)}`, r, w); };
+  for (const [t, ...a] of o) {
+    const gor = t === t.toUpperCase(), q = t.toLowerCase(); let ic, tur = '';
+    if (q === 'n') { const [x, y, ad, r = 'l', dx = 0, dy = -19] = a; ic = top(x, y, 6.5, r) + (ad ? yz(x + dx, y + dy, ad, 18, r) : ''); }
+    else if (q === 'h') { const [x1, y1, x2, y2, r = 'l', u = 0, w = 4.5] = a; ic = `<g>${yol(`M${x1} ${y1}L${x2} ${y2}`, r, w)}</g>` + (u ? `<g>${ok(x1, y1, x2, y2, r, w)}${u > 1 ? ok(x2, y2, x1, y1, r, w) : ''}</g>` : ''); tur = u ? 'sol' : 'ciz'; }
+    else if (q === 'k') { ic = hat(a[0], a[1], a[2], a[3], a[4] || 'l', 3.4, 'stroke-dasharray="7 7"'); tur = 'sol'; }
+    else if (q === 'r') ic = rozet(a[0], a[1], a[2], a[3] || 'l', a[4] || 15);
+    else if (q === 'y') ic = yz(a[0], a[1], a[2], a[3] || 17, a[4] || 'l');
+    else if (q === 'a') { const [x, y, rr, b, e, r = 'k', yazi] = a, [tx, ty] = uc(x, y, (b + e) / 2, rr + 19); ic = aciDolgu(x, y, rr, b, e, r) + (yazi ? yz(tx, ty, yazi, 16, r) : ''); }
+    else if (q === 'd') ic = dikIsaret(a[0], a[1], a[2] || 0, 14);
+    else if (q === 'g') { const r = a[1] || 'm'; ic = `<polygon points="${a[0]}" fill="#fff" opacity=".85"/><polygon points="${a[0]}" fill="${R[r]}" fill-opacity=".18" stroke="${R[r]}" stroke-width="4" stroke-linejoin="round"/>`; }
+    else if (q === 'c') ic = `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="#fff"/><circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${R[a[3] || 'm']}" fill-opacity="${a[4] || .1}" stroke="${R[a[3] || 'm']}" stroke-width="4.5"/>`;
+    else if (q === 'p') ic = `<path d="${yay(a[0], a[1], a[2], a[3], a[4])}L${a[0]} ${a[1]}z" fill="${R[a[5] || 'k']}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+    else { const e = (a[2] || 0) * DR; ic = hat(a[0] - Math.sin(e) * 8, a[1] - Math.cos(e) * 8, a[0] + Math.sin(e) * 8, a[1] + Math.cos(e) * 8, 'k', 3.6); }
+    s += gorun(gor, d, ic, tur); if (!gor) d += .28;
+  }
+  return svg(s);
+}
+// Birim küplerden kutu: en, boy, yükseklik; et: [en, boy, yükseklik yazısı]; tek: küplere bölünmeden; gor: önde dolu görünür
+export function kutu(a, b, h, { r = 'm', et = [], tek, gor } = {}) {
+  const cs = .866, u = Math.min(214 / ((a + b) * cs), 134 / ((a + b) * .5 + h)), ox = 160 + (b - a) * cs * u / 2, oy = 90 - ((a + b) * .5 - h) * u / 2, P_ = (i, j, k) => `${n1(ox + (i - j) * cs * u)},${n1(oy + (i + j) * .5 * u - k * u)}`;
+  const yuz = (l, f, o) => `<polygon points="${l.map(q => P_(...q)).join(' ')}" fill="${f}"${o} stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`, blk = (i, j, k, x, y, z) => yuz([[i, j, k + z], [i + x, j, k + z], [i + x, j + y, k + z], [i, j + y, k + z]], R[r], '') + `<polygon points="${[[i, j, k + z], [i + x, j, k + z], [i + x, j + y, k + z], [i, j + y, k + z]].map(q => P_(...q)).join(' ')}" fill="#fff" opacity=".28"/>` + yuz([[i, j + y, k], [i + x, j + y, k], [i + x, j + y, k + z], [i, j + y, k + z]], R[r], '') + yuz([[i + x, j, k], [i + x, j + y, k], [i + x, j + y, k + z], [i + x, j, k + z]], A[r], '');
+  const tel = l => `<path d="M${l.map(q => P_(...q)).join('L')}" fill="none" stroke="${A.g}" stroke-width="2.4" stroke-dasharray="5 5" stroke-linejoin="round"/>`;
+  let s = tel([[0, b, 0], [a, b, 0], [a, 0, 0], [a, 0, h], [0, 0, h], [0, b, h], [0, b, 0]]) + tel([[0, b, h], [a, b, h], [a, 0, h]]) + tel([[a, b, 0], [a, b, h]]), d = .15;
+  if (tek) s += gorun(gor, d, blk(0, 0, 0, a, b, h)); else for (let k = 0; k < h; k++) { let q = ''; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (k === h - 1 || i === a - 1 || j === b - 1) q += blk(i, j, k, 1, 1, 1); s += gorun(gor, d, q, 'dus'); d += .32; }
+  const yaz = (q, dx, dy, t) => { const [x, y] = P_(...q).split(',').map(Number); return yz(x + dx, y + dy, t, 17); };
+  if (et[0]) s += yaz([a / 2, b, 0], -14, 13, et[0]); if (et[1]) s += yaz([a, b / 2, 0], 14, 13, et[1]); if (et[2]) s += yaz([a, 0, h / 2], 22, 0, et[2]);
+  return svg(s);
+}
+// Prizmanın açınımı; yazi: yüzlere alan yaz
+export function acinim(a, b, h, yazi) {
+  const u = Math.min(300 / (2 * a + 2 * b), 164 / (h + 2 * b)), x0 = 160 - (a + b) * u, y0 = 90 - h * u / 2, l = [[0, 0, a, h, 'm'], [a, 0, b, h, 'k'], [a + b, 0, a, h, 'm'], [2 * a + b, 0, b, h, 'k'], [0, -b, a, b, 's'], [0, h, a, b, 's']];
+  return svg(l.map(([x, y, w, v]) => `<rect x="${n1(x0 + x * u)}" y="${n1(y0 + y * u)}" width="${n1(w * u)}" height="${n1(v * u)}" fill="#fff" stroke="${A.g}" stroke-width="2" stroke-dasharray="5 5"/>`).join('') + l.map(([x, y, w, v, r], i) => c(.15 + i * .2, `<rect x="${n1(x0 + x * u + 1)}" y="${n1(y0 + y * u + 1)}" width="${n1(w * u - 2)}" height="${n1(v * u - 2)}" rx="4" fill="${R[r]}"/>${yazi ? yz(x0 + (x + w / 2) * u, y0 + (y + v / 2) * u, w * v, Math.min(19, w * u * .5, v * u * .7), r === 's' ? 'l' : '#fff') : ''}`)).join(''));
+}
+// Terazi: her kefede boşlukla ayrılmış ağırlıklar. "-3" arkada kalkar, "+5" arkada gelir, x mor kutu. egim: sola -1, sağa 1
+export function J(sol, sag, egim = 0) {
+  const kol = egim * 12; let s = `<path d="M160 52L182 164H138z" fill="${R.l}"/><rect x="112" y="160" width="96" height="10" rx="5" fill="${R.l}"/>${hat(62, 52 - kol, 258, 52 + kol, 'l', 7)}${top(160, 52, 8, 's')}`, d = .3;
+  [[sol, 62, -kol], [sag, 258, kol]].forEach(([l, x, e]) => {
+    const y = 128 + e; s += hat(x, 52 + e, x - 48, y, 'l', 2) + hat(x, 52 + e, x + 48, y, 'l', 2) + `<rect x="${x - 54}" y="${y}" width="108" height="9" rx="4.5" fill="${A.g}"/>`;
+    const q = l.split(' ').map(t => { const im = /^[+-]/.test(t) ? t[0] : '', m = im ? t.slice(1) : t; return [im, m, m.includes('x') ? 'p' : 's', Math.max(24, m.length * 10 + 12)]; }), sat = [[]]; let w = 0; for (const o of q) { if (w + o[3] > 104) { sat.push([]); w = 0; } sat.at(-1).push(o); w += o[3] + 2; }
+    sat.forEach((z, i) => { let bx = x - z.reduce((t, o) => t + o[3] + 2, -2) / 2; for (const [im, m, r, g] of z) { const ic = blok(bx, y - 27 - i * 27, g, 24, r, 6) + yz(bx + g / 2, y - 15 - i * 27, m, 16, r === 'p' ? '#fff' : 'l'); s += im === '+' ? c(d += .25, ic, 'dus') : im ? `<g class="gider" style="--d:${(d += .15).toFixed(2)}s">${ic}</g>` : ic; bx += g + 2; } });
+  });
+  return svg(s);
+}
+// Önce dengede, arkada bir kefesi ağır basan terazi
+export const JE = (sol, sag, sol2, egim) => { const ic = t => t.replace(/^<svg[^>]*>|<\/svg>$/g, ''); return svg(`<g class="gider" style="--d:.3s">${ic(J(sol, sag))}</g>` + c(.4, ic(J(sol2, sag, egim)))); };
+// Daire grafiği: [derece, renk, yazı, önde görünür mü]
+export function dg(...l) {
+  const x = 160, y = 90, r = 74; let s = `<circle cx="${x}" cy="${y + 4}" r="${r + 5}" fill="${A.g}"/><circle cx="${x}" cy="${y}" r="${r + 5}" fill="#fff"/>`, a = 0;
+  l.forEach(([d, k, t, gor], i) => { const o = (a + d / 2) * DR; s += gorun(gor, .15 + i * .28, `<path d="${dilim(x, y, r, a * DR, (a + d) * DR)}" fill="${R[k]}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>${t ? yz(x + Math.sin(o) * r * .6, y - Math.cos(o) * r * .6, t, 16, k === 's' || k === 'g' ? 'l' : '#fff') : ''}`); a += d; });
+  return svg(s);
+}
+// Çizgi grafiği: değerler, adlar
+export function cg(deg, ad, ust) {
+  const mx = ust || Math.max(...deg), x = i => 50 + i * 240 / (deg.length - 1), y = v => 146 - v / mx * 112; let s = hat(30, 150, 306, 150, 'l', 4) + hat(30, 150, 30, 20, 'l', 4);
+  deg.forEach((v, i) => { if (i) s += c(.2 + i * .25, yol(`M${n1(x(i - 1))} ${n1(y(deg[i - 1]))}L${n1(x(i))} ${n1(y(v))}`, 'm', 4.5), 'ciz'); }); deg.forEach((v, i) => { s += top(x(i), y(v), 6.5, 'k') + yz(x(i), y(v) - 17, v, 14) + yz(x(i), 168, ad[i], 13); }); return svg(s);
+}
+// Cebir karoları: satırlar [yazı, önde görünür mü]. x uzun karo, 1 birim karo, X ve I eksi olanlar, k kare (x²), boşluk ara
+export function KR(...sat) {
+  const g = { x: 50, X: 50, 1: 22, I: 22, k: 50, ' ': 14 }, h = t => t.includes('k') ? 50 : 24, top_ = sat.reduce((a, q) => a + h(q[0]) + 12, -12); let y = 90 - top_ / 2, s = '', d = .15; const ol = Math.min(1, 306 / Math.max(...sat.map(q => [...q[0]].reduce((a, k) => a + g[k] + 3, -3))));
+  for (const [t, gor] of sat) { let x = 160 - [...t].reduce((a, k) => a + g[k] + 3, -3) * ol / 2; for (const k of t) { const w = g[k] * ol; if (k !== ' ') { const r = k === 'x' ? 'm' : k === 'k' ? 'p' : k === '1' ? 's' : 'k', H = k === 'k' ? w : 22; s += gorun(gor, d, blok(x, y, w, H, r) + yz(x + w / 2, y + H / 2, { x: 'x', X: '−x', 1: '1', I: '−1', k: 'x²' }[k], k === 'I' ? 13 : 15, k === '1' ? 'l' : '#fff'), 'dus'); if (!gor) d += .11; } x += w + 3 * ol; } y += h(t) + 12; if (!gor) d += .15; }
+  return svg(s);
+}
+// Artı eksi pulları: p artı, n eksi; eşleşenler arkada birbirini götürür. ayri: götürme yok
+export function SF(p, n, ayri) {
+  const k = Math.max(p, n), b = Math.min(42, 300 / k), r = b * .41, x = i => 160 + (i - (k - 1) / 2) * b, es = ayri ? 0 : Math.min(p, n), pul = (i, y, a) => { const ic = top(x(i), y, r, a ? 'm' : 'k') + hat(x(i) - r * .4, y, x(i) + r * .4, y, 'c', 3.2) + (a ? hat(x(i), y - r * .4, x(i), y + r * .4, 'c', 3.2) : ''); return i < es ? `<circle cx="${n1(x(i))}" cy="${y}" r="${n1(r)}" fill="none" stroke="${A.g}" stroke-width="1.8" stroke-dasharray="4 4"/><g class="gider" style="--d:${(.4 + i * .22).toFixed(2)}s">${ic}</g>` : ic; }, tek = !p || !n; let s = '';
+  for (let i = 0; i < p; i++) s += pul(i, tek ? 90 : 64, 1); for (let i = 0; i < n; i++) s += pul(i, tek ? 90 : 116, 0); return svg(s);
 }
